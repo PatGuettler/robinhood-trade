@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T05:11:55.487656-05:00",
+  "generated_at": "2026-12-02T12:02:19.121119-05:00",
   "account_id": 2,
   "overall": "fail",
   "checks": [
@@ -43,7 +43,7 @@
       "name": "equity_math",
       "title": "Live: equity = cash + positions on every snapshot",
       "status": "pass",
-      "checked": 3165,
+      "checked": 3243,
       "failed": 0,
       "detail": "",
       "failures": []
@@ -128,8 +128,8 @@
       "failed": 2,
       "detail": "42 fills checked against a second daily price source \u2014 the independent source (Stooq) was unavailable, so this compared against the same vendor's daily data; add free Alpaca keys on Setup for a truly independent check",
       "failures": [
-        "fill 5 SNDK BUY @ 1800.5381 outside yahoo daily (same vendor) 2026-09-25 range 217.82374572753906-226.87503051757812",
-        "fill 6 SNDK SELL @ 1802.5381 outside yahoo daily (same vendor) 2026-09-25 range 217.82374572753906-226.87503051757812"
+        "fill 5 SNDK BUY @ 1800.5381 outside yahoo daily (same vendor) 2026-09-25 range 217.82374572753906-226.875",
+        "fill 6 SNDK SELL @ 1802.5381 outside yahoo daily (same vendor) 2026-09-25 range 217.82374572753906-226.875"
       ]
     }
   ]
