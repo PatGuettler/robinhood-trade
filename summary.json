@@ -1,15 +1,15 @@
 {
   "starting_cash": 10000.0,
-  "ending_equity": 8235.22,
-  "return_usd": -1764.78,
-  "return_pct": -17.648,
-  "cash": 5078.09,
-  "realized_pnl": 78.09,
-  "unrealized_pnl": -1842.87,
-  "trades_opened": 6,
-  "trades_closed": 1,
+  "ending_equity": 8066.79,
+  "return_usd": -1933.21,
+  "return_pct": -19.332,
+  "cash": 5136.25,
+  "realized_pnl": 136.26,
+  "unrealized_pnl": -2069.46,
+  "trades_opened": 9,
+  "trades_closed": 4,
   "open_positions": 5,
-  "wins": 1,
+  "wins": 4,
   "losses": 0,
   "win_rate": 100.0,
   "max_drawdown_pct": 25.088,
@@ -18,11 +18,21 @@
       "trades": 1,
       "pnl": 78.09,
       "wins": 1
+    },
+    "AKAM": {
+      "trades": 2,
+      "pnl": 37.94,
+      "wins": 2
+    },
+    "SNDK": {
+      "trades": 1,
+      "pnl": 20.23,
+      "wins": 1
     }
   },
   "account_id": 2,
-  "as_of": "2026-12-03T15:55:00-05:00",
-  "updated_at": "2026-12-04T03:49:09.934006-05:00",
+  "as_of": "2026-12-04T15:55:00-05:00",
+  "updated_at": "2026-12-04T16:27:52.277205-05:00",
   "data_source": "yahoo",
   "strategy_hash": "f74a6ab59f"
 }
