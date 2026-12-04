@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T16:11:35.813865-05:00",
+  "generated_at": "2026-12-04T05:49:41.795503-05:00",
   "account_id": 2,
   "overall": "fail",
   "checks": [
@@ -7,16 +7,16 @@
       "name": "cash_ledger",
       "title": "Live: cash ledger adds up",
       "status": "pass",
-      "checked": 5,
+      "checked": 7,
       "failed": 0,
-      "detail": "Starting $10,000.00 \u2192 ledger cash $5,000.00",
+      "detail": "Starting $10,000.00 \u2192 ledger cash $5,078.09",
       "failures": []
     },
     {
       "name": "realized_pnl",
       "title": "Live: realized P&L recomputes",
       "status": "pass",
-      "checked": 0,
+      "checked": 1,
       "failed": 0,
       "detail": "",
       "failures": []
@@ -25,7 +25,7 @@
       "name": "fill_rules",
       "title": "Live: every fill obeys the fill rules for its bar",
       "status": "pass",
-      "checked": 5,
+      "checked": 7,
       "failed": 0,
       "detail": "",
       "failures": []
@@ -34,7 +34,7 @@
       "name": "no_lookahead",
       "title": "Live: buys fill on the bar after their signal",
       "status": "pass",
-      "checked": 5,
+      "checked": 6,
       "failed": 0,
       "detail": "",
       "failures": []
@@ -43,7 +43,7 @@
       "name": "equity_math",
       "title": "Live: equity = cash + positions on every snapshot",
       "status": "pass",
-      "checked": 3336,
+      "checked": 3399,
       "failed": 0,
       "detail": "",
       "failures": []
@@ -52,7 +52,7 @@
       "name": "state_matches",
       "title": "Live: saved state matches the ledger",
       "status": "pass",
-      "checked": 5,
+      "checked": 7,
       "failed": 0,
       "detail": "",
       "failures": []
@@ -61,9 +61,9 @@
       "name": "independent_prices",
       "title": "Live: fill prices match an independent data source",
       "status": "pass",
-      "checked": 5,
+      "checked": 7,
       "failed": 0,
-      "detail": "5 fills checked against a second daily price source \u2014 the independent source (Stooq) was unavailable, so this compared against the same vendor's daily data; add free Alpaca keys on Setup for a truly independent check",
+      "detail": "7 fills checked against a second daily price source \u2014 the independent source (Stooq) was unavailable, so this compared against the same vendor's daily data; add free Alpaca keys on Setup for a truly independent check",
       "failures": []
     },
     {
