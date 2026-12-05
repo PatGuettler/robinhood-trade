@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T05:49:41.795503-05:00",
+  "generated_at": "2026-12-04T22:06:41.418935-05:00",
   "account_id": 2,
   "overall": "fail",
   "checks": [
@@ -7,16 +7,16 @@
       "name": "cash_ledger",
       "title": "Live: cash ledger adds up",
       "status": "pass",
-      "checked": 7,
+      "checked": 13,
       "failed": 0,
-      "detail": "Starting $10,000.00 \u2192 ledger cash $5,078.09",
+      "detail": "Starting $10,000.00 \u2192 ledger cash $5,136.26",
       "failures": []
     },
     {
       "name": "realized_pnl",
       "title": "Live: realized P&L recomputes",
       "status": "pass",
-      "checked": 1,
+      "checked": 4,
       "failed": 0,
       "detail": "",
       "failures": []
@@ -25,7 +25,7 @@
       "name": "fill_rules",
       "title": "Live: every fill obeys the fill rules for its bar",
       "status": "pass",
-      "checked": 7,
+      "checked": 13,
       "failed": 0,
       "detail": "",
       "failures": []
@@ -34,7 +34,7 @@
       "name": "no_lookahead",
       "title": "Live: buys fill on the bar after their signal",
       "status": "pass",
-      "checked": 6,
+      "checked": 9,
       "failed": 0,
       "detail": "",
       "failures": []
@@ -43,7 +43,7 @@
       "name": "equity_math",
       "title": "Live: equity = cash + positions on every snapshot",
       "status": "pass",
-      "checked": 3399,
+      "checked": 3477,
       "failed": 0,
       "detail": "",
       "failures": []
@@ -52,7 +52,7 @@
       "name": "state_matches",
       "title": "Live: saved state matches the ledger",
       "status": "pass",
-      "checked": 7,
+      "checked": 13,
       "failed": 0,
       "detail": "",
       "failures": []
@@ -61,9 +61,9 @@
       "name": "independent_prices",
       "title": "Live: fill prices match an independent data source",
       "status": "pass",
-      "checked": 7,
+      "checked": 13,
       "failed": 0,
-      "detail": "7 fills checked against a second daily price source \u2014 the independent source (Stooq) was unavailable, so this compared against the same vendor's daily data; add free Alpaca keys on Setup for a truly independent check",
+      "detail": "13 fills checked against a second daily price source \u2014 the independent source (Stooq) was unavailable, so this compared against the same vendor's daily data; add free Alpaca keys on Setup for a truly independent check",
       "failures": []
     },
     {
@@ -128,8 +128,8 @@
       "failed": 2,
       "detail": "42 fills checked against a second daily price source \u2014 the independent source (Stooq) was unavailable, so this compared against the same vendor's daily data; add free Alpaca keys on Setup for a truly independent check",
       "failures": [
-        "fill 5 SNDK BUY @ 1800.5381 outside yahoo daily (same vendor) 2026-09-25 range 217.82374572753906-226.87503051757812",
-        "fill 6 SNDK SELL @ 1802.5381 outside yahoo daily (same vendor) 2026-09-25 range 217.82374572753906-226.87503051757812"
+        "fill 5 SNDK BUY @ 1800.5381 outside yahoo daily (same vendor) 2026-09-25 range 217.82374572753906-226.875",
+        "fill 6 SNDK SELL @ 1802.5381 outside yahoo daily (same vendor) 2026-09-25 range 217.82374572753906-226.875"
       ]
     }
   ]
