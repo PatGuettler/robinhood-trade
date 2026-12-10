@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T01:10:37.632397-05:00",
+  "generated_at": "2026-12-10T04:58:00.588811-05:00",
   "account_id": 2,
   "overall": "fail",
   "checks": [
@@ -43,7 +43,7 @@
       "name": "equity_math",
       "title": "Live: equity = cash + positions on every snapshot",
       "status": "pass",
-      "checked": 3633,
+      "checked": 3711,
       "failed": 0,
       "detail": "",
       "failures": []
