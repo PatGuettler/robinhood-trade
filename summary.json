@@ -1,11 +1,11 @@
 {
   "starting_cash": 10000.0,
-  "ending_equity": 7717.58,
-  "return_usd": -2282.42,
-  "return_pct": -22.824,
+  "ending_equity": 7719.85,
+  "return_usd": -2280.15,
+  "return_pct": -22.801,
   "cash": 5136.25,
   "realized_pnl": 136.26,
-  "unrealized_pnl": -2418.67,
+  "unrealized_pnl": -2416.4,
   "trades_opened": 9,
   "trades_closed": 4,
   "open_positions": 5,
@@ -31,8 +31,8 @@
     }
   },
   "account_id": 2,
-  "as_of": "2026-12-14T15:55:00-05:00",
-  "updated_at": "2026-12-15T05:46:25.173905-05:00",
+  "as_of": "2026-12-15T15:55:00-05:00",
+  "updated_at": "2026-12-16T01:30:28.888807-05:00",
   "data_source": "yahoo",
   "strategy_hash": "f74a6ab59f"
 }
