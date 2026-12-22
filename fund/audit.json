@@ -1,0 +1,48 @@
+{
+  "overall": "pass",
+  "checks": [
+    {
+      "title": "No past entry was edited",
+      "how": "Each entry carries a fingerprint of the one before it",
+      "status": "pass",
+      "checked": 6,
+      "problems": []
+    },
+    {
+      "title": "The money adds up",
+      "how": "Every balance is recomputed from the first dollar",
+      "status": "pass",
+      "checked": 6,
+      "problems": []
+    },
+    {
+      "title": "Every trade was announced first",
+      "how": "The plan's timestamp is before that day's market open",
+      "status": "waiting",
+      "checked": 0,
+      "problems": []
+    },
+    {
+      "title": "Every pick follows the rules",
+      "how": "Signals and orders are worked out again from new downloads",
+      "status": "pass",
+      "checked": 1,
+      "problems": []
+    },
+    {
+      "title": "Trade prices were right",
+      "how": "Compared with newly downloaded opening prices (options: the estimate is redone)",
+      "status": "waiting",
+      "checked": 0,
+      "problems": []
+    },
+    {
+      "title": "The current value is right",
+      "how": "Shares \u00d7 fresh closing prices + cash",
+      "status": "waiting",
+      "checked": 0,
+      "problems": []
+    }
+  ],
+  "checked_at": "2026-12-22T09:19:28-05:00"
+}
