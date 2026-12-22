@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.github.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>TradeBot Autopilot</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <nav id="nav"></nav>
+  <main>
+    <h1>Is it beating the S&amp;P 500?</h1>
+    <p class="subtitle">Pretend money. Runs by itself every weekday and trades a few times a week. High risk by design.</p>
+    <div id="verdict"></div>
+    <section class="kpis" id="kpis"></section>
+    <div class="card">
+      <div class="card-head"><h2>Bot vs S&amp;P 500</h2></div>
+      <div class="chart-host" id="chart"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Which bets are helping?</h2></div>
+      <div id="sleeves"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Can I trust this record?</h2><span id="audit-badge"></span><div class="spacer"></div><span class="muted" id="audit-time"></span></div>
+      <div id="audit"></div>
+      <p class="muted" id="links"></p>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Latest plan</h2><span class="muted" id="plan-note"></span></div>
+      <div id="plan"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Every trade</h2></div>
+      <div id="trades"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>How these rules did in the past</h2></div>
+      <p class="muted" id="bt-note"></p>
+      <div class="chart-host" id="bt-chart"></div>
+      <div id="bt"></div>
+    </div>
+  </main>
+  <script type="module" src="assets/fund.js"></script>
+</body>
+</html>
