@@ -1,85 +1,83 @@
 # Autopilot fund
 
-A paper-money portfolio that picks, trades, reports and audits itself. It costs
-nothing: free prices, free GitHub Actions (public repo), no API keys, no AI calls.
+A paper-money bot that tries to **beat the S&P 500** by taking much more risk. It picks,
+trades, emails and audits itself. It costs nothing: free prices, free GitHub Actions
+(public repo), no API keys, no AI calls. It starts with $100,000 of pretend money, because
+one options contract can cost $10,000.
 
-## What it aims for
+**Don't copy it with real money.** Drops of 40% are part of the design.
 
-**Returns close to the S&P 500 with smaller crashes.** It is not expected to beat
-the S&P 500 on return; nothing tested here did so reliably.
+## The five bets
 
-| Part | Money | Rule |
-|---|---|---|
-| Core | 40% | Hold SPY |
-| Rotation | 40% | Of 11 ETFs (US, foreign, real estate, gold, commodities, bonds), hold the 4 strongest over 1/3/6/12 months. Any that is falling or below its 10-month average is replaced by short-term Treasuries |
-| Stock picks | 20% | The 20 S&P 500 stocks with the best 12-month return, skipping the latest month. Sold when they leave the top 40 |
+Each gets a fifth of the money, rebalanced monthly. All rules are in [`fund/rules.py`](../fund/rules.py).
 
-Each part is a separate mini-account, so it is clear which idea helps. A fourth
-account puts the same $10,000 in SPY as the yardstick. All rules are in
-[`fund/rules.py`](../fund/rules.py).
+| Bet | Rule |
+|---|---|
+| Turbo Nasdaq | Hold TQQQ (3x Nasdaq-100) while QQQ is above its 200-day average, else cash |
+| Short volatility | Hold SVXY while the VIX is below the 3-month VIX, else cash. This is the bot's short position |
+| Bitcoin trend | Hold IBIT while it is above its 50-day average, else cash |
+| Stock breakouts | Buy S&P 500 stocks that open 5%+ higher, close 4%+ higher and trade 3x normal volume. Hold 20 days |
+| Options | Buy deep in-the-money QQQ calls, about 3 months out, in the same uptrend as Turbo. Swap at 30 days left |
 
-## Schedule
+SPY is never traded. A separate yardstick account holds it to show the score.
 
-It runs every weekday evening, but only **decides** on its first run and then after
-the first trading day of each month. Trades happen at the next market open. Trading
-more often mainly added costs in testing.
+## Schedule and emails
 
-## Emails
+It decides every weekday after the close and trades at the next open. Each plan with a trade opens a
+GitHub issue that mentions the repo owner, and GitHub emails it, about twice a week. This needs
+GitHub → Settings → Notifications → *Participating, @mentions and custom* to include **Email**.
 
-Each plan opens a GitHub issue that mentions the repo owner, and GitHub emails it.
-This needs GitHub → Settings → Notifications → *Participating, @mentions and custom*
-set to include **Email**. If a run or an audit fails, the workflow run fails.
-
-## Why these rules
-
-* Most day traders lose money, and only a small group profits consistently
-  ([Barber, Lee, Liu, Odean](https://faculty.haas.berkeley.edu/odean/papers/day%20traders/Day%20Trading%20Skill%20110523.pdf)).
-* Trend following has worked across markets for over a century
-  ([AQR](https://www.aqr.com/insights/research/journal-article/a-century-of-evidence-on-trend-following-investing)).
-* Published edges shrink a lot once known, so standard settings are used and expectations kept low
-  ([Federal Reserve paper](https://www.federalreserve.gov/econres/feds/files/2018033pap.pdf)).
-* Bots that earn from market making depend on speed and scale that a free scheduled job doesn't have.
-
-17 approaches were compared over 2007–2026 before choosing. Candlestick patterns, buying
-dips, sector rotation, low-volatility stocks and dual momentum were rejected.
+Why not hourly or every second? GitHub's schedules can run hours late, and speed is a contest against firms with
+far better equipment. Holding QQQ only during the day lost money in testing.
 
 ## Backtest
 
 `python -m fund backtest` replays the live code and writes `site/backtest.json`.
 
-| June 2007 – Dec 2026 | Per year | Worst drop |
-|---|---|---|
-| Autopilot | 9.6% | 34% |
-| S&P 500 (SPY) | 10.3% | 55% |
+| | Bot per year | S&P 500 per year | Bot worst drop | S&P 500 worst drop |
+|---|---|---|---|---|
+| 2007–2026 | 23.6% | 10.3% | 40% | 55% |
+| 2007–2016 | 11.5% | 6.2% | 34% | 55% |
+| 2017–2026 | 35.5% | 14.3% | 40% | 34% |
 
-Read it sceptically:
+**Reasons to doubt it:**
 
-* The mix was chosen after seeing these years, so it is not a true out-of-sample result.
-* About 18% of past index members (37% in 2007) have no free price data, mostly companies that
-  were bought or failed. That flatters the stock picks.
-* The stock picks alone returned 8.6% a year with a 64% drop. They are here as an experiment.
-* A rehearsal from October 1 to December 21, 2026 lost 11.4% while SPY lost 4.8%.
+* **Picked in hindsight.** These five were kept from about 30 ideas because they did well in these years.
+* **Recent results are a tie.** Since 2024 the bot made 61% and the S&P 500 made 59%.
+* **It started badly in rehearsal.** From October 1 to December 21, 2026 it lost 19.7% while SPY lost 4.8%.
+* **Bitcoin helped a lot.** Without it, the return is 18.1% a year, and 44% since 2024 (behind SPY).
+* **Costs matter.** With three times the assumed costs, it falls to 12.9% a year.
+* **Option prices are estimates** from a formula and the Nasdaq volatility index, plus 3% per trade. The options
+  bet alone once fell 82%.
+* Older prices for TQQQ, SVXY and IBIT are rebuilt from related data, and some failed companies are missing.
+
+## What was rejected
+
+| Idea | Result 2007–2026 |
+|---|---|
+| Shorting the Nasdaq, or buying puts, in downtrends | Lost money in both halves |
+| Shorting weak stocks, or stocks that crash on heavy volume | Lost money in both halves |
+| Buying weekly options | Lost nearly everything |
+| Selling put spreads | About 1% a year |
+| Buying yesterday's losers and shorting winners | Worked before costs, lost after them |
+| Candlestick patterns | No reliable edge |
 
 ## How it is judged
 
-Fixed in `rules.py` before the start. After one year it is **Working** if it is ahead of SPY, or
-if it trails by at most 2 points a year and its worst drop is at most 75% of SPY's. Otherwise it
-is **Not working**. One year is still weak evidence.
+Set before the start: after one year it is **Working** if it is ahead of the S&P 500, otherwise **Not working**.
 
 ## Auditing it
 
-Everything is in `fund/` on the `paper-data` branch: `journal.csv` (every cash or share
-change), `equity.csv` (daily values), `plans/` (each decision with every score behind it),
-`state.json` and `audit.json`.
+Everything is in `fund/` on the `paper-data` branch: `journal.csv` (every cash or share change),
+`equity.csv` (daily values), `plans/` (each decision and the readings behind it), `state.json` and `audit.json`.
 
 * Each journal row's fingerprint covers the row before it, so edits show.
-* Plans are committed and emailed before the market opens; GitHub dates both.
-* Every run re-adds the money, re-derives the picks and compares prices with new downloads.
+* Plans are saved and emailed before the market opens; GitHub dates both.
+* Every run re-adds the money, re-derives the decisions and compares prices with new downloads.
 * The website re-adds the journal again with separate code.
 
-New downloads come from the same free source (Yahoo), so this catches tampering and bugs but not
-an error in Yahoo's own data. The repo owner could still rewrite the branch; the emails are the
-copy that can't be changed.
+New downloads come from the same free source (Yahoo), so this catches tampering and bugs but not an error in
+Yahoo's own data. It cannot confirm that a real option would have traded at the estimated price.
 
 ## Running it yourself
 

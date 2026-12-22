@@ -1,57 +1,97 @@
-"""Turns price history into target holdings. Pure functions: same prices in, same plan out."""
+"""
+Prices in, orders out. Pure functions, so an audit can repeat every decision:
+  signals()  measures the market from prices up to and including `day`
+  orders()   turns those signals and the current holdings into trades
+"""
 
 from __future__ import annotations
 
+from datetime import date
+
+from fund import options
 from fund import rules as R
 from fund.data import Series
 
 
-def rotation_table(prices: dict[str, Series], day: str) -> list[dict]:
-    """Every rotation ETF with its momentum score and trend, best first."""
-    rows = []
-    for t in R.ROTATION_ETFS:
-        s = prices.get(t)
-        n = s.upto(day) if s else 0
-        if n <= max(R.ROTATION_LOOKBACKS) or s.days[n - 1] != day:
-            continue
-        a = s.adj
-        score = sum(a[n - 1] / a[n - 1 - k] - 1 for k in R.ROTATION_LOOKBACKS) / len(R.ROTATION_LOOKBACKS)
-        trend = a[n - 1] / (sum(a[n - R.TREND_DAYS:n]) / R.TREND_DAYS) - 1
-        rows.append({"ticker": t, "score": round(score, 6), "trend": round(trend, 6)})
-    return sorted(rows, key=lambda r: (-r["score"], r["ticker"]))
+def _above_average(s: Series, day: str, n: int) -> tuple[bool, float]:
+    i = s.at(day)
+    if i is None:
+        raise ValueError(f"no price for {day}")
+    if i + 1 < n:
+        return False, 0.0
+    gap = s.adj[i] / (sum(s.adj[i + 1 - n:i + 1]) / n) - 1
+    return gap > 0, round(gap, 5)
 
 
-def pick_rotation(table: list[dict]) -> dict[str, float]:
-    if len(table) < R.ROTATION_HOLD:
-        raise ValueError("not enough ETF data to decide")
-    w: dict[str, float] = {}
-    for r in table[:R.ROTATION_HOLD]:
-        t = r["ticker"] if r["score"] > 0 and r["trend"] > 0 else R.SAFE
-        w[t] = w.get(t, 0) + 1 / R.ROTATION_HOLD
-    return w
-
-
-def stock_table(prices: dict[str, Series], members, day: str) -> list[dict]:
-    """Eligible S&P 500 stocks ranked by 12-month return, skipping the latest month."""
-    rows = []
+def breakouts(prices: dict[str, Series], members, day: str) -> list[dict]:
+    out = []
     for t in members:
         s = prices.get(t)
-        n = s.upto(day) if s else 0
-        if n <= R.STOCKS_LOOKBACK + 1 or s.days[n - 1] != day or s.close[n - 1] < R.STOCKS_MIN_PRICE:
+        i = s.at(day) if s else None
+        if i is None or i < 31 or s.open[i] / s.close[i - 1] - 1 <= R.BREAKOUT_GAP or \
+                s.close[i] / s.close[i - 1] - 1 <= R.BREAKOUT_GAIN or s.close[i] < R.BREAKOUT_MIN_PRICE:
             continue
-        if sum(s.close[i] * s.volume[i] for i in range(n - 30, n)) / 30 < R.STOCKS_MIN_DOLLAR_VOLUME:
+        dollars = [s.close[k] * s.volume[k] for k in range(i - 30, i)]
+        avg = sum(dollars) / 30
+        if avg < R.BREAKOUT_MIN_DOLLAR_VOLUME or s.close[i] * s.volume[i] < R.BREAKOUT_VOLUME * avg:
             continue
-        a = s.adj
-        if any(abs(a[i] / a[i - 1] - 1) > R.STOCKS_MAX_DAILY_JUMP for i in range(n - R.STOCKS_LOOKBACK, n)):
-            continue
-        rows.append({"ticker": t, "score": round(a[n - 1 - R.STOCKS_SKIP] / a[n - 1 - R.STOCKS_LOOKBACK] - 1, 6)})
-    return sorted(rows, key=lambda r: (-r["score"], r["ticker"]))
+        out.append({"ticker": t, "gap": round(s.open[i] / s.close[i - 1] - 1, 4),
+                    "gain": round(s.close[i] / s.close[i - 1] - 1, 4), "volume": round(s.close[i] * s.volume[i] / avg, 2)})
+    return sorted(out, key=lambda r: (-r["volume"], r["ticker"]))
 
 
-def pick_stocks(table: list[dict], held) -> dict[str, float]:
-    if len(table) < R.STOCKS_KEEP_RANK:
-        raise ValueError("not enough stock data to decide")
-    names = [r["ticker"] for r in table]
-    keep = [t for t in names[:R.STOCKS_KEEP_RANK] if t in held][:R.STOCKS_HOLD]
-    new = [t for t in names if t not in keep][:R.STOCKS_HOLD - len(keep)]
-    return {t: 1 / R.STOCKS_HOLD for t in keep + new}
+def signals(prices: dict[str, Series], members, day: str) -> dict:
+    up, trend = _above_average(prices[R.TREND_FUND], day, R.TREND_DAYS)
+    vix, vix3 = (prices[s].at(day) if s in prices else None for s in (R.VIX, R.VIX3M))
+    if vix is None or vix3 is None:
+        raise ValueError(f"no volatility index for {day}")
+    v = round(prices[R.VIX].close[vix] / prices[R.VIX3M].close[vix3], 4)
+    btc = prices.get(R.SWITCHES["bitcoin"])
+    b_up, b = _above_average(btc, day, R.BITCOIN_DAYS) if btc and btc.at(day) is not None else (False, 0.0)
+    svxy = prices.get(R.SWITCHES["volatility"])
+    return {"on": {"turbo": up, "volatility": bool(v < 1 and svxy and svxy.at(day) is not None), "bitcoin": b_up},
+            "nasdaq_vs_200day": trend, "vix_vs_3month": v, "bitcoin_vs_50day": b,
+            "option": options.choose(prices, day) if up else None, "breakouts": breakouts(prices, members, day)}
+
+
+def orders(sig: dict, held: dict[str, dict[str, int]], day: str) -> list[dict]:
+    """`held` maps sleeve -> {ticker: trading days held}. Sells are always 100% of a holding."""
+    out = []
+
+    def add(sleeve, side, ticker, why):
+        out.append({"sleeve": sleeve, "side": side, "ticker": ticker, "why": why})
+
+    pct = lambda x: f"{abs(x):.1%} {'above' if x > 0 else 'below'}"
+    why = {"turbo": f"Nasdaq-100 is {pct(sig['nasdaq_vs_200day'])} its 200-day average",
+           "volatility": "Market is calm: near-term fear is below longer-term fear" if sig["on"]["volatility"]
+           else "Near-term fear has jumped above longer-term fear",
+           "bitcoin": f"Bitcoin fund is {pct(sig['bitcoin_vs_50day'])} its 50-day average"}
+    for sleeve, fund in R.SWITCHES.items():
+        if sig["on"][sleeve] and fund not in held[sleeve]:
+            add(sleeve, "BUY", fund, why[sleeve])
+        elif not sig["on"][sleeve] and fund in held[sleeve]:
+            add(sleeve, "SELL", fund, why[sleeve])
+
+    keep = False
+    for o in held["options"]:
+        left = (options.parse(o)[1] - date.fromisoformat(day)).days
+        if not sig["option"]:
+            add("options", "SELL", o, why["turbo"])
+        elif left <= R.OPTION_EXIT_DAYS:
+            add("options", "SELL", o, f"Only {left} days left; swapping for a later one")
+        else:
+            keep = True
+    if sig["option"] and not keep:
+        add("options", "BUY", sig["option"], why["turbo"])
+
+    stocks = dict(held["breakouts"])
+    for t, n in sorted(held["breakouts"].items()):
+        if n >= R.BREAKOUT_HOLD_DAYS:
+            add("breakouts", "SELL", t, f"Held {n} trading days")
+            del stocks[t]
+    for b in sig["breakouts"]:
+        if len(stocks) < R.BREAKOUT_SLOTS and b["ticker"] not in held["breakouts"]:
+            add("breakouts", "BUY", b["ticker"],
+                f"Jumped {b['gain']:.0%} on {b['volume']:.0f}x normal trading")
+            stocks[b["ticker"]] = 0
+    return out

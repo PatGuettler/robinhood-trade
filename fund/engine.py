@@ -15,13 +15,13 @@ import hashlib
 import json
 from datetime import datetime, time as dtime
 
+from fund import options, strategy
 from fund import rules as R
-from fund import strategy
 from fund.data import ET, Series
 
 JOURNAL_COLS = ["seq", "day", "sleeve", "type", "ticker", "qty", "price", "cash_delta", "cash_after",
                 "plan_id", "recorded_at", "hash"]
-EQUITY_COLS = ["day", "total", "core", "rotation", "stocks", "benchmark"]
+EQUITY_COLS = ["day", "total", *R.SLEEVES, R.BENCHMARK]
 
 
 def row_hash(prev: str, row: dict) -> str:
@@ -30,7 +30,7 @@ def row_hash(prev: str, row: dict) -> str:
 
 
 def new_state() -> dict:
-    return {"started": None, "last_day": None, "last_decision_month": None, "seq": 0, "hash": "start",
+    return {"started": None, "last_day": None, "last_plan_day": None, "last_rebalance": None, "seq": 0, "hash": "start",
             "sleeves": {}, "pending": None, "marks": {}, "missing": {}}
 
 
@@ -43,15 +43,17 @@ class Fund:
     # ── Bookkeeping ───────────────────────────────────────────────────────────
 
     def _write(self, day, sleeve, kind, ticker="", qty=0.0, price=0.0, cash=0.0, plan_id=""):
-        sl = self.st["sleeves"].setdefault(sleeve, {"cash": 0.0, "pos": {}})
+        sl = self.st["sleeves"].setdefault(sleeve, {"cash": 0.0, "pos": {}, "days": {}})
         qty, price, cash = round(qty, 6), round(price, 4), round(cash, 2)
         sl["cash"] = round(sl["cash"] + cash, 2)
         if ticker and kind in ("BUY", "SELL", "SPLIT"):
             q = round(sl["pos"].get(ticker, 0) + qty, 6)
             if q > 1e-6:
                 sl["pos"][ticker] = q
+                sl["days"].setdefault(ticker, 0)
             else:
                 sl["pos"].pop(ticker, None)
+                sl["days"].pop(ticker, None)
         self.st["seq"] += 1
         # Fixed-width text, so the hash is identical after a round trip through CSV.
         row = {"seq": self.st["seq"], "day": day, "sleeve": sleeve, "type": kind, "ticker": ticker,
@@ -73,6 +75,12 @@ class Fund:
     def held(self) -> set[str]:
         return {t for sl in self.st["sleeves"].values() for t in sl["pos"]}
 
+    def price(self, t: str, day: str, when: str) -> float | None:
+        if R.is_option(t):
+            return options.price(t, self.px, day, when)
+        i = self.px[t].at(day) if t in self.px else None
+        return None if i is None else getattr(self.px[t], when)[i]
+
     # ── Processing days ───────────────────────────────────────────────────────
 
     def apply_splits(self, last_day: str):
@@ -80,6 +88,9 @@ class Fund:
         Downloaded prices are already restated for every past split, so shares held from
         before are restated once, up front, before any new day is processed.
         """
+        if any(self.st["last_day"] < d <= last_day for d in self.px[R.TREND_FUND].splits) and \
+                any(R.is_option(t) for t in self.held()):
+            raise RuntimeError("QQQ split while holding an option: the contract terms must be updated by hand")
         for t in sorted(self.held()):
             s = self.px.get(t)
             for d, ratio in sorted((s.splits if s else {}).items()):
@@ -104,9 +115,9 @@ class Fund:
                 self._trade(day, plan)
                 self.st["pending"] = None
         for t in sorted(self.held()):
-            i = self.px[t].at(day) if t in self.px else None
-            if i is not None:
-                self.st["marks"][t] = self.px[t].close[i]
+            close = self.price(t, day, "close")
+            if close is not None:
+                self.st["marks"][t] = close
                 self.st["missing"].pop(t, None)
             else:
                 n = self.st["missing"][t] = self.st["missing"].get(t, 0) + 1
@@ -117,81 +128,98 @@ class Fund:
                             self._write(day, name, "SELL", t, qty=-q, price=p, cash=q * p, plan_id="delisted")
                     self.st["missing"].pop(t)
         self.st["marks"] = {t: p for t, p in self.st["marks"].items() if t in self.held()}
+        for sl in self.st["sleeves"].values():
+            sl["days"] = {t: n + 1 for t, n in sl["days"].items()}
         v = {s: round(self.value(s), 2) for s in self.st["sleeves"]}
         self.equity.append({"day": day, "total": round(sum(v[s] for s in R.SLEEVES), 2), **v})
         self.st["last_day"] = day
 
     def _trade(self, day: str, plan: dict):
-        opens = {}
-        for t in self.held() | {t for w in plan["targets"].values() for t in w}:
-            i = self.px[t].at(day) if t in self.px else None
-            if i is not None:
-                opens[t] = self.px[t].open[i]
-        for name, target in plan["targets"].items():
-            sl, total = self.st["sleeves"][name], self.value(name, opens)
-            buys = []
-            for t in sorted(set(sl["pos"]) | set(target)):
-                if t not in opens:
-                    continue                         # not trading today: leave it alone
-                have, want = sl["pos"].get(t, 0) * opens[t], target.get(t, 0) * total
-                if want and abs(want - have) <= R.RESIZE_BAND * want:
-                    if len(target) == 1 and sl["cash"] > R.IDLE_CASH * total:
-                        buys.append((t, sl["cash"]))
-                    continue
-                if want > have:
-                    buys.append((t, want - have))
-                else:
-                    p = round(opens[t] * (1 - R.slippage(t)), 4)
-                    q = sl["pos"][t] if not want else (have - want) / opens[t]
-                    self._write(day, name, "SELL", t, qty=-q, price=p, cash=q * p, plan_id=plan["id"])
-            need = sum(b for _, b in buys)
-            scale = min(1.0, max(sl["cash"], 0) / need) if need else 0
-            for t, dollars in buys:
-                p = round(opens[t] * (1 + R.slippage(t)), 4)
-                spend = min(dollars * scale, sl["cash"])
-                if spend >= 1:
-                    self._write(day, name, "BUY", t, qty=spend / p, price=p, cash=-spend, plan_id=plan["id"])
+        opens = {t: p for t in self.held() | {o["ticker"] for o in plan["orders"]}
+                 if (p := self.price(t, day, "open")) is not None}
+        for o in plan["orders"]:
+            if o["side"] == "SELL" and o["ticker"] in opens:
+                self._sell(day, o["sleeve"], o["ticker"], 1.0, opens, plan["id"])
+        if plan["rebalance"]:
+            if R.MARKET in opens:                     # the yardstick reinvests its dividends, to be a fair fight
+                self._buy(day, R.BENCHMARK, R.MARKET, self.st["sleeves"][R.BENCHMARK]["cash"], opens, plan["id"])
+            self._rebalance(day, opens, plan["id"])
+        for o in plan["orders"]:
+            t, name = o["ticker"], o["sleeve"]
+            if o["side"] != "BUY" or t not in opens:
+                continue
+            total, cash = self.value(name, opens), self.st["sleeves"][name]["cash"]
+            if R.is_option(t):
+                cost = round(opens[t] * (1 + R.slippage(t)), 4)
+                n = int(total * R.OPTION_SPEND / cost) or int(cost <= min(total * R.OPTION_MAX_SPEND, cash))
+                self._buy(day, name, t, n * cost, opens, plan["id"], qty=n)
+            else:
+                self._buy(day, name, t, total / R.BREAKOUT_SLOTS if name == "breakouts" else cash, opens, plan["id"])
+
+    def _sell(self, day, name, t, share, opens, plan_id):
+        q, p = self.st["sleeves"][name]["pos"].get(t, 0) * share, round(opens[t] * (1 - R.slippage(t)), 4)
+        if q:
+            self._write(day, name, "SELL", t, qty=-q, price=p, cash=q * p, plan_id=plan_id)
+
+    def _buy(self, day, name, t, dollars, opens, plan_id, qty=None):
+        p = round(opens[t] * (1 + R.slippage(t)), 4)
+        spend = min(dollars, self.st["sleeves"][name]["cash"])
+        if spend >= 1:
+            self._write(day, name, "BUY", t, qty=spend / p if qty is None else qty, price=p, cash=-spend, plan_id=plan_id)
+
+    def _rebalance(self, day, opens, plan_id):
+        """Once a month, move money from sleeves that grew to sleeves that shrank. Options are never part-sold."""
+        value = {s: self.value(s, opens) for s in R.SLEEVES}
+        total = sum(value.values())
+        gap = {s: value[s] - total * w for s, w in R.SLEEVES.items()}
+        if max(abs(gap[s]) / (total * w) for s, w in R.SLEEVES.items()) < R.REBALANCE_BAND:
+            return
+        pool = 0.0
+        for s in [s for s in R.SLEEVES if gap[s] > 1]:
+            sl = self.st["sleeves"][s]
+            sellable = {t: q for t, q in sl["pos"].items() if t in opens and not R.is_option(t)}
+            worth = sum(q * opens[t] for t, q in sellable.items())
+            if sl["cash"] < gap[s] and worth:
+                for t in sorted(sellable):
+                    self._sell(day, s, t, min(1.0, (gap[s] - sl["cash"]) / worth), opens, plan_id)
+            move = round(min(gap[s], sl["cash"]), 2)
+            self._write(day, s, "MOVE", cash=-move, plan_id=plan_id)
+            pool += move
+        short = {s: -g for s, g in gap.items() if g < 0}
+        left = round(pool, 2)
+        for i, s in enumerate(short, 1):
+            amt = left if i == len(short) else round(pool * short[s] / sum(short.values()), 2)
+            left = round(left - amt, 2)
+            self._write(day, s, "MOVE", cash=amt, plan_id=plan_id)
+            fund = R.SWITCHES.get(s)
+            if fund in self.st["sleeves"][s]["pos"] and fund in opens and \
+                    self.st["sleeves"][s]["cash"] > R.IDLE_CASH * total * R.SLEEVES[s]:
+                self._buy(day, s, fund, self.st["sleeves"][s]["cash"], opens, plan_id)
 
     # ── Deciding ──────────────────────────────────────────────────────────────
 
     def decision_due(self) -> bool:
-        """At the start, then after the first trading day of each month (or the first run after it)."""
-        return self.st["last_decision_month"] != self.st["last_day"][:7]
+        """After every trading day. After an outage only the latest day counts; missed ones are not replayed."""
+        return self.st["last_plan_day"] != self.st["last_day"]
 
-    def decide(self, members, created_at: str) -> dict:
+    def decide(self, members, created_at: str) -> dict | None:
+        """Plans for the next open, or None when there is nothing to do."""
         day = self.st["last_day"]
-        etf = strategy.rotation_table(self.px, day)
-        stk = strategy.stock_table(self.px, members, day)
-        targets = {"core": {R.MARKET: 1.0}, "rotation": strategy.pick_rotation(etf),
-                   "stocks": strategy.pick_stocks(stk, self.st["sleeves"]["stocks"]["pos"]),
-                   R.BENCHMARK: {R.MARKET: 1.0}}
+        sig = strategy.signals(self.px, members, day)
+        held = {s: dict(sorted(self.st["sleeves"][s]["days"].items())) for s in R.SLEEVES}
+        todo = strategy.orders(sig, held, day)
+        first = self.st["last_plan_day"] is None
+        rebalance = not first and self.st["last_rebalance"] != day[:7]
+        if first:                                     # the yardstick buys SPY once and holds it
+            todo.append({"sleeve": R.BENCHMARK, "side": "BUY", "ticker": R.MARKET, "why": "Yardstick"})
+        self.st["last_plan_day"], self.st["last_rebalance"] = day, day[:7]
+        if not todo and not rebalance:
+            return None
         plan = {"id": f"plan-{day}", "created_at": created_at, "based_on_close": day, "rules_id": R.rules_id(),
-                "targets": targets, "held_before": sorted(self.st["sleeves"]["stocks"]["pos"]),
-                "actions": self._actions(targets), "etf_ranking": etf, "stock_ranking": stk}
-        self.st["pending"] = {k: plan[k] for k in ("id", "created_at", "targets")}
-        self.st["last_decision_month"] = day[:7]
+                "signals": sig, "held": held, "orders": todo, "rebalance": rebalance,
+                "estimates": {o["ticker"]: round(self.price(o["ticker"], day, "close") or 0, 2) for o in todo}}
+        self.st["pending"] = {k: plan[k] for k in ("id", "created_at", "orders", "rebalance")}
         return plan
-
-    def _actions(self, targets: dict) -> list[dict]:
-        """What the plan will do, in plain terms, at the latest prices."""
-        out = []
-        close = lambda t: self.px[t].close[-1] if t in self.px else self.st["marks"].get(t, 0)
-        for name in R.SLEEVES:
-            sl, total = self.st["sleeves"][name], self.value(name)
-            for t in sorted(set(sl["pos"]) | set(targets[name])):
-                have, want = sl["pos"].get(t, 0) * close(t), targets[name].get(t, 0) * total
-                if not want:
-                    do = "SELL ALL"
-                elif not have:
-                    do = "BUY"
-                elif abs(want - have) <= R.RESIZE_BAND * want:
-                    do = "HOLD"
-                else:
-                    do = "BUY MORE" if want > have else "TRIM"
-                out.append({"sleeve": name, "ticker": t, "action": do, "last_price": round(close(t), 2),
-                            "dollars": round(have if do in ("SELL ALL", "HOLD") else abs(want - have), 2),
-                            "percent_of_sleeve": round(targets[name].get(t, 0) * 100, 1)})
-        return out
 
 
 def dump(obj) -> str:

@@ -1,7 +1,6 @@
 """
 The trading rules. Every number that affects a decision lives here.
 
-They are standard published settings, deliberately not tuned to the backtest.
 Changing any of them changes RULES_ID, which is stamped on every plan, so an
 audit can always tell which rules produced a decision.
 """
@@ -11,60 +10,60 @@ from __future__ import annotations
 import hashlib
 import json
 
-STARTING_CASH = 10_000.0
+STARTING_CASH = 100_000.0        # pretend. One options contract can cost $10,000, so $10k is too small.
 
-# Each sleeve is its own mini-account, so we can see which idea works.
-SLEEVES = {"core": 0.40, "rotation": 0.40, "stocks": 0.20}
-SLEEVE_NAMES = {"core": "Core (S&P 500)", "rotation": "Rotation (ETFs)", "stocks": "Stock picks",
-                "benchmark": "S&P 500 benchmark"}
-BENCHMARK = "benchmark"          # same cash, all in SPY, same costs. Never counted in the fund.
-
+# Five separate mini-accounts of equal size, rebalanced monthly.
+SLEEVES = {"turbo": 0.20, "volatility": 0.20, "bitcoin": 0.20, "breakouts": 0.20, "options": 0.20}
+SLEEVE_NAMES = {"turbo": "Turbo Nasdaq", "volatility": "Short volatility", "bitcoin": "Bitcoin trend",
+                "breakouts": "Stock breakouts", "options": "Options", "benchmark": "S&P 500 yardstick"}
+BENCHMARK = "benchmark"          # the score to beat: same cash held in SPY. The bot itself never trades SPY.
 MARKET = "SPY"
-SAFE = "SHY"                     # short-term Treasury fund: where money hides
 
-ROTATION_ETFS = {
-    "SPY": "US large companies", "QQQ": "US tech-heavy", "IWM": "US small companies",
-    "EFA": "Developed markets abroad", "EEM": "Emerging markets", "VNQ": "US real estate",
-    "GLD": "Gold", "DBC": "Commodities", "TLT": "Long-term Treasuries",
-    "IEF": "Medium-term Treasuries", "LQD": "Corporate bonds",
-}
-ROTATION_HOLD = 4
-ROTATION_LOOKBACKS = (21, 63, 126, 252)      # 1, 3, 6 and 12 months, averaged
-TREND_DAYS = 210                             # about 10 months
+# Sleeves that are either all in one fund or all in cash.
+SWITCHES = {"turbo": "TQQQ", "volatility": "SVXY", "bitcoin": "IBIT"}
+FUND_NAMES = {"TQQQ": "3x daily Nasdaq-100 fund", "SVXY": "Fund that is short market volatility",
+              "IBIT": "Bitcoin fund", "SPY": "S&P 500 fund"}
+TREND_FUND, TREND_DAYS = "QQQ", 200          # turbo and options: Nasdaq-100 above its 200-day average
+VIX, VIX3M = "^VIX", "^VIX3M"                # volatility: short it only while the market is calm (1M < 3M)
+BITCOIN_DAYS = 50
 
-STOCKS_HOLD = 20
-STOCKS_KEEP_RANK = 40                        # sell only after falling out of the top 40 (less churn)
-STOCKS_LOOKBACK = 252                        # 12 months...
-STOCKS_SKIP = 21                             # ...ignoring the latest month
-STOCKS_MIN_PRICE = 5.0
-STOCKS_MIN_DOLLAR_VOLUME = 5e6
-STOCKS_MAX_DAILY_JUMP = 0.80                 # a bigger one-day move is probably bad data
+BREAKOUT_GAP = 0.05                          # opened 5%+ above yesterday's close...
+BREAKOUT_GAIN = 0.04                         # ...and still closed up 4%+...
+BREAKOUT_VOLUME = 3.0                        # ...on 3x normal volume (usually earnings or big news)
+BREAKOUT_HOLD_DAYS = 20
+BREAKOUT_SLOTS = 10
+BREAKOUT_MIN_PRICE = 5.0
+BREAKOUT_MIN_DOLLAR_VOLUME = 20e6
 
-RESIZE_BAND = 0.20                           # leave a holding alone unless it is 20% off its target size
-IDLE_CASH = 0.01                             # single-holding sleeves reinvest cash above 1%
-SLIPPAGE = {"etf": 0.0005, "stock": 0.0010}  # assumed cost of each trade
+OPTION_DELTA = 0.80                          # deep in-the-money call: moves about 80% as much as the fund
+OPTION_MIN_DAYS = 75                         # first monthly expiry at least this far away
+OPTION_EXIT_DAYS = 30                        # sell with this long left, before time decay speeds up
+OPTION_SPEND = 0.50                          # share of the sleeve to spend...
+OPTION_MAX_SPEND = 0.80                      # ...or up to this much if that is what one contract costs
+OPTION_STRIKE_STEP = 5.0
+OPTION_IV, OPTION_SKEW = 0.93, 0.09          # turns the Nasdaq volatility index into a price per strike
+VXN, RATE = "^VXN", "^IRX"
+
+REBALANCE_BAND = 0.10                        # move money between sleeves only if one is 10%+ off
+IDLE_CASH = 0.02
+SLIPPAGE = {"fund": 0.0005, "stock": 0.0010, "option": 0.03}   # cost of each trade
 DELISTED_AFTER_DAYS = 10
-
-# How we judge the experiment. Written down before it starts, so the goalposts can't move.
 JUDGE_AFTER_DAYS = 365
-JUDGE_RETURN_GAP = 2.0                       # may trail SPY by at most 2 points a year...
-JUDGE_DRAWDOWN_RATIO = 0.75                  # ...if its worst drop is at most 75% of SPY's
-
 HISTORY_DAYS = 420                           # calendar days of prices a decision needs
 
 
 def rules_id() -> str:
-    vals = {k: v for k, v in globals().items() if k.isupper() and k not in ("SLEEVE_NAMES",)}
-    return hashlib.sha256(json.dumps(vals, sort_keys=True, default=list).encode()).hexdigest()[:10]
+    vals = {k: v for k, v in globals().items() if k.isupper() and k not in ("SLEEVE_NAMES", "FUND_NAMES")}
+    return hashlib.sha256(json.dumps(vals, sort_keys=True).encode()).hexdigest()[:10]
 
 
-def etfs() -> list[str]:
-    return sorted(set(ROTATION_ETFS) | {SAFE, MARKET})
+def core_symbols() -> list[str]:
+    return sorted({MARKET, TREND_FUND, VIX, VIX3M, VXN, RATE, *SWITCHES.values()})
 
 
-def is_etf(t: str) -> bool:
-    return t in ROTATION_ETFS or t in (SAFE, MARKET)
+def is_option(t: str) -> bool:
+    return " " in t
 
 
 def slippage(t: str) -> float:
-    return SLIPPAGE["etf" if is_etf(t) else "stock"]
+    return SLIPPAGE["option" if is_option(t) else "fund" if t in FUND_NAMES else "stock"]

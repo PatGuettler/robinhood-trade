@@ -2,8 +2,10 @@ import { nav, readRepoFile, getSettings, parseCSV, num, usd, pct, tone, esc, cha
 
 nav("index.html");
 const $ = (id) => document.getElementById(id);
-const START = 10000;
-const SLEEVES = { core: "Core: holds the S&P 500", rotation: "Rotation: 4 strongest types of investment, or safety", stocks: "Stock picks: 20 strong S&P 500 stocks" };
+const START = 100000;
+const SLEEVES = { turbo: "Turbo Nasdaq: 3x fund (TQQQ) while the trend is up", volatility: "Short volatility: SVXY while the market is calm",
+  bitcoin: "Bitcoin fund (IBIT) while the trend is up", breakouts: "Stock breakouts: big jumps on heavy trading, held 20 days",
+  options: "Options: Nasdaq (QQQ) calls while the trend is up" };
 const read = async (f) => {
   if (!LOCAL_DATA) return readRepoFile(`fund/${f}`, "paper-data");
   const r = await fetch(LOCAL_DATA + f); return r.ok ? r.text() : null;
@@ -65,10 +67,17 @@ async function live() {
     $("kpis").innerHTML = kpi("Bot", usd(card.value), `started with ${usd(START)} on ${esc(day(card.started))}`) +
       kpi("Bot return", pct(card.return_pct), `worst drop ${card.max_drawdown_pct.toFixed(1)}%`, tone(card.return_pct)) +
       kpi("S&amp;P 500 return", pct(card.spy_return_pct), `worst drop ${card.spy_max_drawdown_pct.toFixed(1)}%`, tone(card.spy_return_pct));
+    const last = equity.at(-1), put = {}, own = {};
+    journal.forEach(r => {
+      if (["START", "MOVE"].includes(r.type)) put[r.sleeve] = (put[r.sleeve] || 0) + num(r.cash_delta);
+      if (["BUY", "SELL", "SPLIT"].includes(r.type)) { const o = own[r.sleeve] ||= {}; o[r.ticker] = (o[r.ticker] || 0) + num(r.qty); }
+    });
     $("sleeves").innerHTML = table([
-      { label: "Part", cls: () => "wrap", get: r => SLEEVES[r.k] }, { label: "Now", num: 1, get: r => usd(r.value) },
-      { label: "Return", num: 1, html: r => `<span class="${tone(r.return_pct)}">${pct(r.return_pct)}</span>` },
-    ], Object.entries(card.sleeves).map(([k, v]) => ({ k, ...v })));
+      { label: "Bet", cls: () => "wrap", get: r => SLEEVES[r.k] },
+      { label: "Holding now", cls: () => "wrap", get: r => Object.entries(own[r.k] || {}).filter(([, q]) => q > 1e-5).map(([t]) => t).join(", ") || "cash" },
+      { label: "Value", num: 1, get: r => usd(last[r.k]) },
+      { label: "Gain / loss", num: 1, html: r => { const g = num(last[r.k]) - put[r.k]; return `<span class="${tone(g)}">${usd(g, true)}</span>`; } },
+    ], Object.keys(SLEEVES).map(k => ({ k })));
   }
   twoLines($("chart"), equity.map(e => ({ day: e.day, a: num(e.total), b: num(e.benchmark) })));
 
@@ -84,7 +93,7 @@ async function live() {
 
   $("trades").innerHTML = table([
     { label: "Date", get: r => r.day }, { label: "", html: r => `<span class="badge ${r.type === "BUY" ? "green" : "gray"}">${esc(r.type)}</span>` },
-    { label: "What", html: r => `<a class="ticker" href="${chartUrl(r.ticker)}" target="_blank" rel="noopener">${esc(r.ticker)}</a>` },
+    { label: "What", html: r => r.ticker.includes(" ") ? `<span class="ticker">${esc(r.ticker)}</span>` : `<a class="ticker" href="${chartUrl(r.ticker)}" target="_blank" rel="noopener">${esc(r.ticker)}</a>` },
     { label: "Amount", num: 1, get: r => usd(Math.abs(num(r.cash_delta))) }, { label: "Price", num: 1, get: r => usd(r.price) }, { label: "Part", get: r => r.sleeve },
   ], journal.filter(r => ["BUY", "SELL"].includes(r.type) && r.sleeve !== "benchmark").reverse(), "No trades yet.");
 
@@ -93,16 +102,17 @@ async function live() {
   if (plan) {
     $("plan-note").textContent = `made after the ${day(plan.based_on_close)} close · ${state.pending ? "trades at the next open" : "done"}`;
     $("plan").innerHTML = table([
-      { label: "Action", html: r => `<span class="badge ${r.action.startsWith("BUY") ? "green" : r.action === "HOLD" ? "gray" : "yellow"}">${esc(r.action)}</span>` },
+      { label: "Action", html: r => `<span class="badge ${r.side === "BUY" ? "green" : "yellow"}">${esc(r.side)}</span>` },
       { label: "What", html: r => `<span class="ticker">${esc(r.ticker)}</span> <span class="muted">${esc(plan.names?.[r.ticker] || "")}</span>` },
-      { label: "About", num: 1, get: r => usd(r.dollars) }, { label: "Part", get: r => r.sleeve },
-    ], plan.actions);
+      { label: "Price then", num: 1, get: r => usd(plan.estimates[r.ticker]) }, { label: "Why", cls: () => "wrap", get: r => r.why },
+    ], plan.orders.filter(o => o.sleeve !== "benchmark"), "This plan only moved money between bets.");
   }
 }
 
 async function past() {
   const b = await (await fetch("backtest.json")).json(), all = b.results.all;
-  $("bt-note").textContent = `A replay of the same code from ${day(b.start)} to ${day(b.end)}. It is optimistic: about ${100 - b.member_coverage.average}% of past S&P 500 companies have no free price data, mostly ones that were bought or failed. Past results may not repeat.`;
+  const recent = b.years.filter(y => y.year >= "2024"), grow = (k) => (recent.reduce((a, y) => a * (1 + y[k] / 100), 1) - 1) * 100;
+  $("bt-note").textContent = `A replay of the same code from ${day(b.start)} to ${day(b.end)}. Treat it with suspicion: these bets were picked because they did well in these years, option prices are estimates, and Bitcoin's rise is unlikely to repeat. Since 2024 alone the bot made ${grow("fund").toFixed(0)}% and the S&P 500 made ${grow("spy").toFixed(0)}%.`;
   twoLines($("bt-chart"), b.monthly.map(m => ({ day: m.day, a: m.total, b: m.benchmark })));
   $("bt").innerHTML = table([
     { label: "Period", get: r => r[0] === "all" ? "Everything" : r[0] },

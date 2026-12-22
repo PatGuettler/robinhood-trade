@@ -7,13 +7,36 @@ from __future__ import annotations
 
 from datetime import date, datetime, time as dtime
 
+from fund import options, strategy
 from fund import rules as R
-from fund import strategy
 from fund.data import ET, Series
 from fund.engine import row_hash
 
 PRICE_TOL = 0.01          # vendors revise prices slightly
 SCORE_TOL = 0.02
+
+
+def _fresh_price(t: str, fresh: dict[str, Series], day: str, when: str) -> float | None:
+    if R.is_option(t):
+        return options.price(t, fresh, day, when)
+    i = fresh[t].at(day) if t in fresh else None
+    return None if i is None else getattr(fresh[t], when)[i]
+
+
+def _signal_problems(plan: dict, fresh: dict[str, Series]) -> list[str]:
+    """Measure the market again. Readings within a hair of a threshold may flip when a vendor revises prices."""
+    old, day = plan["signals"], plan["based_on_close"]
+    names = [b["ticker"] for b in old["breakouts"] if b["ticker"] in fresh]
+    new, bad = strategy.signals(fresh, names, day), []
+    for key, sleeve, line in (("nasdaq_vs_200day", "turbo", 0), ("vix_vs_3month", "volatility", 1),
+                              ("bitcoin_vs_50day", "bitcoin", 0)):
+        if abs(new[key] - old[key]) > SCORE_TOL or \
+                (new["on"][sleeve] != old["on"][sleeve] and abs(old[key] - line) > 0.002):
+            bad.append(f"{plan['id']}: {key} was {old[key]}, now {new[key]}")
+    gone = set(names) - {b["ticker"] for b in new["breakouts"]}
+    close_call = {b["ticker"] for b in old["breakouts"] if b["volume"] < R.BREAKOUT_VOLUME * 1.05
+                  or b["gap"] < R.BREAKOUT_GAP + .002 or b["gain"] < R.BREAKOUT_GAIN + .002}
+    return bad + [f"{plan['id']}: {t} no longer looks like a breakout" for t in sorted(gone - close_call)]
 
 
 def _check(title: str, how: str, bad: list, n: int) -> dict:
@@ -55,6 +78,8 @@ def audit(state: dict, journal: list[dict], equity: list[dict], plans: list[dict
     theirs = {(s, t): q for s, sl in state["sleeves"].items() for t, q in sl["pos"].items()}
     if mine.keys() != theirs.keys() or any(abs(mine[k] - theirs[k]) > 1e-4 for k in mine):
         bad.append("share counts do not match the journal")
+    if abs(sum(float(r["cash_delta"]) for r in journal if r["type"] == "MOVE")) > 0.02:
+        bad.append("money moved between sleeves does not cancel out")
     if any(abs(cash.get(s, 0) - sl["cash"]) > 0.005 for s, sl in state["sleeves"].items()):
         bad.append("cash does not match the journal")
     checks.append(_check("The money adds up", "Every balance is recomputed from the first dollar", bad, len(journal)))
@@ -76,34 +101,36 @@ def audit(state: dict, journal: list[dict], equity: list[dict], plans: list[dict
         n += 1
         if p["rules_id"] != R.rules_id():
             continue                                  # made under older rules; other checks still apply
-        if strategy.pick_rotation(p["etf_ranking"]) != p["targets"]["rotation"] or \
-                strategy.pick_stocks(p["stock_ranking"], p["held_before"]) != p["targets"]["stocks"]:
-            bad.append(f"{p['id']}: picks do not follow from the rankings")
-        now = {r["ticker"]: r["score"] for r in strategy.rotation_table(fresh, p["based_on_close"])}
-        picks = [t for t in p["targets"]["stocks"] if t in fresh]
-        now.update({r["ticker"]: r["score"] for r in strategy.stock_table(fresh, picks, p["based_on_close"])})
-        for r in p["etf_ranking"] + p["stock_ranking"]:
-            if r["ticker"] in now and abs(now[r["ticker"]] - r["score"]) > SCORE_TOL * (1 + abs(r["score"])):
-                bad.append(f"{p['id']}: {r['ticker']} score {r['score']} is now {now[r['ticker']]}")
-    checks.append(_check("Every pick follows the rules", "Rankings and picks are worked out again from new downloads",
+        mine_then: dict = {}
+        for r in journal:
+            if r["day"] <= p["based_on_close"] and r["type"] in ("BUY", "SELL", "SPLIT") and r["sleeve"] in R.SLEEVES:
+                k = (r["sleeve"], r["ticker"])
+                mine_then[k] = round(mine_then.get(k, 0) + float(r["qty"]), 6)
+        if {k for k, q in mine_then.items() if q > 1e-6} != {(s, t) for s, ts in p["held"].items() for t in ts}:
+            bad.append(f"{p['id']}: holdings used for the decision were wrong")
+        if strategy.orders(p["signals"], p["held"], p["based_on_close"]) != \
+                [o for o in p["orders"] if o["sleeve"] != R.BENCHMARK]:
+            bad.append(f"{p['id']}: orders do not follow from the signals")
+        bad += _signal_problems(p, fresh)
+    checks.append(_check("Every pick follows the rules", "Signals and orders are worked out again from new downloads",
                          bad, n))
 
     bad, n = [], 0
     for r in journal:
-        s = fresh.get(r["ticker"])
-        i = s.at(r["day"]) if s else None
-        if r["type"] not in ("BUY", "SELL") or r["plan_id"] == "delisted" or i is None:
+        if r["type"] not in ("BUY", "SELL") or r["plan_id"] == "delisted":
+            continue
+        px = _fresh_price(r["ticker"], fresh, r["day"], "open")
+        if px is None:
             continue
         n += 1
         seen = datetime.fromisoformat(r["recorded_at"]).astimezone(ET).date().isoformat()
-        px = s.open[i]
-        for d, ratio in s.splits.items():             # undo splits that happened after we recorded it
-            px *= ratio if d > seen else 1
+        for d, ratio in (fresh[r["ticker"]].splits.items() if r["ticker"] in fresh else ()):
+            px *= ratio if d > seen else 1            # undo splits that happened after we recorded it
         sign = 1 if r["type"] == "BUY" else -1
         expect = px * (1 + sign * R.slippage(r["ticker"]))
         if abs(float(r["price"]) / expect - 1) > PRICE_TOL:
             bad.append(f"row {r['seq']}: {r['ticker']} at {r['price']}, market says {expect:.2f}")
-    checks.append(_check("Trade prices were real", "Compared with newly downloaded opening prices", bad, n))
+    checks.append(_check("Trade prices were right", "Compared with newly downloaded opening prices (options: the estimate is redone)", bad, n))
 
     bad = []
     if equity:
@@ -112,9 +139,9 @@ def audit(state: dict, journal: list[dict], equity: list[dict], plans: list[dict
             v, complete = cash.get(s, 0), True
             for (sl, t), q in mine.items():
                 if sl == s:
-                    i = fresh[t].at(e["day"]) if t in fresh else None
-                    complete &= i is not None
-                    v += q * fresh[t].close[i] if i is not None else 0
+                    px = _fresh_price(t, fresh, e["day"], "close")
+                    complete &= px is not None
+                    v += q * (px or 0)
             if complete and abs(v / float(e[s]) - 1) > PRICE_TOL:
                 bad.append(f"{s} is recorded as {float(e[s]):.2f}, recomputed {v:.2f}")
         if abs(sum(float(e[s]) for s in R.SLEEVES) - float(e["total"])) > 0.02:

@@ -11,6 +11,7 @@ from bisect import bisect_right
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import date, datetime, time as dtime, timedelta, timezone
+from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
 import requests
@@ -77,7 +78,7 @@ def yahoo(symbol: str, start: date, last_day: str) -> Series | None:
     err: Exception | None = None
     for attempt in range(4):
         try:
-            r = requests.get(f"https://query{attempt % 2 + 1}.finance.yahoo.com/v8/finance/chart/{symbol}",
+            r = requests.get(f"https://query{attempt % 2 + 1}.finance.yahoo.com/v8/finance/chart/{quote(symbol)}",
                              params=params, headers=UA, timeout=25)
             if r.status_code in (400, 404):
                 return None

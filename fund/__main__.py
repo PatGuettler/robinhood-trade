@@ -20,7 +20,7 @@ from fund import data
 from fund import rules as R
 from fund.audit import audit
 from fund.engine import EQUITY_COLS, JOURNAL_COLS, Fund, dump, new_state
-from fund.report import message, scorecard, title
+from fund.report import message, scorecard, title, worth_emailing
 from paper.storage import LocalStorage
 
 
@@ -37,9 +37,10 @@ def cmd_run(root: Path, clock=lambda: datetime.now(data.ET)) -> int:
     since = date.fromisoformat(state["last_day"] or last) - timedelta(days=R.HISTORY_DAYS)
 
     held = {t for sl in state["sleeves"].values() for t in sl["pos"]}
-    pending = {t for w in (state["pending"] or {}).get("targets", {}).values() for t in w}
-    prices = data.fetch(held | pending | set(R.etfs()), since, last, strict=True)
-    missing = [t for t in R.etfs() if t not in prices]
+    pending = {o["ticker"] for o in (state["pending"] or {}).get("orders", [])}
+    real = {t for t in held | pending if not R.is_option(t)}
+    prices = data.fetch(real | set(R.core_symbols()), since, last, strict=True)
+    missing = [t for t in R.core_symbols() if t not in prices]
     if missing:
         raise RuntimeError(f"no prices for {missing}")
     f = Fund(state, prices, now.isoformat(timespec="seconds"))
@@ -55,21 +56,22 @@ def cmd_run(root: Path, clock=lambda: datetime.now(data.ET)) -> int:
         names, source = data.sp500()
         prices.update(data.fetch(set(names) - set(prices), since, last))
         fresh = sum(1 for t in names if t in prices and prices[t].at(state["last_day"]) is not None)
-        stale = [t for t in R.etfs() if prices[t].at(state["last_day"]) is None]
+        stale = [t for t in R.core_symbols() if prices[t].at(state["last_day"]) is None]
         if fresh < 0.9 * len(names) or stale:
-            raise RuntimeError(f"prices incomplete ({fresh}/{len(names)} stocks, stale ETFs {stale}); will retry")
+            raise RuntimeError(f"prices incomplete ({fresh}/{len(names)} stocks, stale {stale}); will retry")
         # Stamped after the downloads: the plan can only trade at an open later than this.
         plan = f.decide(names, max(now, clock()).isoformat(timespec="seconds"))
-        plan["members_source"] = source
-        plan["names"] = {a["ticker"]: names[a["ticker"]] for a in plan["actions"] if a["ticker"] in names}
-        store.write_text(f"plans/{plan['id']}.json", dump(plan))
+        if plan:
+            plan["members_source"] = source
+            plan["names"] = {o["ticker"]: names[o["ticker"]] for o in plan["orders"] if o["ticker"] in names}
+            store.write_text(f"plans/{plan['id']}.json", dump(plan))
 
     store.append_csv("journal.csv", f.journal, JOURNAL_COLS)
     store.append_csv("equity.csv", f.equity, EQUITY_COLS)
     store.write_text("state.json", dump(state))
 
     journal, equity, plans = store.read_csv("journal.csv"), store.read_csv("equity.csv"), load_plans(root)
-    tickers = {r["ticker"] for r in journal if r["ticker"]} | set(R.etfs())
+    tickers = {r["ticker"] for r in journal if r["ticker"] and not R.is_option(r["ticker"])} | set(R.core_symbols())
     first = date.fromisoformat(state["started"]) - timedelta(days=R.HISTORY_DAYS)
     result = audit(state, journal, equity, plans, data.fetch(tickers, first, last))
     result["checked_at"] = now.isoformat(timespec="seconds")
@@ -88,6 +90,9 @@ def cmd_notify(root: Path) -> int:
     state, plans = store.read_json("state.json"), load_plans(root)
     if not plans or not state["pending"] or state["pending"]["id"] != plans[-1]["id"]:
         print("no new plan to announce")
+        return 0
+    if not worth_emailing(plans[-1]):
+        print("the plan only moves money between sleeves; no email")
         return 0
     plan, repo = plans[-1], os.environ.get("GITHUB_REPOSITORY", "owner/repo")
     owner, name = repo.split("/")

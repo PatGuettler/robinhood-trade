@@ -1,4 +1,4 @@
-"""Autopilot fund: a simulated multi-month live run on made-up prices, plus attempts to break the record."""
+"""Autopilot fund: simulated months of live runs on made-up prices, plus attempts to break the record."""
 
 import copy
 import json
@@ -8,7 +8,7 @@ from datetime import date, datetime, timedelta
 import pytest
 
 from fund import __main__ as cli
-from fund import data, rules as R, strategy
+from fund import data, options, rules as R, strategy
 from fund.audit import audit
 from fund.data import ET, Series
 from fund.engine import Fund, new_state
@@ -16,7 +16,9 @@ from fund.report import scorecard
 from paper.storage import LocalStorage
 
 STOCKS = [f"S{chr(65 + i // 26)}{chr(65 + i % 26)}" for i in range(60)]
-SPLIT_DAY, DIV_DAY = "2026-02-18", "2026-02-12"
+SPLIT_DAY, DIV_DAY = "2026-02-18", "2026-02-12"      # TQQQ splits, SPY pays a dividend
+JUMPS = {"SAA": "2026-01-22", "SAB": "2026-01-22", "SAC": "2026-03-05"}
+CRASH, REBOUND = "2026-03-20", "2026-04-15"          # QQQ falls below its average, then recovers
 
 
 def weekdays(a, b):
@@ -29,22 +31,33 @@ DAYS = weekdays(date(2024, 6, 3), date(2026, 5, 29))
 def world(as_of: str) -> dict[str, Series]:
     """What Yahoo would show on `as_of`: prices restated for splits that have happened by then."""
     out = {}
-    for k, t in enumerate(R.etfs() + STOCKS):
+    for k, t in enumerate(R.core_symbols() + STOCKS):
         s = Series()
         for i, d in enumerate(DAYS):
             if d > as_of:
                 break
-            # different drifts and wobbles, so rankings change over time
-            c = 100 * math.exp(0.0004 * (k % 9 - 3) * i + 0.15 * math.sin(i / 60 + k))
-            if t == "SPY":
+            o = c = 100 * math.exp(0.0004 * (k % 5) * i)
+            v = 1e6
+            bad = CRASH <= d < REBOUND
+            if t == "QQQ":
+                o = c = 500 * math.exp(0.0006 * i) * (0.8 if bad else 1)
+            elif t == "TQQQ":
+                o = c = 60 * math.exp(0.0018 * i) * (0.45 if bad else 1) / (2 if as_of >= SPLIT_DAY else 1)
                 s.splits = {SPLIT_DAY: 2.0} if as_of >= SPLIT_DAY else {}
-                s.divs = {DIV_DAY: 1.0 / (2 if as_of >= SPLIT_DAY else 1)} if as_of >= DIV_DAY else {}
-                c /= 2 if as_of >= SPLIT_DAY else 1
+            elif t == "IBIT":
+                o = c = 40 + 8 * math.sin(i / 25)
+            elif t in ("^VIX", "^VIX3M", "^VXN", "^IRX"):
+                o = c = {"^VIX": 35 if bad else 15, "^VIX3M": 28 if bad else 18, "^VXN": 40 if bad else 20, "^IRX": 4}[t]
+            elif t == "SPY":
+                s.divs = {DIV_DAY: 1.0} if as_of >= DIV_DAY else {}
+            elif t in JUMPS and d >= JUMPS[t]:
+                o, c, v = c * 1.08, c * 1.10, 6e6 if d == JUMPS[t] else 1e6
+                o = c if d > JUMPS[t] else o
             s.days.append(d)
-            s.open.append(c * 1.001)
+            s.open.append(o)
             s.close.append(c)
             s.adj.append(c)
-            s.volume.append(1e6)
+            s.volume.append(v)
         out[t] = s
     return out
 
@@ -73,12 +86,44 @@ def test_months_of_daily_runs_pass_the_audit(live):
         a = store.read_json("audit.json")
         assert a["overall"] == "pass", (d, a)
     state, journal, equity, plans = load(store)
-    assert [p["based_on_close"] for p in plans] == ["2026-01-20", "2026-02-02", "2026-03-02", "2026-04-01", "2026-05-01"]
-    kinds = {r["type"] for r in journal}
-    assert kinds == {"START", "BUY", "SELL", "DIVIDEND", "SPLIT"}
-    vals = [float(e["core"]) for e in equity]
-    assert max(abs(b / a - 1) for a, b in zip(vals, vals[1:])) < 0.02      # the split is not a crash
+    assert {r["type"] for r in journal} == {"START", "BUY", "SELL", "DIVIDEND", "SPLIT", "MOVE"}
     assert all(c["status"] == "pass" for c in store.read_json("audit.json")["checks"])
+    trades = lambda sleeve: [(r["type"], r["day"]) for r in journal if r["sleeve"] == sleeve and
+                             r["type"] in ("BUY", "SELL") and r["plan_id"][5:12] not in ("2026-02-02",)]
+    # QQQ falls on the 20th: out at the next open (23rd). Back in the day after it recovers.
+    assert ("SELL", "2026-03-23") in trades("turbo") and ("BUY", "2026-04-16") in trades("turbo")
+    assert ("SELL", "2026-03-23") in trades("volatility") and ("SELL", "2026-03-23") in trades("options")
+    assert {r["ticker"] for r in journal if r["sleeve"] == "breakouts" and r["ticker"]} == set(JUMPS)
+    assert {r["ticker"] for r in journal if r["ticker"] == "SPY"} and \
+        not [r for r in journal if r["ticker"] == "SPY" and r["sleeve"] != R.BENCHMARK]
+    contracts = [float(r["qty"]) for r in journal if r["sleeve"] == "options" and r["type"] == "BUY"]
+    assert contracts and all(q == int(q) and q >= 1 for q in contracts)
+
+
+def test_split_is_not_a_crash(live):
+    for d in [d for d in DAYS if "2026-02-10" <= d <= "2026-02-25"]:
+        store = live(d)
+    vals = [float(e["turbo"]) for e in load(store)[2]][1:]
+    assert max(abs(b / a - 1) for a, b in zip(vals, vals[1:])) < 0.02
+
+
+def test_breakouts_are_sold_after_twenty_days(live):
+    for d in [d for d in DAYS if "2026-01-20" <= d <= "2026-02-27"]:
+        store = live(d)
+    j = [r for r in load(store)[1] if r["ticker"] == "SAA" and r["type"] in ("BUY", "SELL")]
+    bought = [r["day"] for r in j if r["type"] == "BUY"][0]
+    sold = [r["day"] for r in j if r["type"] == "SELL"][-1]
+    assert bought == "2026-01-23" and DAYS.index(sold) - DAYS.index(bought) == R.BREAKOUT_HOLD_DAYS
+
+
+def test_rebalance_only_moves_money(live):
+    f = Fund(new_state(), world("2026-01-20"), "t")
+    f.start("2026-01-20")
+    f._write("2026-01-20", "bitcoin", "DIVIDEND", cash=50_000)       # a windfall in one sleeve
+    total = sum(f.value(s) for s in R.SLEEVES)
+    f._rebalance("2026-01-20", {}, "p")
+    assert sum(f.value(s) for s in R.SLEEVES) == pytest.approx(total, abs=0.01)
+    assert all(f.value(s) == pytest.approx(total / 5, abs=1) for s in R.SLEEVES)
 
 
 def test_missed_runs_catch_up_without_backdating(live):
@@ -87,6 +132,7 @@ def test_missed_runs_catch_up_without_backdating(live):
     state, journal, equity, plans = load(store)
     assert len(equity) == len([d for d in DAYS if "2026-01-20" < d <= "2026-03-10"])
     assert [p["based_on_close"] for p in plans] == ["2026-01-20", "2026-03-10"]
+    assert not [r for r in journal if r["ticker"] in JUMPS]          # never buys yesterday's news late
     assert store.read_json("audit.json")["overall"] == "pass"
 
 
@@ -107,11 +153,11 @@ def test_running_twice_changes_nothing(live):
 @pytest.mark.parametrize("break_it,title", [
     (lambda st, j, e, p: j[6].update(price="1.0000"), "No past entry was edited"),
     (lambda st, j, e, p: j.pop(5), "No past entry was edited"),
-    (lambda st, j, e, p: st["sleeves"]["core"].update(cash=9999.0), "The money adds up"),
+    (lambda st, j, e, p: st["sleeves"]["turbo"].update(cash=9999.0), "The money adds up"),
     (lambda st, j, e, p: p[0].update(created_at="2026-01-21T12:00:00-05:00"), "Every trade was announced first"),
-    (lambda st, j, e, p: p[0]["targets"].update(rotation={"GLD": 1.0}), "Every pick follows the rules"),
-    (lambda st, j, e, p: p[0]["etf_ranking"][0].update(score=9.0), "Every pick follows the rules"),
-    (lambda st, j, e, p: e[-1].update(core="9000.00"), "The current value is right"),
+    (lambda st, j, e, p: p[0]["orders"].append({"sleeve": "breakouts", "side": "BUY", "ticker": "SAD", "why": ""}), "Every pick follows the rules"),
+    (lambda st, j, e, p: p[0]["signals"].update(nasdaq_vs_200day=0.9), "Every pick follows the rules"),
+    (lambda st, j, e, p: e[-1].update(turbo="9000.00"), "The current value is right"),
 ])
 def test_audit_catches_tampering(live, break_it, title):
     live("2026-01-20")
@@ -128,46 +174,48 @@ def test_audit_catches_invented_prices(live):
     for s in fake.values():
         s.open = [o * 1.05 for o in s.open]
     r = audit(*parts, fake)
-    assert "Trade prices were real" in [c["title"] for c in r["checks"] if c["status"] == "fail"]
+    assert "Trade prices were right" in [c["title"] for c in r["checks"] if c["status"] == "fail"]
 
 
-def test_falling_markets_go_to_safety():
-    table = [{"ticker": t, "score": s, "trend": tr} for t, s, tr in
-             (("GLD", .2, .1), ("SPY", .1, -.01), ("TLT", -.1, .1), ("EFA", -.2, -.1), ("EEM", -.3, -.1))]
-    assert strategy.pick_rotation(table) == {"GLD": 0.25, R.SAFE: 0.75}
+def test_option_prices_are_sane():
+    v = options.call_value
+    assert v(100, 100, 0.25, 0.2, 0.0) == pytest.approx(100 * 0.4 * 0.2 * 0.93 * 0.5, rel=0.02)   # textbook shortcut
+    assert v(120, 100, 0, 0.2, 0.04) == 20 and v(80, 100, 0, 0.2, 0.04) == 0
+    assert v(100, 80, 0.25, 0.2, 0.0) >= 20 and v(100, 90, 0.5, 0.2, 0) > v(100, 90, 0.25, 0.2, 0)
+    assert options.third_friday(2027, 3) == date(2027, 3, 19)
+    assert options.describe("QQQ 2027-03-19 C560") == "QQQ $560 call expiring Mar 19, 2027"
 
 
-def test_stock_is_kept_until_it_leaves_the_top_40():
-    table = [{"ticker": t, "score": -i} for i, t in enumerate(STOCKS)]
-    picks = strategy.pick_stocks(table, {STOCKS[39], STOCKS[40]})
-    assert STOCKS[39] in picks and STOCKS[40] not in picks and len(picks) == 20
+def test_an_option_is_swapped_before_it_expires():
+    sig = strategy.signals(world("2026-01-20"), [], "2026-01-20")
+    held = {s: {} for s in R.SLEEVES} | {"options": {"QQQ 2026-02-16 C600": 40}}
+    todo = [(o["side"], o["ticker"]) for o in strategy.orders(sig, held, "2026-01-20") if o["sleeve"] == "options"]
+    assert todo == [("SELL", "QQQ 2026-02-16 C600"), ("BUY", sig["option"])]
 
 
 def test_signals_never_see_the_future():
-    day, now, later = "2026-01-20", world("2026-01-20"), world("2026-05-29")
-    assert strategy.stock_table(now, STOCKS, day) == strategy.stock_table(later, STOCKS, day)
+    for day in ("2026-01-22", "2026-03-20"):
+        assert strategy.signals(world(day), STOCKS, day) == strategy.signals(world("2026-05-29"), STOCKS, day)
 
 
 def test_delisted_stock_is_cashed_out():
     px = world("2026-01-20")
     f = Fund(new_state(), px, "t")
     f.start("2026-01-20")
-    f._write("2026-01-20", "stocks", "BUY", "SAA", qty=10, price=100, cash=-1000)
+    f._write("2026-01-20", "breakouts", "BUY", "SAA", qty=10, price=100, cash=-1000)
     f.st["marks"]["SAA"] = 100.0
     del px["SAA"]
     for d in [d for d in DAYS if d > "2026-01-20"][:R.DELISTED_AFTER_DAYS]:
         f.step(d)
-    assert "SAA" not in f.st["sleeves"]["stocks"]["pos"] and f.st["sleeves"]["stocks"]["cash"] == 2000
+    assert "SAA" not in f.st["sleeves"]["breakouts"]["pos"] and f.st["sleeves"]["breakouts"]["cash"] == 20_000
 
 
 def test_verdict_rules():
-    row = lambda d, t, b: {"day": d, "total": t, "core": 4000, "rotation": 4000, "stocks": 2000, "benchmark": b}
-    first = row("2026-01-02", 10000, 10000)
-    v = lambda *rows: scorecard([first, *rows])["verdict"]
-    assert v(row("2026-06-01", 12000, 9000)) == "Too early to tell"
-    assert v(row("2027-02-01", 12000, 11000)) == "Working"
-    assert v(row("2027-02-01", 10500, 11000)) == "Not working"
-    assert v(row("2026-06-01", 9500, 7000), row("2027-02-01", 10950, 11000)) == "Working"
+    row = lambda d, t, b: {"day": d, "total": t, "benchmark": b}
+    v = lambda *r: scorecard([row("2026-01-02", 100_000, 100_000), row(*r)])["verdict"]
+    assert v("2026-06-01", 120_000, 90_000) == "Too early to tell"
+    assert v("2027-02-01", 120_000, 110_000) == "Working"
+    assert v("2027-02-01", 105_000, 110_000) == "Not working"
 
 
 def test_each_plan_is_emailed_once(live, monkeypatch):
@@ -187,4 +235,4 @@ def test_each_plan_is_emailed_once(live, monkeypatch):
     monkeypatch.setenv("GITHUB_TOKEN", "x")
     monkeypatch.setenv("GITHUB_REPOSITORY", "Someone/repo")
     cli.cmd_notify(store.root), cli.cmd_notify(store.root)
-    assert len(posted) == 1 and "@Someone" in posted[0]["body"] and "to buy" in posted[0]["title"]
+    assert len(posted) == 1 and "@Someone" in posted[0]["body"] and "BUY TQQQ" in posted[0]["title"] and "SPY" not in posted[0]["title"]

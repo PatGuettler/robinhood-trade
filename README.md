@@ -4,8 +4,9 @@ An AI-assisted day trading bot that runs locally on your Windows, Mac, or Linux 
 It watches a stock watchlist in real time, uses Claude AI to analyze opportunities,
 emails you for approval, then places trades automatically via Robinhood's Agentic Trading MCP.
 
-> **Start here: the Autopilot fund.** A hands-off paper-money portfolio that picks its own
-> investments, emails its plan before each trade, and audits itself. Runs free on GitHub
+> **Start here: the Autopilot fund.** A hands-off, high-risk paper-money bot that tries to
+> beat the S&P 500 with leveraged funds, options, breakouts and a short-volatility bet. It emails
+> its plan before each trade and audits itself. Runs free on GitHub
 > Actions. See [docs/AUTOPILOT.md](docs/AUTOPILOT.md).
 >
 > The older [day-trading paper bot](docs/PAPER_TRADING.md) is retired: it lost about 21% in
