@@ -1,0 +1,61 @@
+name: Autopilot fund
+
+on:
+  schedule:
+    # Weekdays after the US close (5:23 or 6:23 PM New York), when daily prices are final.
+    - cron: "23 22 * * 1-5"
+    # A second try overnight. Does nothing if the first run worked.
+    - cron: "41 5 * * 2-6"
+  workflow_dispatch:
+
+permissions:
+  contents: write     # saves results to the paper-data branch
+  issues: write       # announces trade plans; GitHub emails them to the owner
+
+# Shared with the older paper bot: both save to the paper-data branch.
+concurrency:
+  group: paper-bot
+  cancel-in-progress: false
+
+jobs:
+  run:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      FUND_DATA_DIR: .paper-data/fund
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-paper.txt
+
+      - name: Get past results
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git clone --quiet --depth 1 --branch paper-data \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .paper-data
+          mkdir -p .paper-data/fund
+
+      - name: Trade, decide and audit
+        run: python -m fund run
+
+      # Saved before it is announced and before the market opens: the commit time proves the plan came first.
+      - name: Save results
+        run: |
+          cd .paper-data
+          git add -A
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git -c user.name="tradebot-paper" -c user.email="tradebot-paper@users.noreply.github.com" \
+            commit --quiet -m "fund: $(date -u +%FT%TZ)"
+          git push --quiet origin paper-data
+
+      - name: Email new plan
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m fund notify
+
+      - name: Fail if the audit found a problem
+        run: python -m fund check

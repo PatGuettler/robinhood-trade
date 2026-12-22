@@ -1,4 +1,6 @@
-# Paper trading mode
+# Paper trading mode (retired)
+
+> No longer scheduled; replaced by the [Autopilot fund](AUTOPILOT.md). It can still be started by hand.
 
 Run the TradeBot strategy with **pretend money against real market prices**,
 entirely from GitHub — no computer left running, no Robinhood account needed.
@@ -163,7 +165,7 @@ python -m pytest tests                         # unit tests for the fill rules
 ```
 
 To view local results, serve the repo root (`python -m http.server`) and open
-`/site/index.html?data=/.paper-data/&config=/paper_config.json`.
+`/site/daytrader.html?data=/.paper-data/&config=/paper_config.json`.
 
 ## Secrets used by the workflow
 

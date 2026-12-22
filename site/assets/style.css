@@ -29,7 +29,7 @@ nav#nav {
 nav .brand { font-weight: 700; color: var(--green); text-decoration: none; margin-right: 20px; white-space: nowrap; }
 nav .brand span { color: var(--text); }
 nav .brand em { font-style: normal; font-size: 11px; color: var(--yellow); border: 1px solid #4a3c00; border-radius: 10px; padding: 1px 7px; margin-left: 4px; }
-nav .nav-link { color: var(--muted); text-decoration: none; padding: 0 12px; height: 52px; display: flex; align-items: center; border-bottom: 2px solid transparent; }
+nav .nav-link { white-space: nowrap; color: var(--muted); text-decoration: none; padding: 0 12px; height: 52px; display: flex; align-items: center; border-bottom: 2px solid transparent; }
 nav .nav-link:hover { color: var(--text); }
 nav .nav-link.active { color: var(--text); border-bottom-color: var(--green); }
 

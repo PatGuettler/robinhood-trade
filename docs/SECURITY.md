@@ -39,6 +39,8 @@ bot itself created, not the rest of your Drive.
 * **Workflows:** the test workflow is read-only. The bot workflow runs only on
   schedule or on a manual trigger by someone with write access, and validates
   its inputs.
+* **Autopilot workflow:** uses no secrets, only the temporary token GitHub gives each run
+  (write results, open issues). Its plans and results are public.
 * **Local app:** listens only on 127.0.0.1 and refuses other host names
   (DNS-rebinding protection). The browser cookie holds only a random session
   ID; your password and keys stay in the app's memory. Cookies are

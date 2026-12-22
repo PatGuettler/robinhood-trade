@@ -3,7 +3,7 @@ import {
   chartUrl, roundtrips, table, lineChart, barChart, getSettings, DEV_QS,
 } from "./core.js";
 
-nav("index.html");
+nav("daytrader.html");
 
 const FILES = ["state.json", "fills.csv", "equity.csv", "signals.csv", "positions.csv", "runs.csv",
   "candidates.csv", "backtest_candidates.csv",

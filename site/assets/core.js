@@ -275,7 +275,7 @@ export function roundtrips(fills) {
 // ── UI helpers ──────────────────────────────────────────────────────────────
 
 export function nav(active) {
-  const links = [["index.html", "Dashboard"], ["setup.html", "Setup"], ["verify.html", "Verify"]];
+  const links = [["index.html", "Autopilot"], ["daytrader.html", "Old day-trading bot"], ["setup.html", "Old bot setup"], ["verify.html", "Old bot checks"]];
   const qs = esc(DEV_QS);
   document.getElementById("nav").innerHTML = `
     <a class="brand" href="index.html${qs}">Trade<span>Bot</span> <em>paper</em></a>
