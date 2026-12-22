@@ -22,7 +22,7 @@ function twoLines(host, rows) {
   const X = (i) => l + i / (rows.length - 1) * (W - l - r), Y = (v) => t + (1 - (v - lo) / (hi - lo)) * (H - t - b);
   const path = (k) => rows.map((p, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(p[k]).toFixed(1)}`).join("");
   const grid = [0, 1, 2, 3].map(i => lo + pad + (hi - lo - 2 * pad) * i / 3).map(v =>
-    `<line class="grid" x1="${l}" x2="${W - r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="axis" x="${l - 8}" y="${Y(v) + 4}" text-anchor="end">$${Math.round(v).toLocaleString()}</text>`).join("");
+    `<line class="grid" x1="${l}" x2="${W - r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="axis" x="${l - 8}" y="${Y(v) + 4}" text-anchor="end">${v >= 1e6 ? `$${(v / 1e6).toFixed(1)}M` : `$${Math.round(v).toLocaleString()}`}</text>`).join("");
   host.innerHTML = `<div style="font-size:12px;margin-bottom:6px"><span class="pos">━ Bot</span> &nbsp; <span class="muted">╍ S&amp;P 500</span></div>
     <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bot value compared with the S&amp;P 500">${grid}
     <text class="axis" x="${l}" y="${H - 6}">${esc(day(rows[0].day))}</text><text class="axis" x="${W - r}" y="${H - 6}" text-anchor="end">${esc(day(rows.at(-1).day))}</text>
