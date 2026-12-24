@@ -5,21 +5,21 @@
       "title": "No past entry was edited",
       "how": "Each entry carries a fingerprint of the one before it",
       "status": "pass",
-      "checked": 6,
+      "checked": 8,
       "problems": []
     },
     {
       "title": "The money adds up",
       "how": "Every balance is recomputed from the first dollar",
       "status": "pass",
-      "checked": 6,
+      "checked": 8,
       "problems": []
     },
     {
       "title": "Every trade was announced first",
       "how": "The plan's timestamp is before that day's market open",
-      "status": "waiting",
-      "checked": 0,
+      "status": "pass",
+      "checked": 2,
       "problems": []
     },
     {
@@ -32,17 +32,17 @@
     {
       "title": "Trade prices were right",
       "how": "Compared with newly downloaded opening prices (options: the estimate is redone)",
-      "status": "waiting",
-      "checked": 0,
+      "status": "pass",
+      "checked": 2,
       "problems": []
     },
     {
       "title": "The current value is right",
       "how": "Shares \u00d7 fresh closing prices + cash",
-      "status": "waiting",
-      "checked": 0,
+      "status": "pass",
+      "checked": 1,
       "problems": []
     }
   ],
-  "checked_at": "2026-12-23T07:39:45-05:00"
+  "checked_at": "2026-12-24T07:46:28-05:00"
 }
