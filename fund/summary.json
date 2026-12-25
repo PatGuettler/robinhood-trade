@@ -1,15 +1,15 @@
 {
   "verdict": "Too early to tell",
-  "explanation": "It is 0.5 points behind the S&P 500. The verdict comes in 364 days.",
-  "as_of": "2026-12-23",
+  "explanation": "It is 1.1 points behind the S&P 500. The verdict comes in 363 days.",
+  "as_of": "2026-12-24",
   "started": "2026-12-22",
-  "days": 1,
-  "value": 100199.72,
-  "return_pct": 0.2,
+  "days": 2,
+  "value": 100387.72,
+  "return_pct": 0.39,
   "max_drawdown_pct": 0.0,
-  "spy_value": 100709.69,
-  "spy_return_pct": 0.71,
+  "spy_value": 101503.64,
+  "spy_return_pct": 1.5,
   "spy_max_drawdown_pct": 0.08,
-  "updated_at": "2026-12-24T07:46:28-05:00",
+  "updated_at": "2026-12-24T21:38:40-05:00",
   "rules_id": "4e3189ddf2"
 }

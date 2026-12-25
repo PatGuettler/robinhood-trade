@@ -1,11 +1,11 @@
 {
  "hash": "07353ba28a9dabcdc7f001af3371be6a864910b126ed7f86b32cf1db815576a8",
- "last_day": "2026-12-23",
- "last_plan_day": "2026-12-23",
+ "last_day": "2026-12-24",
+ "last_plan_day": "2026-12-24",
  "last_rebalance": "2026-12",
  "marks": {
-  "SPY": 734.4400024414062,
-  "SVXY": 55.869998931884766
+  "SPY": 740.22998046875,
+  "SVXY": 56.38999938964844
  },
  "missing": {},
  "pending": null,
@@ -14,7 +14,7 @@
   "benchmark": {
    "cash": 0.0,
    "days": {
-    "SPY": 2
+    "SPY": 3
    },
    "pos": {
     "SPY": 137.124459
@@ -43,7 +43,7 @@
   "volatility": {
    "cash": 0.0,
    "days": {
-    "SVXY": 2
+    "SVXY": 3
    },
    "pos": {
     "SVXY": 361.548585
