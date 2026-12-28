@@ -4,8 +4,8 @@ Every weekday evening (`python -m engine run`, in `fund.yml`) one program reads 
 
 1. **In or out?** The shmita plan decides alone: all in the market, or all in T-bills (BIL). It is the only timing rule here that beat never
    selling (docs/SIGNALS.md). The trend alarm is shown, but earned slightly less than never selling, so it has no vote.
-2. **Who has a say?** The S&P 500 fund (SPY) is the default. Eight sources are measured against it every day: the best-ranked stocks, the
-   best-ranked world funds, the Autopilot bot, the crowd's calls, and four day-trading ideas. A source gets 20% of the money (80% for all
+2. **Who has a say?** The S&P 500 fund (SPY) is the default. Nine sources are measured against it every day: the best-ranked stocks, the
+   best-ranked world funds, the calendar mix (docs/MOVERS.md), the Autopilot bot, the crowd's calls, and four day-trading ideas. A source gets 20% of the money (80% for all
    together) only while its live record passes the bar: enough days (250, or 60 for the ones that finish within a day), a lead in both halves,
    and steadiness of 2.5 (average daily lead / day-to-day swing x sqrt(days)). Fixed on 2026-12-28. Changing a rule restarts the record.
 3. **The scan** covers every ordinary share listed in the US, foreign companies included (about 5,750), and 60 funds for other countries,

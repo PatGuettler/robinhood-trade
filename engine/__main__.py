@@ -15,15 +15,18 @@ import requests
 from engine import book, brain, scan
 from fund import data
 from paper.storage import LocalStorage
+from signals.movers import mix_out
+from signals.study import SWITCH_COST
 
 START_MONEY = 10_000.0
 SLOTS = {"stocks": 20, "funds": 5}
 REVIEW_DAYS = 20                             # trading days between changes of the picks
-NAMES = {"stocks": "Best stocks", "funds": "Best world funds", "autopilot": "Autopilot bot", "crowd": "Crowd buzz",
+NAMES = {"stocks": "Best stocks", "funds": "Best world funds", "mix": "Calendar mix",
+         "autopilot": "Autopilot bot", "crowd": "Crowd buzz",
          "momentum": "Day trade: chase strength", "rebound": "Day trade: buy the rebound", "breakout": "Day trade: morning breakout",
          "last_half_hour": "Day trade: last half hour"}
 DAY_IDEAS = ("momentum", "rebound", "breakout", "last_half_hour")
-NEEDED = {"stocks": 250, "funds": 250, "autopilot": 250}               # the rest settle within a day: 60
+NEEDED = {"stocks": 250, "funds": 250, "mix": 250, "autopilot": 250}               # the rest settle within a day: 60
 DAY_COLS = ["day", "engine_value", "spy_value", *NAMES, "spy", "stock_share"]
 
 
@@ -42,7 +45,7 @@ def cloud_rows(path: str) -> list[dict]:
 
 def outside(fund_dir: Path, rows=cloud_rows) -> dict[str, dict[str, float]]:
     """{source: {day: return in percent}} for everything that keeps its own record."""
-    out: dict[str, dict[str, float]] = {k: {} for k in NAMES if k not in SLOTS}
+    out: dict[str, dict[str, float]] = {k: {} for k in NAMES if k not in SLOTS and k != "mix"}
     eq = LocalStorage(fund_dir).read_csv("equity.csv")
     out["autopilot"] = {b["day"]: (float(b["total"]) / float(a["total"]) - 1) * 100 for a, b in zip(eq, eq[1:])}
     try:
@@ -90,6 +93,9 @@ def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, row
         got = {k: book.step(b, prices, p, d) for k, b in st["books"].items()}
         got |= {k: v[d] for k, v in other.items() if d in v}
         spy, bills = grow(brain.CORE, p, d), grow(brain.CASH, p, d)
+        away = mix_out(date.fromisoformat(d), st.get("shmita_out", False))
+        got["mix"] = (bills if away else spy) - (SWITCH_COST * 100 if away != st.get("mix_away", away) else 0)
+        st["mix_away"] = away
         pay = {brain.CORE: spy, brain.CASH: bills, **got}
         st["value"] *= 1 + sum(w * pay.get(k, 0) for k, w in st["weights"].items()) / 100
         st["spy_value"] *= 1 + spy / 100
@@ -116,6 +122,7 @@ def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, row
         judged[k] = {"name": NAMES[k], **brain.verdict([ret[d] - spy_on[d] for d in got if d in spy_on], NEEDED.get(k, 60))}
     share = brain.stock_share(sig["signals"]["calendar"]["state"])
     weights = brain.decide(judged, share)
+    st["shmita_out"] = share == 0
     old = st["weights"]
     moved = sum(abs(weights.get(k, 0) - old.get(k, 0)) for k in set(weights) | set(old))
     st["value"] *= 1 - moved * book.COST / 2

@@ -52,6 +52,11 @@ jobs:
         continue-on-error: true      # must never stop the fund's own record from being saved
         run: python -m signals run --data-dir .paper-data/signals --fund-dir .paper-data/fund --research .paper-data/research/latest.json
 
+      - name: Test the other market signs
+        id: movers
+        continue-on-error: true      # the page keeps yesterday's answer
+        run: python -m signals movers --data-dir .paper-data/signals
+
       - name: Scan every market and decide what to hold
         id: engine
         continue-on-error: true      # tomorrow's run catches up
@@ -91,6 +96,10 @@ jobs:
       - name: Fail if the signals did not update
         if: steps.signals.outcome == 'failure'
         run: echo "Buy/sell signals did not update; see the step above." && exit 1
+
+      - name: Fail if the other market signs did not update
+        if: always() && steps.movers.outcome == 'failure'
+        run: echo "The other market signs did not update; see the step above." && exit 1
 
       - name: Fail if the engine did not update
         if: always() && steps.engine.outcome == 'failure'

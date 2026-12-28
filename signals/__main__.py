@@ -1,5 +1,6 @@
 """
   python -m signals run       update the signals, their record and the bot's trade log
+  python -m signals movers    test every other market sign against history
   python -m signals notify    open a GitHub issue for each new alert (GitHub emails it to the owner)
   python -m signals watchlist pick the stocks the day-trading experiment watches next
   python -m signals push      copy everything to Supabase (only works inside GitHub Actions)
@@ -21,7 +22,7 @@ from fund import data
 from fund import rules as FR
 from fund.__main__ import load_plans
 from paper.storage import LocalStorage
-from signals import cloud, market, message, plain, shmita, study, trades, watchlist
+from signals import cloud, market, message, movers, plain, shmita, study, trades, watchlist
 from signals import rules as R
 
 ALERT_COLS = ["id", "created_at", "based_on_close", "signal", "kind", "side", "event_date", "sp500", "headline"]
@@ -208,7 +209,7 @@ def cmd_replay(out: Path, cache: Path | None) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(prog="python -m signals", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["run", "notify", "watchlist", "push", "replay"])
+    ap.add_argument("command", choices=["run", "movers", "notify", "watchlist", "push", "replay"])
     ap.add_argument("--data-dir", default=os.environ.get("SIGNALS_DATA_DIR", ".paper-data/signals"))
     ap.add_argument("--fund-dir", default=os.environ.get("FUND_DATA_DIR", ".paper-data/fund"))
     ap.add_argument("--research", default=".paper-data/research/latest.json")
@@ -217,6 +218,10 @@ def main() -> int:
     a = ap.parse_args()
     if a.command == "run":
         return cmd_run(Path(a.data_dir), Path(a.fund_dir), Path(a.research))
+    if a.command == "movers":
+        m = market.load(data.last_complete_day(datetime.now(data.ET)))
+        LocalStorage(Path(a.data_dir)).write_json("movers.json", movers.view(m, movers.load_series(), _next_weekday(m.days[-1])))
+        return 0
     if a.command == "notify":
         return cmd_notify(Path(a.data_dir))
     if a.command == "watchlist":

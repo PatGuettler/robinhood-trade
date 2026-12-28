@@ -31,6 +31,12 @@ function engine(e) {
     `<span class="badge ${e.changed ? "yellow" : "green"}">${e.changed ? "Changed today" : "No change"}</span>`);
 }
 
+function signsRow(v) {
+  const on = v.signs.filter(s => s.verdict === "held up" && s.now), now = v.quarters.findIndex(q => q.now), q = v.quarters[(now + 1) % 16], buy = v.buys.find(b => b.active && b.luck_pct < 5);
+  return action("signs.html", "Other market signs", on.length ? `Careful: ${on.map(s => s.name).join(", ")}` : buy ? "Good season for stocks" : "Nothing special",
+    `${on.length ? "" : "None of the sell signs that held up is on. "}Next quarter has gone up ${q.up} of ${q.times} times in this part of the election cycle.`, `<span class="badge ${on.length ? "red" : "green"}">${on.length} of ${v.signs.filter(s => s.verdict === "held up").length} on</span>`);
+}
+
 function shmita(s) {
   const day = (d) => new Date(d + "T12:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   const n = (x) => Math.round(x).toLocaleString("en-US"), peak = new Date(s.outlook.danger_from + "T12:00").toLocaleDateString("en-US", { month: "long", year: "numeric" });
@@ -86,12 +92,12 @@ async function breakdown(all) {
 }
 
 async function main() {
-  const [signals, card, state, score, ticks, latest, parts, talk, talkScore, brain] = await Promise.all([doc("signals"), doc("fund_summary"), doc("fund_state"),
+  const [signals, card, state, score, ticks, latest, parts, talk, talkScore, brain, signsNow] = await Promise.all([doc("signals"), doc("fund_summary"), doc("fund_state"),
     rows("day_trade_score", "", "strategy"), rows("market_ticks", `at=gte.${new Date(Date.now() - 6 * 864e5).toISOString()}`, "at"),
     rows("day_trades", `day=gte.${new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10)}`, "bought_at.desc,strategy,ticker"), rows("day_trade_breakdown", "", "strategy,topic.desc,bucket"),
-    rows("crowd_now", "", "ticker").catch(() => []), rows("crowd_score", "", "topic,bucket").catch(() => []), doc("engine").catch(() => null)]);
+    rows("crowd_now", "", "ticker").catch(() => []), rows("crowd_score", "", "topic,bucket").catch(() => []), doc("engine").catch(() => null), doc("movers").catch(() => null)]);
   $("error").innerHTML = "";
-  $("actions").innerHTML = (brain ? engine(brain) : "") + (signals ? savings(signals) : "") + (signals?.shmita ? shmita(signals.shmita) : "") + (card && state ? autopilot(card, state) : "") + dayTrades(score) + (talk.length ? crowd(talk, talkScore) : "");
+  $("actions").innerHTML = (brain ? engine(brain) : "") + (signals ? savings(signals) : "") + (signals?.shmita ? shmita(signals.shmita) : "") + (signsNow ? signsRow(signsNow) : "") + (card && state ? autopilot(card, state) : "") + dayTrades(score) + (talk.length ? crowd(talk, talkScore) : "");
 
   const t = ticks.at(-1);
   if (t) {
