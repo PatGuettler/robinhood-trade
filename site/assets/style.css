@@ -194,3 +194,11 @@ input[type=range] { accent-color: var(--green); cursor: pointer; width: 100%; }
 .meter { height: 6px; min-width: 90px; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
 .meter i { display: block; height: 100%; background: var(--green); }
 @media (max-width: 600px) { .action { grid-template-columns: 1fr; } .action .why { grid-column: 1; } .action .badge { justify-self: start; } }
+
+/* Shmita: stocks, T-bills, stocks */
+.plan-bar { position: relative; display: flex; gap: 2px; margin: 26px 0 16px; font-size: 12px; font-weight: 600; text-align: center; line-height: 30px; }
+.plan-bar i { font-style: normal; overflow: hidden; white-space: nowrap; }
+.plan-bar .own { background: var(--green-dim); color: var(--green); }
+.plan-bar .out { background: var(--red-dim); color: var(--red); }
+.plan-bar b { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--text); }
+.plan-bar b span { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-weight: 500; line-height: 18px; color: var(--text); }

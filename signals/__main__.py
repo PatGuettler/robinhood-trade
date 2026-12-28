@@ -21,7 +21,7 @@ from fund import data
 from fund import rules as FR
 from fund.__main__ import load_plans
 from paper.storage import LocalStorage
-from signals import cloud, market, message, plain, study, trades, watchlist
+from signals import cloud, market, message, plain, shmita, study, trades, watchlist
 from signals import rules as R
 
 ALERT_COLS = ["id", "created_at", "based_on_close", "signal", "kind", "side", "event_date", "sp500", "headline"]
@@ -52,7 +52,7 @@ def build_view(m: market.Market, live_since: str) -> tuple[dict, list[dict]]:
     today = _next_weekday(m.days[-1])
     sw, read, lines = R.switches(m), R.trend_readings(m)[-1], R.trend_lines(m)
     ev = R.next_calendar_event(today)
-    shmita = R.next_shmita(today)
+    year = R.next_shmita(today)
     d = lambda x: message.nice(x if isinstance(x, str) else x.isoformat())
     trend_state, cal_state = R.state_of(sw["trend"]), _calendar_state(m.days[-1])
     trend_next = (f"Sell if the S&P 500 ends the month below {lines['sell_below']:,.0f}" if trend_state == "stocks"
@@ -62,8 +62,8 @@ def build_view(m: market.Market, live_since: str) -> tuple[dict, list[dict]]:
                   "decided_on": read["day"], "decided_gap_pct": round(read["gap"] * 100, 2), "now": lines,
                   **study.record(m, sw["trend"])},
         "calendar": {"state": cal_state, "next": f"{ev['side'].capitalize()} on {d(ev['date'])}", "event": ev,
-                     "shmita_starts": R.rosh_hashanah(shmita).isoformat(),
-                     "shmita_ends": R.rosh_hashanah(shmita + 1).isoformat(),
+                     "shmita_starts": R.rosh_hashanah(year).isoformat(),
+                     "shmita_ends": R.rosh_hashanah(year + 1).isoformat(),
                      "hebrew_year": R.hebrew_year(today), "year_of_7": (R.hebrew_year(today) - 1) % 7 + 1,
                      **study.record(m, sw["calendar"])}}
     out = [n for n in R.NAMES if signals[n]["state"] == "cash"]
@@ -72,7 +72,8 @@ def build_view(m: market.Market, live_since: str) -> tuple[dict, list[dict]]:
     rounds = [{**r, "when": "live" if r["sold_on"] > live_since else "past data"}
               for n in R.NAMES for r in study.rounds(m, sw[n])]
     view = {"as_of": m.days[-1], "sp500": round(m.price[-1], 2), "tbill_yield_pct": m.bill_rate, "headline": headline,
-            "signals": signals, "july": study.july_study(m, today)}
+            "signals": signals, "july": study.july_study(m, today),
+            "shmita": shmita.view(m, today, trend_state)}
     return view, sorted(rounds, key=lambda r: r["sold_on"], reverse=True)
 
 
@@ -115,7 +116,7 @@ def new_alerts(view: dict, old: list[dict], now: str) -> list[dict]:
             side = "SELL" if s["state"] == "cash" else "BUY"
             add(f"{name}-{side.lower()}-{view['as_of']}", name, "SIGNAL", side, event)
     ev = view["signals"]["calendar"]["event"]
-    due = [n for n in R.HEADS_UP_DAYS if ev["days"] <= n]
+    due = [n for n in R.HEADS_UP_DAYS[ev["side"]] if ev["days"] <= n]
     if due:
         add(f"calendar-{ev['date']}-heads-up-{min(due)}", "calendar", "HEADS_UP", ev["side"], ev["date"])
     return out
@@ -153,7 +154,9 @@ def cmd_run(root: Path, fund_dir: Path, research_json: Path, clock=lambda: datet
     store.write_csv("signal_record.csv", rounds, ROUND_COLS)
     store.append_csv("alerts.csv", alerts, ALERT_COLS)
     report = json.loads(research_json.read_text()) if research_json.exists() else None
-    store.write_json("latest.json", {**view, "updated_at": stamp, "readings": plain.readings(report),
+    readings = plain.readings(report)
+    view["shmita"]["signs"] = shmita.signs(m, t["state"], readings)
+    store.write_json("latest.json", {**view, "updated_at": stamp, "readings": readings,
                                      "readings_as_of": report["meta"]["as_of"] if report else None})
     print(json.dumps({"as_of": view["as_of"], "headline": view["headline"], "new_alerts": [a["id"] for a in alerts],
                       "bot_trades": len(bot)}, indent=2))

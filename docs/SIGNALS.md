@@ -65,3 +65,14 @@ because GitHub's dates are the outside proof the audit relies on. The fund's own
   `fund.yml` workflow on `main`. No secret key or database password is stored in the repo or in GitHub.
 * Saved journal rows, daily rows and alerts are never changed, even by that function.
 * If the repository is ever recreated, update `REPOSITORY_ID` in `supabase/functions/ingest/verify.ts`.
+
+## Shmita page
+
+`site/shmita.html` shows the sell and buy-back dates, five warning signs, and every past cycle (`signals/shmita.py`).
+
+* **Sell on July 1** before the shmita year is the calendar signal, and the one that sends calendar emails
+  (a year, 90 days and 14 days before, and on the day).
+* **Wait for the sign** uses the same window but sells only once the trend alarm says cash too, then stays out until
+  the shmita year ends. The alarm sends its own email, which includes the shmita plan while the window is open.
+* Over 14 cycles waiting gained more on average, but since 1959 both did about equally well. The waiting rule was
+  tested after seeing the history, so it is weak evidence. The other four signs are background and were not tested.

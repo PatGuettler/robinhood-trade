@@ -18,7 +18,7 @@ from signals.market import Market
 TREND_MONTHS = 10
 TREND_BAND = 0.02
 CALENDAR_SELL = (7, 1)                       # month, day
-HEADS_UP_DAYS = (90, 14)                     # reminders before each calendar date
+HEADS_UP_DAYS = {"SELL": (365, 90, 14), "BUY": (90, 14)}      # reminders before each calendar date
 NAMES = {"trend": "Trend alarm", "calendar": "Shmita calendar"}
 
 
@@ -95,6 +95,25 @@ def calendar_switches(m: Market) -> list[dict]:
             out.append({"signal": "calendar", "side": side, "decided": day.isoformat(),
                         "i": m.on_or_after(day.isoformat())})
         y += 7
+
+
+def sign_trade(m: Market, shmita: int, reads: list[dict] | None = None) -> tuple[int, int] | None:
+    """
+    The patient version of the calendar rule: inside the same window, sell only once the trend alarm says cash too,
+    then stay out until the shmita year ends. (sell, buy back) indexes; None if the sign never came.
+    """
+    a, b = (m.on_or_after(d.isoformat()) for d in calendar_window(shmita))
+    for r in reads or trend_readings(m):
+        # `r` counts if it is the answer in force on July 1, or a later one before the buy-back date.
+        nxt = month_after(r["day"])
+        if r["state"] == "cash" and nxt >= calendar_window(shmita)[0].isoformat()[:7] and (r["i"] + 1 < b or b == len(m.days)):
+            return max(a, r["i"] + 1), b
+    return None
+
+
+def month_after(day: str) -> str:
+    y, mo = int(day[:4]), int(day[5:7])
+    return f"{y + mo // 12}-{mo % 12 + 1:02d}"
 
 
 def switches(m: Market) -> dict[str, list[dict]]:
