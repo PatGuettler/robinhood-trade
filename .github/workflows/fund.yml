@@ -42,6 +42,10 @@ jobs:
       - name: Trade, decide and audit
         run: python -m fund run
 
+      - name: Refresh Regime & Crowd research data
+        continue-on-error: true
+        run: python -m research run --data-dir .paper-data/research --fund-dir .paper-data/fund
+
       # Saved before it is announced and before the market opens: the commit time proves the plan came first.
       - name: Save results
         run: |

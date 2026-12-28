@@ -2,7 +2,7 @@ name: Tests
 
 on:
   push:
-    paths: ["paper/**", "fund/**", "tests/**", "requirements-paper.txt", ".github/workflows/tests.yml"]
+    paths: ["paper/**", "fund/**", "research/**", "tests/**", "requirements-paper.txt", ".github/workflows/tests.yml"]
   pull_request:
 
 # Read-only: pull requests from forks run this with no secrets and no write access.
@@ -19,7 +19,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements-paper.txt pytest
       - run: python -m pytest -q tests
-      - name: End-to-end synthetic run (backtest, live ticks, verify)
+      - name: End-to-end synthetic run (backtest, live ticks, verify, research)
         run: |
           python -m paper backtest --synthetic --data-dir /tmp/pd --days 5 --now 2026-10-02T17:00:00-04:00
           for t in 2026-09-30T10:00 2026-09-30T16:20 2026-10-01T16:30 2026-10-02T13:00; do
@@ -27,3 +27,4 @@ jobs:
           done
           python -m paper verify --synthetic --data-dir /tmp/pd
           python -c "import json,sys; r=json.load(open('/tmp/pd/verify_report.json')); print(r['overall']); sys.exit(r['overall']=='fail')"
+          python -m research run --synthetic --out /tmp/research.json --data-dir /tmp/rd

@@ -140,3 +140,46 @@ svg.chart .hit { fill: transparent; cursor: crosshair; }
   .kpi .v { font-size: 18px; }
   .card { padding: 14px; }
 }
+
+/* ── Regime & Crowd Data Lab ─────────────────────────────────────────────── */
+.subnav {
+  display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 12px; margin-bottom: 18px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+}
+.subnav button {
+  background: transparent; color: var(--text-2); border: 1px solid transparent;
+  border-radius: 6px; padding: 6px 12px; font: 500 12.5px var(--font); cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.subnav button:hover { color: var(--text); background: var(--surface2); }
+.subnav button.on { background: var(--green-dim); color: var(--green); border-color: #165239; font-weight: 600; }
+
+.badge.cyan { background: #0c2633; color: #38bdf8; }
+.badge.amber { background: #2c1d06; color: #f59e0b; }
+
+.controls-bar {
+  display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap;
+  padding: 12px 14px; margin-bottom: 14px; background: var(--bg);
+  border: 1px solid var(--border); border-radius: 6px;
+}
+.ctrl-item { display: flex; flex-direction: column; gap: 4px; min-width: 130px; }
+.ctrl-item.wide { min-width: 200px; flex: 1; }
+.ctrl-checks { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding-bottom: 6px; }
+.ctrl-checks label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 12.5px; color: var(--text); cursor: pointer; }
+input[type=range] { accent-color: var(--green); cursor: pointer; width: 100%; }
+
+.legend-row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; font-size: 12px; margin-bottom: 8px; color: var(--text-2); }
+.legend-swatch { display: inline-block; width: 12px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+
+.split-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 16px; }
+.split-2 > .card { margin-bottom: 0; }
+
+.hm-cell { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; border-radius: 4px; cursor: pointer; }
+.hm-cell.sel { outline: 1.5px solid var(--text); }
+.weight-bar { display: inline-block; height: 7px; border-radius: 3px; vertical-align: middle; margin-right: 6px; }
+.phase-track { width: 100%; height: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 5px; overflow: hidden; display: flex; margin: 8px 0 4px; }
+.phase-seg { flex: 1; border-right: 1px solid var(--border); position: relative; }
+.phase-seg:last-child { border-right: 0; background: rgba(245, 200, 66, 0.14); }
+.phase-fill { height: 100%; background: var(--green); }
+.section-block[hidden] { display: none !important; }
+

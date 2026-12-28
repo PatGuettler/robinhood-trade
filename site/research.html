@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Live macro regime, 7-year Shmita cycle backtests, CFTC Commitments of Traders, Wikimedia attention, and Crowd-vs-Pro divergence data for TradeBot Autopilot.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.github.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>TradeBot — Regime &amp; Crowd Data</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <nav id="nav"></nav>
+  <main>
+    <div class="toolbar">
+      <div>
+        <h1>Regime, Cycle &amp; Crowd-vs-Pro Data Lab</h1>
+        <p class="subtitle" id="meta-sub" style="margin:0">Loading macro, Shmita cycle, CFTC positioning, and retail-vs-pro divergence feeds…</p>
+      </div>
+      <div class="spacer"></div>
+      <span id="source-badge"></span>
+    </div>
+
+    <div class="subnav" id="view-tabs" role="tablist" aria-label="Research data sections">
+      <button type="button" data-view="all" class="on" id="tab-all">All Data</button>
+      <button type="button" data-view="bot" id="tab-bot">1 · Bot Overlay &amp; SGOV</button>
+      <button type="button" data-view="macro" id="tab-macro">2 · Macro &amp; ML Regime</button>
+      <button type="button" data-view="crowd" id="tab-crowd">3 · Crowd vs. Pro Flow</button>
+      <button type="button" data-view="events" id="tab-events">4 · Event Shocks &amp; Wild-Goose</button>
+      <button type="button" data-view="shmita" id="tab-shmita">5 · 99-Yr &amp; Global Shmita</button>
+    </div>
+
+    <div id="research-notice"></div>
+    <section class="kpis" id="top-kpis"></section>
+
+    <!-- SECTION 1: BOT INTEGRATION & SGOV OVERLAY -->
+    <section class="section-block" id="sec-bot" data-sec="bot">
+      <div class="card">
+        <div class="card-head">
+          <h2>Autopilot 5-Sleeve Live Overlay &amp; SGOV T-Bill Cash Tank</h2>
+          <span class="badge cyan" id="bot-sync-badge">Shadow Mode (Read-Only)</span>
+          <div class="spacer"></div>
+          <span class="muted" id="bot-idle-note"></span>
+        </div>
+        <p class="muted" style="margin-top:0">
+          Scores Autopilot's five live sleeves against the Phase 1 Macro Risk Gate and Phase 2/3 Crowd-vs-Pro Divergence Index
+          <code>D = (0.5·signed_attn + 0.5·Z_retail) − Z_pro</code> without altering the live audited <code>RULES_ID</code> until promoted.
+        </p>
+        <div id="bot-sleeves-table"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>What Adding SGOV T-Bills &amp; Macro Risk Scaling Does to Autopilot (2007–2026)</h2>
+          <div class="spacer"></div>
+          <div class="seg" id="upg-scale">
+            <button type="button" data-scale="log" class="on" id="btn-upg-log">Log scale</button>
+            <button type="button" data-scale="lin" id="btn-upg-lin">Linear</button>
+          </div>
+        </div>
+        <p class="muted" style="margin-top:0" id="upg-note"></p>
+        <div class="chart-host" id="upg-chart"></div>
+        <div id="upg-table" style="margin-top:12px"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Phase 4 Unified Advisory Ticket</h2>
+          <span class="muted" id="ticket-model"></span>
+        </div>
+        <div id="ticket-box"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: PHASE 1 MACRO & WALK-FORWARD ML -->
+    <section class="section-block" id="sec-macro" data-sec="macro">
+      <div class="card">
+        <div class="card-head">
+          <h2>7-Year Shmita &amp; Synchronized Calendar Clock</h2>
+          <span id="shmita-status-badge"></span>
+          <div class="spacer"></div>
+          <span class="muted" id="shmita-next-note"></span>
+        </div>
+        <div id="shmita-clock"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>36-Year FRED Macro &amp; Out-of-Sample Defensive Probability (1990–2026)</h2>
+          <div class="spacer"></div>
+          <select id="macro-series-select" style="width:auto;min-width:250px" aria-label="Select macro indicator">
+            <option value="p_defensive">6-Month Defensive Risk Prob (p_defensive)</option>
+            <option value="px_to_sma10_pct">S&amp;P 500 Distance to 10-Month SMA (%)</option>
+            <option value="term_spread">10Y − 3M Treasury Yield Curve (%)</option>
+            <option value="credit_spread">Moody's Baa − 10Y Credit Spread (%)</option>
+            <option value="sahm_rule">Sahm Rule Recession Indicator (pts)</option>
+            <option value="cpi_yoy_pct">CPI Inflation YoY (%)</option>
+            <option value="tb3ms_pct">3-Month T-Bill Yield (%)</option>
+          </select>
+        </div>
+        <p class="muted" style="margin-top:0">Gold vertical bands mark Hebrew Shmita years (divisible by 7). Macro series enforce a strict +1-month publication lag.</p>
+        <div class="chart-host" id="macro-history-chart"></div>
+      </div>
+
+      <div class="split-2">
+        <div class="card">
+          <div class="card-head">
+            <h2>Live Macro Feature Readings &amp; Model Drivers</h2>
+          </div>
+          <div id="macro-features-table"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>Walk-Forward Calendar Ablation Gate (5 Purged Folds)</h2>
+            <span id="cal-gate-badge"></span>
+          </div>
+          <p class="muted" style="margin-top:0">
+            Model B (+Shmita &amp; annual sin/cos) must beat <b>both</b> Model A (Base Macro) and Model C (5.7-yr non-harmonic placebo) in ≥3 of 5 folds (6-month purge gap).
+          </p>
+          <div id="ablation-table"></div>
+          <h3>Multi-Market Global ETF Regime Check</h3>
+          <div id="global-etf-table"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Out-of-Sample Strategy Comparison: IRA vs. Taxable 15% LTCG (1990–2025)</h2>
+          <div class="spacer"></div>
+          <div class="seg" id="oos-acct-toggle">
+            <button type="button" data-acct="all" class="on" id="oos-acct-all">Both</button>
+            <button type="button" data-acct="IRA / Tax-Free" id="oos-acct-ira">IRA / Tax-Free</button>
+            <button type="button" data-acct="Taxable (15% LTCG)" id="oos-acct-tax">Taxable 15% LTCG</button>
+          </div>
+        </div>
+        <div id="oos-strategy-table"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: CROWD VS PRO POSITIONING & RISE OF RETAIL -->
+    <section class="section-block" id="sec-crowd" data-sec="crowd">
+      <div class="split-2">
+        <div class="card">
+          <div class="card-head">
+            <h2>Live Crowd (Z_retail) vs. Pro (Z_pro) Quadrant Map</h2>
+            <span class="muted">dot size = Wikimedia attention</span>
+          </div>
+          <div class="chart-host" id="quadrant-chart"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>CFTC Commitments of Traders (26-Week Positioning)</h2>
+            <div class="spacer"></div>
+            <select id="cot-market-select" style="width:auto;min-width:200px" aria-label="Select futures market"></select>
+          </div>
+          <p class="muted" style="margin-top:0">Small Non-Reportable traders (retail) vs. Large Speculators / Managed Money (% of open interest, +3d Friday release lag).</p>
+          <div class="chart-host" id="cot-chart"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Live CFTC Futures &amp; 24/7 Crypto Perpetual Positioning</h2>
+          <span id="crypto-perp-badge"></span>
+        </div>
+        <div id="cot-table"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Rise of Social Media &amp; Non-Professional (“49% Late”) Retail Trading (2007–2026)</h2>
+        </div>
+        <p class="muted" style="margin-top:0">
+          Retail investors represent ~20%–22% of all-day U.S. stock volume, ~48% of after-hours volume on retail-heavy venues, while total off-exchange volume (wholesalers + institutional dark pools) reached ~50%. Hover any year for structural milestones.
+        </p>
+        <div class="chart-host" id="retail-era-chart"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: EVENT SHOCKS & WILD-GOOSE DIVERGENCE -->
+    <section class="section-block" id="sec-events" data-sec="events">
+      <div class="card">
+        <div class="card-head">
+          <h2>Event Impact Graph &amp; “Wild-Goose” Divergence Scanner</h2>
+          <div class="spacer"></div>
+          <select id="scenario-select" style="width:auto;min-width:280px" aria-label="Select market event scenario"></select>
+          <input type="text" id="ticker-filter" placeholder="Filter ticker or regime…" style="width:190px" aria-label="Filter tickers">
+        </div>
+        <p class="muted" id="scenario-headline" style="margin-top:0"></p>
+        <div id="scenario-table"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: 99-YEAR & GLOBAL 9-MARKET SHMITA EXPLORER -->
+    <section class="section-block" id="sec-shmita" data-sec="shmita">
+      <div class="card">
+        <div class="card-head">
+          <h2>99-Year S&amp;P 500 &amp; 3-Month T-Bill Shmita Backtest Simulator (1928–2026)</h2>
+          <span id="py-verify-badge"></span>
+        </div>
+        <div class="controls-bar">
+          <div class="ctrl-item">
+            <label for="sim-era">Historical Window</label>
+            <select id="sim-era">
+              <option value="1928">All 99 Years (1928–2026)</option>
+              <option value="1945">Post-WWII (1945–2026)</option>
+              <option value="1976">Modern 50-Yr (1976–2026)</option>
+              <option value="2000">Post-2000 (2000–2026)</option>
+            </select>
+          </div>
+          <div class="ctrl-item">
+            <label for="sim-tax">Account Tax Mode</label>
+            <select id="sim-tax">
+              <option value="ira">IRA / 401(k) (Tax-Free)</option>
+              <option value="taxable">Taxable (15% LTCG / 22% T-Bill)</option>
+            </select>
+          </div>
+          <div class="ctrl-item">
+            <label for="sim-cash">Defensive Parking</label>
+            <select id="sim-cash">
+              <option value="tbills">3-Month T-Bills (Historical Yield)</option>
+              <option value="zero">0% Idle Cash</option>
+            </select>
+          </div>
+          <div class="ctrl-item wide">
+            <label for="sim-trim">Year-7 Custom Trim: <b id="sim-trim-val">20%</b> to Cash/T-Bills</label>
+            <input type="range" id="sim-trim" min="0" max="100" step="5" value="20">
+          </div>
+          <div class="ctrl-checks">
+            <label><input type="checkbox" id="sim-ex1931"> Excl. 1931 Outlier</label>
+            <label><input type="checkbox" id="sim-ex2008"> Excl. 2008 Outlier</label>
+            <label><input type="checkbox" id="sim-log" checked> Log Chart</label>
+          </div>
+        </div>
+
+        <section class="kpis" id="sim-kpis"></section>
+        <div class="chart-host" id="sim-growth-chart"></div>
+        <h3>Underwater Drawdown Comparison</h3>
+        <div class="chart-host" id="sim-dd-chart"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Global 9-Market Shmita Cycle Matrix (1972–2022)</h2>
+          <div class="spacer"></div>
+          <div class="seg" id="global-metric-seg">
+            <button type="button" data-m="shmita" class="on" id="gm-shmita">Shmita Yr</button>
+            <button type="button" data-m="pre" id="gm-pre">Year Before</button>
+            <button type="button" data-m="post" id="gm-post">Year After</button>
+            <button type="button" data-m="dd" id="gm-dd">Peak-to-Trough DD</button>
+          </div>
+        </div>
+        <p class="muted" id="global-cell-detail" style="margin-top:0">Click any cell to inspect regional macro drivers vs. synchronized liquidity shocks.</p>
+        <div id="global-heatmap-table"></div>
+      </div>
+
+      <div class="split-2">
+        <div class="card">
+          <div class="card-head"><h2>14-Cycle S&amp;P 500 vs. T-Bill Audit (1931–2022)</h2></div>
+          <div id="cycles-14-table"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Rosh Hashanah Exact-Date Cycles &amp; 2025–2030 Roadmap</h2></div>
+          <div id="roadmap-table"></div>
+          <h3>12 Exact Rosh Hashanah Cycles (1944–2022)</h3>
+          <div id="rh-12-table"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="assets/research.js"></script>
+</body>
+</html>

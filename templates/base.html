@@ -162,9 +162,10 @@
 
 <nav>
   <a href="/" class="nav-brand">Trade<span>Bot</span></a>
-  <a href="/"          class="nav-link {% if request.endpoint == 'index'     %}active{% endif %}">Dashboard</a>
-  <a href="/portfolio" class="nav-link {% if request.endpoint == 'portfolio' %}active{% endif %}">Portfolio</a>
-  <a href="/configure" class="nav-link {% if request.endpoint == 'configure' %}active{% endif %}">Configure</a>
+  <a href="/"          class="nav-link {% if request.endpoint == 'index'        %}active{% endif %}">Dashboard</a>
+  <a href="/portfolio" class="nav-link {% if request.endpoint == 'portfolio'    %}active{% endif %}">Portfolio</a>
+  <a href="/research"  class="nav-link {% if request.endpoint == 'research_tab' %}active{% endif %}">Regime &amp; Crowd Data</a>
+  <a href="/configure" class="nav-link {% if request.endpoint == 'configure'    %}active{% endif %}">Configure</a>
   <div class="nav-right">
     <a href="/logout" class="btn btn-ghost btn-sm">Lock</a>
   </div>

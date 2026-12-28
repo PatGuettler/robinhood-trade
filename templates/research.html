@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}— Regime & Crowd Data{% endblock %}
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap">
+  <div>
+    <h1>Regime, Cycle &amp; Crowd-vs-Pro Data Lab</h1>
+    <p class="subtitle" style="margin-bottom:0">Live FRED macro, 99-year &amp; global Shmita cycles, CFTC COT, Wikimedia attention, and retail-vs-pro divergence.</p>
+  </div>
+  <button class="btn btn-primary btn-sm" id="btn-refresh-research" onclick="refreshResearch()">↻ Refresh Live Feeds</button>
+</div>
+<div style="border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--surface)">
+  <iframe id="research-frame" src="/site/research.html" title="Regime & Crowd Data Lab" style="width:100%;height:82vh;border:0;display:block"></iframe>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+async function refreshResearch() {
+  const btn = document.getElementById('btn-refresh-research');
+  btn.disabled = true;
+  btn.textContent = 'Refreshing feeds…';
+  try {
+    const res = await post('/api/research/refresh');
+    if (res.ok) {
+      toast('Updated live research feeds (' + res.as_of + ')');
+      document.getElementById('research-frame').contentWindow.location.reload();
+    } else {
+      toast(res.error || 'Refresh failed', false);
+    }
+  } catch (e) {
+    toast(String(e), false);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '↻ Refresh Live Feeds';
+  }
+}
+</script>
+{% endblock %}
