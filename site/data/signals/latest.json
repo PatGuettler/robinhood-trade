@@ -820,6 +820,1039 @@
         "other": 121.5
       }
     ],
+    "growth": {
+      "1930": [
+        {
+          "year": 1929,
+          "plan": 10000,
+          "stayed": 10000
+        },
+        {
+          "year": 1930,
+          "plan": 10102,
+          "stayed": 7582
+        },
+        {
+          "year": 1931,
+          "plan": 10194,
+          "stayed": 4258
+        },
+        {
+          "year": 1932,
+          "plan": 8545,
+          "stayed": 3890
+        },
+        {
+          "year": 1933,
+          "plan": 12815,
+          "stayed": 5835
+        },
+        {
+          "year": 1934,
+          "plan": 12663,
+          "stayed": 5765
+        },
+        {
+          "year": 1935,
+          "plan": 18582,
+          "stayed": 8460
+        },
+        {
+          "year": 1936,
+          "plan": 24517,
+          "stayed": 11162
+        },
+        {
+          "year": 1937,
+          "plan": 23007,
+          "stayed": 7217
+        },
+        {
+          "year": 1938,
+          "plan": 27200,
+          "stayed": 9330
+        },
+        {
+          "year": 1939,
+          "plan": 24797,
+          "stayed": 9228
+        },
+        {
+          "year": 1940,
+          "plan": 22151,
+          "stayed": 8243
+        },
+        {
+          "year": 1941,
+          "plan": 19323,
+          "stayed": 7190
+        },
+        {
+          "year": 1942,
+          "plan": 23027,
+          "stayed": 8569
+        },
+        {
+          "year": 1943,
+          "plan": 28797,
+          "stayed": 10716
+        },
+        {
+          "year": 1944,
+          "plan": 34278,
+          "stayed": 12756
+        },
+        {
+          "year": 1945,
+          "plan": 46556,
+          "stayed": 17325
+        },
+        {
+          "year": 1946,
+          "plan": 46532,
+          "stayed": 15864
+        },
+        {
+          "year": 1947,
+          "plan": 48952,
+          "stayed": 16689
+        },
+        {
+          "year": 1948,
+          "plan": 51742,
+          "stayed": 17640
+        },
+        {
+          "year": 1949,
+          "plan": 61211,
+          "stayed": 20868
+        },
+        {
+          "year": 1950,
+          "plan": 80070,
+          "stayed": 27298
+        },
+        {
+          "year": 1951,
+          "plan": 99030,
+          "stayed": 33762
+        },
+        {
+          "year": 1952,
+          "plan": 117004,
+          "stayed": 39890
+        },
+        {
+          "year": 1953,
+          "plan": 115012,
+          "stayed": 39407
+        },
+        {
+          "year": 1954,
+          "plan": 175462,
+          "stayed": 60120
+        },
+        {
+          "year": 1955,
+          "plan": 232663,
+          "stayed": 79719
+        },
+        {
+          "year": 1956,
+          "plan": 249973,
+          "stayed": 85650
+        },
+        {
+          "year": 1957,
+          "plan": 223826,
+          "stayed": 76691
+        },
+        {
+          "year": 1958,
+          "plan": 321682,
+          "stayed": 110221
+        },
+        {
+          "year": 1959,
+          "plan": 360477,
+          "stayed": 123513
+        },
+        {
+          "year": 1960,
+          "plan": 357761,
+          "stayed": 123933
+        },
+        {
+          "year": 1961,
+          "plan": 453068,
+          "stayed": 156949
+        },
+        {
+          "year": 1962,
+          "plan": 413153,
+          "stayed": 143122
+        },
+        {
+          "year": 1963,
+          "plan": 506567,
+          "stayed": 175481
+        },
+        {
+          "year": 1964,
+          "plan": 589745,
+          "stayed": 204295
+        },
+        {
+          "year": 1965,
+          "plan": 662873,
+          "stayed": 229628
+        },
+        {
+          "year": 1966,
+          "plan": 626243,
+          "stayed": 206734
+        },
+        {
+          "year": 1967,
+          "plan": 706606,
+          "stayed": 255937
+        },
+        {
+          "year": 1968,
+          "plan": 782990,
+          "stayed": 283604
+        },
+        {
+          "year": 1969,
+          "plan": 718472,
+          "stayed": 260235
+        },
+        {
+          "year": 1970,
+          "plan": 744049,
+          "stayed": 269499
+        },
+        {
+          "year": 1971,
+          "plan": 849853,
+          "stayed": 307822
+        },
+        {
+          "year": 1972,
+          "plan": 1009286,
+          "stayed": 365569
+        },
+        {
+          "year": 1973,
+          "plan": 971655,
+          "stayed": 313256
+        },
+        {
+          "year": 1974,
+          "plan": 1059790,
+          "stayed": 232123
+        },
+        {
+          "year": 1975,
+          "plan": 1451912,
+          "stayed": 318008
+        },
+        {
+          "year": 1976,
+          "plan": 1797903,
+          "stayed": 393790
+        },
+        {
+          "year": 1977,
+          "plan": 1672409,
+          "stayed": 366303
+        },
+        {
+          "year": 1978,
+          "plan": 1781283,
+          "stayed": 390150
+        },
+        {
+          "year": 1979,
+          "plan": 1987704,
+          "stayed": 462405
+        },
+        {
+          "year": 1980,
+          "plan": 2474563,
+          "stayed": 609173
+        },
+        {
+          "year": 1981,
+          "plan": 2563356,
+          "stayed": 580542
+        },
+        {
+          "year": 1982,
+          "plan": 3086793,
+          "stayed": 699088
+        },
+        {
+          "year": 1983,
+          "plan": 3776383,
+          "stayed": 855265
+        },
+        {
+          "year": 1984,
+          "plan": 4008631,
+          "stayed": 907863
+        },
+        {
+          "year": 1985,
+          "plan": 5260927,
+          "stayed": 1191480
+        },
+        {
+          "year": 1986,
+          "plan": 6233672,
+          "stayed": 1411785
+        },
+        {
+          "year": 1987,
+          "plan": 7575133,
+          "stayed": 1493809
+        },
+        {
+          "year": 1988,
+          "plan": 8154550,
+          "stayed": 1741387
+        },
+        {
+          "year": 1989,
+          "plan": 10738296,
+          "stayed": 2293140
+        },
+        {
+          "year": 1990,
+          "plan": 10404891,
+          "stayed": 2221943
+        },
+        {
+          "year": 1991,
+          "plan": 13574784,
+          "stayed": 2898866
+        },
+        {
+          "year": 1992,
+          "plan": 14609244,
+          "stayed": 3119773
+        },
+        {
+          "year": 1993,
+          "plan": 16081547,
+          "stayed": 3434180
+        },
+        {
+          "year": 1994,
+          "plan": 16294100,
+          "stayed": 3479571
+        },
+        {
+          "year": 1995,
+          "plan": 22416803,
+          "stayed": 4787061
+        },
+        {
+          "year": 1996,
+          "plan": 27563918,
+          "stayed": 5886217
+        },
+        {
+          "year": 1997,
+          "plan": 36760002,
+          "stayed": 7850021
+        },
+        {
+          "year": 1998,
+          "plan": 47265652,
+          "stayed": 10093480
+        },
+        {
+          "year": 1999,
+          "plan": 57210908,
+          "stayed": 12217269
+        },
+        {
+          "year": 2000,
+          "plan": 52877353,
+          "stayed": 11104998
+        },
+        {
+          "year": 2001,
+          "plan": 54205299,
+          "stayed": 9785057
+        },
+        {
+          "year": 2002,
+          "plan": 54063016,
+          "stayed": 7622527
+        },
+        {
+          "year": 2003,
+          "plan": 69570580,
+          "stayed": 9808991
+        },
+        {
+          "year": 2004,
+          "plan": 77141327,
+          "stayed": 10876416
+        },
+        {
+          "year": 2005,
+          "plan": 80930338,
+          "stayed": 11410641
+        },
+        {
+          "year": 2006,
+          "plan": 93712848,
+          "stayed": 13212890
+        },
+        {
+          "year": 2007,
+          "plan": 96177011,
+          "stayed": 13938771
+        },
+        {
+          "year": 2008,
+          "plan": 98555790,
+          "stayed": 8781759
+        },
+        {
+          "year": 2009,
+          "plan": 101395046,
+          "stayed": 11105784
+        },
+        {
+          "year": 2010,
+          "plan": 116668591,
+          "stayed": 12778693
+        },
+        {
+          "year": 2011,
+          "plan": 119132416,
+          "stayed": 13048555
+        },
+        {
+          "year": 2012,
+          "plan": 138197444,
+          "stayed": 15136745
+        },
+        {
+          "year": 2013,
+          "plan": 182957502,
+          "stayed": 20039307
+        },
+        {
+          "year": 2014,
+          "plan": 208001380,
+          "stayed": 22782359
+        },
+        {
+          "year": 2015,
+          "plan": 191182166,
+          "stayed": 23097614
+        },
+        {
+          "year": 2016,
+          "plan": 199442652,
+          "stayed": 25860068
+        },
+        {
+          "year": 2017,
+          "plan": 242984157,
+          "stayed": 31505732
+        },
+        {
+          "year": 2018,
+          "plan": 232331165,
+          "stayed": 30124448
+        },
+        {
+          "year": 2019,
+          "plan": 305483796,
+          "stayed": 39609540
+        },
+        {
+          "year": 2020,
+          "plan": 361689245,
+          "stayed": 46897233
+        },
+        {
+          "year": 2021,
+          "plan": 465513478,
+          "stayed": 60359257
+        },
+        {
+          "year": 2022,
+          "plan": 421515187,
+          "stayed": 49427659
+        },
+        {
+          "year": 2023,
+          "plan": 481454013,
+          "stayed": 62421033
+        },
+        {
+          "year": 2024,
+          "plan": 601912276,
+          "stayed": 78038577
+        },
+        {
+          "year": 2025,
+          "plan": 709534024,
+          "stayed": 91991853
+        },
+        {
+          "year": 2026,
+          "plan": 779079301,
+          "stayed": 101008474
+        }
+      ],
+      "1959": [
+        {
+          "year": 1958,
+          "plan": 10000,
+          "stayed": 10000
+        },
+        {
+          "year": 1959,
+          "plan": 11158,
+          "stayed": 11158
+        },
+        {
+          "year": 1960,
+          "plan": 11074,
+          "stayed": 11196
+        },
+        {
+          "year": 1961,
+          "plan": 14024,
+          "stayed": 14179
+        },
+        {
+          "year": 1962,
+          "plan": 12789,
+          "stayed": 12929
+        },
+        {
+          "year": 1963,
+          "plan": 15680,
+          "stayed": 15853
+        },
+        {
+          "year": 1964,
+          "plan": 18255,
+          "stayed": 18456
+        },
+        {
+          "year": 1965,
+          "plan": 20518,
+          "stayed": 20744
+        },
+        {
+          "year": 1966,
+          "plan": 19385,
+          "stayed": 18676
+        },
+        {
+          "year": 1967,
+          "plan": 21872,
+          "stayed": 23121
+        },
+        {
+          "year": 1968,
+          "plan": 24236,
+          "stayed": 25621
+        },
+        {
+          "year": 1969,
+          "plan": 22239,
+          "stayed": 23509
+        },
+        {
+          "year": 1970,
+          "plan": 23031,
+          "stayed": 24346
+        },
+        {
+          "year": 1971,
+          "plan": 26306,
+          "stayed": 27808
+        },
+        {
+          "year": 1972,
+          "plan": 31241,
+          "stayed": 33025
+        },
+        {
+          "year": 1973,
+          "plan": 30076,
+          "stayed": 28299
+        },
+        {
+          "year": 1974,
+          "plan": 32804,
+          "stayed": 20970
+        },
+        {
+          "year": 1975,
+          "plan": 44942,
+          "stayed": 28729
+        },
+        {
+          "year": 1976,
+          "plan": 55652,
+          "stayed": 35575
+        },
+        {
+          "year": 1977,
+          "plan": 51767,
+          "stayed": 33092
+        },
+        {
+          "year": 1978,
+          "plan": 55137,
+          "stayed": 35246
+        },
+        {
+          "year": 1979,
+          "plan": 61527,
+          "stayed": 41773
+        },
+        {
+          "year": 1980,
+          "plan": 76597,
+          "stayed": 55032
+        },
+        {
+          "year": 1981,
+          "plan": 79345,
+          "stayed": 52446
+        },
+        {
+          "year": 1982,
+          "plan": 95548,
+          "stayed": 63155
+        },
+        {
+          "year": 1983,
+          "plan": 116893,
+          "stayed": 77264
+        },
+        {
+          "year": 1984,
+          "plan": 124082,
+          "stayed": 82016
+        },
+        {
+          "year": 1985,
+          "plan": 162845,
+          "stayed": 107637
+        },
+        {
+          "year": 1986,
+          "plan": 192955,
+          "stayed": 127540
+        },
+        {
+          "year": 1987,
+          "plan": 234478,
+          "stayed": 134950
+        },
+        {
+          "year": 1988,
+          "plan": 252413,
+          "stayed": 157316
+        },
+        {
+          "year": 1989,
+          "plan": 332389,
+          "stayed": 207160
+        },
+        {
+          "year": 1990,
+          "plan": 322069,
+          "stayed": 200729
+        },
+        {
+          "year": 1991,
+          "plan": 420189,
+          "stayed": 261881
+        },
+        {
+          "year": 1992,
+          "plan": 452209,
+          "stayed": 281838
+        },
+        {
+          "year": 1993,
+          "plan": 497783,
+          "stayed": 310241
+        },
+        {
+          "year": 1994,
+          "plan": 504362,
+          "stayed": 314342
+        },
+        {
+          "year": 1995,
+          "plan": 693882,
+          "stayed": 432459
+        },
+        {
+          "year": 1996,
+          "plan": 853204,
+          "stayed": 531756
+        },
+        {
+          "year": 1997,
+          "plan": 1137856,
+          "stayed": 709165
+        },
+        {
+          "year": 1998,
+          "plan": 1463045,
+          "stayed": 911837
+        },
+        {
+          "year": 1999,
+          "plan": 1770887,
+          "stayed": 1103698
+        },
+        {
+          "year": 2000,
+          "plan": 1636747,
+          "stayed": 1003217
+        },
+        {
+          "year": 2001,
+          "plan": 1677852,
+          "stayed": 883974
+        },
+        {
+          "year": 2002,
+          "plan": 1673448,
+          "stayed": 688613
+        },
+        {
+          "year": 2003,
+          "plan": 2153464,
+          "stayed": 886136
+        },
+        {
+          "year": 2004,
+          "plan": 2387806,
+          "stayed": 982567
+        },
+        {
+          "year": 2005,
+          "plan": 2505090,
+          "stayed": 1030828
+        },
+        {
+          "year": 2006,
+          "plan": 2900755,
+          "stayed": 1193642
+        },
+        {
+          "year": 2007,
+          "plan": 2977030,
+          "stayed": 1259218
+        },
+        {
+          "year": 2008,
+          "plan": 3050662,
+          "stayed": 793337
+        },
+        {
+          "year": 2009,
+          "plan": 3138547,
+          "stayed": 1003288
+        },
+        {
+          "year": 2010,
+          "plan": 3611319,
+          "stayed": 1154417
+        },
+        {
+          "year": 2011,
+          "plan": 3687584,
+          "stayed": 1178796
+        },
+        {
+          "year": 2012,
+          "plan": 4277716,
+          "stayed": 1367442
+        },
+        {
+          "year": 2013,
+          "plan": 5663203,
+          "stayed": 1810335
+        },
+        {
+          "year": 2014,
+          "plan": 6438403,
+          "stayed": 2058140
+        },
+        {
+          "year": 2015,
+          "plan": 5917787,
+          "stayed": 2086620
+        },
+        {
+          "year": 2016,
+          "plan": 6173479,
+          "stayed": 2336178
+        },
+        {
+          "year": 2017,
+          "plan": 7521248,
+          "stayed": 2846203
+        },
+        {
+          "year": 2018,
+          "plan": 7191499,
+          "stayed": 2721419
+        },
+        {
+          "year": 2019,
+          "plan": 9455840,
+          "stayed": 3578295
+        },
+        {
+          "year": 2020,
+          "plan": 11195604,
+          "stayed": 4236659
+        },
+        {
+          "year": 2021,
+          "plan": 14409343,
+          "stayed": 5452808
+        },
+        {
+          "year": 2022,
+          "plan": 13047435,
+          "stayed": 4465256
+        },
+        {
+          "year": 2023,
+          "plan": 14902761,
+          "stayed": 5639067
+        },
+        {
+          "year": 2024,
+          "plan": 18631384,
+          "stayed": 7049943
+        },
+        {
+          "year": 2025,
+          "plan": 21962671,
+          "stayed": 8310471
+        },
+        {
+          "year": 2026,
+          "plan": 24115351,
+          "stayed": 9125026
+        }
+      ],
+      "1990": [
+        {
+          "year": 1989,
+          "plan": 10000,
+          "stayed": 10000
+        },
+        {
+          "year": 1990,
+          "plan": 9520,
+          "stayed": 9520
+        },
+        {
+          "year": 1991,
+          "plan": 12420,
+          "stayed": 12420
+        },
+        {
+          "year": 1992,
+          "plan": 13367,
+          "stayed": 13367
+        },
+        {
+          "year": 1993,
+          "plan": 14714,
+          "stayed": 14714
+        },
+        {
+          "year": 1994,
+          "plan": 14909,
+          "stayed": 14909
+        },
+        {
+          "year": 1995,
+          "plan": 20511,
+          "stayed": 20511
+        },
+        {
+          "year": 1996,
+          "plan": 25220,
+          "stayed": 25220
+        },
+        {
+          "year": 1997,
+          "plan": 33634,
+          "stayed": 33634
+        },
+        {
+          "year": 1998,
+          "plan": 43247,
+          "stayed": 43247
+        },
+        {
+          "year": 1999,
+          "plan": 52346,
+          "stayed": 52346
+        },
+        {
+          "year": 2000,
+          "plan": 48381,
+          "stayed": 47581
+        },
+        {
+          "year": 2001,
+          "plan": 49596,
+          "stayed": 41925
+        },
+        {
+          "year": 2002,
+          "plan": 49466,
+          "stayed": 32660
+        },
+        {
+          "year": 2003,
+          "plan": 63655,
+          "stayed": 42028
+        },
+        {
+          "year": 2004,
+          "plan": 70582,
+          "stayed": 46601
+        },
+        {
+          "year": 2005,
+          "plan": 74049,
+          "stayed": 48890
+        },
+        {
+          "year": 2006,
+          "plan": 85744,
+          "stayed": 56612
+        },
+        {
+          "year": 2007,
+          "plan": 87999,
+          "stayed": 59722
+        },
+        {
+          "year": 2008,
+          "plan": 90175,
+          "stayed": 37626
+        },
+        {
+          "year": 2009,
+          "plan": 92773,
+          "stayed": 47584
+        },
+        {
+          "year": 2010,
+          "plan": 106748,
+          "stayed": 54752
+        },
+        {
+          "year": 2011,
+          "plan": 109002,
+          "stayed": 55908
+        },
+        {
+          "year": 2012,
+          "plan": 126446,
+          "stayed": 64855
+        },
+        {
+          "year": 2013,
+          "plan": 167400,
+          "stayed": 85861
+        },
+        {
+          "year": 2014,
+          "plan": 190315,
+          "stayed": 97613
+        },
+        {
+          "year": 2015,
+          "plan": 174926,
+          "stayed": 98964
+        },
+        {
+          "year": 2016,
+          "plan": 182484,
+          "stayed": 110800
+        },
+        {
+          "year": 2017,
+          "plan": 222323,
+          "stayed": 134990
+        },
+        {
+          "year": 2018,
+          "plan": 212576,
+          "stayed": 129071
+        },
+        {
+          "year": 2019,
+          "plan": 279508,
+          "stayed": 169711
+        },
+        {
+          "year": 2020,
+          "plan": 330934,
+          "stayed": 200936
+        },
+        {
+          "year": 2021,
+          "plan": 425930,
+          "stayed": 258616
+        },
+        {
+          "year": 2022,
+          "plan": 385673,
+          "stayed": 211778
+        },
+        {
+          "year": 2023,
+          "plan": 440515,
+          "stayed": 267450
+        },
+        {
+          "year": 2024,
+          "plan": 550731,
+          "stayed": 334365
+        },
+        {
+          "year": 2025,
+          "plan": 649201,
+          "stayed": 394149
+        },
+        {
+          "year": 2026,
+          "plan": 712833,
+          "stayed": 432781
+        }
+      ]
+    },
     "outlook": {
       "normal_pct": 16.8,
       "now": {
@@ -1321,6 +2354,9 @@
             "shares_after": 0.83
           }
         ],
+        "stayed": 4557,
+        "plan": 10010,
+        "until": "1932",
         "shares_after": 2.2,
         "july_shares_after": 1.63
       },
@@ -1352,6 +2388,9 @@
             "shares_after": 0.92
           }
         ],
+        "stayed": 9279,
+        "plan": 11352,
+        "until": "1939",
         "shares_after": 1.22,
         "july_shares_after": 1.33
       },
@@ -1367,6 +2406,9 @@
             "shares_after": 1.09
           }
         ],
+        "stayed": 12729,
+        "plan": 13893,
+        "until": "1946",
         "shares_after": 1.09,
         "july_shares_after": 0.79
       },
@@ -1382,6 +2424,9 @@
             "shares_after": 1.0
           }
         ],
+        "stayed": 12574,
+        "plan": 12511,
+        "until": "1953",
         "shares_after": 1.0,
         "july_shares_after": 0.81
       },
@@ -1397,6 +2442,9 @@
             "shares_after": 0.99
           }
         ],
+        "stayed": 12965,
+        "plan": 12824,
+        "until": "1960",
         "shares_after": 0.99,
         "july_shares_after": 0.78
       },
@@ -1412,6 +2460,9 @@
             "shares_after": 0.96
           }
         ],
+        "stayed": 12319,
+        "plan": 11781,
+        "until": "1967",
         "shares_after": 0.96,
         "july_shares_after": 1.07
       },
@@ -1427,6 +2478,9 @@
             "shares_after": 1.65
           }
         ],
+        "stayed": 6838,
+        "plan": 11309,
+        "until": "1974",
         "shares_after": 1.65,
         "july_shares_after": 1.02
       },
@@ -1450,6 +2504,9 @@
             "shares_after": 1.09
           }
         ],
+        "stayed": 12733,
+        "plan": 12315,
+        "until": "1981",
         "shares_after": 0.97,
         "july_shares_after": 0.86
       },
@@ -1473,12 +2530,18 @@
             "shares_after": 1.0
           }
         ],
+        "stayed": 11436,
+        "plan": 12128,
+        "until": "1988",
         "shares_after": 1.06,
         "july_shares_after": 0.81
       },
       {
         "year": "1993",
         "trades": [],
+        "stayed": 13777,
+        "plan": 13777,
+        "until": "1995",
         "shares_after": 1,
         "july_shares_after": 0.96
       },
@@ -1510,6 +2573,9 @@
             "shares_after": 1.05
           }
         ],
+        "stayed": 6328,
+        "plan": 9584,
+        "until": "2002",
         "shares_after": 1.51,
         "july_shares_after": 1.48
       },
@@ -1549,6 +2615,9 @@
             "shares_after": 0.84
           }
         ],
+        "stayed": 7382,
+        "plan": 9502,
+        "until": "2009",
         "shares_after": 1.29,
         "july_shares_after": 1.31
       },
@@ -1564,6 +2633,9 @@
             "shares_after": 0.84
           }
         ],
+        "stayed": 11486,
+        "plan": 9703,
+        "until": "2016",
         "shares_after": 0.84,
         "july_shares_after": 0.98
       },
@@ -1579,6 +2651,9 @@
             "shares_after": 1.0
           }
         ],
+        "stayed": 10678,
+        "plan": 10679,
+        "until": "2023",
         "shares_after": 1.0,
         "july_shares_after": 1.17
       }
@@ -1622,7 +2697,7 @@
       }
     ]
   },
-  "updated_at": "2026-12-28T16:51:07-05:00",
+  "updated_at": "2026-12-28T16:59:06-05:00",
   "readings": [
     {
       "topic": "Jobs",

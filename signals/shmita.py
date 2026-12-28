@@ -52,6 +52,21 @@ def _trade(m: Market, lines: dict, i: int, j: int) -> dict:
             "below_high_pct": round((m.price[i] / lines["high"][i] - 1) * 100, 1), "shares_after": round(times_money(m, i, j), 2)}
 
 
+def growth(m: Market, trades: list[tuple[int, int]], start: str) -> list[dict]:
+    """What $10,000 became by the end of each year: following the plan, and never selling."""
+    i0 = m.on_or_after(start)
+    out, cash, plan = [{"year": int(start[:4]) - 1, "plan": 10000, "stayed": 10000}], bytearray(len(m.days) + 1), 10000.0
+    for i, j in trades:
+        for k in range(i + 1, min(j, len(m.days) - 1) + 1):
+            cash[k] = 1
+    for k in range(i0 + 1, len(m.days)):
+        s = m.bills if cash[k] else m.stocks
+        plan *= s[k] / s[k - 1] * (1 - study.SWITCH_COST if cash[k] != cash[k - 1] else 1)
+        if k + 1 == len(m.days) or m.days[k][:4] != m.days[k + 1][:4]:
+            out.append({"year": int(m.days[k][:4]), "plan": round(plan), "stayed": round(10000 * m.stocks[k] / m.stocks[i0])})
+    return out
+
+
 def signs(m: Market, trend_state: str, readings: list[dict]) -> list[dict]:
     """[{name, on, now, plan}]. The first two together are the sell signal; the rest is background."""
     g = R.daily_lines(m)
@@ -125,6 +140,7 @@ def view(m: Market, today: date, trend_state: str) -> dict:
     lines = R.daily_lines(m)
     by_shift = [past(m, lines, k) for k in range(7)]
     now = R.daily_trades(m, lines, start.isoformat(), end.isoformat())
+    every = [t for c in by_shift[0] for t in c["daily"]] + [(i, len(m.days) - 1 if j is None else j) for i, j in now if i < len(m.days)]
     out = bool(now) and (now[-1][1] is None or now[-1][1] < now[-1][0])
     price, high, avg = m.price[-1], lines["high"][-1], lines["avg"][-1]
     low = min(m.price[min(now[-1][0], len(m.days) - 1):]) if out else None
@@ -139,7 +155,10 @@ def view(m: Market, today: date, trend_state: str) -> dict:
         "sold_on": day(now[-1][0]) if out else "", "buy_above": round(low * (1 + R.REBOUND), 0) if out else None,
         "this_time": [_trade(m, lines, i, j) for i, j in now if j is not None and i < j < len(m.days)],
         "daily": _way(m, by_shift, "daily"), "july": _way(m, by_shift, "july"), "hold": study.path(m, [], "1959-01-01"),
-        "path": average_path(m, nxt), "outlook": outlook(m, today, nxt),
+        "path": average_path(m, nxt),
+        "growth": {y: growth(m, every, f"{y}-01-01") for y in ("1930", "1959", "1990") if m.days[0] < y}, "outlook": outlook(m, today, nxt),
         "cycles": [{"year": m.days[c["from"]][:4], "trades": [_trade(m, lines, i, j) for i, j in c["daily"]],
+                    "stayed": round(10000 * (stay := m.stocks[(e := m.on_or_after(R.watch_window(c["shmita_year"])[1].isoformat()))] / m.stocks[c["from"]])),
+                    "plan": round(10000 * stay * prod(times_money(m, i, j) for i, j in c["daily"])), "until": m.days[e][:4],
                     "shares_after": round(prod(times_money(m, i, j) for i, j in c["daily"]), 2),
                     "july_shares_after": round(times_money(m, *c["july"][0]), 2)} for c in by_shift[0]]}

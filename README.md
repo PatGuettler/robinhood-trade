@@ -9,6 +9,8 @@ emails you for approval, then places trades automatically via Robinhood's Agenti
 > its plan before each trade and audits itself. Runs free on GitHub
 > Actions. See [docs/AUTOPILOT.md](docs/AUTOPILOT.md) and the **Regime & Crowd Data** lab in [docs/RESEARCH.md](docs/RESEARCH.md).
 >
+> **The engine:** reads everything below, scans every US-listed stock and world markets, and decides what to hold: [docs/ENGINE.md](docs/ENGINE.md).
+>
 > **Stocks or cash?** Buy/sell emails, the shmita test and the bot report card: [docs/SIGNALS.md](docs/SIGNALS.md).
 >
 > **Day-trading experiment:** pretend trades every 5 minutes while the market is open: [docs/WATCHER.md](docs/WATCHER.md).

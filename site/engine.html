@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://ffuwqllmvvgpwjdtmmlm.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>TradeBot — Engine</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <nav id="nav"></nav>
+  <main>
+    <h1>What should the money be in?</h1>
+    <p class="subtitle" id="sub">Every evening the engine reads every other page and scans all markets. Pretend money.</p>
+    <div id="verdict"></div>
+    <section class="kpis" id="kpis"></section>
+    <div class="card">
+      <div class="card-head"><h2>How it decided</h2></div>
+      <div id="steps"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Who has earned a say?</h2></div>
+      <p class="muted">A source gets a fifth of the money once its live record beats the S&amp;P 500 for long enough and too steadily to be luck. It loses it if that stops.</p>
+      <div id="sources"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Best-ranked stocks</h2><div class="spacer"></div><span class="badge yellow" id="stocks-badge"></span></div>
+      <p class="muted" id="stocks-note"></p>
+      <div id="stocks"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Best-ranked world markets</h2><div class="spacer"></div><span class="badge yellow" id="funds-badge"></span></div>
+      <p class="muted" id="funds-note"></p>
+      <div id="funds"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Why the S&amp;P 500 fund, and not hand-picked stocks?</h2></div>
+      <p>This is about <b>which</b> stocks to own. <b>When</b> to own them is the shmita plan's job. Tested on 2005 to 2026, 20 stocks at a time, after trading costs:</p>
+      <div id="tested"></div>
+      <p class="muted">36 ways of ranking stocks and funds were tried and none beat the S&amp;P 500. The tests even flatter stock picking, because companies that went bust are missing from free data. So the picks above are practice until their live record says otherwise.</p>
+    </div>
+  </main>
+  <script type="module" src="assets/engine.js"></script>
+</body>
+</html>

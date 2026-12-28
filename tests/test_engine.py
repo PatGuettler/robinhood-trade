@@ -1,0 +1,86 @@
+"""The engine: no peeking ahead, honest fills, and nobody gets money before passing the bar."""
+
+import json
+from datetime import date, timedelta
+
+import pytest
+
+from engine import __main__ as cli
+from engine import book, brain, scan
+from fund.data import Series
+
+DAYS = [d.isoformat() for k in range(620) if (d := date(2026, 1, 1) + timedelta(k)).weekday() < 5]
+
+
+def series(daily, n=len(DAYS), start=100.0, wobble=0.0):
+    close = [start * (1 + daily) ** i * (1 + wobble * (i % 2)) for i in range(n)]
+    return Series(DAYS[:n], [c * 0.99 for c in close], close, list(close), [1e7] * n)
+
+
+def test_nobody_gets_money_before_passing_the_bar():
+    good, luck = [0.2, 0.0] * 200, [3.0] + [-0.01, 0.01] * 150
+    assert brain.verdict(good[:248], 250)["status"] == "testing"
+    assert brain.verdict(good, 250)["status"] == "proven"
+    assert brain.verdict(luck, 250)["status"] != "proven" and brain.verdict([-x for x in good], 250)["status"] == "not working"
+    ok, no = {"status": "proven"}, {"status": "testing"}
+    assert brain.decide({"a": no}, 1) == {"SPY": 1, "BIL": 0}
+    assert brain.decide({"a": ok, "b": no}, 0.5) == {"SPY": 0.4, "BIL": 0.5, "a": 0.1}
+    many = brain.decide({str(k): ok for k in range(8)}, 1)
+    assert many["SPY"] == pytest.approx(0.2) and sum(many.values()) == pytest.approx(1)
+    assert brain.decide({"a": ok}, brain.stock_share("cash")) == {"SPY": 0, "BIL": 1, "a": 0}
+
+
+def test_rank_ignores_the_future_and_what_cannot_be_traded():
+    px = {"UP": series(0.002), "SLOW": series(0.0005, wobble=0.01), "DOWN": series(-0.001), "PENNY": series(0.002, start=1), "NEW": series(0.002, 100)}
+    day = DAYS[270]
+    got = scan.rank(px, day)
+    assert [r["ticker"] for r in got][0] == "UP" and {r["ticker"] for r in got} == {"UP", "SLOW", "DOWN"}
+    assert not next(r for r in got if r["ticker"] == "DOWN")["ok"]
+    cut = {t: Series(*(x[:271] for x in (s.days, s.open, s.close, s.adj, s.volume))) for t, s in px.items()}
+    assert scan.rank(cut, day) == got
+
+
+
+def test_buyout_targets_are_left_out():
+    px = {"DEAL": series(0.0005), "OK": series(0.001, wobble=0.01)}
+    assert [r["ticker"] for r in scan.rank(px, DAYS[270], stocks=True)] == ["OK"] and len(scan.rank(px, DAYS[270])) == 2
+
+
+def test_orders_fill_at_the_next_open_and_pay_costs():
+    px = {"A": series(0.0), "B": series(0.0)}
+    b = {"held": {}, "cash": 1.0, "want": ["A"], "slots": 2, "trades": []}
+    gain = book.step(b, px, DAYS[300], DAYS[301])                     # half in A, bought 1% under the close
+    assert gain == pytest.approx((0.5 / 0.99 + 0.5 - 1) * 100, abs=0.06) and gain < (0.5 / 0.99 + 0.5 - 1) * 100
+    assert b["held"].keys() == {"A"} and b["want"] is None and b["trades"][0]["side"] == "BUY"
+    b["want"] = ["B"]
+    book.step(b, px, DAYS[301], DAYS[302])
+    assert b["held"].keys() == {"B"} and b["cash"] == pytest.approx(b["held"]["B"] * 0.99, rel=0.01)
+    held = [{"ticker": t, "rank": k, "ok": True} for k, t in enumerate("CDEFGHB", 1)]
+    assert book.choose(held, {"B"}, 2) == ["C", "D"] and book.choose(held, {"H"}, 2) == ["H", "C"]
+
+
+def test_runs_every_evening_and_catches_up(tmp_path):
+    def go(n, state="stocks", fresh=True):
+        px = {t: series(k, n, wobble=0.004) for t, k in {"SPY": 0.0005, "BIL": 0.0001, "UP": 0.002, "MID": 0.001, "GLD": 0.0008, "UUP": -0.0005}.items()}
+        (tmp_path / "s").mkdir(exist_ok=True)
+        (tmp_path / "s/latest.json").write_text(json.dumps({"signals": {"trend": {"state": "stocks"}, "calendar": {"state": state}}}))
+        (tmp_path / "e").mkdir(exist_ok=True)
+        rows = lambda path: [{"strategy": "momentum", "day": DAYS[n - 1], "avg_pct": 1.0}] if "day_trade" in path else [{"day": DAYS[n - 2], "ret_1d": 2.0}]
+        cli.run(tmp_path / "e", tmp_path / "f", tmp_path / "s", DAYS[n - 1], ({"UP": "Up Inc", "MID": "Mid", "GLD": "Gold", "UUP": "US dollar"}, px), rows)
+        return json.loads((tmp_path / "e/latest.json").read_text())
+
+    v = go(280)
+    assert v["weights"] == {"SPY": 1.0, "BIL": 0.0} and v["days"] == [] and [r["ticker"] for r in v["picks"]["stocks"]["rows"]] == ["UP", "MID"]
+    v = go(283, "cash")
+    assert len(v["days"]) == 3 and v["weights"] == {"SPY": 0.0, "BIL": 1.0} and v["changed"]
+    assert v["sources"]["stocks"]["days"] == 3 and v["sources"]["crowd"]["days"] == 1
+    assert v["days"][-1]["engine_value"] == pytest.approx(v["days"][-1]["spy_value"], abs=0.02)
+    again = (tmp_path / "e/days.csv").read_text()
+    go(283, "cash")
+    assert (tmp_path / "e/days.csv").read_text() == again
+
+
+def test_a_bad_download_changes_nothing(tmp_path):
+    (tmp_path / "latest.json").write_text(json.dumps({"signals": {}}))
+    with pytest.raises(RuntimeError):
+        cli.run(tmp_path, tmp_path, tmp_path, DAYS[300], ({str(k): "" for k in range(99)}, {"SPY": series(0, 301), "BIL": series(0, 301)}), lambda p: [])

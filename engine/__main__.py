@@ -1,0 +1,156 @@
+"""
+  python -m engine run    scan every market, update the pretend portfolios, decide what to hold next
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+import requests
+
+from engine import book, brain, scan
+from fund import data
+from paper.storage import LocalStorage
+
+START_MONEY = 10_000.0
+SLOTS = {"stocks": 20, "funds": 5}
+REVIEW_DAYS = 20                             # trading days between changes of the picks
+NAMES = {"stocks": "Best stocks", "funds": "Best world funds", "autopilot": "Autopilot bot", "crowd": "Crowd buzz",
+         "momentum": "Day trade: chase strength", "rebound": "Day trade: buy the rebound", "breakout": "Day trade: morning breakout",
+         "last_half_hour": "Day trade: last half hour"}
+DAY_IDEAS = ("momentum", "rebound", "breakout", "last_half_hour")
+NEEDED = {"stocks": 250, "funds": 250, "autopilot": 250}               # the rest settle within a day: 60
+DAY_COLS = ["day", "engine_value", "spy_value", *NAMES, "spy", "stock_share"]
+
+
+def new_state() -> dict:
+    return {"last_day": None, "since_review": 0, "value": START_MONEY, "spy_value": START_MONEY, "weights": {brain.CORE: 1.0},
+            "books": {k: {"held": {}, "cash": 1.0, "want": None, "slots": n, "trades": []} for k, n in SLOTS.items()}}
+
+
+def cloud_rows(path: str) -> list[dict]:
+    """Records of the day-trading ideas and the crowd, from the public read-only database."""
+    c = json.loads(Path("site/assets/supabase.json").read_text())
+    r = requests.get(f"{c['url']}/rest/v1/{path}", headers={"apikey": c["publishable_key"]}, timeout=20)
+    r.raise_for_status()
+    return r.json()
+
+
+def outside(fund_dir: Path, rows=cloud_rows) -> dict[str, dict[str, float]]:
+    """{source: {day: return in percent}} for everything that keeps its own record."""
+    out: dict[str, dict[str, float]] = {k: {} for k in NAMES if k not in SLOTS}
+    eq = LocalStorage(fund_dir).read_csv("equity.csv")
+    out["autopilot"] = {b["day"]: (float(b["total"]) / float(a["total"]) - 1) * 100 for a, b in zip(eq, eq[1:])}
+    try:
+        for r in rows("day_trade_days?order=day.desc&limit=1000"):
+            if r["strategy"] in DAY_IDEAS:
+                out[r["strategy"]][r["day"]] = float(r["avg_pct"])
+        by: dict[str, list[float]] = {}
+        for r in rows("crowd_calls?ret_1d=not.is.null&order=day.desc&limit=1000"):
+            by.setdefault(r["day"], []).append(float(r["ret_1d"]))
+        out["crowd"] = {d: sum(v) / len(v) for d, v in by.items()}
+    except Exception as e:  # noqa: BLE001: these sources simply have no say today
+        print("could not read the day-trade and crowd records:", e)
+    return out
+
+
+def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, rows=cloud_rows) -> int:
+    store, sig = LocalStorage(root), LocalStorage(signals_dir).read_json("latest.json")
+    if not sig:
+        raise RuntimeError("no market signals yet")
+    st = store.read_json("state.json") or new_state()
+    if st["last_day"] and st["last_day"] >= last:
+        print("already done for", last)
+        return 0
+    names = {**scan.listed_stocks(), **scan.FUNDS} if load is None else load[0]
+    since = date.fromisoformat(st["last_day"] or last) - timedelta(days=400)
+    held = {t for b in st["books"].values() for t in [*b["held"], *(b["want"] or [])]}
+    wanted = set(names) | held | {brain.CORE, brain.CASH}
+    prices = data.fetch(wanted, since, last) if load is None else load[1]
+    cal = prices[brain.CORE].days
+    today = cal[-1]
+    if st["last_day"] == today:
+        print("no new trading day")
+        return 0
+    if len(prices) < 0.7 * len(wanted) or not prices.get(brain.CASH) or any(t not in prices for t in held):
+        raise RuntimeError(f"only {len(prices)} of {len(wanted)} prices arrived; nothing changed")
+
+    log, other = store.read_csv("days.csv"), outside(fund_dir, rows)
+    other["crowd"] = {cal[cal.index(d) + 1]: v for d, v in other["crowd"].items() if d in cal[:-1]}      # a call pays off the next day
+    if st["last_day"] is None:
+        st["last_day"] = today
+        st["since_review"] = REVIEW_DAYS                               # choose the first picks tonight
+    grow = lambda t, a, b: (book.ratio(prices[t], a, b) - 1) * 100
+    for d in [d for d in cal if d > st["last_day"]]:
+        p = st["last_day"]
+        got = {k: book.step(b, prices, p, d) for k, b in st["books"].items()}
+        got |= {k: v[d] for k, v in other.items() if d in v}
+        spy, bills = grow(brain.CORE, p, d), grow(brain.CASH, p, d)
+        pay = {brain.CORE: spy, brain.CASH: bills, **got}
+        st["value"] *= 1 + sum(w * pay.get(k, 0) for k, w in st["weights"].items()) / 100
+        st["spy_value"] *= 1 + spy / 100
+        log.append({"day": d, "engine_value": round(st["value"], 2), "spy_value": round(st["spy_value"], 2), "spy": round(spy, 4),
+                    "stock_share": round(1 - st["weights"].get(brain.CASH, 0), 2), **{k: round(v, 4) for k, v in got.items()}})
+        st["last_day"], st["since_review"] = d, st["since_review"] + 1
+
+    stocks = scan.rank({t: s for t, s in prices.items() if t in names and t not in scan.FUNDS and t not in (brain.CORE, brain.CASH)}, today, stocks=True)
+    funds = scan.rank({t: s for t, s in prices.items() if t in scan.FUNDS}, today)
+    ranked = {"stocks": stocks, "funds": funds}
+    if st["since_review"] >= REVIEW_DAYS:
+        for k, b in st["books"].items():
+            b["want"] = book.choose(ranked[k], b["held"], b["slots"])
+            b["trades"] = b["trades"][-200:]
+        st["since_review"] = 0
+
+    # The autopilot and day-trade records are longer than this log only at the start, so judge on the log alone.
+    judged = {}
+    for k in NAMES:
+        got = sorted(set(other.get(k, {})) & set(cal)) if k in other else [r["day"] for r in log if r.get(k) not in (None, "")]
+        ret = other[k] if k in other else {r["day"]: float(r[k]) for r in log if r.get(k) not in (None, "")}
+        before = lambda d: cal[cal.index(d) - 1]
+        spy_on = {r["day"]: float(r["spy"]) for r in log} | {d: grow(brain.CORE, before(d), d) for d in got if d in cal[1:]}
+        judged[k] = {"name": NAMES[k], **brain.verdict([ret[d] - spy_on[d] for d in got if d in spy_on], NEEDED.get(k, 60))}
+    share = brain.stock_share(sig["signals"]["calendar"]["state"])
+    weights = brain.decide(judged, share)
+    old = st["weights"]
+    moved = sum(abs(weights.get(k, 0) - old.get(k, 0)) for k in set(weights) | set(old))
+    st["value"] *= 1 - moved * book.COST / 2
+    st["weights"] = weights
+
+    show = lambda k, r, new: {"ticker": r["ticker"], "name": names.get(r["ticker"], ""), "price": round(r["price"], 2), "year_pct": round(r["year_pct"], 1),
+                              "swing_pct": round(r["swing_pct"], 1), "rank": r["rank"], "sell_below": round(r["avg_price"], 2), "score": r["score"], "new": new}
+    picks = {}
+    for k, b in st["books"].items():
+        target = b["want"] if b["want"] is not None else list(b["held"])
+        by = {r["ticker"]: r for r in ranked[k]}
+        picks[k] = {"rows": [show(k, by[t], t not in b["held"]) for t in target if t in by], "scanned": len(ranked[k]),
+                    "selling": sorted(set(b["held"]) - set(target)), "next_review_in": REVIEW_DAYS - st["since_review"],
+                    "changing": b["want"] is not None, "of": b["slots"]}
+    store.write_csv("days.csv", log, DAY_COLS)
+    store.write_json("state.json", st)
+    store.write_json("latest.json", {
+        "as_of": today, "updated_at": datetime.now(data.ET).isoformat(timespec="seconds"), "looked_at": len(prices), "weights": weights,
+        "changed": moved > 0.001, "stock_share": share, "trend": sig["signals"]["trend"]["state"], "shmita": sig["signals"]["calendar"]["state"],
+        "sources": judged, "picks": picks, "value": round(st["value"], 2), "spy_value": round(st["spy_value"], 2),
+        "since": log[0]["day"] if log else today, "days": [{k: r[k] for k in ("day", "engine_value", "spy_value")} for r in log[-500:]]})
+    print(json.dumps({"as_of": today, "prices": len(prices), "stocks": len(stocks), "funds": len(funds), "weights": weights}))
+    return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(prog="python -m engine", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("command", choices=["run"])
+    ap.add_argument("--data-dir", default=".paper-data/engine")
+    ap.add_argument("--fund-dir", default=".paper-data/fund")
+    ap.add_argument("--signals-dir", default=".paper-data/signals")
+    a = ap.parse_args()
+    Path(a.data_dir).mkdir(parents=True, exist_ok=True)
+    return run(Path(a.data_dir), Path(a.fund_dir), Path(a.signals_dir), data.last_complete_day(datetime.now(data.ET)))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

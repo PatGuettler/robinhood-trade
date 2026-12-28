@@ -1,4 +1,4 @@
-import { nav, pct, esc, table } from "./core.js";
+import { nav, tone, esc, table } from "./core.js";
 import { loadSignals, localFile } from "./db.js";
 
 nav("shmita.html");
@@ -32,18 +32,49 @@ function signs(s) {
   $("signs-note").innerHTML = s.phase === "out" ? `The plan is out of stocks. It buys back if the S&P 500 closes above <b>${big(s.buy_above)}</b>. Today: ${big(s.price)}.`
     : `The S&P 500 is at <b>${big(s.price)}</b>. Both sell signs would be on below <b>${big(s.sell_below)}</b>, ${((1 - s.sell_below / s.price) * 100).toFixed(1)}% lower.` + (s.phase === "before" ? ` They only count for this plan from ${esc(day(s.watch_from))}. Before that, the trend alarm watches for you.` : "");
   $("signs").innerHTML = table([
-    { label: "Sign", html: r => `<b>${esc(r.name)}</b>` }, { label: "", html: r => `<span class="badge ${r.on ? "red" : "green"}">${r.on ? "⚠ On" : "✓ Off"}</span>` },
+    { label: "Sign", html: r => `<b>${esc(r.name)}</b>` }, { label: "", html: r => `<span class="badge ${r.on ? "red" : "green"}">${r.on ? "⚠ On" : "✓\u00a0Off"}</span>` },
     { label: "Now", cls: () => "wrap", html: r => esc(r.now) + (r.plan ? "" : ` <span class="muted">(background only)</span>`) }], s.signs);
 }
 
 function works(s) {
   const d = s.daily, j = s.july, h = s.hold;
-  $("works-note").innerHTML = `<b>It did in the past.</b> Over ${d.times} cycles you ended with <b>${times(d.all)}</b> the money of never selling. That leans on the 1930s: without the best cycle it is ${times(d.without_best)}, and since 1959 ${times(d.since_1959)}. ` +
-    `In the typical cycle it made little difference. The same plan run in the other years of the 7-year cycle lost money in ${d.other_years.filter(x => x < 1).length} of 6.`;
+  const won = s.cycles.filter(c => c.plan > c.stayed + 50).length, same = s.cycles.filter(c => Math.abs(c.plan - c.stayed) <= 50).length;
+  $("works-note").innerHTML = `It came out ahead in ${won} of ${d.times} cycles, about even in ${same}, and behind in ${d.times - won - same}. <b>The big wins are the crashes:</b> when there was none, selling cost a little or nothing. Counting from 1930 and leaving out the best cycle, it still made ${times(d.without_best)} the money. ` +
+    `Run in the other years of the 7-year cycle, the same plan mostly lost (${d.other_years.filter(x => x < 1).length} of 6), so the timing matters. The signs were picked after seeing this history, and it is only ${d.times} cycles, so part of it could be luck.`;
   $("works").innerHTML = table([{ label: "", get: r => r[0] }, { label: "Money vs never selling", num: 1, html: r => r[1] ? `<b>${times(r[1].all)}</b>` : "1x" }, { label: "Since 1959", num: 1, get: r => r[1] ? times(r[1].since_1959) : "1x" }, { label: "Worst drop since 1959", num: 1, get: r => `${r[2].worst_drop_pct.toFixed(0)}%` }],
     [["Daily signs (the plan)", d, d.follow], ["Fixed dates: July 1, back when the year ends", j, j.follow], ["Never sell", null, h]]);
-  $("cycles").innerHTML = table([{ label: "Cycle", get: c => c.year }, { label: "Longest time out", num: 1, get: c => c.trades.length ? `${Math.max(1, Math.round(Math.max(...c.trades.map(t => t.days_out)) / 30.44))} mo` : "never sold" },
-    { label: "Daily signs", num: 1, html: c => `<b class="${c.shares_after > 1.005 ? "pos" : c.shares_after < 0.995 ? "neg" : ""}">${Math.round(c.shares_after * 100)}</b>` }, { label: "Fixed dates", num: 1, get: c => Math.round(c.july_shares_after * 100) }], s.cycles);
+}
+
+const cash = (x) => x >= 1e6 ? `$${(x / 1e6).toFixed(1)} million` : `$${big(x)}`;
+const short = (x) => x >= 1e9 ? `$${x / 1e9}B` : x >= 1e6 ? `$${x / 1e6}M` : `$${x / 1e3}k`;
+
+function growthChart(s) {
+  const host = $("growth"), pts = s.growth[$("since").value], last = pts.at(-1), W = host.clientWidth || 600, H = 260, l = 46, r = 10, t = 12, b = 24;
+  $("growth-note").innerHTML = `<b>The shmita plan ended with ${times(last.plan / last.stayed)} the money.</b> $10,000 put in stocks in ${pts[0].year + 1} became <b class="pos">${cash(last.plan)}</b> by selling on the warning signs around each shmita and buying back on the rebound. Never selling: <b>${cash(last.stayed)}</b>. Before taxes. Each line up the side is 10 times more money.`;
+  const top = Math.log10(Math.max(last.plan, last.stayed) * 1.3), lo = Math.log10(Math.min(...pts.flatMap(p => [p.plan, p.stayed])) * 0.9), X = (i) => l + i / (pts.length - 1) * (W - l - r), Y = (v) => t + (1 - (Math.log10(v) - lo) / (top - lo)) * (H - t - b);
+  const line = (k) => pts.map((p, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(p[k]).toFixed(1)}`).join("");
+  let g = "";
+  for (const c of s.cycles) { const i = +c.year - pts[0].year - 0.5, j = i + 2.2; if (i >= 0) g += `<rect x="${X(i)}" width="${X(j) - X(i)}" y="${t}" height="${H - t - b}" style="fill:var(--red);opacity:.14"/>`; }
+  for (let e = Math.ceil(lo); e <= top; e++) g += `<line class="grid" x1="${l}" x2="${W - r}" y1="${Y(10 ** e)}" y2="${Y(10 ** e)}"/><text class="axis" x="${l - 5}" y="${Y(10 ** e) + 4}" text-anchor="end">${short(10 ** e)}</text>`;
+  const every = pts.length > 60 ? 20 : 10;
+  pts.forEach((p, i) => { if (p.year % every === 0 && i) g += `<text class="axis" x="${X(i)}" y="${H - 6}" text-anchor="middle">${p.year}</text>`; });
+  host.innerHTML = `<div class="legend-row"><span class="pos">━ Shmita plan</span><span>╍ Never sold</span><span class="neg">▒ Shmita watch</span></div><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Growth of $10,000: shmita plan ${esc(cash(last.plan))}, never selling ${esc(cash(last.stayed))}">${g}
+    <path class="line" style="stroke:var(--text-2);stroke-dasharray:5 4" d="${line("stayed")}"/><path class="line pos" d="${line("plan")}"/><rect class="hit" x="${l}" y="${t}" width="${W - l - r}" height="${H - t - b}"/></svg><div class="chart-tip"></div>`;
+  const svg = host.querySelector("svg"), tip = host.querySelector(".chart-tip"), hit = host.querySelector(".hit");
+  hit.addEventListener("pointermove", (e) => {
+    const box = svg.getBoundingClientRect(), px = (e.clientX - box.left) * W / box.width, p = pts[Math.max(0, Math.min(pts.length - 1, Math.round((px - l) / (W - l - r) * (pts.length - 1))))];
+    tip.innerHTML = `End of ${p.year}<br><b>Plan ${cash(p.plan)}</b><br>Never sold ${cash(p.stayed)}`;
+    tip.style.display = "block"; tip.style.top = "30px"; tip.style.left = `${Math.max(0, Math.min(px / W * box.width + 12, box.width - tip.offsetWidth - 4))}px`;
+  });
+  hit.addEventListener("pointerleave", () => { tip.style.display = "none"; });
+}
+
+function money(s) {
+  if (!s.growth) { $("growth-note").textContent = "These numbers arrive with the next evening update."; return; }
+  $("since").addEventListener("change", () => growthChart(s));
+  growthChart(s);
+  $("cycles").innerHTML = table([{ label: "Watch", get: c => `${c.year}–${c.until.slice(2)}` }, { label: "Stayed in", num: 1, get: c => `$${big(c.stayed)}` }, { label: "Shmita plan", num: 1, html: c => `<b>$${big(c.plan)}</b>` },
+    { label: "Difference", num: 1, html: c => { const d = c.plan - c.stayed; return Math.abs(d) < 50 ? "same" : `<span class="${tone(d)}">${d > 0 ? "+" : "−"}$${big(Math.abs(d))}</span>`; } }], s.cycles);
   const all = s.cycles.flatMap(c => c.trades).reverse();
   $("trades").innerHTML = `<details><summary class="muted">Show every sale</summary>` + table([{ label: "Sold", get: t => day(t.sold) }, { label: "Bought back", get: t => day(t.bought_back) }, { label: "Price", num: 1, html: t => `<span class="${t.price_pct < 0 ? "pos" : "neg"}">${points(t.price_pct)}%</span>` },
     { label: "100 shares became", num: 1, get: t => Math.round(t.shares_after * 100) }], all) + `</details><p class="muted">Sells and buys at the close a day after the sign. Includes T-bill interest and missed dividends, before taxes. The sign levels are the usual definitions of a correction and a new bull market, chosen after seeing this history, so expect less.</p>`;
@@ -129,6 +160,7 @@ async function main() {
     kpi("Most likely time", month(o.highest.month).replace(/^(\w{3})\w*/, "$1"), `${odds(o.highest)} fell 20% within a year`, "neg") +
     (s.phase === "out" ? kpi("Buy back above", big(s.buy_above), `S&P 500 is at ${big(s.price)}`, "pos") : kpi("Sell below", big(s.sell_below), s.phase === "before" ? `only from ${day(s.watch_from)}` : `S&P 500 is at ${big(s.price)}`)) +
     kpi("Usual time out", `${s.daily.months_out.toFixed(0)} months`, "from selling to buying back");
+  money(s);
   signs(s);
   timeline(s);
   when(s);

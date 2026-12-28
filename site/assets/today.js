@@ -23,6 +23,14 @@ function savings(v) {
     `<span class="badge ${["green", "yellow", "red"][out]}">${["Both say stocks", "One says cash", "Both say cash"][out]}</span>`);
 }
 
+function engine(e) {
+  const w = Object.entries(e.weights).filter(([, x]) => x > 0), label = (k) => ({ SPY: "S&P 500 fund (SPY)", BIL: "T-bills (BIL)" })[k] || e.sources[k].name;
+  const proven = Object.values(e.sources).filter(s => s.status === "proven").length;
+  return action("engine.html", "Engine", w.map(([k, x]) => `${Math.round(x * 100)}% ${label(k)}`).join(", "),
+    `Looked at ${e.looked_at.toLocaleString("en-US")} stocks and funds. ${proven ? `${proven} of ${Object.keys(e.sources).length} sources have earned a say.` : "The shmita plan decides when to be in stocks. No stock picker has proved itself yet, so it uses the S&P 500 fund."}`,
+    `<span class="badge ${e.changed ? "yellow" : "green"}">${e.changed ? "Changed today" : "No change"}</span>`);
+}
+
 function shmita(s) {
   const day = (d) => new Date(d + "T12:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   const n = (x) => Math.round(x).toLocaleString("en-US"), peak = new Date(s.outlook.danger_from + "T12:00").toLocaleDateString("en-US", { month: "long", year: "numeric" });
@@ -78,12 +86,12 @@ async function breakdown(all) {
 }
 
 async function main() {
-  const [signals, card, state, score, ticks, latest, parts, talk, talkScore] = await Promise.all([doc("signals"), doc("fund_summary"), doc("fund_state"),
+  const [signals, card, state, score, ticks, latest, parts, talk, talkScore, brain] = await Promise.all([doc("signals"), doc("fund_summary"), doc("fund_state"),
     rows("day_trade_score", "", "strategy"), rows("market_ticks", `at=gte.${new Date(Date.now() - 6 * 864e5).toISOString()}`, "at"),
     rows("day_trades", `day=gte.${new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10)}`, "bought_at.desc,strategy,ticker"), rows("day_trade_breakdown", "", "strategy,topic.desc,bucket"),
-    rows("crowd_now", "", "ticker").catch(() => []), rows("crowd_score", "", "topic,bucket").catch(() => [])]);
+    rows("crowd_now", "", "ticker").catch(() => []), rows("crowd_score", "", "topic,bucket").catch(() => []), doc("engine").catch(() => null)]);
   $("error").innerHTML = "";
-  $("actions").innerHTML = (signals ? savings(signals) : "") + (signals?.shmita ? shmita(signals.shmita) : "") + (card && state ? autopilot(card, state) : "") + dayTrades(score) + (talk.length ? crowd(talk, talkScore) : "");
+  $("actions").innerHTML = (brain ? engine(brain) : "") + (signals ? savings(signals) : "") + (signals?.shmita ? shmita(signals.shmita) : "") + (card && state ? autopilot(card, state) : "") + dayTrades(score) + (talk.length ? crowd(talk, talkScore) : "");
 
   const t = ticks.at(-1);
   if (t) {
