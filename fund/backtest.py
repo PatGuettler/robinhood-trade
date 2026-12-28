@@ -68,7 +68,8 @@ def _stats(rows: list[dict], key: str) -> dict:
     return {"yearly_return": round(((v[-1] / v[0]) ** (1 / years) - 1) * 100, 1), "worst_drop": round(drawdown(v), 1)}
 
 
-def run(cache: Path | None = None) -> dict:
+def replay(cache: Path | None = None) -> tuple[Fund, dict[str, data.Series], list[dict], list[float]]:
+    """(the finished account, prices used, every plan, share of index members with prices each day)"""
     last = data.last_complete_day(datetime.now(data.ET))
     at, seen = data.sp500_history()
     if cache and cache.exists():
@@ -81,7 +82,7 @@ def run(cache: Path | None = None) -> dict:
     days = [d for d in prices[R.MARKET].days if d >= START]
     f = Fund(new_state(), prices, "backtest")
     f.start(days[0])
-    coverage, emails = [], 0
+    coverage, plans = [], []
     for d in days:
         if d > days[0]:
             f.step(d)
@@ -89,8 +90,13 @@ def run(cache: Path | None = None) -> dict:
             members = at(d)
             coverage.append(sum(1 for t in members if t in prices and prices[t].at(d) is not None) / len(members))
             plan = f.decide(members, datetime.combine(date.fromisoformat(d), dtime(18), data.ET).isoformat())
-            emails += bool(plan and worth_emailing(plan))
-    eq = f.equity
+            plans += [plan] if plan else []
+    return f, prices, plans, coverage
+
+
+def run(cache: Path | None = None) -> dict:
+    f, _, plans, coverage = replay(cache)
+    eq, emails = f.equity, sum(worth_emailing(p) for p in plans)
     halves = {"all": eq, "2007-2016": [e for e in eq if e["day"] < SPLIT], "2017-now": [e for e in eq if e["day"] >= SPLIT]}
     years = {}
     for e in eq:

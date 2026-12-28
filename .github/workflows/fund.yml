@@ -46,6 +46,11 @@ jobs:
         continue-on-error: true
         run: python -m research run --data-dir .paper-data/research --fund-dir .paper-data/fund
 
+      - name: Update buy/sell signals and the trade log
+        id: signals
+        continue-on-error: true      # must never stop the fund's own record from being saved
+        run: python -m signals run --data-dir .paper-data/signals --fund-dir .paper-data/fund --research .paper-data/research/latest.json
+
       # Saved before it is announced and before the market opens: the commit time proves the plan came first.
       - name: Save results
         run: |
@@ -61,5 +66,16 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: python -m fund notify
 
+      - name: Email buy/sell signals
+        if: steps.signals.outcome == 'success'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m signals notify --data-dir .paper-data/signals
+
+      - name: Fail if the signals did not update
+        if: steps.signals.outcome == 'failure'
+        run: echo "Buy/sell signals did not update; see the step above." && exit 1
+
       - name: Fail if the audit found a problem
+        if: always()
         run: python -m fund check

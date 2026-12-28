@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.github.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>TradeBot — Bot report card</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <nav id="nav"></nav>
+  <main>
+    <h1>What does the bot do well and badly?</h1>
+    <p class="subtitle" id="sub">Every trade, with the market conditions before it was made.</p>
+    <div id="verdict"></div>
+    <div class="card">
+      <div class="card-head"><h2>Each kind of bet</h2></div>
+      <p class="muted" id="bets-note"></p>
+      <div id="bets"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>When does it do better or worse?</h2></div>
+      <p class="muted" id="pat-note"></p>
+      <div id="patterns"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Live trades</h2><span class="muted">pretend money, since December 2026</span></div>
+      <div id="live"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Best and worst past trades</h2></div>
+      <div id="extremes"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Download the data</h2></div>
+      <div id="files"></div>
+    </div>
+  </main>
+  <script type="module" src="assets/report.js"></script>
+</body>
+</html>

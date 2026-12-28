@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.github.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>TradeBot — Buy and sell signals</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <nav id="nav"></nav>
+  <main>
+    <h1>Should I be in stocks or cash?</h1>
+    <p class="subtitle" id="sub">Two fixed rules, checked every weekday. You get an email when one changes.</p>
+    <div id="verdict"></div>
+    <section class="kpis" id="kpis"></section>
+    <div class="card">
+      <div class="card-head"><h2>Can I trust these signals?</h2></div>
+      <p class="muted" id="trust-note"></p>
+      <div id="trust"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Sell in July: which year?</h2></div>
+      <p id="july-note"></p>
+      <div id="july"></div>
+      <h3 id="case-title"></h3>
+      <div style="max-width:420px;margin-bottom:10px"><label for="case-pick">Show every past time</label><select id="case-pick"></select></div>
+      <div class="chart-host" id="case-chart"></div>
+      <div id="case-table"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>What the other data says, in plain words</h2><div class="spacer"></div><span class="muted" id="read-date"></span></div>
+      <p class="muted">Background only. None of this triggers an email. Details are on the <a href="research.html">Regime &amp; Crowd Data</a> page.</p>
+      <div id="readings"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Emails sent</h2></div>
+      <div id="alerts"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Every past sell signal, right or wrong</h2></div>
+      <div id="rounds"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Download the data</h2></div>
+      <div id="files"></div>
+    </div>
+  </main>
+  <script type="module" src="assets/signals.js"></script>
+</body>
+</html>
