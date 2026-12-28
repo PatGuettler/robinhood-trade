@@ -13,6 +13,8 @@ emails you for approval, then places trades automatically via Robinhood's Agenti
 >
 > **Day-trading experiment:** pretend trades every 5 minutes while the market is open: [docs/WATCHER.md](docs/WATCHER.md).
 >
+> **Crowd buzz:** what Reddit and StockTwits are excited or scared about: [docs/CROWD.md](docs/CROWD.md).
+>
 > The older [day-trading paper bot](docs/PAPER_TRADING.md) is retired: it lost about 21% in
 > under three months. Security notes: [docs/SECURITY.md](docs/SECURITY.md).
 

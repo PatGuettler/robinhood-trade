@@ -11,7 +11,8 @@ The control is the same as in study.py: both ways are also tried in the other si
 from __future__ import annotations
 
 from datetime import date
-from statistics import mean
+from math import prod
+from statistics import mean, median
 
 from signals import rules as R
 from signals import study
@@ -42,6 +43,13 @@ def _way(m: Market, by_shift: list[list[dict]], way: str) -> dict:
             "follow": study.path(m, [c[way] for c in sold], "1959-01-01")}
 
 
+def _dip(m: Market, i: int, j: int) -> dict:
+    """Prices while out, against the sell price, and what one share turned into."""
+    low = min(m.price[i:j + 1])
+    return {"lowest_pct": round((low / m.price[i] - 1) * 100, 1), "buy_back_price_pct": round((m.price[j] / m.price[i] - 1) * 100, 1),
+            "shares_after": round(times_money(m, i, j), 2)}
+
+
 def signs(m: Market, trend_state: str, readings: list[dict]) -> list[dict]:
     """[{name, on, now, tested}]. Only the trend alarm was tested together with the shmita calendar."""
     high = max(m.price[-252:])
@@ -60,6 +68,47 @@ def signs(m: Market, trend_state: str, readings: list[dict]) -> list[dict]:
     return out
 
 
+# "Sell in July" against what the averages say. Months count from January of the year the shmita starts.
+GRID_SELL = range(3, 13)                     # March to December
+GRID_BUY = range(12, 31)                     # that December to June two years after the shmita starts
+
+
+def _month(h: int, k: int) -> str:
+    return date(R.rosh_hashanah(h).year + (k - 1) // 12, (k - 1) % 12 + 1, 1).isoformat()
+
+
+def times_money(m: Market, i: int, j: int) -> float:
+    """Money after selling at i, earning T-bills and buying back at j, against never selling. 1.2 = 20% more shares."""
+    return (m.bills[j] / m.bills[i]) / (m.stocks[j] / m.stocks[i]) * (1 - study.SWITCH_COST) ** 2
+
+
+def averages(m: Market, cases: list[dict], nxt: int) -> dict:
+    """Every sell month against every buy-back month, plus the average path of stocks through a cycle."""
+    years = [c["shmita_year"] for c in cases]
+    known = [h for h in years if _month(h, GRID_BUY[-1]) <= m.days[-1]]
+    at = lambda h, k: m.on_or_after(_month(h, k))
+    each = {(s, b): [times_money(m, at(h, s), at(h, b)) for h in known] for s in GRID_SELL for b in GRID_BUY if b > s}
+    best = max(each, key=lambda p: prod(each[p]))
+    # Fair test: for each cycle, use the dates that were best in all the OTHER cycles.
+    unseen = [each[max(each, key=lambda p: prod(x for k, x in enumerate(each[p]) if k != n))][n] for n in range(len(known))]
+    july = [times_money(m, *c["july"]) for c in cases]
+    path = []
+    for k in range(1, 34):
+        level = lambda h: m.price[at(h, k)] / m.price[at(h, 7)] * 100
+        other = [h for s in range(1, 7) for h in range(FIRST + s, nxt, 7) if _month(h, 1) >= m.days[0] and _month(h, 33) <= m.days[-1]]
+        path.append({"month": k, "shmita": round(mean(level(h) for h in known if _month(h, 33) <= m.days[-1]), 1),
+                     "other": round(mean(level(h) for h in other), 1)})
+    summary = lambda xs: {"all": round(prod(xs), 2), "without_best": round(prod(xs) / max(xs), 2), "typical": round(median(xs), 2),
+                          "helped": sum(x > 1 for x in xs), "times": len(xs),
+                          "since_1959": round(prod(x for x, c in zip(xs, cases) if m.days[c["july"][0]] >= "1959"), 2)}
+    return {"sell_months": list(GRID_SELL), "buy_months": list(GRID_BUY),
+            "grid": [[round(prod(each[s, b]), 2) if (s, b) in each else None for b in GRID_BUY] for s in GRID_SELL],
+            "best": {"sell": _month(nxt, best[0]), "buy_back": _month(nxt, best[1]), "sell_month": best[0], "buy_month": best[1],
+                     **summary(each[best]), "unseen": round(prod(unseen), 2),
+                     "unseen_without_best": round(prod(unseen) / max(unseen), 2)},
+            "july": summary(july), "path": path}
+
+
 def view(m: Market, today: date, trend_state: str) -> dict:
     h = R.next_shmita(today)
     sell, buy = R.calendar_window(h)
@@ -74,7 +123,7 @@ def view(m: Market, today: date, trend_state: str) -> dict:
         "starts": R.rosh_hashanah(h).isoformat(), "ends": buy.isoformat(),
         "last_buy_back": R.rosh_hashanah(h - 6).isoformat(),
         "july": _way(m, by_shift, "july"), "sign": _way(m, by_shift, "sign"), "hold": study.path(m, [], "1959-01-01"),
-        "trend_state": trend_state,
+        "trend_state": trend_state, "averages": averages(m, by_shift[0], h),
         "cases": [{"sold": m.days[c["july"][0]], "bought_back": m.days[c["july"][1]], "stocks_pct": c["stocks_pct"],
-                   "tbills_pct": c["tbills_pct"], "july_gain": c["july_gain"], "sign_gain": c["sign_gain"],
+                   "tbills_pct": c["tbills_pct"], "july_gain": c["july_gain"], **_dip(m, *c["july"]), "sign_gain": c["sign_gain"],
                    "sign_sold": m.days[c["sign"][0]] if c["sign"] else ""} for c in by_shift[0]]}

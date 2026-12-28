@@ -7,3 +7,6 @@ verify_jwt = false
 # Woken by the database with a one-time ticket, which the function checks.
 [functions.watch]
 verify_jwt = false
+
+[functions.crowd]
+verify_jwt = false

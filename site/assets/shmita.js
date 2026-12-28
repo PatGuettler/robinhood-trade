@@ -32,6 +32,55 @@ function signs(s) {
     { label: "Now", cls: () => "wrap", get: r => r.now }, { label: "Use it?", cls: () => "wrap", get: r => r.tested ? "Yes. This is the sell sign" : "Background only. Not tested with shmita" }], s.signs);
 }
 
+function dip(s) {
+  const a = s.averages.july, c = s.cases;
+  $("dip-note").innerHTML = `<b>Yes, over all the cycles together.</b> Selling on July 1 and buying back when the shmita year ended left you with <b>${a.all.toFixed(2)} times</b> the money of never selling. ` +
+    `But it came from a few crashes. Without the best cycle it is ${a.without_best.toFixed(2)} times, and it helped in ${a.helped} of ${a.times}. In the typical cycle it made almost no difference.`;
+  $("dip").innerHTML = table([
+    { label: "Sold", get: r => month(r.sold) }, { label: "Lowest while out", num: 1, get: r => `${points(r.lowest_pct)}%` },
+    { label: "Price when buying back", num: 1, html: r => `<span class="${r.buy_back_price_pct < 0 ? "pos" : "neg"}">${points(r.buy_back_price_pct)}%</span>` },
+    { label: "100 shares became", num: 1, get: r => Math.round(r.shares_after * 100) },
+    { label: "", html: r => `<span class="badge ${r.shares_after > 1 ? "green" : "red"}">${r.shares_after > 1 ? "✓ more" : "✗ fewer"}</span>` }], c) +
+    `<p class="muted">Prices are compared with the day you sold. Shares include the T-bill interest you earned and the dividends you missed. Before taxes, which would take part of the gain in a normal account.</p>`;
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const YEAR = ["the start year", "year 2", "year 3"];
+
+function pathChart(host, rows, startMonth) {
+  const W = host.clientWidth || 600, H = 230, l = 40, r = 12, t = 12, b = 26, all = rows.flatMap(x => [x.shmita, x.other]);
+  const lo = Math.floor(Math.min(...all) / 10) * 10, hi = Math.ceil(Math.max(...all) / 10) * 10;
+  const X = (i) => l + i / (rows.length - 1) * (W - l - r), Y = (v) => t + (1 - (v - lo) / (hi - lo)) * (H - t - b);
+  const line = (k) => rows.map((p, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(p[k]).toFixed(1)}`).join("");
+  let g = "";
+  for (let v = lo; v <= hi; v += 10) g += `<line class="grid" x1="${l}" x2="${W - r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="axis" x="${l - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+  const every = W < 500 ? 8 : 4;
+  rows.forEach((p, i) => { if (i % every === 0) g += `<text class="axis" x="${X(i)}" y="${H - 6}" text-anchor="middle">${MONTHS[(p.month - 1) % 12]}</text>`; });
+  host.innerHTML = `<div class="legend-row"><span class="neg">━ Shmita cycles</span><span>╍ Other years</span></div>
+    <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Average stock level: shmita cycles stay flat or fall after July while other years rise">${g}
+    <path class="line" style="stroke:var(--text-2);stroke-dasharray:5 4" d="${line("other")}"/><path class="line neg" d="${line("shmita")}"/>
+    <line class="cross" y1="${t}" y2="${H - b}" visibility="hidden"/><rect class="hit" x="${l}" y="${t}" width="${W - l - r}" height="${H - t - b}"/></svg><div class="chart-tip"></div>`;
+  const svg = host.querySelector("svg"), tip = host.querySelector(".chart-tip"), cross = host.querySelector(".cross"), hit = host.querySelector(".hit");
+  hit.addEventListener("pointermove", (e) => {
+    const box = svg.getBoundingClientRect(), i = Math.max(0, Math.min(rows.length - 1, Math.round(((e.clientX - box.left) * W / box.width - l) / (W - l - r) * (rows.length - 1)))), p = rows[i];
+    cross.setAttribute("x1", X(i)); cross.setAttribute("x2", X(i)); cross.setAttribute("visibility", "visible");
+    tip.innerHTML = `${MONTHS[(p.month - 1) % 12]} of ${YEAR[Math.floor((p.month - 1) / 12)]}<br><b>Shmita ${p.shmita}</b><br>Other years ${p.other}`;
+    tip.style.display = "block"; tip.style.top = "30px"; tip.style.left = `${Math.min(X(i) / W * box.width + 12, box.width - tip.offsetWidth - 4)}px`;
+  });
+  hit.addEventListener("pointerleave", () => { tip.style.display = "none"; cross.setAttribute("visibility", "hidden"); });
+}
+
+function averages(s) {
+  const a = s.averages, b = a.best, y = at(s.sell).getFullYear(), name = (k) => `${MONTHS[(k - 1) % 12]} ${y + Math.floor((k - 1) / 12)}`;
+  $("avg-note").innerHTML = `<b>Close to it.</b> The best months in the past were a little later: sell around ${esc(month(b.sell))} and buy back around ${esc(month(b.buy_back))}. That left you with ${b.all.toFixed(2)} times the money of never selling. ` +
+    `Those months were picked by looking back, so expect much less. When each cycle was tested with months picked from the <i>other</i> cycles, it was ${b.unseen.toFixed(2)} times, and only ${b.unseen_without_best.toFixed(2)} without the single best cycle. It helped in ${b.helped} of ${b.times} cycles.`;
+  pathChart($("avg-path"), a.path);
+  const color = (v) => { const k = Math.min(1, Math.abs(Math.log(v)) / Math.log(4)) * 0.55; return `rgba(${v >= 1 ? "0,200,150" : "255,80,80"},${k.toFixed(2)})`; };
+  $("avg-grid").innerHTML = `<div class="table-wrap"><table class="grid-table"><thead><tr><th>Sell ↓ Buy back →</th>${a.buy_months.map(k => `<th class="num">${name(k)}</th>`).join("")}</tr></thead><tbody>` +
+    a.sell_months.map((k, i) => `<tr><td><b>${name(k)}</b></td>${a.grid[i].map((v, j) => v == null ? "<td></td>" : `<td class="num${k === b.sell_month && a.buy_months[j] === b.buy_month ? " best" : ""}" style="background:${color(v)}">${v.toFixed(2)}</td>`).join("")}</tr>`).join("") +
+    `</tbody></table></div><p class="muted">Trades on the first trading day of each month. The outlined box is the best pair; scroll right to see it. Notice how much a few weeks matter: buying back in September ${y + 1} or October ${y + 1} gives very different results, because the 1931, 2001 and 2008 crashes all hit in September.</p>`;
+}
+
 function ways(s) {
   const { july: j, sign: w, hold: h } = s;
 const f = (x) => `${x.follow.yearly_pct.toFixed(1)}% a year`, d = (x) => `${x.follow.worst_drop_pct.toFixed(0)}%`;
@@ -85,7 +134,7 @@ function july(plans) {
 
 async function main() {
   let { v, snapshot } = await loadSignals();
-  if (!v.shmita) { v = JSON.parse(await localFile("data/signals/latest.json")); snapshot = true; }
+  if (!v.shmita?.averages) { v = JSON.parse(await localFile("data/signals/latest.json")); snapshot = true; }
   const s = v.shmita, n = until(s.sell), stale = (Date.now() - new Date(v.updated_at)) / 864e5;
   $("sub").textContent += ` Based on prices through ${day(v.as_of)}.`;
   const say = { before: ["ok", `Keep your stocks. Sell season opens ${esc(day(s.sell))}, ${wait(n)}.`],
@@ -97,6 +146,8 @@ async function main() {
     kpi("Sell sign", s.trend_state === "cash" ? "On" : "Off", "the trend alarm") + kpi("T-bills pay", `${v.tbill_yield_pct.toFixed(1)}%`, "a year, while you wait");
   timeline(s);
   signs(s);
+  dip(s);
+  averages(s);
   ways(s);
   july(v.july);
 }

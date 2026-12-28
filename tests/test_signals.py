@@ -182,3 +182,13 @@ def test_shmita_past_cycles_match_a_hand_check():
     assert c["sign"] == (i, b) and c["july"][0] == m.on_or_after("2007-07-01")
     assert c["sign_gain"] == round(m.growth("bills", i, b) - m.growth("stocks", i, b), 1)
     assert next(c for c in shmita.past(m) if c["shmita_year"] == 5775)["sign"] is None
+
+
+def test_buying_back_lower_means_more_shares():
+    m = make("2024-12-31", "2008-02-11", "2010-01-04")           # sold in July 2007, halved while out
+    i, j = m.on_or_after("2007-07-01"), m.on_or_after("2008-09-30")
+    assert shmita.times_money(m, i, j) == pytest.approx(m.stocks[i] / m.stocks[j] * m.bills[j] / m.bills[i], rel=0.002)
+    assert shmita.times_money(m, i, j) > 1.7 and shmita._dip(m, i, j)["buy_back_price_pct"] < -40
+    a = shmita.view(m, date(2025, 1, 2), "stocks")["averages"]
+    assert a["best"]["all"] == max(v for row in a["grid"] for v in row if v) >= a["best"]["unseen"]
+    assert next(p for p in a["path"] if p["month"] == 7)["shmita"] == 100

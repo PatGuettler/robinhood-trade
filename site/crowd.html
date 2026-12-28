@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://ffuwqllmvvgpwjdtmmlm.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>TradeBot — Crowd buzz</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <nav id="nav"></nav>
+  <main>
+    <h1>What is the crowd excited or scared about?</h1>
+    <p class="subtitle" id="sub">Ordinary people on Reddit and StockTwits, not professionals. Checked every hour on weekdays.</p>
+    <div id="verdict"></div>
+    <section class="kpis" id="kpis"></section>
+    <div class="card">
+      <div class="card-head"><h2>Groups of stocks</h2></div>
+      <div id="themes"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Stocks people are talking about</h2></div>
+      <div style="max-width:320px;margin-bottom:10px"><label for="show">Show</label><select id="show">
+        <option value="buzz">Sudden surges first</option><option value="mentions">Most talked about first</option>
+        <option value="up">Crowd thinks it goes up</option><option value="down">Crowd thinks it goes down</option>
+        <option value="tip">Mostly tips</option><option value="fear">Mostly fear</option><option value="vibe">Mostly a vibe</option></select></div>
+      <div id="stocks"></div>
+      <p class="muted"><b>Tip</b>: telling others what to buy. <b>Fear</b>: worry, selling or crash talk. <b>Vibe</b>: a feeling with no reason, like rockets and "to the moon". Sorted by simple word lists, so jokes and sarcasm fool it.</p>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Has the crowd been right?</h2></div>
+      <p class="muted">Every trading day around 3:10 PM New York time, each stock with a sudden surge (3 times its usual talk) and a clear mood goes on the record. Then we see if it beat the S&amp;P 500 by the next day's close. "Down" calls win when the stock does worse.</p>
+      <div id="score"></div>
+      <h3>Latest calls</h3>
+      <div id="calls"></div>
+    </div>
+  </main>
+  <script type="module" src="assets/crowd.js"></script>
+</body>
+</html>
