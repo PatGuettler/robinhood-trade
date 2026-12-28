@@ -1,9 +1,9 @@
-import { nav, num, pct, tone, esc, table } from "./core.js";
+import { nav, num, pct, tone, esc, shortTable, table } from "./core.js";
 import { rows } from "./db.js";
 
 nav("crowd.html");
 const $ = (id) => document.getElementById(id);
-const MOOD = { up: ["green", "▲ Up"], down: ["red", "▼ Down"], split: ["yellow", "Split"], quiet: ["gray", "Not enough posts"] };
+const MOOD = { up: ["green", "▲ Up"], down: ["red", "▼ Down"], split: ["yellow", "Split"], quiet: ["gray", "Unclear"] };
 const REASON = { tip: "Tips", fear: "Fear", vibe: "Vibe" };
 const STATUS = { testing: ["yellow", "Testing"], "worth a look": ["green", "✓ Passed"], "not working": ["red", "✗ Not working"], "not proven": ["gray", "Not proven"] };
 const badge = ([c, t]) => `<span class="badge ${c}">${t}</span>`;
@@ -22,11 +22,10 @@ const mix = (r) => num(r.messages) ? `<div class="mix">${Object.keys(REASON).map
 function draw(now) {
   const v = $("show").value, by = (k) => [...now].sort((a, b) => (num(b[k]) || 0) - (num(a[k]) || 0));
   const list = v === "buzz" || v === "mentions" ? by(v) : by("mentions").filter(r => v === "up" || v === "down" ? r.mood === v : r.reason === v);
-  $("stocks").innerHTML = table([
-    { label: "Stock", html: r => `${stock(r)}<div class="muted cut">${esc(r.name)}</div>` },
-    { label: "Crowd says", html: r => badge(MOOD[r.mood]) }, { label: "Reddit posts", num: 1, get: r => r.mentions }, { label: "Surge", num: 1, html: r => num(r.buzz) ? `<span class="${num(r.buzz) >= 3 ? "pos" : ""}">${num(r.buzz).toFixed(1)}x usual</span>` : "—" },
-    { label: "Based on", html: mix }, { label: "Price today", num: 1, html: r => colored(r.change_pct) },
-  ], list, "None right now.");
+  $("stocks").innerHTML = shortTable([
+    { label: "Stock", cls: () => "wrap", html: r => `${stock(r)}<div class="small muted">${r.mentions} posts${num(r.buzz) ? `, <span class="${num(r.buzz) >= 3 ? "pos" : ""}">${num(r.buzz).toFixed(1)}x usual</span>` : ""}</div>` },
+    { label: "Crowd says", html: r => badge(MOOD[r.mood]) },     { label: "Based on", html: mix }, { label: "Price today", num: 1, html: r => colored(r.change_pct) },
+  ], list, 8, "None right now.");
 }
 
 async function main() {
@@ -45,9 +44,9 @@ async function main() {
     const t = Object.fromEntries(["mentions", "messages", "bull", "bear", "tip", "fear", "vibe"].map(k => [k, sum(g.list, k)]));
     return { ...g, ...t, mood: moodOf(t.bull, t.bear), change: sum(g.list, "change_pct") / g.list.length };
   }).filter(g => g.theme !== "Other").sort((a, b) => b.mentions - a.mentions || b.messages - a.messages);
-  $("themes").innerHTML = table([
-    { label: "Group", html: g => `<b>${esc(g.theme)}</b><div class="muted cut">${g.list.map(r => esc(r.ticker)).join(", ")}</div>` }, { label: "Crowd says", html: g => badge(MOOD[g.mood]) }, { label: "Reddit posts", num: 1, get: g => g.mentions },
-    { label: "Based on", html: mix }, { label: "Average price today", num: 1, html: g => colored(g.change) }], groups);
+  $("themes").innerHTML = shortTable([
+    { label: "Group", cls: () => "wrap", html: g => `<b>${esc(g.theme)}</b><div class="small muted">${g.list.slice(0, 5).map(r => esc(r.ticker)).join(", ")}${g.list.length > 5 ? "…" : ""}<br>${g.mentions} posts</div>` }, { label: "Crowd says", html: g => badge(MOOD[g.mood]) }, 
+    { label: "Based on", html: mix }, { label: "Price today", num: 1, html: g => colored(g.change) }], groups, 6);
 
   draw(now);
   $("show").addEventListener("change", () => draw(now));

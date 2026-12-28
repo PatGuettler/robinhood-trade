@@ -5,7 +5,7 @@ Two rules, checked every weekday after the close by `.github/workflows/fund.yml`
 | Signal | Sell stocks | Buy back |
 |---|---|---|
 | Trend alarm | S&P 500 ends a month 2%+ below its 10-month average | Ends a month 2%+ above it |
-| Shmita calendar | July 1 before a shmita year starts (next: July 1, 2028) | When it ends (next: September 10, 2029) |
+| Shmita plan | During the watch (July 1 before a shmita year, until a year after it ends): S&P 500 10%+ below its one-year high and under its 200-day average | S&P 500 20%+ above its lowest close since the sale, or the watch ends |
 
 The numbers are at the top of `signals/rules.py`. They are signals for you to act on. They do not change what the
 Autopilot fund trades.
@@ -43,7 +43,7 @@ trade. `beat_sp500_by` compares each trade with the S&P 500 over the same days.
 
 ## Limits
 
-* The shmita rule rests on 14 cases, and it helped in 7. The control test repeats the same dates in all 7 cycle years.
+* The shmita rule rests on 14 cases, and it helped in 8. The control test repeats the plan in all 7 cycle years.
 * Yahoo's index with dividends starts in 1988. Earlier dividends are spread evenly within each year.
 * Results are before taxes.
 
@@ -68,11 +68,15 @@ because GitHub's dates are the outside proof the audit relies on. The fund's own
 
 ## Shmita page
 
-`site/shmita.html` shows the sell and buy-back dates, five warning signs, and every past cycle (`signals/shmita.py`).
+`site/shmita.html`, from `signals/shmita.py` and `signals/rules.py`. Worked out again every weekday evening.
 
-* **Sell on July 1** before the shmita year is the calendar signal, and the one that sends calendar emails
-  (a year, 90 days and 14 days before, and on the day).
-* **Wait for the sign** uses the same window but sells only once the trend alarm says cash too, then stays out until
-  the shmita year ends. The alarm sends its own email, which includes the shmita plan while the window is open.
-* Over 14 cycles waiting gained more on average, but since 1959 both did about equally well. The waiting rule was
-  tested after seeing the history, so it is weak evidence. The other four signs are background and were not tested.
+* **The plan** is the `calendar` signal and sends emails. The next shmita year is September 21, 2028 to September 10, 2029, so the
+  next watch runs from July 1, 2028 to September 28, 2030. It sells and buys at the close the day after a sign. It replaced fixed dates
+  (sell July 1, buy back when the year ends) on 2026-12-28.
+* **Result, 14 cycles 1930-2021, money against never selling:** 7.7x, 3.5x without the best cycle, 2.7x since 1959, and about 1.03x in
+  the typical cycle. The fixed dates gave 1.8x, 1.1x and 1.6x. Being out lasted 6.5 months on average.
+* **Is it luck?** The levels are common definitions, picked after seeing history. 72 combinations of sell and buy-back signs were
+  tried and all beat never selling in shmita cycles (2.8x to 7.5x). In the other six years of the cycle the same plan mostly lost. Still,
+  14 cycles is a small sample, and most of the gain came from 1929-32, 1973-74, 2000-02 and 2008.
+* **When is a crash likely?** For each of the 84 months in the cycle: how often the S&P 500 fell 20% or more below that month's price
+  within 12 months. Riskiest months are the run around the peak with at least twice the normal rate. Neighboring months share crashes.

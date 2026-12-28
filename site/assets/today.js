@@ -1,4 +1,4 @@
-import { nav, num, pct, tone, esc, table, chartUrl, usd } from "./core.js";
+import { nav, num, pct, tone, esc, table, shortTable, chartUrl, usd } from "./core.js";
 import { rows, doc } from "./db.js";
 
 nav("index.html");
@@ -19,15 +19,16 @@ const FRESH_MIN = 15;     // after this long the price has moved on, so don't co
 function savings(v) {
   const { trend: t, calendar: c } = v.signals, out = [t, c].filter(s => s.state === "cash").length;
   return action("signals.html", "Long-term money", ["Stay in stocks", "Signals disagree", "Move to T-bills or cash"][out],
-    `Trend alarm: ${t.state}. Shmita calendar: ${c.state}. You get an email if this changes.`,
+    `Trend alarm: ${t.state}. Shmita plan: ${c.state}. You get an email if this changes.`,
     `<span class="badge ${["green", "yellow", "red"][out]}">${["Both say stocks", "One says cash", "Both say cash"][out]}</span>`);
 }
 
 function shmita(s) {
   const day = (d) => new Date(d + "T12:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-  const [what, why, color, label] = { before: [`Hold until ${day(s.sell)}`, `Then watch for the sell sign. Buy back ${day(s.buy_back)}.`, "green", "Not sell season"],
-    waiting: ["Sell season is open", `The trend alarm hasn't come on yet. Buy back ${day(s.buy_back)}.`, "yellow", "Waiting for the sign"],
-    sold: ["Stay in T-bills or cash", `Buy back ${day(s.buy_back)}.`, "red", "Sell sign is on"] }[s.phase];
+  const n = (x) => Math.round(x).toLocaleString("en-US"), peak = new Date(s.outlook.danger_from + "T12:00").toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  const [what, why, color, label] = { before: ["Keep your stocks", `Start watching for sell signs ${day(s.watch_from)}. A crash is most likely around ${peak}, going by past cycles.`, "green", "Not sell season"],
+    watching: ["Keep, but watch", `Sell if the S&P 500 closes below ${n(s.sell_below)}. It is at ${n(s.price)}.`, "yellow", "Watching for signs"],
+    out: ["Be in T-bills or cash", `Buy back if the S&P 500 closes above ${n(s.buy_above)}. It is at ${n(s.price)}.`, "red", "Sell signs are on"] }[s.phase];
   return action("shmita.html", "Shmita", what, why, `<span class="badge ${color}">${label}</span>`);
 }
 
@@ -71,8 +72,8 @@ function buys(score, trades, day) {
 async function breakdown(all) {
   const name = $("idea").value, mine = all.filter(b => b.strategy === name), n = mine.filter(b => b.topic === "Time bought").reduce((a, b) => a + b.trades, 0);
   $("breakdown").innerHTML = (n < 100 ? `<p class="muted">Only ${n} finished trade${n === 1 ? "" : "s"} so far. Until there are hundreds, differences here are mostly luck.</p>` : "") + table([
-    { label: "", get: b => b.topic }, { label: "", get: b => b.bucket.replace(/^\d\. /, "") }, { label: "Trades", num: 1, get: b => b.trades }, { label: "Days", num: 1, get: b => b.days },
-    { label: "Made money", num: 1, get: b => `${Math.round(num(b.win_pct))}%` }, { label: "Average trade", num: 1, html: b => colored(b.avg_pct) }, { label: "vs S&P 500", num: 1, html: b => colored(b.avg_beat_spy) },
+    { label: "", cls: () => "wrap", html: b => `${esc(b.bucket.replace(/^\d\. /, ""))}<div class="small muted">${esc(b.topic)}</div>` }, { label: "Trades", num: 1, get: b => b.trades },
+    { label: "Made money", num: 1, get: b => `${Math.round(num(b.win_pct))}%` }, { label: "Average trade", num: 1, html: b => colored(b.avg_pct) },
   ], mine, "No finished trades yet.");
 }
 
@@ -93,13 +94,14 @@ async function main() {
       kpi("Watcher", live ? "On" : "Resting", `${live ? "checks every 5 minutes, last" : "last check"} ${live ? "" : date(t.day) + ", "}${time(t.at)} New York`);
     $("trades-day").textContent = `${date(t.day)}, New York time`;
     buys(score, latest, t.day);
-    $("trades").innerHTML = table([
-      { label: "Stock", html: r => `<a class="ticker" href="${chartUrl(r.ticker)}">${esc(r.ticker)}</a>` }, { label: "Idea", get: r => IDEAS[r.strategy][0] },
-      { label: "Bought", get: r => `${time(r.bought_at)} at ${price(r.buy_price)}` },
-      { label: "Now or sold", get: r => r.status === "open" ? `holding, ${price(r.last_price)}` : `${time(r.sold_at)} at ${price(r.sell_price)}` },
+    const more = $("trades").querySelector("details")?.open;            // keep it open when the page refreshes itself
+    $("trades").innerHTML = shortTable([
+      { label: "Stock", cls: () => "wrap", html: r => `<a class="ticker" href="${chartUrl(r.ticker)}">${esc(r.ticker)}</a><div class="small muted">${esc(IDEAS[r.strategy][0])}${r.strategy === "coin_flip" ? "" : `: ${esc(r.why_bought)}`}</div>` },
+      { label: "Bought", num: 1, html: r => `${price(r.buy_price)}<div class="small muted">${time(r.bought_at)}</div>` },
+      { label: "Sold", num: 1, html: r => r.status === "open" ? `${price(r.last_price)}<div class="small muted">holding</div>` : `${price(r.sell_price)}<div class="small muted">${r.why_sold === "End of day" ? time(r.sold_at) : esc(r.why_sold)}</div>` },
       { label: "Result", num: 1, html: r => colored(r.status === "open" ? (num(r.last_price) / num(r.buy_price) - 1) * 100 : r.return_pct) },
-      { label: "Why it bought", cls: () => "wrap", get: r => r.why_bought }, { label: "Why it sold", get: r => r.why_sold || "—" },
-    ], today.slice(0, 60), "None yet today.") + (today.length > 60 ? `<p class="muted">Latest 60 of ${today.length}.</p>` : "");
+    ], today, 6, "None yet today.");
+    if (more) $("trades").querySelector("details").open = true;
   } else {
     $("kpis").innerHTML = kpi("Watcher", "Starting", "first check at 9:35 AM New York on the next market day");
     $("trades").innerHTML = `<p class="empty">Nothing yet.</p>`;

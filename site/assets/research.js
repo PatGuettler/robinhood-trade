@@ -826,7 +826,7 @@ function renderGlobalHeatmap() {
     return `background:rgba(255,77,77,${a.toFixed(2)});color:#ffe8e8`;
   };
 
-  let html = `<div class="table-wrap"><table><thead><tr><th>Global Market</th><th>Class</th>` +
+  let html = `<div class="table-wrap"><table class="stack"><thead><tr><th>Global Market</th><th>Class</th>` +
     cycles.map((c) => `<th class="num">${esc(c)}</th>`).join("") +
     `<th class="num">Avg</th></tr></thead><tbody>`;
 
@@ -838,7 +838,7 @@ function renderGlobalHeatmap() {
       if (v != null) vals.push(v);
       const isSel = selectedGlobalCell.marketId === m.id && selectedGlobalCell.cycle === c;
       if (v == null) return `<td class="num muted">—</td>`;
-      return `<td class="hm-cell${isSel ? " sel" : ""}" data-mid="${esc(m.id)}" data-cyc="${esc(c)}" style="${cellStyle(v)}">${v > 0 ? "+" : ""}${v.toFixed(1)}%</td>`;
+      return `<td data-label="${esc(c)}" class="hm-cell${isSel ? " sel" : ""}" data-mid="${esc(m.id)}" data-cyc="${esc(c)}" style="${cellStyle(v)}">${v > 0 ? "+" : ""}${v.toFixed(1)}%</td>`;
     }).join("");
     const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
     html += `<tr><td><b>${esc(m.name)}</b></td><td class="muted">${esc(m.asset_class)}</td>${cells}` +

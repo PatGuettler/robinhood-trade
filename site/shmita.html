@@ -12,49 +12,42 @@
   <nav id="nav"></nav>
   <main>
     <h1>Shmita: when to sell, when to buy back</h1>
-    <p class="subtitle" id="sub">Updated every weekday evening.</p>
+    <p class="subtitle" id="sub">Checked every weekday evening.</p>
     <div id="verdict"></div>
     <section class="kpis" id="kpis"></section>
+    <div class="card">
+      <div class="card-head"><h2>Warning signs today</h2><div class="spacer"></div><span id="signs-count"></span></div>
+      <p id="signs-note"></p>
+      <div id="signs"></div>
+    </div>
     <div class="card">
       <div class="card-head"><h2>The plan</h2></div>
       <div id="timeline"></div>
     </div>
     <div class="card">
-      <div class="card-head"><h2>Warning signs</h2><div class="spacer"></div><span id="signs-count"></span></div>
-      <p class="muted" id="signs-note"></p>
-      <div id="signs"></div>
+      <div class="card-head"><h2>When is a crash likely?</h2></div>
+      <p id="when-note"></p>
+      <h3>Chance that stocks fall 20% or more within the next 12 months, by month</h3>
+      <div class="chart-host" id="when-chart"></div>
+      <div id="when-table"></div>
     </div>
     <div class="card">
-      <div class="card-head"><h2>Sell high, buy back lower: does it pay?</h2></div>
-      <p id="dip-note"></p>
-      <div id="dip"></div>
+      <div class="card-head"><h2>Does it work?</h2></div>
+      <p id="works-note"></p>
+      <div id="works"></div>
+      <h3>What 100 shares became, each time</h3>
+      <div id="cycles"></div>
+      <div id="trades"></div>
     </div>
     <div class="card">
-      <div class="card-head"><h2>Is July the right month?</h2></div>
-      <p id="avg-note"></p>
-      <h3>Average S&amp;P 500 through a shmita cycle, July 1 = 100</h3>
+      <div class="card-head"><h2 id="year-title">Which year is the shmita?</h2></div>
+      <p id="year-note"></p>
+      <div id="years"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Average S&amp;P 500 through a shmita cycle</h2></div>
+      <p class="muted">July 1 of the year the shmita starts = 100.</p>
       <div class="chart-host" id="avg-path"></div>
-      <h3>How your money compares with never selling, for every pair of months</h3>
-      <p class="muted">1.50 means 50% more money after all past cycles. Below 1 means selling left you with less.</p>
-      <div id="avg-grid"></div>
-    </div>
-    <div class="card">
-      <div class="card-head"><h2>Sell on July 1, or wait for the sign?</h2></div>
-      <p id="ways-note"></p>
-      <div id="ways"></div>
-      <h3>Points gained or lost by selling, each cycle</h3>
-      <div style="max-width:320px;margin-bottom:10px"><label for="way">Way of selling</label><select id="way"><option value="sign_gain">Wait for the trend alarm</option><option value="july_gain">Sell on July 1 no matter what</option></select></div>
-      <div class="chart-host" id="ways-chart"></div>
-      <div id="ways-table"></div>
-    </div>
-    <div class="card">
-      <div class="card-head"><h2>Sell in July: which July?</h2></div>
-      <p id="july-note"></p>
-      <div id="july"></div>
-      <h3 id="case-title"></h3>
-      <div style="max-width:420px;margin-bottom:10px"><label for="case-pick">Show every past time</label><select id="case-pick"></select></div>
-      <div class="chart-host" id="case-chart"></div>
-      <div id="case-table"></div>
     </div>
   </main>
   <script type="module" src="assets/shmita.js"></script>

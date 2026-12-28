@@ -275,11 +275,12 @@ export function roundtrips(fills) {
 // ── UI helpers ──────────────────────────────────────────────────────────────
 
 export function nav(active) {
-  const links = [["index.html", "Today"], ["fund.html", "Autopilot"], ["shmita.html", "Shmita"], ["crowd.html", "Crowd Buzz"], ["signals.html", "Buy/Sell Signals"], ["report.html", "Bot Report Card"], ["research.html", "Regime & Crowd Data"], ["daytrader.html", "Old day-trading bot"], ["setup.html", "Old bot setup"], ["verify.html", "Old bot checks"]];
-  const qs = esc(DEV_QS);
+  const main = [["index.html", "Today"], ["shmita.html", "Shmita"], ["crowd.html", "Crowd"], ["fund.html", "Autopilot"]];
+  const more = [["signals.html", "Buy/Sell Signals"], ["report.html", "Bot Report Card"], ["research.html", "Regime & Crowd Data"], ["daytrader.html", "Old day-trading bot"], ["setup.html", "Old bot setup"], ["verify.html", "Old bot checks"]];
+  const qs = esc(DEV_QS), link = ([h, l]) => `<a class="nav-link${active === h ? " active" : ""}" href="${h}${qs}">${l}</a>`;
   document.getElementById("nav").innerHTML = `
     <a class="brand" href="index.html${qs}">Trade<span>Bot</span> <em>paper</em></a>
-    ${links.map(([h, l]) => `<a class="nav-link${active === h ? " active" : ""}" href="${h}${qs}">${l}</a>`).join("")}`;
+    ${main.map(link).join("")}<details class="more${more.some(([h]) => h === active) ? " active" : ""}"><summary>More</summary><div>${more.map(link).join("")}</div></details>`;
 }
 
 export function toast(msg, kind = "") {
@@ -291,9 +292,14 @@ export function toast(msg, kind = "") {
 
 export function table(cols, rows, empty = "Nothing yet.") {
   if (!rows.length) return `<p class="empty">${esc(empty)}</p>`;
-  return `<div class="table-wrap"><table><thead><tr>${cols.map(c => `<th class="${c.num ? "num" : ""}">${esc(c.label)}</th>`).join("")}</tr></thead>
-    <tbody>${rows.map(r => `<tr>${cols.map(c => `<td class="${c.num ? "num" : ""} ${c.cls ? c.cls(r) : ""}">${c.html ? c.html(r) : esc(c.get ? c.get(r) : r[c.key])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  // On a phone, up to 4 columns fit as they are; wider tables turn each row into a small card (style.css).
+  return `<div class="table-wrap"><table class="${cols.length > 4 ? "stack" : ""}"><thead><tr>${cols.map(c => `<th class="${c.num ? "num" : ""}">${esc(c.label)}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map(r => `<tr>${cols.map(c => `<td data-label="${esc(c.label)}" class="${c.num ? "num" : ""} ${c.cls ? c.cls(r) : ""}">${c.html ? c.html(r) : esc(c.get ? c.get(r) : r[c.key])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
+
+// The first `n` rows, and the rest one tap away.
+export const shortTable = (cols, rows, n = 8, empty) => table(cols, rows.slice(0, n), empty) +
+  (rows.length > n ? `<details class="rest"><summary class="muted">Show ${rows.length - n} more</summary>${table(cols, rows.slice(n))}</details>` : "");
 
 // ── Charts (plain SVG, no library) ──────────────────────────────────────────
 

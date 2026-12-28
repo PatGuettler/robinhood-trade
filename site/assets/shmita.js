@@ -1,4 +1,4 @@
-import { nav, pct, esc, table, barChart } from "./core.js";
+import { nav, pct, esc, table } from "./core.js";
 import { loadSignals, localFile } from "./db.js";
 
 nav("shmita.html");
@@ -11,43 +11,88 @@ const wait = (n) => n > 60 ? `in ${Math.round(n / 30.44)} months` : n === 1 ? "t
 const kpi = (k, v, s, cls = "") => `<div class="kpi"><div class="k">${esc(k)}</div><div class="v ${cls}">${esc(v)}</div><div class="s">${esc(s)}</div></div>`;
 const points = (x) => `${x < 0 ? "−" : x > 0 ? "+" : ""}${Math.abs(x).toFixed(1)}`;
 
+const big = (x) => Math.round(x).toLocaleString("en-US");
+const times = (x) => `${x.toFixed(x < 10 ? 2 : 1)}x`;
+
 function timeline(s) {
-  const start = at(s.last_buy_back), end = at(s.buy_back).getTime() + 120 * 864e5, X = (d) => Math.min(100, Math.max(0, (d - start) / (end - start) * 100));
-  const now = X(Date.now()), a = X(at(s.sell)), b = X(at(s.buy_back));
-  $("timeline").innerHTML = `<div class="plan-bar" role="img" aria-label="Own stocks until ${esc(day(s.sell))}, T-bills until ${esc(day(s.buy_back))}, then stocks again">
-      <i class="own" style="width:${a}%">Own stocks</i><i class="out" style="width:${b - a}%">T-bills</i><i class="own" style="width:${100 - b}%"></i><b style="left:${now}%"><span>Today</span></b></div>` +
-    table([{ label: "Date", get: r => day(r[0]) }, { label: "", get: r => r[0] < new Date().toISOString().slice(0, 10) ? "done" : wait(until(r[0])) }, { label: "What happens", cls: () => "wrap", html: r => r[1] }], [
-      [s.sell, `<b class="neg">Sell season opens.</b> July 1 before the shmita year. You get emails a year, 90 days and 14 days before.`],
-      [s.starts, "The shmita year starts (Rosh Hashanah)."],
-      [s.buy_back, `<b class="pos">Buy back.</b> The shmita year ends. You get emails 90 days and 14 days before.`]]);
+  const start = at(s.last_watch_ended), end = at(s.watch_until).getTime() + 120 * 864e5, X = (d) => Math.min(100, Math.max(0, (d - start) / (end - start) * 100));
+  const now = X(Date.now()), a = X(at(s.watch_from)), b = X(at(s.watch_until));
+  $("timeline").innerHTML = `<div class="plan-bar" role="img" aria-label="Own stocks until ${esc(day(s.watch_from))}, then watch for signs until ${esc(day(s.watch_until))}">
+      <i class="own" style="width:${a}%">Own stocks</i><i class="out" style="width:${b - a}%">Watch</i><i class="own" style="width:${100 - b}%"></i><b style="left:${now}%"><span>Today</span></b></div>` +
+    table([{ label: "When", html: r => r[0] }, { label: "What to do", cls: () => "wrap", html: r => r[1] }], [
+      [`<b>${esc(day(s.watch_from))}</b>`, "Start watching. Keep your stocks until the signs come on. You get emails a year, 90 days and 14 days before."],
+      ["Signs come on", `<b class="neg">Sell.</b> The S&P 500 is 10% below its one-year high <b>and</b> under its 200-day average. You get an email that evening.`],
+      ["Rebound", `<b class="pos">Buy back.</b> Stocks climb 20% from their low. In the past that took ${s.daily.months_out.toFixed(0)} months on average. If the signs return, it sells again.`],
+      [`<b>${esc(day(s.watch_until))}</b>`, "The watch ends, a year after the shmita year. Anything still out goes back into stocks."]]);
 }
 
 function signs(s) {
-  const on = s.signs.filter(x => x.on).length;
-  $("signs-count").innerHTML = `<span class="badge ${on ? on > 2 ? "red" : "yellow" : "green"}">${on} of ${s.signs.length} on</span>`;
-  $("signs-note").textContent = s.phase === "before" ? `These are checked every weekday, but only matter for this plan from ${day(s.sell)}. A sign before then is not a shmita signal.`
-    : "Sell season is open, so the trend alarm matters now.";
+  const plan = s.signs.filter(x => x.plan), on = plan.filter(x => x.on).length;
+  $("signs-count").innerHTML = `<span class="badge ${["green", "yellow", "red"][on]}">${on} of ${plan.length} sell signs on</span>`;
+  $("signs-note").innerHTML = s.phase === "out" ? `The plan is out of stocks. It buys back if the S&P 500 closes above <b>${big(s.buy_above)}</b>. Today: ${big(s.price)}.`
+    : `The S&P 500 is at <b>${big(s.price)}</b>. Both sell signs would be on below <b>${big(s.sell_below)}</b>, ${((1 - s.sell_below / s.price) * 100).toFixed(1)}% lower.` + (s.phase === "before" ? ` They only count for this plan from ${esc(day(s.watch_from))}. Before that, the trend alarm watches for you.` : "");
   $("signs").innerHTML = table([
     { label: "Sign", html: r => `<b>${esc(r.name)}</b>` }, { label: "", html: r => `<span class="badge ${r.on ? "red" : "green"}">${r.on ? "⚠ On" : "✓ Off"}</span>` },
-    { label: "Now", cls: () => "wrap", get: r => r.now }, { label: "Use it?", cls: () => "wrap", get: r => r.tested ? "Yes. This is the sell sign" : "Background only. Not tested with shmita" }], s.signs);
+    { label: "Now", cls: () => "wrap", html: r => esc(r.now) + (r.plan ? "" : ` <span class="muted">(background only)</span>`) }], s.signs);
 }
 
-function dip(s) {
-  const a = s.averages.july, c = s.cases;
-  $("dip-note").innerHTML = `<b>Yes, over all the cycles together.</b> Selling on July 1 and buying back when the shmita year ended left you with <b>${a.all.toFixed(2)} times</b> the money of never selling. ` +
-    `But it came from a few crashes. Without the best cycle it is ${a.without_best.toFixed(2)} times, and it helped in ${a.helped} of ${a.times}. In the typical cycle it made almost no difference.`;
-  $("dip").innerHTML = table([
-    { label: "Sold", get: r => month(r.sold) }, { label: "Lowest while out", num: 1, get: r => `${points(r.lowest_pct)}%` },
-    { label: "Price when buying back", num: 1, html: r => `<span class="${r.buy_back_price_pct < 0 ? "pos" : "neg"}">${points(r.buy_back_price_pct)}%</span>` },
-    { label: "100 shares became", num: 1, get: r => Math.round(r.shares_after * 100) },
-    { label: "", html: r => `<span class="badge ${r.shares_after > 1 ? "green" : "red"}">${r.shares_after > 1 ? "✓ more" : "✗ fewer"}</span>` }], c) +
-    `<p class="muted">Prices are compared with the day you sold. Shares include the T-bill interest you earned and the dividends you missed. Before taxes, which would take part of the gain in a normal account.</p>`;
+function works(s) {
+  const d = s.daily, j = s.july, h = s.hold;
+  $("works-note").innerHTML = `<b>It did in the past.</b> Over ${d.times} cycles you ended with <b>${times(d.all)}</b> the money of never selling. That leans on the 1930s: without the best cycle it is ${times(d.without_best)}, and since 1959 ${times(d.since_1959)}. ` +
+    `In the typical cycle it made little difference. The same plan run in the other years of the 7-year cycle lost money in ${d.other_years.filter(x => x < 1).length} of 6.`;
+  $("works").innerHTML = table([{ label: "", get: r => r[0] }, { label: "Money vs never selling", num: 1, html: r => r[1] ? `<b>${times(r[1].all)}</b>` : "1x" }, { label: "Since 1959", num: 1, get: r => r[1] ? times(r[1].since_1959) : "1x" }, { label: "Worst drop since 1959", num: 1, get: r => `${r[2].worst_drop_pct.toFixed(0)}%` }],
+    [["Daily signs (the plan)", d, d.follow], ["Fixed dates: July 1, back when the year ends", j, j.follow], ["Never sell", null, h]]);
+  $("cycles").innerHTML = table([{ label: "Cycle", get: c => c.year }, { label: "Longest time out", num: 1, get: c => c.trades.length ? `${Math.max(1, Math.round(Math.max(...c.trades.map(t => t.days_out)) / 30.44))} mo` : "never sold" },
+    { label: "Daily signs", num: 1, html: c => `<b class="${c.shares_after > 1.005 ? "pos" : c.shares_after < 0.995 ? "neg" : ""}">${Math.round(c.shares_after * 100)}</b>` }, { label: "Fixed dates", num: 1, get: c => Math.round(c.july_shares_after * 100) }], s.cycles);
+  const all = s.cycles.flatMap(c => c.trades).reverse();
+  $("trades").innerHTML = `<details><summary class="muted">Show every sale</summary>` + table([{ label: "Sold", get: t => day(t.sold) }, { label: "Bought back", get: t => day(t.bought_back) }, { label: "Price", num: 1, html: t => `<span class="${t.price_pct < 0 ? "pos" : "neg"}">${points(t.price_pct)}%</span>` },
+    { label: "100 shares became", num: 1, get: t => Math.round(t.shares_after * 100) }], all) + `</details><p class="muted">Sells and buys at the close a day after the sign. Includes T-bill interest and missed dividends, before taxes. The sign levels are the usual definitions of a correction and a new bull market, chosen after seeing this history, so expect less.</p>`;
+}
+
+const odds = (r) => `${r.crashes} of ${r.times}`, share = (r) => r.times ? r.crashes / r.times * 100 : 0;
+
+function when(s) {
+  const o = s.outlook, danger = (r) => r.month >= o.danger_from && r.month <= o.danger_to;
+  $("when-note").innerHTML = `<b>Around ${esc(month(o.danger_from))} to ${esc(month(o.danger_to))}.</b> Owning stocks from that point in the cycle, you were hit by a crash within a year in up to <b>${odds(o.highest)}</b> cycles. ` +
+    `For any random month it is about 1 in ${Math.round(100 / o.normal_pct)}. Right now it is ${odds(o.now)}. The plan starts watching before then, on ${esc(day(s.watch_from))}. ` +
+    `This is how often it happened before, not a promise: ${o.highest.times} cycles is a small sample, and even in the worst month ${o.highest.times - o.highest.crashes} cycles passed with no crash.`;
+  const from = o.now.month < o.year_early.month ? o.now.month : o.year_early.month, rows = o.months.filter(r => r.month >= from && r.month <= s.watch_until);
+  const host = $("when-chart"), W = host.clientWidth || 600, H = 220, l = 40, r = 8, t = 18, b = 26, top = 60, bw = (W - l - r) / rows.length;
+  const Y = (v) => t + (1 - v / top) * (H - t - b);
+  let g = [0, 20, 40, 60].map(v => `<line class="grid" x1="${l}" x2="${W - r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="axis" x="${l - 6}" y="${Y(v) + 4}" text-anchor="end">${v}%</text>`).join("");
+  rows.forEach((p, i) => {
+    const x = l + i * bw;
+    g += `<rect x="${x + 1}" width="${Math.max(1, bw - 2)}" y="${Y(share(p))}" height="${Y(0) - Y(share(p))}" rx="2" style="fill:var(${danger(p) ? "--red" : "--muted"})"/>`;
+    if (i && p.month.slice(5, 7) === "01") g += `<text class="axis" x="${x}" y="${H - 6}">${p.month.slice(0, 4)}</text>`;
+    if (p.month === s.watch_from) g += `<line x1="${x}" x2="${x}" y1="${t}" y2="${Y(0)}" style="stroke:var(--text);stroke-width:2"/><text class="axis" x="${x + 4}" y="${t - 5}" style="fill:var(--text)">Watch starts</text>`;
+    if (p.month === o.year_early.month) g += `<text class="axis" x="${x}" y="${Y(Math.max(share(p), o.normal_pct)) - 8}" style="fill:var(--text)">${esc(month(p.month).replace("July", "Jul"))}</text>`;
+  });
+  host.innerHTML = `<div class="legend-row"><span>■ Riskiest months are red</span><span>╍ Normal: ${o.normal_pct.toFixed(0)}%</span></div><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Chance of a crash within a year, by month. The same numbers are in the table below">${g}
+    <line x1="${l}" x2="${W - r}" y1="${Y(o.normal_pct)}" y2="${Y(o.normal_pct)}" style="stroke:var(--text);stroke-dasharray:5 4"/><rect class="hit" x="${l}" y="${t}" width="${W - l - r}" height="${H - t - b}"/></svg><div class="chart-tip"></div>`;
+  const svg = host.querySelector("svg"), tip = host.querySelector(".chart-tip"), hit = host.querySelector(".hit");
+  hit.addEventListener("pointermove", (e) => {
+    const box = svg.getBoundingClientRect(), px = (e.clientX - box.left) * W / box.width, p = rows[Math.max(0, Math.min(rows.length - 1, Math.floor((px - l) / bw)))];
+    tip.innerHTML = `Holding from ${esc(month(p.month))}<br><b>${odds(p)}</b> had a crash within a year`;
+    tip.style.display = "block"; tip.style.top = "30px"; tip.style.left = `${Math.max(0, Math.min(px / W * box.width + 12, box.width - tip.offsetWidth - 4))}px`;
+  });
+  hit.addEventListener("pointerleave", () => { tip.style.display = "none"; });
+  $("when-table").innerHTML = `<details><summary class="muted">Show as a table</summary>` + table([{ label: "Holding from", get: p => month(p.month) }, { label: "Crash within a year", num: 1, get: odds }, { label: "Chance", num: 1, get: p => `${share(p).toFixed(0)}%` }], rows) + `</details>`;
+}
+
+function years(s, plans) {
+  const o = s.outlook, early = plans.find(p => p.id === "july_year_before"), y = at(o.sell.month).getFullYear(), late = o.year_early.month < new Date().toISOString().slice(0, 10);
+  $("year-title").textContent = late ? "Which year is the shmita?" : `Why not July ${y - 1}?`;
+  $("year-note").innerHTML = `The last shmita year ended ${esc(day(s.last_ended))}. The next one is seven years later: <b>${esc(day(s.starts))} to ${esc(day(s.ends))}</b>. ` +
+    `We are in year ${o.cycle_year} of 7 now.${late ? "" : ` July ${y - 1} is a full year before the usual July, and history says that is too soon.`}`;
+  $("years").innerHTML = table([{ label: "Starting July 1", get: r => r[0] }, { label: "Crash within a year", num: 1, get: r => odds(r[1]) }, { label: "Selling helped", num: 1, get: r => r[2] }], [
+    [`${y - 1}`, o.year_early, `${early.times_selling_helped} of ${early.times}`], [`${y} (when the plan starts)`, o.sell, `${s.july.helped} of ${s.july.times}`]]) +
+    `<p class="muted">"Selling helped" is for selling on that day: it buys back in July ${y} for the first row, and when the shmita year ends for the second.</p>`;
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const YEAR = ["the start year", "year 2", "year 3"];
 
-function pathChart(host, rows, startMonth) {
+function pathChart(host, rows) {
   const W = host.clientWidth || 600, H = 230, l = 40, r = 12, t = 12, b = 26, all = rows.flatMap(x => [x.shmita, x.other]);
   const lo = Math.floor(Math.min(...all) / 10) * 10, hi = Math.ceil(Math.max(...all) / 10) * 10;
   const X = (i) => l + i / (rows.length - 1) * (W - l - r), Y = (v) => t + (1 - (v - lo) / (hi - lo)) * (H - t - b);
@@ -70,86 +115,26 @@ function pathChart(host, rows, startMonth) {
   hit.addEventListener("pointerleave", () => { tip.style.display = "none"; cross.setAttribute("visibility", "hidden"); });
 }
 
-function averages(s) {
-  const a = s.averages, b = a.best, y = at(s.sell).getFullYear(), name = (k) => `${MONTHS[(k - 1) % 12]} ${y + Math.floor((k - 1) / 12)}`;
-  $("avg-note").innerHTML = `<b>Close to it.</b> The best months in the past were a little later: sell around ${esc(month(b.sell))} and buy back around ${esc(month(b.buy_back))}. That left you with ${b.all.toFixed(2)} times the money of never selling. ` +
-    `Those months were picked by looking back, so expect much less. When each cycle was tested with months picked from the <i>other</i> cycles, it was ${b.unseen.toFixed(2)} times, and only ${b.unseen_without_best.toFixed(2)} without the single best cycle. It helped in ${b.helped} of ${b.times} cycles.`;
-  pathChart($("avg-path"), a.path);
-  const color = (v) => { const k = Math.min(1, Math.abs(Math.log(v)) / Math.log(4)) * 0.55; return `rgba(${v >= 1 ? "0,200,150" : "255,80,80"},${k.toFixed(2)})`; };
-  $("avg-grid").innerHTML = `<div class="table-wrap"><table class="grid-table"><thead><tr><th>Sell ↓ Buy back →</th>${a.buy_months.map(k => `<th class="num">${name(k)}</th>`).join("")}</tr></thead><tbody>` +
-    a.sell_months.map((k, i) => `<tr><td><b>${name(k)}</b></td>${a.grid[i].map((v, j) => v == null ? "<td></td>" : `<td class="num${k === b.sell_month && a.buy_months[j] === b.buy_month ? " best" : ""}" style="background:${color(v)}">${v.toFixed(2)}</td>`).join("")}</tr>`).join("") +
-    `</tbody></table></div><p class="muted">Trades on the first trading day of each month. The outlined box is the best pair; scroll right to see it. Notice how much a few weeks matter: buying back in September ${y + 1} or October ${y + 1} gives very different results, because the 1931, 2001 and 2008 crashes all hit in September.</p>`;
-}
-
-function ways(s) {
-  const { july: j, sign: w, hold: h } = s;
-const f = (x) => `${x.follow.yearly_pct.toFixed(1)}% a year`, d = (x) => `${x.follow.worst_drop_pct.toFixed(0)}%`;
-  $("ways-note").innerHTML = `<b>It's close.</b> Waiting avoids the biggest mistakes: it never sold in ${w.times - w.times_sold} of ${w.times} cycles, when stocks kept rising. But it sells later in a real crash. ` +
-    `Since 1959, selling on July 1 made ${f(j)} with a worst drop of ${d(j)}, and waiting made ${f(w)} with a worst drop of ${d(w)}.`;
-  $("ways").innerHTML = table([
-    { label: "", get: r => r[0] }, { label: "Sold", num: 1, get: r => r[1] ? `${r[1].times_sold} of ${r[1].times}` : "—" }, { label: "Selling helped", num: 1, get: r => r[1] ? `${r[1].times_selling_helped} of ${r[1].times_sold}` : "—" },
-    { label: "Average gain", num: 1, get: r => r[1] ? points(r[1].average_gain) : "—" }, { label: "Worst mistake", num: 1, get: r => r[1] ? points(r[1].worst_gain) : "—" },
-    { label: "Per year*", num: 1, get: r => `${r[2].yearly_pct.toFixed(1)}%` }, { label: "Worst drop*", num: 1, get: r => `${r[2].worst_drop_pct.toFixed(0)}%` },
-  ], [["Wait for the trend alarm", w, w.follow], ["Sell on July 1 no matter what", j, j.follow], ["Never sell", null, h]]) +
-    `<p class="muted">* Since 1959. Gains are in points: how much better T-bills did than stocks while you were out. Only ${w.times} cycles exist, a few crashes make most of the gain, and the waiting rule was tested after seeing this history. Tried at the same dates in the other years of the 7-year cycle, waiting ranks ${w.rank_of_7} of 7 here and July 1 ranks ${j.rank_of_7}. Interesting, not proof. Before taxes.</p>`;
-  const draw = () => barChart($("ways-chart"), s.cases.map(c => ({ label: c.sold.slice(0, 4), v: c[$("way").value],
-    note: $("way").value === "sign_gain" ? (c.sign_sold ? `Sold ${day(c.sign_sold)}, back ${day(c.bought_back)}` : "The sign never came, so it kept its stocks") : `Sold ${day(c.sold)}, back ${day(c.bought_back)}` })),
-    { fmt: (v) => points(v).replace(/\.0$/, "") });
-  $("way").addEventListener("change", draw);
-  draw();
-  $("ways-table").innerHTML = `<details><summary class="muted">Show as a table</summary>` + table([
-    { label: "July of", get: c => c.sold.slice(0, 4) }, { label: "Stocks did", num: 1, get: c => pct(c.stocks_pct) }, { label: "T-bills did", num: 1, get: c => pct(c.tbills_pct) },
-    { label: "July 1 gain", num: 1, get: c => points(c.july_gain) }, { label: "Sign came", get: c => c.sign_sold ? day(c.sign_sold) : "never" }, { label: "Waiting gain", num: 1, get: c => points(c.sign_gain) }], s.cases) + `</details>`;
-}
-
-function july(plans) {
-  const by = Object.fromEntries(plans.map(p => [p.id, p]));
-  const early = by.july_year_before, main = by.july_before_start;
-  $("july-note").innerHTML = `The next shmita year starts ${esc(day(by.shmita_only.sell))} and ends ${esc(day(by.shmita_only.buy_back))}. ` +
-    `<b>Selling in ${esc(month(early.sell))} would be a year early.</b> Selling at that point helped only ${early.times_selling_helped} of ${early.times} times. ` +
-    `Selling in ${esc(month(main.sell))} helped ${main.times_selling_helped} of ${main.times} times: it won because a few crashes were huge, not because it was usually right.`;
-  $("july").innerHTML = table([
-    { label: "Sell", get: p => month(p.sell) }, { label: "Buy back", get: p => month(p.buy_back) },
-    { label: "Selling helped", num: 1, get: p => `${p.times_selling_helped} of ${p.times}` },
-    { label: "Stocks did, average", num: 1, get: p => pct(p.stocks_average_pct) },
-    { label: "T-bills did, average", num: 1, get: p => pct(p.tbills_average_pct) },
-    { label: "Rank among the 7 cycle years", num: 1, get: p => `${p.rank_of_7} of 7` },
-  ], plans) + `<p class="muted">Rank 1 means selling worked better in that year than at the same dates in the other six years of the cycle. Luck alone gives rank 1 one time in seven, so this is weak evidence.</p>`;
-  $("case-pick").innerHTML = plans.map(p => `<option value="${esc(p.id)}">Sell ${esc(month(p.sell))}, buy back ${esc(month(p.buy_back))}</option>`).join("");
-  const draw = () => {
-    const p = by[$("case-pick").value];
-    $("case-title").textContent = "What stocks did while you would have been out";
-    barChart($("case-chart"), p.cases.map(c => ({ label: c.sold.slice(0, 4), v: c.stocks_pct, note: `${day(c.sold)} to ${day(c.bought_back)}. T-bills ${pct(c.tbills_pct)}` })),
-      { fmt: (v) => `${v < 0 ? "−" : ""}${Math.abs(v).toFixed(0)}%` });
-    $("case-chart").querySelector("svg")?.setAttribute("aria-label", "Stock return in each past cycle; the same numbers are in the table below");
-    $("case-table").innerHTML = `<details><summary class="muted">Show as a table</summary>` + table([
-      { label: "Sold", get: c => day(c.sold) }, { label: "Bought back", get: c => day(c.bought_back) },
-      { label: "Stocks did", num: 1, get: c => pct(c.stocks_pct) }, { label: "T-bills did", num: 1, get: c => pct(c.tbills_pct) },
-      { label: "Selling helped", get: c => c.tbills_pct > c.stocks_pct ? "yes" : "no" }], p.cases) + `</details>`;
-  };
-  $("case-pick").value = main.id;
-  $("case-pick").addEventListener("change", draw);
-  draw();
-}
-
 async function main() {
   let { v, snapshot } = await loadSignals();
-  if (!v.shmita?.averages) { v = JSON.parse(await localFile("data/signals/latest.json")); snapshot = true; }
-  const s = v.shmita, n = until(s.sell), stale = (Date.now() - new Date(v.updated_at)) / 864e5;
-  $("sub").textContent += ` Based on prices through ${day(v.as_of)}.`;
-  const say = { before: ["ok", `Keep your stocks. Sell season opens ${esc(day(s.sell))}, ${wait(n)}.`],
-    waiting: ["warn", `Sell season is open, but the sell sign hasn't come. The July 1 rule says be out now. The patient way says hold until the trend alarm comes on.`],
-    sold: ["err", `Be in T-bills or cash until ${esc(day(s.buy_back))}. The sell sign came on ${esc(day(s.sign_came_on))}.`] }[s.phase];
+  if (!v.shmita?.daily) { v = JSON.parse(await localFile("data/signals/latest.json")); snapshot = true; }
+  const s = v.shmita, o = s.outlook, stale = (Date.now() - new Date(v.updated_at)) / 864e5, risk = share(o.now) / o.normal_pct;
+  $("sub").textContent += ` Prices through ${day(v.as_of)}.`;
+  const say = { before: ["ok", `Keep your stocks. Start watching ${esc(day(s.watch_from))}, ${wait(until(s.watch_from))}.`],
+    watching: ["warn", `Keep your stocks, but watch. Sell if the S&P 500 closes below ${big(s.sell_below)}.`],
+    out: ["err", `Be in T-bills or cash since ${esc(day(s.sold_on))}. Buy back above ${big(s.buy_above)}.`] }[s.phase];
   $("verdict").innerHTML = `<div class="notice ${say[0]}"><b>${say[1]}</b></div>` +
     (snapshot ? `<div class="notice warn">Saved copy from ${esc(day(v.updated_at))}.</div>` : stale > 5 ? `<div class="notice err">Not updated for ${Math.floor(stale)} days. Check the repo's Actions tab.</div>` : "");
-  $("kpis").innerHTML = kpi("Sell", day(s.sell), n ? wait(n) : "season is open", "neg") + kpi("Buy back", day(s.buy_back), wait(until(s.buy_back)), "pos") +
-    kpi("Sell sign", s.trend_state === "cash" ? "On" : "Off", "the trend alarm") + kpi("T-bills pay", `${v.tbill_yield_pct.toFixed(1)}%`, "a year, while you wait");
-  timeline(s);
+  $("kpis").innerHTML = kpi("Crash risk now", risk >= 2 ? "High" : risk >= 1.3 ? "Raised" : "Normal", `${odds(o.now)} past cycles fell 20% within a year from here`, risk >= 1.3 ? "neg" : "") +
+    kpi("Most likely time", month(o.highest.month).replace(/^(\w{3})\w*/, "$1"), `${odds(o.highest)} fell 20% within a year`, "neg") +
+    (s.phase === "out" ? kpi("Buy back above", big(s.buy_above), `S&P 500 is at ${big(s.price)}`, "pos") : kpi("Sell below", big(s.sell_below), s.phase === "before" ? `only from ${day(s.watch_from)}` : `S&P 500 is at ${big(s.price)}`)) +
+    kpi("Usual time out", `${s.daily.months_out.toFixed(0)} months`, "from selling to buying back");
   signs(s);
-  dip(s);
-  averages(s);
-  ways(s);
-  july(v.july);
+  timeline(s);
+  when(s);
+  works(s);
+  years(s, v.july);
+  pathChart($("avg-path"), s.path);
 }
 
 main().catch(e => { $("verdict").innerHTML = `<div class="notice err">${esc(e.message)}</div>`; });

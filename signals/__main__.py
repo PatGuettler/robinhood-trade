@@ -41,27 +41,24 @@ def _next_weekday(day: str) -> date:
     return d
 
 
-def _calendar_state(day: str) -> str:
-    """What to hold from the next trading day on, so the email arrives the evening before."""
-    d = _next_weekday(day)
-    a, b = R.calendar_window(R.next_shmita(d))
-    return "cash" if a <= d < b else "stocks"
-
-
 def build_view(m: market.Market, live_since: str) -> tuple[dict, list[dict]]:
     today = _next_weekday(m.days[-1])
     sw, read, lines = R.switches(m), R.trend_readings(m)[-1], R.trend_lines(m)
     ev = R.next_calendar_event(today)
     year = R.next_shmita(today)
     d = lambda x: message.nice(x if isinstance(x, str) else x.isoformat())
-    trend_state, cal_state = R.state_of(sw["trend"]), _calendar_state(m.days[-1])
+    trend_state, cal_state = R.state_of(sw["trend"]), R.state_of(sw["calendar"])
+    sh = shmita.view(m, today, trend_state)
     trend_next = (f"Sell if the S&P 500 ends the month below {lines['sell_below']:,.0f}" if trend_state == "stocks"
                   else f"Buy if the S&P 500 ends the month above {lines['buy_above']:,.0f}")
+    cal_next = {"before": f"Starts watching for sell signs on {d(sh['watch_from'])}",
+                "watching": f"Sell if the S&P 500 closes below {sh['sell_below']:,.0f}",
+                "out": f"Buy back if the S&P 500 closes above {sh['buy_above'] or 0:,.0f}"}[sh["phase"]]
     signals = {
         "trend": {"state": trend_state, "next": trend_next,
                   "decided_on": read["day"], "decided_gap_pct": round(read["gap"] * 100, 2), "now": lines,
                   **study.record(m, sw["trend"])},
-        "calendar": {"state": cal_state, "next": f"{ev['side'].capitalize()} on {d(ev['date'])}", "event": ev,
+        "calendar": {"state": cal_state, "next": cal_next, "event": ev,
                      "shmita_starts": R.rosh_hashanah(year).isoformat(),
                      "shmita_ends": R.rosh_hashanah(year + 1).isoformat(),
                      "hebrew_year": R.hebrew_year(today), "year_of_7": (R.hebrew_year(today) - 1) % 7 + 1,
@@ -73,12 +70,13 @@ def build_view(m: market.Market, live_since: str) -> tuple[dict, list[dict]]:
               for n in R.NAMES for r in study.rounds(m, sw[n])]
     view = {"as_of": m.days[-1], "sp500": round(m.price[-1], 2), "tbill_yield_pct": m.bill_rate, "headline": headline,
             "signals": signals, "july": study.july_study(m, today),
-            "shmita": shmita.view(m, today, trend_state)}
+            "shmita": sh}
     return view, sorted(rounds, key=lambda r: r["sold_on"], reverse=True)
 
 
 def month_rows(m: market.Market) -> list[dict]:
     reads = {r["i"]: r for r in R.trend_readings(m)}
+    sw = R.calendar_switches(m)
     out = []
     for i in R.month_ends(m):
         d, r = date.fromisoformat(m.days[i]), reads.get(i)
@@ -86,7 +84,7 @@ def month_rows(m: market.Market) -> list[dict]:
         out.append({"month": m.days[i][:7], "day": m.days[i], "sp500": round(m.price[i], 2),
                     "stocks_growth_of_1": f"{m.stocks[i]:.5g}", "tbills_growth_of_1": f"{m.bills[i]:.5g}",
                     "trend_gap_pct": round(r["gap"] * 100, 2) if r else "", "trend_says": r["state"] if r else "",
-                    "calendar_says": _calendar_state(m.days[i]), "hebrew_year": y, "year_of_7": (y - 1) % 7 + 1,
+                    "calendar_says": R.state_of([x for x in sw if x["i"] <= i + 1]), "hebrew_year": y, "year_of_7": (y - 1) % 7 + 1,
                     "shmita_year": "yes" if y % 7 == 0 else "no"})
     return out
 
@@ -109,12 +107,8 @@ def new_alerts(view: dict, old: list[dict], now: str) -> list[dict]:
         sent = [a["side"] for a in old if a["signal"] == name and a["kind"] == "SIGNAL"]
         told = {"SELL": "cash", "BUY": "stocks"}[sent[-1]] if sent else first[name]
         if s["state"] != told:
-            event = ""
-            if name == "calendar":
-                a, b = R.calendar_window(R.next_shmita(_next_weekday(view["as_of"])))
-                event = (a if s["state"] == "cash" else R.calendar_window(R.next_shmita(_next_weekday(view["as_of"])) - 7)[1]).isoformat()
             side = "SELL" if s["state"] == "cash" else "BUY"
-            add(f"{name}-{side.lower()}-{view['as_of']}", name, "SIGNAL", side, event)
+            add(f"{name}-{side.lower()}-{view['as_of']}", name, "SIGNAL", side)
     ev = view["signals"]["calendar"]["event"]
     due = [n for n in R.HEADS_UP_DAYS[ev["side"]] if ev["days"] <= n]
     if due:

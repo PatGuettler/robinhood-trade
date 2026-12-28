@@ -17,7 +17,7 @@ def title(a: dict) -> str:
     if a["kind"] == "START":
         return "Buy/sell emails are on. Right now: " + a["headline"]
     if a["kind"] == "HEADS_UP":
-        return f"Coming up: {name} says {a['side']} on {nice(a['event_date'])}"
+        return f"Coming up: {name} {'starts watching for sell signs' if a['side'] == 'SELL' else 'ends'} on {nice(a['event_date'])}"
     return f"{a['side']} signal: {name}, {nice(a['based_on_close'])}"
 
 
@@ -30,9 +30,14 @@ def _what(a: dict, view: dict) -> list[str]:
         return [f"**The S&P 500 ended the month {abs(t['decided_gap_pct']):.1f}% {'below' if t['decided_gap_pct'] < 0 else 'above'} "
                 "its 10-month average.**", "",
                 "The rule says move from stocks to T-bills or cash." if sell else "The rule says move back into stocks.", ""]
-    return [f"**The calendar rule says {'move from stocks to T-bills or cash' if sell else 'move back into stocks'} "
-            f"on {nice(a['event_date'])}.**", "",
-            f"The next shmita year runs {nice(s['calendar']['shmita_starts'])} to {nice(s['calendar']['shmita_ends'])}.", ""]
+    sh = view["shmita"]
+    if a["kind"] == "HEADS_UP":
+        return ([f"**From {nice(a['event_date'])}, the plan checks for warning signs every day.** Nothing to sell yet.", ""] if sell else
+                [f"**The shmita watch ends on {nice(a['event_date'])}.** If you are still out of stocks then, the plan buys back that day.", ""])
+    if sell:
+        return ["**Move from stocks to T-bills or cash.**", "", "Stocks are 10% or more below their high and under their 200-day average, "
+                "during the shmita watch.", ""]
+    return ["**Move back into stocks.**", "", "Stocks have climbed 20% from their low, or the shmita watch has ended.", ""]
 
 
 def track_record(name: str, view: dict) -> list[str]:
@@ -46,15 +51,18 @@ def track_record(name: str, view: dict) -> list[str]:
 
 def shmita_plan(view: dict) -> list[str]:
     s = view["shmita"]
-    if s["phase"] == "before":
-        return []
-    j, w = s["july"], s["sign"]
-    now = (f"The trend alarm came on during the shmita window ({nice(s['sign_came_on'])}), so **both ways of following the calendar say be "
-           f"out until {nice(s['buy_back'])}**, even if the trend alarm turns off first." if s["phase"] == "sold" else
-           "The trend alarm has not come on yet. **The patient way says keep your stocks until it does.**")
-    return ["### Shmita plan", now, "",
-            f"In {j['times']} past cycles, selling on July 1 gained {j['average_gain']:+.1f} points on average against staying in stocks. "
-            f"Waiting for the trend alarm gained {w['average_gain']:+.1f}, and never sold in {w['times'] - w['times_sold']} of them.", ""]
+    o, month = s["outlook"], lambda d: date.fromisoformat(d).strftime("%B %Y")
+    chance = (f"**Crash watch:** from this point in the 7-year cycle, stocks fell 20% or more within a year in {o['now']['crashes']} of "
+              f"{o['now']['times']} past cycles. For any random month it is {o['normal_pct']:.0f}%. "
+              f"The riskiest months to be holding stocks begin around {month(o['danger_from'])} to {month(o['danger_to'])}.")
+    w = s["daily"]
+    now = {"before": f"The plan starts watching on {nice(s['watch_from'])}. Until then it keeps your stocks.",
+           "watching": f"The plan is watching. It sells if the S&P 500 closes below {s['sell_below']:,.0f}.",
+           "out": f"The plan is out of stocks. It buys back if the S&P 500 closes above {s['buy_above'] or 0:,.0f}, "
+                  f"and no later than {nice(s['watch_until'])}."}[s["phase"]]
+    return ["### Shmita plan", now, "", chance, "",
+            f"In {w['times']} past cycles this plan ended with {w['all']:.1f} times the money of never selling. It helped in {w['helped']}, "
+            f"and without the best cycle it is {w['without_best']:.1f} times.", ""]
 
 
 def body(a: dict, view: dict, site: str) -> str:
