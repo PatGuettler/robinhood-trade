@@ -107,6 +107,36 @@ def configure():
     return render_template("configure.html", meta=config_store.get_meta(), cfg=_cfg())
 
 
+@app.route("/research")
+def research_tab():
+    if not _unlocked():
+        return redirect(url_for("unlock"))
+    return render_template("research.html")
+
+
+@app.route("/site/<path:filename>")
+def site_static(filename: str):
+    if not _unlocked():
+        abort(401)
+    from flask import send_from_directory
+    return send_from_directory(os.path.join(os.path.dirname(__file__), "site"), filename)
+
+
+@app.route("/api/research/refresh", methods=["POST"])
+def research_refresh():
+    if not _unlocked():
+        return jsonify({"ok": False}), 401
+    try:
+        from pathlib import Path
+        from research.engine import generate_research_report
+        site_dir = Path(os.path.dirname(__file__)) / "site"
+        report = generate_research_report(backtest_json_path=site_dir / "backtest.json")
+        (site_dir / "research.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
+        return jsonify({"ok": True, "as_of": report["meta"]["as_of"]})
+    except Exception as e:
+        return jsonify({"ok": False, "error": str(e)}), 500
+
+
 @app.route("/setup", methods=["GET", "POST"])
 def setup():
     if config_store.is_configured():
