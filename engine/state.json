@@ -1,0 +1,53 @@
+{
+  "last_day": "2026-12-28",
+  "since_review": 0,
+  "value": 10000.0,
+  "spy_value": 10000.0,
+  "weights": {
+    "SPY": 1.0,
+    "BIL": 0.0
+  },
+  "books": {
+    "stocks": {
+      "held": {},
+      "cash": 1.0,
+      "want": [
+        "RPRX",
+        "DGX",
+        "WKC",
+        "MSI",
+        "APLE",
+        "KO",
+        "DRH",
+        "CON",
+        "RLJ",
+        "CBC",
+        "PAGP",
+        "XHR",
+        "GSAT",
+        "HG",
+        "TAK",
+        "SIRI",
+        "DAC",
+        "PEB",
+        "BDX",
+        "TRV"
+      ],
+      "slots": 20,
+      "trades": []
+    },
+    "funds": {
+      "held": {},
+      "cash": 1.0,
+      "want": [
+        "UUP",
+        "XLP",
+        "VNQ",
+        "XLV",
+        "EWL"
+      ],
+      "slots": 5,
+      "trades": []
+    }
+  }
+}
