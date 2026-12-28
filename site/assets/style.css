@@ -30,6 +30,7 @@ nav .brand span { color: var(--text); }
 nav .brand em { font-style: normal; font-size: 11px; color: var(--yellow); border: 1px solid #4a3c00; border-radius: 10px; padding: 1px 7px; margin-left: 4px; }
 nav .nav-link { white-space: nowrap; color: var(--muted); text-decoration: none; padding: 0 12px; height: 52px; display: flex; align-items: center; border-bottom: 2px solid transparent; }
 nav .nav-link:hover { color: var(--text); }
+nav .tabs { display: flex; flex: 1; }
 nav .more { position: relative; margin-left: auto; }
 nav .more summary { color: var(--muted); padding: 0 12px; height: 52px; display: flex; align-items: center; cursor: pointer; list-style: none; }
 nav .more summary::-webkit-details-marker { display: none; }
@@ -223,12 +224,21 @@ input[type=range] { accent-color: var(--green); cursor: pointer; width: 100%; }
 
 /* Phones: nothing scrolls sideways */
 @media (max-width: 600px) {
-  nav#nav { overflow: visible; justify-content: space-between; padding: 0 8px; }
-  nav .brand { margin-right: 0; } nav .brand em { display: none; }
-  nav .nav-link, nav .more summary { padding: 0 7px; font-size: 13px; }
+  /* The menu sits at the bottom, like an app: five buttons, nothing to scroll */
+  nav#nav { position: static; height: 44px; padding: 0 16px; }
+  nav .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
+  nav .tabs > * { flex: 1 1 0; min-width: 0; margin: 0; }
+  nav .nav-link, nav .more summary { padding: 0; height: 54px; font-size: 14px; justify-content: center; border-bottom: 0; border-top: 3px solid transparent; }
+  nav .nav-link.active { border-top-color: var(--green); color: var(--green); font-weight: 600; }
+  nav .more.active summary { border-top-color: var(--green); color: var(--green); }
+  nav .more summary::after { content: "▴"; }
+  nav .more div { top: auto; bottom: 60px; right: 8px; min-width: 220px; }
+  nav .more div .nav-link { height: 46px; justify-content: flex-start; padding: 0 14px; font-size: 15px; }
+  main { padding-bottom: 96px; }
   .table-wrap { overflow: visible; }
   th { letter-spacing: 0; white-space: normal; vertical-align: bottom; overflow-wrap: anywhere; }
   th, td { padding: 7px 5px; }
+  #trades td { padding: 7px 3px; font-size: 13px; } #trades td .small { font-size: 11px; white-space: normal; }
   td, td.wrap { white-space: normal; min-width: 0; }
   td.num { white-space: nowrap; }
   .card { padding-left: 12px; padding-right: 12px; }

@@ -275,12 +275,12 @@ export function roundtrips(fills) {
 // ── UI helpers ──────────────────────────────────────────────────────────────
 
 export function nav(active) {
-  const main = [["index.html", "Today"], ["shmita.html", "Shmita"], ["crowd.html", "Crowd"], ["fund.html", "Autopilot"]];
-  const more = [["signals.html", "Buy/Sell Signals"], ["report.html", "Bot Report Card"], ["research.html", "Regime & Crowd Data"], ["daytrader.html", "Old day-trading bot"], ["setup.html", "Old bot setup"], ["verify.html", "Old bot checks"]];
+  const main = [["index.html", "Today"], ["engine.html", "Engine"], ["shmita.html", "Shmita"], ["crowd.html", "Crowd"]];
+  const more = [["fund.html", "Autopilot bot"], ["signals.html", "Buy/Sell Signals"], ["report.html", "Bot Report Card"], ["research.html", "Regime & Crowd Data"], ["daytrader.html", "Old day-trading bot"], ["setup.html", "Old bot setup"], ["verify.html", "Old bot checks"]];
   const qs = esc(DEV_QS), link = ([h, l]) => `<a class="nav-link${active === h ? " active" : ""}" href="${h}${qs}">${l}</a>`;
   document.getElementById("nav").innerHTML = `
     <a class="brand" href="index.html${qs}">Trade<span>Bot</span> <em>paper</em></a>
-    ${main.map(link).join("")}<details class="more${more.some(([h]) => h === active) ? " active" : ""}"><summary>More</summary><div>${more.map(link).join("")}</div></details>`;
+    <div class="tabs">${main.map(link).join("")}<details class="more${more.some(([h]) => h === active) ? " active" : ""}"><summary>More</summary><div>${more.map(link).join("")}</div></details></div>`;
 }
 
 export function toast(msg, kind = "") {

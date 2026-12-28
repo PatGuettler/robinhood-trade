@@ -22,7 +22,7 @@ jobs:
   run:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     env:
       FUND_DATA_DIR: .paper-data/fund
     steps:
@@ -51,6 +51,12 @@ jobs:
         id: signals
         continue-on-error: true      # must never stop the fund's own record from being saved
         run: python -m signals run --data-dir .paper-data/signals --fund-dir .paper-data/fund --research .paper-data/research/latest.json
+
+      - name: Scan every market and decide what to hold
+        id: engine
+        continue-on-error: true      # tomorrow's run catches up
+        timeout-minutes: 14
+        run: python -m engine run --data-dir .paper-data/engine --fund-dir .paper-data/fund --signals-dir .paper-data/signals
 
       - name: Pick the stocks to watch next
         continue-on-error: true      # the watcher keeps using the last list
@@ -85,6 +91,10 @@ jobs:
       - name: Fail if the signals did not update
         if: steps.signals.outcome == 'failure'
         run: echo "Buy/sell signals did not update; see the step above." && exit 1
+
+      - name: Fail if the engine did not update
+        if: always() && steps.engine.outcome == 'failure'
+        run: echo "The engine did not update; see the step above." && exit 1
 
       - name: Fail if the copy to Supabase did not work
         if: always() && steps.supabase.outcome == 'failure'
