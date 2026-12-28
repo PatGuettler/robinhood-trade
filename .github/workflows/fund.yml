@@ -52,6 +52,10 @@ jobs:
         continue-on-error: true      # must never stop the fund's own record from being saved
         run: python -m signals run --data-dir .paper-data/signals --fund-dir .paper-data/fund --research .paper-data/research/latest.json
 
+      - name: Pick the stocks to watch next
+        continue-on-error: true      # the watcher keeps using the last list
+        run: python -m signals watchlist --data-dir .paper-data/signals
+
       # Saved before it is announced and before the market opens: the commit time proves the plan came first.
       - name: Save results
         run: |

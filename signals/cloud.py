@@ -30,7 +30,7 @@ def payload(signals: Path, fund: Path, site_data: Path) -> dict:
     return {"signal_days": clean(s.read_csv("daily.csv")), "signal_alerts": clean(s.read_csv("alerts.csv")),
             "signal_months": clean(s.read_csv("months.csv")), "signal_record": clean(s.read_csv("signal_record.csv")),
             "bot_trades": clean(s.read_csv("bot_trades.csv") + d.read_csv("bot_trades_replay.csv")),
-            "fund_days": clean(f.read_csv("equity.csv")), "fund_journal": clean(f.read_csv("journal.csv")),
+            "watchlist": clean(s.read_csv("watchlist.csv")), "fund_days": clean(f.read_csv("equity.csv")), "fund_journal": clean(f.read_csv("journal.csv")),
             "documents": {k: v for k, v in docs.items() if v is not None}}
 
 

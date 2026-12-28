@@ -3,3 +3,7 @@ project_id = "ffuwqllmvvgpwjdtmmlm"
 # GitHub's token is not a Supabase login, so the function checks it itself (functions/ingest/verify.ts).
 [functions.ingest]
 verify_jwt = false
+
+# Woken by the database with a one-time ticket, which the function checks.
+[functions.watch]
+verify_jwt = false

@@ -1,6 +1,6 @@
 import { nav, readRepoFile, getSettings, parseCSV, num, usd, pct, tone, esc, chartUrl, table, LOCAL_DATA } from "./core.js";
 
-nav("index.html");
+nav("fund.html");
 const $ = (id) => document.getElementById(id);
 const START = 100000;
 const SLEEVES = { turbo: "Turbo Nasdaq: 3x fund (TQQQ) while the trend is up", volatility: "Short volatility: SVXY while the market is calm",

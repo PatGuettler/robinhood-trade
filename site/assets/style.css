@@ -183,3 +183,14 @@ input[type=range] { accent-color: var(--green); cursor: pointer; width: 100%; }
 .phase-fill { height: 100%; background: var(--green); }
 .section-block[hidden] { display: none !important; }
 
+
+/* Today: one row per decision */
+.actions { display: grid; gap: 10px; margin-bottom: 16px; }
+.action { display: grid; grid-template-columns: 170px 1fr auto; gap: 4px 16px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 18px; color: inherit; text-decoration: none; }
+.action:hover { border-color: #444; }
+.action .who { color: var(--muted); font-size: 13px; }
+.action .do { font-size: 18px; font-weight: 600; }
+.action .why { grid-column: 2; color: var(--text-2); font-size: 13px; }
+.meter { height: 6px; min-width: 90px; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--green); }
+@media (max-width: 600px) { .action { grid-template-columns: 1fr; } .action .why { grid-column: 1; } .action .badge { justify-self: start; } }

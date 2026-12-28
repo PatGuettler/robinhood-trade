@@ -11,6 +11,8 @@ emails you for approval, then places trades automatically via Robinhood's Agenti
 >
 > **Stocks or cash?** Buy/sell emails, the shmita test and the bot report card: [docs/SIGNALS.md](docs/SIGNALS.md).
 >
+> **Day-trading experiment:** pretend trades every 5 minutes while the market is open: [docs/WATCHER.md](docs/WATCHER.md).
+>
 > The older [day-trading paper bot](docs/PAPER_TRADING.md) is retired: it lost about 21% in
 > under three months. Security notes: [docs/SECURITY.md](docs/SECURITY.md).
 
