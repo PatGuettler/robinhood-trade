@@ -1,2 +1,2 @@
 source,status,bet,ticker,bought_on,sold_on,days_held,return_pct,sp500_same_days_pct,beat_sp500_by,profit_usd,cost_usd,worst_moment_pct,best_moment_pct,why_bought,why_sold,weekday_bought,sp500_trend,fear_level,vix,nasdaq_vs_200day_pct,shmita_year,jump_pct,volume_times_normal
-live,open,volatility,SVXY,2026-12-22,,2,1.94,1.55,0.38,387.72,20000.0,0,2.0,Market is calm: near-term fear is below longer-term fear,,Tuesday,down,normal,17.0,-1.1,no,,
+live,open,volatility,SVXY,2026-12-22,,6,4.07,1.33,2.74,814.35,20000.0,0,4.1,Market is calm: near-term fear is below longer-term fear,,Tuesday,down,normal,17.0,-1.1,no,,
