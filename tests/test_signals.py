@@ -9,7 +9,7 @@ import pytest
 from fund.data import ET, Series
 from research import datasets as D
 from signals import __main__ as cli
-from signals import market, message, study, trades
+from signals import market, message, shmita, study, trades
 from signals import rules as R
 
 
@@ -78,11 +78,11 @@ def test_alerts_once_each_even_after_repeats_and_outages(run, tmp_path, monkeypa
     a = run("2027-03-31", **crash)
     assert [(x["signal"], x["side"]) for x in a[1:]] == [("trend", "SELL")]
     a = run("2027-12-06", **crash)                          # months missed: only the current answer is news
-    assert [(x["signal"], x["side"]) for x in a[2:]] == [("trend", "BUY")]
+    assert [(x["signal"], x["side"]) for x in a[2:]] == [("trend", "BUY"), ("calendar", "SELL")]
     for day in ("2028-04-03", "2028-06-20", "2028-06-30", "2028-07-03", "2029-06-13", "2029-09-07"):
         a = run(day, **crash)
     assert [(x["kind"], x["side"], x["event_date"]) for x in a[3:]] == [
-        ("HEADS_UP", "SELL", "2028-07-01"), ("HEADS_UP", "SELL", "2028-07-01"), ("SIGNAL", "SELL", "2028-07-01"),
+        *[("HEADS_UP", "SELL", "2028-07-01")] * 3, ("SIGNAL", "SELL", "2028-07-01"),
         ("HEADS_UP", "BUY", "2029-09-10"), ("SIGNAL", "BUY", "2029-09-10")]
     view = json.loads((tmp_path / "latest.json").read_text())
     for x in a:
@@ -158,3 +158,27 @@ def test_watchlist_uses_only_finished_days_and_drops_stocks_without_prices():
     spiked = bars(1) + [DailyBar(days[-1] + timedelta(1), 100, 900, 1, 500, 9e9)]      # tomorrow
     picks = watchlist.pick(days[-1], {"SPY": bars(1), "WILD": bars(5), "CALM": spiked, "GONE": bars(9)[:-3]})
     assert [p["ticker"] for p in picks] == ["SPY", "WILD", "CALM"] and picks[2]["range_pct"] == 2
+
+
+def test_shmita_sign_waits_for_the_alarm_inside_the_window_only():
+    phase = lambda m, day, state: shmita.view(m, date.fromisoformat(day), state)
+    # The crash comes in the window: the sign is known the same evening, and stays on after a rebound.
+    v = phase(make("2028-10-31", "2028-10-10"), "2028-11-01", "cash")
+    assert (v["phase"], v["sign_came_on"], v["buy_back"]) == ("sold", "2028-10-31", "2029-09-10")
+    assert phase(make("2029-06-15", "2028-10-10", "2029-02-05"), "2029-06-18", "stocks")["phase"] == "sold"
+    # No crash: open season, but hold. A crash that is over before July 1 doesn't count.
+    assert phase(make("2028-10-31"), "2028-11-01", "stocks")["phase"] == "waiting"
+    assert phase(make("2028-10-31", "2027-10-10", "2028-02-07"), "2028-11-01", "stocks")["phase"] == "waiting"
+    # An alarm already on by July 1 counts on July 1, not before.
+    m = make("2028-06-30", "2028-03-10")
+    assert phase(m, "2028-06-30", "cash")["phase"] == "before" and phase(m, "2028-07-03", "cash")["phase"] == "sold"
+    assert phase(make("2029-09-10"), "2029-09-11", "stocks")["shmita_year"] == 5796
+
+
+def test_shmita_past_cycles_match_a_hand_check():
+    m = make("2024-12-31", "2007-11-12", "2010-01-04")
+    c = next(c for c in shmita.past(m) if c["shmita_year"] == 5768)
+    i, b = m.on_or_after("2007-12-03"), m.on_or_after("2008-09-30")
+    assert c["sign"] == (i, b) and c["july"][0] == m.on_or_after("2007-07-01")
+    assert c["sign_gain"] == round(m.growth("bills", i, b) - m.growth("stocks", i, b), 1)
+    assert next(c for c in shmita.past(m) if c["shmita_year"] == 5775)["sign"] is None

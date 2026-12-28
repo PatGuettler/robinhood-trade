@@ -1,50 +1,14 @@
-import { nav, readRepoFile, getSettings, parseCSV, num, pct, esc, table, barChart, LOCAL_DATA } from "./core.js";
-import { rows, doc } from "./db.js";
+import { nav, getSettings, parseCSV, num, pct, esc, table, LOCAL_DATA } from "./core.js";
+import { rows, loadSignals, liveSignals as live, localFile as local } from "./db.js";
 
 nav("signals.html");
 const $ = (id) => document.getElementById(id);
 const NAMES = { trend: "Trend alarm", calendar: "Shmita calendar" };
 const day = (d) => d ? new Date(d.slice(0, 10) + "T12:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—";
-const month = (d) => new Date(d + "T12:00").toLocaleDateString("en-US", { month: "long", year: "numeric" });
 const kpi = (k, v, s, cls = "") => `<div class="kpi"><div class="k">${esc(k)}</div><div class="v ${cls}">${esc(v)}</div><div class="s">${esc(s)}</div></div>`;
-const local = async (f) => { const r = await fetch(f); return r.ok ? r.text() : null; };
-const live = (f) => (LOCAL_DATA ? local(`${LOCAL_DATA}signals/${f}`) : readRepoFile(`signals/${f}`, "paper-data")).catch(() => null);
-
-function july(plans) {
-  const by = Object.fromEntries(plans.map(p => [p.id, p]));
-  const early = by.july_year_before, main = by.july_before_start;
-  $("july-note").innerHTML = `The next shmita year starts ${esc(day(by.shmita_only.sell))} and ends ${esc(day(by.shmita_only.buy_back))}. ` +
-    `<b>Selling in ${esc(month(early.sell))} would be a year early.</b> Selling at that point helped only ${early.times_selling_helped} of ${early.times} times. ` +
-    `Selling in ${esc(month(main.sell))} helped ${main.times_selling_helped} of ${main.times} times: it won because a few crashes were huge, not because it was usually right.`;
-  $("july").innerHTML = table([
-    { label: "Sell", get: p => month(p.sell) }, { label: "Buy back", get: p => month(p.buy_back) },
-    { label: "Selling helped", num: 1, get: p => `${p.times_selling_helped} of ${p.times}` },
-    { label: "Stocks did, average", num: 1, get: p => pct(p.stocks_average_pct) },
-    { label: "T-bills did, average", num: 1, get: p => pct(p.tbills_average_pct) },
-    { label: "Rank among the 7 cycle years", num: 1, get: p => `${p.rank_of_7} of 7` },
-  ], plans) + `<p class="muted">Rank 1 means selling worked better in that year than at the same dates in the other six years of the cycle. Luck alone gives rank 1 one time in seven, so this is weak evidence.</p>`;
-  $("case-pick").innerHTML = plans.map(p => `<option value="${esc(p.id)}">Sell ${esc(month(p.sell))}, buy back ${esc(month(p.buy_back))}</option>`).join("");
-  const draw = () => {
-    const p = by[$("case-pick").value];
-    $("case-title").textContent = "What stocks did while you would have been out";
-    barChart($("case-chart"), p.cases.map(c => ({ label: c.sold.slice(0, 4), v: c.stocks_pct, note: `${day(c.sold)} to ${day(c.bought_back)}. T-bills ${pct(c.tbills_pct)}` })),
-      { fmt: (v) => `${v < 0 ? "−" : ""}${Math.abs(v).toFixed(0)}%` });
-    $("case-chart").querySelector("svg")?.setAttribute("aria-label", "Stock return in each past cycle; the same numbers are in the table below");
-    $("case-table").innerHTML = `<details><summary class="muted">Show as a table</summary>` + table([
-      { label: "Sold", get: c => day(c.sold) }, { label: "Bought back", get: c => day(c.bought_back) },
-      { label: "Stocks did", num: 1, get: c => pct(c.stocks_pct) }, { label: "T-bills did", num: 1, get: c => pct(c.tbills_pct) },
-      { label: "Selling helped", get: c => c.tbills_pct > c.stocks_pct ? "yes" : "no" }], p.cases) + `</details>`;
-  };
-  $("case-pick").value = main.id;
-  $("case-pick").addEventListener("change", draw);
-  draw();
-}
 
 async function main() {
-  // Supabase first; the paper-data branch if that is missing or older; the copy saved with the site as a last resort.
-  const [cloud, branch] = await Promise.all([LOCAL_DATA ? null : doc("signals").catch(() => null), live("latest.json").then(t => t && JSON.parse(t))]);
-  const db = !!cloud && (!branch || cloud.updated_at >= branch.updated_at), snapshot = !cloud && !branch;
-  const v = db ? cloud : branch || JSON.parse(await local("data/signals/latest.json")), { trend: t, calendar: c } = v.signals;
+  const { v, db, snapshot } = await loadSignals(), { trend: t, calendar: c } = v.signals;
   const out = [t, c].filter(s => s.state === "cash").length;
   $("sub").textContent += ` Based on prices through ${day(v.as_of)}.`;
   const stale = (Date.now() - new Date(v.updated_at)) / 864e5;
@@ -64,7 +28,6 @@ async function main() {
     { label: "$10,000 became", num: 1, get: r => `$${(r.p.ten_thousand_became / 1e6).toFixed(1)}M` },
   ], [row("Never sell", "—", h), row(NAMES.trend, `${t.times_selling_helped} of ${t.times_sold}`, f), row(NAMES.calendar, `${c.times_selling_helped} of ${c.times_sold}`, g)]) +
     `<p class="muted">Before taxes. In a normal account, each sale can also mean a tax bill.</p>`;
-  july(v.july);
 
   $("read-date").textContent = v.readings_as_of ? `as of ${day(v.readings_as_of)}` : "";
   const mood = { good: ["green", "Good for stocks"], bad: ["red", "Bad for stocks"], neutral: ["gray", "Neutral"] };

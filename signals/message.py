@@ -44,9 +44,23 @@ def track_record(name: str, view: dict) -> list[str]:
             f"| Worst drop | {f['worst_drop_pct']:.0f}% | {h['worst_drop_pct']:.0f}% |", ""]
 
 
+def shmita_plan(view: dict) -> list[str]:
+    s = view["shmita"]
+    if s["phase"] == "before":
+        return []
+    j, w = s["july"], s["sign"]
+    now = (f"The trend alarm came on during the shmita window ({nice(s['sign_came_on'])}), so **both ways of following the calendar say be "
+           f"out until {nice(s['buy_back'])}**, even if the trend alarm turns off first." if s["phase"] == "sold" else
+           "The trend alarm has not come on yet. **The patient way says keep your stocks until it does.**")
+    return ["### Shmita plan", now, "",
+            f"In {j['times']} past cycles, selling on July 1 gained {j['average_gain']:+.1f} points on average against staying in stocks. "
+            f"Waiting for the trend alarm gained {w['average_gain']:+.1f}, and never sold in {w['times'] - w['times_sold']} of them.", ""]
+
+
 def body(a: dict, view: dict, site: str) -> str:
     t, c = view["signals"]["trend"], view["signals"]["calendar"]
     out = _what(a, view)
+    out += shmita_plan(view)
     out += ["### Where things stand", "| Signal | Says | Next |", "|---|---|---|",
             f"| {R.NAMES['trend']} | {t['state']} | {t['next']} |",
             f"| {R.NAMES['calendar']} | {c['state']} | {c['next']} |", "",
@@ -54,5 +68,5 @@ def body(a: dict, view: dict, site: str) -> str:
     for name in ([a["signal"]] if a["signal"] in R.NAMES else R.NAMES):
         out += track_record(name, view)
     out += ["Before taxes. Selling in a normal account can mean a tax bill; in an IRA or 401(k) it does not.",
-            f"\n[See the full record]({site}signals.html) · Automatic message from fixed rules, not financial advice."]
+            f"\n[See the full record]({site}{'shmita' if a['signal'] == 'calendar' else 'signals'}.html) · Automatic message from fixed rules, not financial advice."]
     return "\n".join(out)

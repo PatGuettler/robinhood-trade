@@ -19,8 +19,16 @@ const FRESH_MIN = 15;     // after this long the price has moved on, so don't co
 function savings(v) {
   const { trend: t, calendar: c } = v.signals, out = [t, c].filter(s => s.state === "cash").length;
   return action("signals.html", "Long-term money", ["Stay in stocks", "Signals disagree", "Move to T-bills or cash"][out],
-    `Trend alarm: ${t.state}. Shmita calendar: ${c.state}. Next calendar date: ${c.next}. You get an email if this changes.`,
+    `Trend alarm: ${t.state}. Shmita calendar: ${c.state}. You get an email if this changes.`,
     `<span class="badge ${["green", "yellow", "red"][out]}">${["Both say stocks", "One says cash", "Both say cash"][out]}</span>`);
+}
+
+function shmita(s) {
+  const day = (d) => new Date(d + "T12:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  const [what, why, color, label] = { before: [`Hold until ${day(s.sell)}`, `Then watch for the sell sign. Buy back ${day(s.buy_back)}.`, "green", "Not sell season"],
+    waiting: ["Sell season is open", `The trend alarm hasn't come on yet. Buy back ${day(s.buy_back)}.`, "yellow", "Waiting for the sign"],
+    sold: ["Stay in T-bills or cash", `Buy back ${day(s.buy_back)}.`, "red", "Sell sign is on"] }[s.phase];
+  return action("shmita.html", "Shmita", what, why, `<span class="badge ${color}">${label}</span>`);
 }
 
 function autopilot(card, state) {
@@ -66,7 +74,7 @@ async function main() {
     rows("day_trade_score", "", "strategy"), rows("market_ticks", `at=gte.${new Date(Date.now() - 6 * 864e5).toISOString()}`, "at"),
     rows("day_trades", `day=gte.${new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10)}`, "bought_at.desc,strategy,ticker"), rows("day_trade_breakdown", "", "strategy,topic.desc,bucket")]);
   $("error").innerHTML = "";
-  $("actions").innerHTML = (signals ? savings(signals) : "") + (card && state ? autopilot(card, state) : "") + dayTrades(score);
+  $("actions").innerHTML = (signals ? savings(signals) : "") + (signals?.shmita ? shmita(signals.shmita) : "") + (card && state ? autopilot(card, state) : "") + dayTrades(score);
 
   const t = ticks.at(-1);
   if (t) {

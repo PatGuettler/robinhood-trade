@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://ffuwqllmvvgpwjdtmmlm.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>TradeBot — Shmita</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <nav id="nav"></nav>
+  <main>
+    <h1>Shmita: when to sell, when to buy back</h1>
+    <p class="subtitle" id="sub">Updated every weekday evening.</p>
+    <div id="verdict"></div>
+    <section class="kpis" id="kpis"></section>
+    <div class="card">
+      <div class="card-head"><h2>The plan</h2></div>
+      <div id="timeline"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Warning signs</h2><div class="spacer"></div><span id="signs-count"></span></div>
+      <p class="muted" id="signs-note"></p>
+      <div id="signs"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Sell on July 1, or wait for the sign?</h2></div>
+      <p id="ways-note"></p>
+      <div id="ways"></div>
+      <h3>Points gained or lost by selling, each cycle</h3>
+      <div style="max-width:320px;margin-bottom:10px"><label for="way">Way of selling</label><select id="way"><option value="sign_gain">Wait for the trend alarm</option><option value="july_gain">Sell on July 1 no matter what</option></select></div>
+      <div class="chart-host" id="ways-chart"></div>
+      <div id="ways-table"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Sell in July: which July?</h2></div>
+      <p id="july-note"></p>
+      <div id="july"></div>
+      <h3 id="case-title"></h3>
+      <div style="max-width:420px;margin-bottom:10px"><label for="case-pick">Show every past time</label><select id="case-pick"></select></div>
+      <div class="chart-host" id="case-chart"></div>
+      <div id="case-table"></div>
+    </div>
+  </main>
+  <script type="module" src="assets/shmita.js"></script>
+</body>
+</html>
