@@ -1,0 +1,2 @@
+id,created_at,based_on_close,signal,kind,side,event_date,sp500,headline
+start-2026-12-24,2026-12-28T13:20:00-05:00,2026-12-24,all,START,stocks/stocks,,7430.93,both signals say stay in stocks

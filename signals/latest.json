@@ -1,0 +1,633 @@
+{
+  "as_of": "2026-12-24",
+  "sp500": 7430.93,
+  "tbill_yield_pct": 4.12,
+  "headline": "both signals say stay in stocks",
+  "signals": {
+    "trend": {
+      "state": "stocks",
+      "next": "Sell if the S&P 500 ends the month below 7,199",
+      "decided_on": "2026-11-30",
+      "decided_gap_pct": 0.41,
+      "now": {
+        "sell_below": 7199.0,
+        "buy_above": 7526.0,
+        "gap_pct": 0.84
+      },
+      "times_sold": 43,
+      "times_selling_helped": 12,
+      "follow": [
+        {
+          "since": "1929-01-02",
+          "yearly_pct": 9.61,
+          "worst_drop_pct": 51.6,
+          "ten_thousand_became": 80400826
+        },
+        {
+          "since": "1959-01-02",
+          "yearly_pct": 10.47,
+          "worst_drop_pct": 33.8,
+          "ten_thousand_became": 8687340
+        },
+        {
+          "since": "1990-01-02",
+          "yearly_pct": 9.78,
+          "worst_drop_pct": 33.8,
+          "ten_thousand_became": 314869
+        }
+      ],
+      "hold": [
+        {
+          "since": "1929-01-02",
+          "yearly_pct": 9.74,
+          "worst_drop_pct": 84.0,
+          "ten_thousand_became": 89765100
+        },
+        {
+          "since": "1959-01-02",
+          "yearly_pct": 10.55,
+          "worst_drop_pct": 55.3,
+          "ten_thousand_became": 9125026
+        },
+        {
+          "since": "1990-01-02",
+          "yearly_pct": 10.73,
+          "worst_drop_pct": 55.3,
+          "ten_thousand_became": 432781
+        }
+      ]
+    },
+    "calendar": {
+      "state": "stocks",
+      "next": "Sell on July 1, 2028",
+      "event": {
+        "side": "SELL",
+        "date": "2028-07-01",
+        "days": 554,
+        "shmita_year": 5789
+      },
+      "shmita_starts": "2028-09-21",
+      "shmita_ends": "2029-09-10",
+      "hebrew_year": 5787,
+      "year_of_7": 5,
+      "times_sold": 14,
+      "times_selling_helped": 7,
+      "follow": [
+        {
+          "since": "1929-01-02",
+          "yearly_pct": 10.38,
+          "worst_drop_pct": 74.0,
+          "ten_thousand_became": 159387577
+        },
+        {
+          "since": "1959-01-02",
+          "yearly_pct": 11.28,
+          "worst_drop_pct": 41.4,
+          "ten_thousand_became": 14285524
+        },
+        {
+          "since": "1990-01-02",
+          "yearly_pct": 13.03,
+          "worst_drop_pct": 41.2,
+          "ten_thousand_became": 927337
+        }
+      ],
+      "hold": [
+        {
+          "since": "1929-01-02",
+          "yearly_pct": 9.74,
+          "worst_drop_pct": 84.0,
+          "ten_thousand_became": 89765100
+        },
+        {
+          "since": "1959-01-02",
+          "yearly_pct": 10.55,
+          "worst_drop_pct": 55.3,
+          "ten_thousand_became": 9125026
+        },
+        {
+          "since": "1990-01-02",
+          "yearly_pct": 10.73,
+          "worst_drop_pct": 55.3,
+          "ten_thousand_became": 432781
+        }
+      ]
+    }
+  },
+  "july": [
+    {
+      "id": "july_year_before",
+      "sell": "2027-07-01",
+      "buy_back": "2028-07-01",
+      "times": 14,
+      "times_selling_helped": 2,
+      "stocks_average_pct": 13.9,
+      "stocks_typical_pct": 11.5,
+      "tbills_average_pct": 3.2,
+      "rank_of_7": 4,
+      "follow": [
+        {
+          "since": "1929-01-02",
+          "yearly_pct": 8.34,
+          "worst_drop_pct": 77.7,
+          "ten_thousand_became": 25497052
+        },
+        {
+          "since": "1959-01-02",
+          "yearly_pct": 8.64,
+          "worst_drop_pct": 55.3,
+          "ten_thousand_became": 2797345
+        },
+        {
+          "since": "1990-01-02",
+          "yearly_pct": 8.31,
+          "worst_drop_pct": 55.3,
+          "ten_thousand_became": 191396
+        }
+      ],
+      "cases": [
+        {
+          "sold": "1929-07-01",
+          "bought_back": "1930-07-01",
+          "stocks_pct": -23.9,
+          "tbills_pct": 3.8
+        },
+        {
+          "sold": "1936-07-01",
+          "bought_back": "1937-07-01",
+          "stocks_pct": 8.2,
+          "tbills_pct": 0.2
+        },
+        {
+          "sold": "1943-07-01",
+          "bought_back": "1944-07-03",
+          "stocks_pct": 11.0,
+          "tbills_pct": 0.4
+        },
+        {
+          "sold": "1950-07-03",
+          "bought_back": "1951-07-02",
+          "stocks_pct": 27.9,
+          "tbills_pct": 1.4
+        },
+        {
+          "sold": "1957-07-01",
+          "bought_back": "1958-07-01",
+          "stocks_pct": -0.4,
+          "tbills_pct": 2.3
+        },
+        {
+          "sold": "1964-07-01",
+          "bought_back": "1965-07-01",
+          "stocks_pct": 5.8,
+          "tbills_pct": 3.7
+        },
+        {
+          "sold": "1971-07-01",
+          "bought_back": "1972-07-03",
+          "stocks_pct": 10.9,
+          "tbills_pct": 4.1
+        },
+        {
+          "sold": "1978-07-03",
+          "bought_back": "1979-07-02",
+          "stocks_pct": 13.1,
+          "tbills_pct": 8.6
+        },
+        {
+          "sold": "1985-07-01",
+          "bought_back": "1986-07-01",
+          "stocks_pct": 35.7,
+          "tbills_pct": 6.8
+        },
+        {
+          "sold": "1992-07-01",
+          "bought_back": "1993-07-01",
+          "stocks_pct": 12.0,
+          "tbills_pct": 3.0
+        },
+        {
+          "sold": "1999-07-01",
+          "bought_back": "2000-07-03",
+          "stocks_pct": 7.7,
+          "tbills_pct": 5.3
+        },
+        {
+          "sold": "2006-07-03",
+          "bought_back": "2007-07-02",
+          "stocks_pct": 20.9,
+          "tbills_pct": 4.9
+        },
+        {
+          "sold": "2013-07-01",
+          "bought_back": "2014-07-01",
+          "stocks_pct": 24.8,
+          "tbills_pct": 0.0
+        },
+        {
+          "sold": "2020-07-01",
+          "bought_back": "2021-07-01",
+          "stocks_pct": 40.8,
+          "tbills_pct": 0.1
+        }
+      ]
+    },
+    {
+      "id": "july_before_start",
+      "sell": "2028-07-01",
+      "buy_back": "2029-09-10",
+      "times": 14,
+      "times_selling_helped": 7,
+      "stocks_average_pct": 2.6,
+      "stocks_typical_pct": 3.5,
+      "tbills_average_pct": 4.1,
+      "rank_of_7": 2,
+      "follow": [
+        {
+          "since": "1929-01-02",
+          "yearly_pct": 10.38,
+          "worst_drop_pct": 74.0,
+          "ten_thousand_became": 159387577
+        },
+        {
+          "since": "1959-01-02",
+          "yearly_pct": 11.28,
+          "worst_drop_pct": 41.4,
+          "ten_thousand_became": 14285524
+        },
+        {
+          "since": "1990-01-02",
+          "yearly_pct": 13.03,
+          "worst_drop_pct": 41.2,
+          "ten_thousand_became": 927337
+        }
+      ],
+      "cases": [
+        {
+          "sold": "1930-07-01",
+          "bought_back": "1931-09-14",
+          "stocks_pct": -36.2,
+          "tbills_pct": 3.9
+        },
+        {
+          "sold": "1937-07-01",
+          "bought_back": "1938-09-26",
+          "stocks_pct": -24.8,
+          "tbills_pct": 0.2
+        },
+        {
+          "sold": "1944-07-03",
+          "bought_back": "1945-09-10",
+          "stocks_pct": 26.4,
+          "tbills_pct": 0.5
+        },
+        {
+          "sold": "1951-07-02",
+          "bought_back": "1952-09-22",
+          "stocks_pct": 25.1,
+          "tbills_pct": 2.0
+        },
+        {
+          "sold": "1958-07-01",
+          "bought_back": "1959-10-05",
+          "stocks_pct": 32.0,
+          "tbills_pct": 3.5
+        },
+        {
+          "sold": "1965-07-01",
+          "bought_back": "1966-09-15",
+          "stocks_pct": -1.3,
+          "tbills_pct": 5.4
+        },
+        {
+          "sold": "1972-07-03",
+          "bought_back": "1973-09-27",
+          "stocks_pct": 5.6,
+          "tbills_pct": 7.4
+        },
+        {
+          "sold": "1979-07-02",
+          "bought_back": "1980-09-11",
+          "stocks_pct": 30.7,
+          "tbills_pct": 13.0
+        },
+        {
+          "sold": "1986-07-01",
+          "bought_back": "1987-09-24",
+          "stocks_pct": 32.5,
+          "tbills_pct": 7.0
+        },
+        {
+          "sold": "1993-07-01",
+          "bought_back": "1994-09-06",
+          "stocks_pct": 8.6,
+          "tbills_pct": 4.1
+        },
+        {
+          "sold": "2000-07-03",
+          "bought_back": "2001-09-18",
+          "stocks_pct": -28.7,
+          "tbills_pct": 5.8
+        },
+        {
+          "sold": "2007-07-02",
+          "bought_back": "2008-09-30",
+          "stocks_pct": -21.2,
+          "tbills_pct": 3.2
+        },
+        {
+          "sold": "2014-07-01",
+          "bought_back": "2015-09-14",
+          "stocks_pct": 1.5,
+          "tbills_pct": 0.0
+        },
+        {
+          "sold": "2021-07-01",
+          "bought_back": "2022-09-26",
+          "stocks_pct": -13.8,
+          "tbills_pct": 1.0
+        }
+      ]
+    },
+    {
+      "id": "shmita_only",
+      "sell": "2028-09-21",
+      "buy_back": "2029-09-10",
+      "times": 14,
+      "times_selling_helped": 7,
+      "stocks_average_pct": 0.1,
+      "stocks_typical_pct": 2.3,
+      "tbills_average_pct": 3.3,
+      "rank_of_7": 1,
+      "follow": [
+        {
+          "since": "1929-01-02",
+          "yearly_pct": 10.62,
+          "worst_drop_pct": 73.7,
+          "ten_thousand_became": 197015017
+        },
+        {
+          "since": "1959-01-02",
+          "yearly_pct": 11.41,
+          "worst_drop_pct": 42.4,
+          "ten_thousand_became": 15473197
+        },
+        {
+          "since": "1990-01-02",
+          "yearly_pct": 13.06,
+          "worst_drop_pct": 42.4,
+          "ten_thousand_became": 935186
+        }
+      ],
+      "cases": [
+        {
+          "sold": "1930-09-23",
+          "bought_back": "1931-09-14",
+          "stocks_pct": -37.5,
+          "tbills_pct": 2.9
+        },
+        {
+          "sold": "1937-09-07",
+          "bought_back": "1938-09-26",
+          "stocks_pct": -21.6,
+          "tbills_pct": 0.1
+        },
+        {
+          "sold": "1944-09-18",
+          "bought_back": "1945-09-10",
+          "stocks_pct": 31.0,
+          "tbills_pct": 0.4
+        },
+        {
+          "sold": "1951-10-01",
+          "bought_back": "1952-09-22",
+          "stocks_pct": 10.7,
+          "tbills_pct": 1.6
+        },
+        {
+          "sold": "1958-09-15",
+          "bought_back": "1959-10-05",
+          "stocks_pct": 21.0,
+          "tbills_pct": 3.2
+        },
+        {
+          "sold": "1965-09-27",
+          "bought_back": "1966-09-15",
+          "stocks_pct": -8.7,
+          "tbills_pct": 4.4
+        },
+        {
+          "sold": "1972-09-11",
+          "bought_back": "1973-09-27",
+          "stocks_pct": 3.1,
+          "tbills_pct": 6.6
+        },
+        {
+          "sold": "1979-09-24",
+          "bought_back": "1980-09-11",
+          "stocks_pct": 20.1,
+          "tbills_pct": 10.6
+        },
+        {
+          "sold": "1986-10-06",
+          "bought_back": "1987-09-24",
+          "stocks_pct": 41.0,
+          "tbills_pct": 5.4
+        },
+        {
+          "sold": "1993-09-16",
+          "bought_back": "1994-09-06",
+          "stocks_pct": 5.5,
+          "tbills_pct": 3.5
+        },
+        {
+          "sold": "2000-10-02",
+          "bought_back": "2001-09-18",
+          "stocks_pct": -27.2,
+          "tbills_pct": 4.3
+        },
+        {
+          "sold": "2007-09-13",
+          "bought_back": "2008-09-30",
+          "stocks_pct": -19.7,
+          "tbills_pct": 2.3
+        },
+        {
+          "sold": "2014-09-25",
+          "bought_back": "2015-09-14",
+          "stocks_pct": 1.4,
+          "tbills_pct": 0.0
+        },
+        {
+          "sold": "2021-09-07",
+          "bought_back": "2022-09-26",
+          "stocks_pct": -17.8,
+          "tbills_pct": 1.0
+        }
+      ]
+    },
+    {
+      "id": "july_near_end",
+      "sell": "2029-07-01",
+      "buy_back": "2030-01-01",
+      "times": 14,
+      "times_selling_helped": 8,
+      "stocks_average_pct": -2.7,
+      "stocks_typical_pct": -0.6,
+      "tbills_average_pct": 1.8,
+      "rank_of_7": 1,
+      "follow": [
+        {
+          "since": "1929-01-02",
+          "yearly_pct": 10.73,
+          "worst_drop_pct": 68.8,
+          "ten_thousand_became": 217708020
+        },
+        {
+          "since": "1959-01-02",
+          "yearly_pct": 11.46,
+          "worst_drop_pct": 43.4,
+          "ten_thousand_became": 15950872
+        },
+        {
+          "since": "1990-01-02",
+          "yearly_pct": 11.91,
+          "worst_drop_pct": 43.4,
+          "ten_thousand_became": 640892
+        }
+      ],
+      "cases": [
+        {
+          "sold": "1931-07-01",
+          "bought_back": "1932-01-04",
+          "stocks_pct": -48.3,
+          "tbills_pct": 1.2
+        },
+        {
+          "sold": "1938-07-01",
+          "bought_back": "1939-01-03",
+          "stocks_pct": 11.9,
+          "tbills_pct": 0.0
+        },
+        {
+          "sold": "1945-07-02",
+          "bought_back": "1946-01-02",
+          "stocks_pct": 16.9,
+          "tbills_pct": 0.2
+        },
+        {
+          "sold": "1952-07-01",
+          "bought_back": "1953-01-02",
+          "stocks_pct": 8.6,
+          "tbills_pct": 0.9
+        },
+        {
+          "sold": "1959-07-01",
+          "bought_back": "1960-01-04",
+          "stocks_pct": 3.3,
+          "tbills_pct": 2.0
+        },
+        {
+          "sold": "1966-07-01",
+          "bought_back": "1967-01-03",
+          "stocks_pct": -4.4,
+          "tbills_pct": 2.6
+        },
+        {
+          "sold": "1973-07-02",
+          "bought_back": "1974-01-02",
+          "stocks_pct": -3.3,
+          "tbills_pct": 3.9
+        },
+        {
+          "sold": "1980-07-01",
+          "bought_back": "1981-01-02",
+          "stocks_pct": 21.4,
+          "tbills_pct": 5.6
+        },
+        {
+          "sold": "1987-07-01",
+          "bought_back": "1988-01-04",
+          "stocks_pct": -14.0,
+          "tbills_pct": 3.0
+        },
+        {
+          "sold": "1994-07-01",
+          "bought_back": "1995-01-03",
+          "stocks_pct": 4.4,
+          "tbills_pct": 2.5
+        },
+        {
+          "sold": "2001-07-02",
+          "bought_back": "2002-01-02",
+          "stocks_pct": -5.9,
+          "tbills_pct": 1.3
+        },
+        {
+          "sold": "2008-07-01",
+          "bought_back": "2009-01-02",
+          "stocks_pct": -26.5,
+          "tbills_pct": 0.4
+        },
+        {
+          "sold": "2015-07-01",
+          "bought_back": "2016-01-04",
+          "stocks_pct": -2.1,
+          "tbills_pct": 0.0
+        },
+        {
+          "sold": "2022-07-01",
+          "bought_back": "2023-01-03",
+          "stocks_pct": 0.8,
+          "tbills_pct": 1.7
+        }
+      ]
+    }
+  ],
+  "updated_at": "2026-12-28T13:20:00-05:00",
+  "readings": [
+    {
+      "topic": "Jobs",
+      "now": "Recession alarm at 0.00, rings at 0.50",
+      "meaning": "No sign of a recession in the job market.",
+      "mood": "good"
+    },
+    {
+      "topic": "Interest rates",
+      "now": "10-year bonds pay 1.1 points more than T-bills",
+      "meaning": "Normal. The warning sign is when they pay less.",
+      "mood": "good"
+    },
+    {
+      "topic": "Company debt",
+      "now": "Lenders charge riskier companies 1.5 points extra",
+      "meaning": "Less than usual for the last 3 years: lenders are relaxed.",
+      "mood": "good"
+    },
+    {
+      "topic": "Inflation",
+      "now": "Prices up 4.1% in a year",
+      "meaning": "Well above the Fed's 2% goal, so rate cuts are less likely.",
+      "mood": "bad"
+    },
+    {
+      "topic": "T-bills",
+      "now": "Pay 4.1% a year",
+      "meaning": "What you earn while waiting in cash.",
+      "mood": "neutral"
+    },
+    {
+      "topic": "Small vs. big traders",
+      "now": "Last week small traders bought much more than usual, big funds sold much more than usual",
+      "meaning": "They are on opposite sides. Interesting, but this site has not tested whether it predicts anything.",
+      "mood": "neutral"
+    },
+    {
+      "topic": "Computer model",
+      "now": "36% chance of a rough 6 months",
+      "meaning": "Don't lean on it. Given a rough and a calm month, it picks the rough one 54% of the time. A coin flip gets 50%.",
+      "mood": "neutral"
+    }
+  ],
+  "readings_as_of": "2026-12-27"
+}
