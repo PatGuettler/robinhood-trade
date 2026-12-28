@@ -109,6 +109,49 @@ def averages(m: Market, cases: list[dict], nxt: int) -> dict:
             "july": summary(july), "path": path}
 
 
+CRASH = 0.20                                 # a fall of 20% or more from the starting price counts as a crash
+CYCLE = range(-47, 37)                       # all 84 months of the cycle, counted like GRID_SELL
+
+
+def outlook(m: Market, today: date, nxt: int) -> dict:
+    """When is a crash likely? For each month of the 7-year cycle: how often stocks fell 20% within the next 12 months."""
+    first = nxt - 7 * ((nxt - R.hebrew_year(date.fromisoformat(m.days[0]))) // 7)
+    cycles, tally = range(first, nxt + 1, 7), {}
+    for k in CYCLE:
+        spans = [(m.on_or_after(_month(h, k)), m.on_or_after(_month(h, k + 12))) for h in cycles
+                 if _month(h, k) >= m.days[0] and _month(h, k + 12) <= m.days[-1]]
+        tally[k] = (sum(min(m.price[i:j + 1]) <= m.price[i] * (1 - CRASH) for i, j in spans), len(spans))
+    normal = sum(a for a, _ in tally.values()) / max(1, sum(n for _, n in tally.values()))
+    rate = lambda k: tally[k][0] / max(1, tally[k][1]) if k in tally else 0
+    lo = hi = max(CYCLE, key=rate)
+    while rate(lo - 1) >= 2 * normal > 0:
+        lo -= 1
+    while rate(hi + 1) >= 2 * normal > 0:
+        hi += 1
+    row = lambda k: {"month": _month(nxt, k), "crashes": tally[k][0], "times": tally[k][1]}
+    now = (today.year - R.rosh_hashanah(nxt).year) * 12 + today.month
+    now = (now - CYCLE[0]) % 84 + CYCLE[0]   # just after a shmita year, use the months that follow one
+
+    # Where the biggest fall sat in each cycle, between January of the start year and three years later.
+    falls = []
+    for h in cycles:
+        if _month(h, 1) < m.days[0] or _month(h, 37) > m.days[-1]:
+            continue
+        a, b = R.calendar_window(h)
+        i = top = m.on_or_after(_month(h, 1))
+        worst = (0.0, i, i)
+        for t in range(i, m.on_or_after(_month(h, 37)) + 1):
+            top = t if m.price[t] > m.price[top] else top
+            worst = min(worst, (m.price[t] / m.price[top] - 1, top, t))
+        d = m.days[worst[1]]
+        falls.append({"top": d, "bottom": m.days[worst[2]], "fall_pct": round(worst[0] * 100, 1),
+                      "began": "before" if d < a.isoformat() else "out" if d < b.isoformat() else "after"})
+    return {"normal_pct": round(normal * 100, 1), "now": {**row(now), "month": today.replace(day=1).isoformat()}, "sell": row(7), "year_early": row(-5),
+            "highest": row(max(CYCLE, key=rate)), "danger_from": _month(nxt, lo), "danger_to": _month(nxt, hi),
+            "months": [row(k) for k in CYCLE], "falls": falls,
+            "cycle_year": R.hebrew_year(today) % 7 or 7}
+
+
 def view(m: Market, today: date, trend_state: str) -> dict:
     h = R.next_shmita(today)
     sell, buy = R.calendar_window(h)
@@ -123,7 +166,7 @@ def view(m: Market, today: date, trend_state: str) -> dict:
         "starts": R.rosh_hashanah(h).isoformat(), "ends": buy.isoformat(),
         "last_buy_back": R.rosh_hashanah(h - 6).isoformat(),
         "july": _way(m, by_shift, "july"), "sign": _way(m, by_shift, "sign"), "hold": study.path(m, [], "1959-01-01"),
-        "trend_state": trend_state, "averages": averages(m, by_shift[0], h),
+        "trend_state": trend_state, "averages": averages(m, by_shift[0], h), "outlook": outlook(m, today, h),
         "cases": [{"sold": m.days[c["july"][0]], "bought_back": m.days[c["july"][1]], "stocks_pct": c["stocks_pct"],
                    "tbills_pct": c["tbills_pct"], "july_gain": c["july_gain"], **_dip(m, *c["july"]), "sign_gain": c["sign_gain"],
                    "sign_sold": m.days[c["sign"][0]] if c["sign"] else ""} for c in by_shift[0]]}

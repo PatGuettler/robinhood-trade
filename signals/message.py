@@ -46,13 +46,17 @@ def track_record(name: str, view: dict) -> list[str]:
 
 def shmita_plan(view: dict) -> list[str]:
     s = view["shmita"]
+    o, month = s["outlook"], lambda d: date.fromisoformat(d).strftime("%B %Y")
+    chance = (f"**Crash watch:** from this point in the 7-year cycle, stocks fell 20% or more within a year in {o['now']['crashes']} of "
+              f"{o['now']['times']} past cycles. For any random month it is {o['normal_pct']:.0f}%. "
+              f"The riskiest months to be holding stocks begin around {month(o['danger_from'])} to {month(o['danger_to'])}.")
     if s["phase"] == "before":
-        return []
+        return ["### Shmita plan", chance, ""]
     j, w = s["july"], s["sign"]
     now = (f"The trend alarm came on during the shmita window ({nice(s['sign_came_on'])}), so **both ways of following the calendar say be "
            f"out until {nice(s['buy_back'])}**, even if the trend alarm turns off first." if s["phase"] == "sold" else
            "The trend alarm has not come on yet. **The patient way says keep your stocks until it does.**")
-    return ["### Shmita plan", now, "",
+    return ["### Shmita plan", now, "", chance, "",
             f"In {j['times']} past cycles, selling on July 1 gained {j['average_gain']:+.1f} points on average against staying in stocks. "
             f"Waiting for the trend alarm gained {w['average_gain']:+.1f}, and never sold in {w['times'] - w['times_sold']} of them.", ""]
 

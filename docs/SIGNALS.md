@@ -70,6 +70,9 @@ because GitHub's dates are the outside proof the audit relies on. The fund's own
 
 `site/shmita.html` shows the sell and buy-back dates, five warning signs, and every past cycle (`signals/shmita.py`).
 
+* **When is a crash likely?** For each of the 84 months in the 7-year cycle: how often the S&P 500 fell 20% or more below that month's
+  price within 12 months. Riskiest months are the run around the peak with at least twice the normal rate. Neighboring months share the
+  same crashes, so they are not separate evidence. The next shmita year is September 21, 2028 to September 10, 2029.
 * **Sell on July 1** before the shmita year is the calendar signal, and the one that sends calendar emails
   (a year, 90 days and 14 days before, and on the day).
 * **Wait for the sign** uses the same window but sells only once the trend alarm says cash too, then stays out until

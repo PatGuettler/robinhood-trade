@@ -1066,6 +1066,540 @@
         }
       ]
     },
+    "outlook": {
+      "normal_pct": 16.8,
+      "now": {
+        "month": "2026-12-01",
+        "crashes": 2,
+        "times": 14
+      },
+      "sell": {
+        "month": "2028-07-01",
+        "crashes": 3,
+        "times": 14
+      },
+      "year_early": {
+        "month": "2027-07-01",
+        "crashes": 1,
+        "times": 14
+      },
+      "highest": {
+        "month": "2028-12-01",
+        "crashes": 7,
+        "times": 14
+      },
+      "danger_from": "2028-11-01",
+      "danger_to": "2029-03-01",
+      "months": [
+        {
+          "month": "2024-01-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2024-02-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2024-03-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2024-04-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2024-05-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2024-06-01",
+          "crashes": 0,
+          "times": 14
+        },
+        {
+          "month": "2024-07-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2024-08-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2024-09-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2024-10-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2024-11-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2024-12-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2025-01-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2025-02-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2025-03-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2025-04-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2025-05-01",
+          "crashes": 3,
+          "times": 14
+        },
+        {
+          "month": "2025-06-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2025-07-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2025-08-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2025-09-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2025-10-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2025-11-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2025-12-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2026-01-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2026-02-01",
+          "crashes": 0,
+          "times": 14
+        },
+        {
+          "month": "2026-03-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2026-04-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2026-05-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2026-06-01",
+          "crashes": 0,
+          "times": 14
+        },
+        {
+          "month": "2026-07-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2026-08-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2026-09-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2026-10-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2026-11-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2026-12-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2027-01-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2027-02-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2027-03-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2027-04-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2027-05-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2027-06-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2027-07-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2027-08-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2027-09-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2027-10-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2027-11-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2027-12-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2028-01-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2028-02-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2028-03-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2028-04-01",
+          "crashes": 3,
+          "times": 14
+        },
+        {
+          "month": "2028-05-01",
+          "crashes": 3,
+          "times": 14
+        },
+        {
+          "month": "2028-06-01",
+          "crashes": 3,
+          "times": 14
+        },
+        {
+          "month": "2028-07-01",
+          "crashes": 3,
+          "times": 14
+        },
+        {
+          "month": "2028-08-01",
+          "crashes": 3,
+          "times": 14
+        },
+        {
+          "month": "2028-09-01",
+          "crashes": 3,
+          "times": 14
+        },
+        {
+          "month": "2028-10-01",
+          "crashes": 4,
+          "times": 14
+        },
+        {
+          "month": "2028-11-01",
+          "crashes": 6,
+          "times": 14
+        },
+        {
+          "month": "2028-12-01",
+          "crashes": 7,
+          "times": 14
+        },
+        {
+          "month": "2029-01-01",
+          "crashes": 6,
+          "times": 14
+        },
+        {
+          "month": "2029-02-01",
+          "crashes": 6,
+          "times": 14
+        },
+        {
+          "month": "2029-03-01",
+          "crashes": 5,
+          "times": 14
+        },
+        {
+          "month": "2029-04-01",
+          "crashes": 4,
+          "times": 14
+        },
+        {
+          "month": "2029-05-01",
+          "crashes": 4,
+          "times": 14
+        },
+        {
+          "month": "2029-06-01",
+          "crashes": 4,
+          "times": 14
+        },
+        {
+          "month": "2029-07-01",
+          "crashes": 4,
+          "times": 14
+        },
+        {
+          "month": "2029-08-01",
+          "crashes": 5,
+          "times": 14
+        },
+        {
+          "month": "2029-09-01",
+          "crashes": 5,
+          "times": 14
+        },
+        {
+          "month": "2029-10-01",
+          "crashes": 5,
+          "times": 14
+        },
+        {
+          "month": "2029-11-01",
+          "crashes": 5,
+          "times": 14
+        },
+        {
+          "month": "2029-12-01",
+          "crashes": 3,
+          "times": 14
+        },
+        {
+          "month": "2030-01-01",
+          "crashes": 5,
+          "times": 14
+        },
+        {
+          "month": "2030-02-01",
+          "crashes": 4,
+          "times": 14
+        },
+        {
+          "month": "2030-03-01",
+          "crashes": 3,
+          "times": 14
+        },
+        {
+          "month": "2030-04-01",
+          "crashes": 5,
+          "times": 14
+        },
+        {
+          "month": "2030-05-01",
+          "crashes": 4,
+          "times": 14
+        },
+        {
+          "month": "2030-06-01",
+          "crashes": 4,
+          "times": 14
+        },
+        {
+          "month": "2030-07-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2030-08-01",
+          "crashes": 3,
+          "times": 14
+        },
+        {
+          "month": "2030-09-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2030-10-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2030-11-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2030-12-01",
+          "crashes": 1,
+          "times": 14
+        }
+      ],
+      "falls": [
+        {
+          "top": "1930-04-10",
+          "bottom": "1932-06-01",
+          "fall_pct": -83.0,
+          "began": "before"
+        },
+        {
+          "top": "1937-03-10",
+          "bottom": "1938-03-31",
+          "fall_pct": -54.5,
+          "began": "before"
+        },
+        {
+          "top": "1946-05-29",
+          "bottom": "1946-10-09",
+          "fall_pct": -26.6,
+          "began": "after"
+        },
+        {
+          "top": "1953-01-05",
+          "bottom": "1953-09-14",
+          "fall_pct": -14.8,
+          "began": "after"
+        },
+        {
+          "top": "1959-08-03",
+          "bottom": "1960-10-25",
+          "fall_pct": -14.0,
+          "began": "out"
+        },
+        {
+          "top": "1966-02-09",
+          "bottom": "1966-10-07",
+          "fall_pct": -22.2,
+          "began": "out"
+        },
+        {
+          "top": "1973-01-11",
+          "bottom": "1974-10-03",
+          "fall_pct": -48.2,
+          "began": "out"
+        },
+        {
+          "top": "1980-11-28",
+          "bottom": "1981-09-25",
+          "fall_pct": -19.7,
+          "began": "after"
+        },
+        {
+          "top": "1987-08-25",
+          "bottom": "1987-12-04",
+          "fall_pct": -33.5,
+          "began": "out"
+        },
+        {
+          "top": "1994-02-02",
+          "bottom": "1994-04-04",
+          "fall_pct": -8.9,
+          "began": "out"
+        },
+        {
+          "top": "2000-03-24",
+          "bottom": "2002-10-09",
+          "fall_pct": -49.1,
+          "began": "before"
+        },
+        {
+          "top": "2007-10-09",
+          "bottom": "2009-03-09",
+          "fall_pct": -56.8,
+          "began": "out"
+        },
+        {
+          "top": "2015-05-21",
+          "bottom": "2016-02-11",
+          "fall_pct": -14.2,
+          "began": "out"
+        },
+        {
+          "top": "2022-01-03",
+          "bottom": "2022-10-12",
+          "fall_pct": -25.4,
+          "began": "out"
+        }
+      ],
+      "cycle_year": 5
+    },
     "cases": [
       {
         "sold": "1930-07-01",
@@ -1269,7 +1803,7 @@
       }
     ]
   },
-  "updated_at": "2026-12-28T15:49:56-05:00",
+  "updated_at": "2026-12-28T16:04:00-05:00",
   "readings": [
     {
       "topic": "Jobs",

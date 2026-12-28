@@ -192,3 +192,16 @@ def test_buying_back_lower_means_more_shares():
     a = shmita.view(m, date(2025, 1, 2), "stocks")["averages"]
     assert a["best"]["all"] == max(v for row in a["grid"] for v in row if v) >= a["best"]["unseen"]
     assert next(p for p in a["path"] if p["month"] == 7)["shmita"] == 100
+
+
+def test_outlook_points_at_the_crash_month_and_the_right_year():
+    m = make("2024-12-31", "2008-02-11", "2010-01-04")
+    o = shmita.view(m, date(2025, 1, 2), "stocks")["outlook"]
+    at = {r["month"]: r for r in o["months"]}
+    assert len(at) == 84 and o["now"]["month"] == "2025-01-01" and o["cycle_year"] == 3
+    assert (o["sell"]["month"], o["year_early"]["month"]) == ("2028-07-01", "2027-07-01")
+    assert at["2028-07-01"]["crashes"] == 1 and at["2027-01-01"]["crashes"] == 0   # July 2007 yes, January 2006 no
+    assert o["danger_from"] <= o["highest"]["month"] <= o["danger_to"]
+    after = shmita.view(make('2022-12-30'), date(2022, 9, 27), 'stocks')['outlook']   # the day after a shmita year ends
+    assert after['now']['month'] == '2022-09-01' and after['cycle_year'] == 1
+    assert [f["began"] for f in o["falls"] if f["top"][:4] in ("2007", "2008")] == ["out"]

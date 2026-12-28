@@ -25,7 +25,7 @@ function savings(v) {
 
 function shmita(s) {
   const day = (d) => new Date(d + "T12:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-  const [what, why, color, label] = { before: [`Hold until ${day(s.sell)}`, `Then watch for the sell sign. Buy back ${day(s.buy_back)}.`, "green", "Not sell season"],
+  const [what, why, color, label] = { before: [`Hold until ${day(s.sell)}`, `${s.outlook ? `A crash is most likely around ${new Date(s.outlook.danger_from + "T12:00").toLocaleDateString("en-US", { month: "long", year: "numeric" })}, going by past cycles. ` : ""}Buy back ${day(s.buy_back)}.`, "green", "Not sell season"],
     waiting: ["Sell season is open", `The trend alarm hasn't come on yet. Buy back ${day(s.buy_back)}.`, "yellow", "Waiting for the sign"],
     sold: ["Stay in T-bills or cash", `Buy back ${day(s.buy_back)}.`, "red", "Sell sign is on"] }[s.phase];
   return action("shmita.html", "Shmita", what, why, `<span class="badge ${color}">${label}</span>`);
