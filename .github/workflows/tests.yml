@@ -2,7 +2,7 @@ name: Tests
 
 on:
   push:
-    paths: ["paper/**", "fund/**", "research/**", "signals/**", "tests/**", "requirements-paper.txt", ".github/workflows/tests.yml"]
+    paths: ["paper/**", "fund/**", "research/**", "signals/**", "supabase/**", "tests/**", "requirements-paper.txt", ".github/workflows/tests.yml"]
   pull_request:
 
 # Read-only: pull requests from forks run this with no secrets and no write access.
@@ -18,6 +18,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements-paper.txt pytest
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --experimental-strip-types --test tests/watch.test.mjs
       - run: python -m pytest -q tests
       - name: End-to-end synthetic run (backtest, live ticks, verify, research)
         run: |

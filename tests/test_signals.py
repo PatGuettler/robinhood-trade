@@ -148,3 +148,13 @@ def test_nothing_secret_is_in_the_supabase_files(monkeypatch):
     assert "sb_secret_" not in text and "eyJhbGci" not in text and "postgresql://" not in text
     monkeypatch.delenv("ACTIONS_ID_TOKEN_REQUEST_URL", raising=False)
     assert cloud.push(cloud.Path("x"), cloud.Path("y")) == 0
+
+
+def test_watchlist_uses_only_finished_days_and_drops_stocks_without_prices():
+    from paper.marketdata import DailyBar
+    from signals import watchlist
+    days = [date(2026, 11, 2) + timedelta(i) for i in range(40)]
+    bars = lambda swing: [DailyBar(d, 100, 100 + swing, 100 - swing, 100, 5e6) for d in days]
+    spiked = bars(1) + [DailyBar(days[-1] + timedelta(1), 100, 900, 1, 500, 9e9)]      # tomorrow
+    picks = watchlist.pick(days[-1], {"SPY": bars(1), "WILD": bars(5), "CALM": spiked, "GONE": bars(9)[:-3]})
+    assert [p["ticker"] for p in picks] == ["SPY", "WILD", "CALM"] and picks[2]["range_pct"] == 2

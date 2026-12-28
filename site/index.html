@@ -3,46 +3,41 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.github.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://ffuwqllmvvgpwjdtmmlm.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <title>TradeBot Autopilot</title>
+  <title>TradeBot — Today</title>
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
   <nav id="nav"></nav>
   <main>
-    <h1>Is it beating the S&amp;P 500?</h1>
-    <p class="subtitle">Pretend money. Runs by itself every weekday and trades a few times a week. High risk by design.</p>
-    <div id="verdict"></div>
+    <h1>What should I do today?</h1>
+    <p class="subtitle" id="sub">The bots use pretend money. A buy only shows up here once its record is good enough.</p>
+    <div id="error"></div>
+    <section class="actions" id="actions"></section>
     <section class="kpis" id="kpis"></section>
-    <div class="card">
-      <div class="card-head"><h2>Bot vs S&amp;P 500</h2></div>
-      <div class="chart-host" id="chart"></div>
+    <div class="card" id="buy-card" hidden>
+      <div class="card-head"><h2>What to buy, and how</h2></div>
+      <div id="buy"></div>
     </div>
     <div class="card">
-      <div class="card-head"><h2>Which bets are helping?</h2></div>
-      <div id="sleeves"></div>
+      <div class="card-head"><h2>Do any day-trading ideas work yet?</h2></div>
+      <p class="muted">Each idea buys a pretend $1,000 of a stock and is out by the close. The coin flip buys at random, so an idea that can't beat it has no skill.</p>
+      <div id="score"></div>
+      <details><summary class="muted">What an idea must do to pass</summary>
+        <p class="muted">At least 60 trading days and 100 trades. A profit after costs, in both the first and second half of the record. A better average than the coin flip. And a steadiness score of 2.5 or more, which luck rarely produces. These were set before the first trade. With four ideas checked daily, one could still pass by luck, so treat a pass as "worth a small try", not a promise.</p>
+      </details>
     </div>
     <div class="card">
-      <div class="card-head"><h2>Can I trust this record?</h2><span id="audit-badge"></span><div class="spacer"></div><span class="muted" id="audit-time"></span></div>
-      <div id="audit"></div>
-      <p class="muted" id="links"></p>
-    </div>
-    <div class="card">
-      <div class="card-head"><h2>Latest plan</h2><span class="muted" id="plan-note"></span></div>
-      <div id="plan"></div>
-    </div>
-    <div class="card">
-      <div class="card-head"><h2>Every trade</h2></div>
+      <div class="card-head"><h2>Pretend day trades</h2><div class="spacer"></div><span class="muted" id="trades-day"></span></div>
       <div id="trades"></div>
     </div>
     <div class="card">
-      <div class="card-head"><h2>How these rules did in the past</h2></div>
-      <p class="muted" id="bt-note"></p>
-      <div class="chart-host" id="bt-chart"></div>
-      <div id="bt"></div>
+      <div class="card-head"><h2>When does each idea do well or badly?</h2></div>
+      <div style="max-width:320px;margin-bottom:10px"><label for="idea">Idea</label><select id="idea"></select></div>
+      <div id="breakdown"></div>
     </div>
   </main>
-  <script type="module" src="assets/fund.js"></script>
+  <script type="module" src="assets/today.js"></script>
 </body>
 </html>

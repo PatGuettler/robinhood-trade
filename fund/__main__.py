@@ -97,7 +97,7 @@ def cmd_notify(root: Path) -> int:
     plan, repo = plans[-1], os.environ.get("GITHUB_REPOSITORY", "owner/repo")
     owner, name = repo.split("/")
     text = message(plan, scorecard(store.read_csv("equity.csv")), plan.get("names", {}),
-                   store.read_json("audit.json"), f"https://{owner.lower()}.github.io/{name}/")
+                   store.read_json("audit.json"), f"https://{owner.lower()}.github.io/{name}/fund.html")
     marker = f"<!-- {plan['id']} -->"
     token = os.environ.get("GITHUB_TOKEN")
     if not token:

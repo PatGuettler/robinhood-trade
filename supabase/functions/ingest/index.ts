@@ -7,6 +7,18 @@ const keys = createRemoteJWKSet(new URL("https://token.actions.githubusercontent
 const reply = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
+async function db(fn: string, payload: unknown) {
+  // Supabase gives every function this key while it runs. It is never in the repo or in GitHub.
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const r = await fetch(`${Deno.env.get("SUPABASE_URL")}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: key, Authorization: `Bearer ${key}` },
+    body: JSON.stringify({ payload }),
+  });
+  if (!r.ok) throw new Error(`${fn}: ${r.status} ${await r.text()}`);
+  return r.json();
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return reply(405, { error: "POST only" });
   try {
@@ -23,14 +35,11 @@ Deno.serve(async (req) => {
   } catch {
     return reply(400, { error: "not JSON" });
   }
-  // Supabase gives every function this key while it runs. It is never in the repo or in GitHub.
-  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-  const r = await fetch(`${Deno.env.get("SUPABASE_URL")}/rest/v1/rpc/ingest`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", apikey: key, Authorization: `Bearer ${key}` },
-    body: JSON.stringify({ payload }),
-  });
-  const text = await r.text();
-  if (!r.ok) console.error(text);
-  return reply(r.ok ? 200 : 500, r.ok ? JSON.parse(text) : { error: "could not save; see the function's logs" });
+  try {
+    const saved = await db("ingest", payload);
+    return reply(200, { ...saved, watchlist: await db("save_watchlist", payload.watchlist ?? []) });
+  } catch (e) {
+    console.error(String(e));
+    return reply(500, { error: "could not save; see the function's logs" });
+  }
 });
