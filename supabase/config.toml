@@ -1,0 +1,5 @@
+project_id = "ffuwqllmvvgpwjdtmmlm"
+
+# GitHub's token is not a Supabase login, so the function checks it itself (functions/ingest/verify.ts).
+[functions.ingest]
+verify_jwt = false

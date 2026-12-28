@@ -9,6 +9,8 @@ emails you for approval, then places trades automatically via Robinhood's Agenti
 > its plan before each trade and audits itself. Runs free on GitHub
 > Actions. See [docs/AUTOPILOT.md](docs/AUTOPILOT.md) and the **Regime & Crowd Data** lab in [docs/RESEARCH.md](docs/RESEARCH.md).
 >
+> **Stocks or cash?** Buy/sell emails, the shmita test and the bot report card: [docs/SIGNALS.md](docs/SIGNALS.md).
+>
 > The older [day-trading paper bot](docs/PAPER_TRADING.md) is retired: it lost about 21% in
 > under three months. Security notes: [docs/SECURITY.md](docs/SECURITY.md).
 

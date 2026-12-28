@@ -1,0 +1,230 @@
+"""
+  python -m signals run       update the signals, their record and the bot's trade log
+  python -m signals notify    open a GitHub issue for each new alert (GitHub emails it to the owner)
+  python -m signals push      copy everything to Supabase (only works inside GitHub Actions)
+  python -m signals replay    rebuild the trade log of the 2007-now backtest -> site/data/
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+import requests
+
+from fund import data
+from fund import rules as FR
+from fund.__main__ import load_plans
+from paper.storage import LocalStorage
+from signals import cloud, market, message, plain, study, trades
+from signals import rules as R
+
+ALERT_COLS = ["id", "created_at", "based_on_close", "signal", "kind", "side", "event_date", "sp500", "headline"]
+DAILY_COLS = ["day", "recorded_at", "sp500", "tbill_yield_pct", "trend_says", "trend_gap_pct", "trend_sells_below",
+              "trend_buys_above", "calendar_says", "hebrew_year", "days_to_next_calendar_date", "bot_value", "bot_yardstick"]
+MONTH_COLS = ["month", "day", "sp500", "stocks_growth_of_1", "tbills_growth_of_1", "trend_gap_pct", "trend_says",
+              "calendar_says", "hebrew_year", "year_of_7", "shmita_year"]
+ROUND_COLS = ["signal", "sold_on", "bought_back_on", "days_out", "stocks_did_pct", "tbills_did_pct",
+              "points_gained_by_selling", "selling_helped", "when"]
+STALE_ALERT_DAYS = 10                        # an older alert that never went out is no longer news
+
+
+def _next_weekday(day: str) -> date:
+    d = date.fromisoformat(day) + timedelta(1)
+    while d.weekday() > 4:
+        d += timedelta(1)
+    return d
+
+
+def _calendar_state(day: str) -> str:
+    """What to hold from the next trading day on, so the email arrives the evening before."""
+    d = _next_weekday(day)
+    a, b = R.calendar_window(R.next_shmita(d))
+    return "cash" if a <= d < b else "stocks"
+
+
+def build_view(m: market.Market, live_since: str) -> tuple[dict, list[dict]]:
+    today = _next_weekday(m.days[-1])
+    sw, read, lines = R.switches(m), R.trend_readings(m)[-1], R.trend_lines(m)
+    ev = R.next_calendar_event(today)
+    shmita = R.next_shmita(today)
+    d = lambda x: message.nice(x if isinstance(x, str) else x.isoformat())
+    trend_state, cal_state = R.state_of(sw["trend"]), _calendar_state(m.days[-1])
+    trend_next = (f"Sell if the S&P 500 ends the month below {lines['sell_below']:,.0f}" if trend_state == "stocks"
+                  else f"Buy if the S&P 500 ends the month above {lines['buy_above']:,.0f}")
+    signals = {
+        "trend": {"state": trend_state, "next": trend_next,
+                  "decided_on": read["day"], "decided_gap_pct": round(read["gap"] * 100, 2), "now": lines,
+                  **study.record(m, sw["trend"])},
+        "calendar": {"state": cal_state, "next": f"{ev['side'].capitalize()} on {d(ev['date'])}", "event": ev,
+                     "shmita_starts": R.rosh_hashanah(shmita).isoformat(),
+                     "shmita_ends": R.rosh_hashanah(shmita + 1).isoformat(),
+                     "hebrew_year": R.hebrew_year(today), "year_of_7": (R.hebrew_year(today) - 1) % 7 + 1,
+                     **study.record(m, sw["calendar"])}}
+    out = [n for n in R.NAMES if signals[n]["state"] == "cash"]
+    headline = "both signals say stay in stocks" if not out else "both signals say cash" if len(out) == 2 else \
+        f"{R.NAMES[out[0]]} says cash, the other says stocks"
+    rounds = [{**r, "when": "live" if r["sold_on"] > live_since else "past data"}
+              for n in R.NAMES for r in study.rounds(m, sw[n])]
+    view = {"as_of": m.days[-1], "sp500": round(m.price[-1], 2), "tbill_yield_pct": m.bill_rate, "headline": headline,
+            "signals": signals, "july": study.july_study(m, today)}
+    return view, sorted(rounds, key=lambda r: r["sold_on"], reverse=True)
+
+
+def month_rows(m: market.Market) -> list[dict]:
+    reads = {r["i"]: r for r in R.trend_readings(m)}
+    out = []
+    for i in R.month_ends(m):
+        d, r = date.fromisoformat(m.days[i]), reads.get(i)
+        y = R.hebrew_year(d)
+        out.append({"month": m.days[i][:7], "day": m.days[i], "sp500": round(m.price[i], 2),
+                    "stocks_growth_of_1": f"{m.stocks[i]:.5g}", "tbills_growth_of_1": f"{m.bills[i]:.5g}",
+                    "trend_gap_pct": round(r["gap"] * 100, 2) if r else "", "trend_says": r["state"] if r else "",
+                    "calendar_says": _calendar_state(m.days[i]), "hebrew_year": y, "year_of_7": (y - 1) % 7 + 1,
+                    "shmita_year": "yes" if y % 7 == 0 else "no"})
+    return out
+
+
+def new_alerts(view: dict, old: list[dict], now: str) -> list[dict]:
+    """Compares today's answers with the last ones announced. Safe after missed runs and repeat runs."""
+    ids, out = {a["id"] for a in old}, []
+
+    def add(aid, signal, kind, side="", event=""):
+        if aid not in ids:
+            out.append({"id": aid, "created_at": now, "based_on_close": view["as_of"], "signal": signal, "kind": kind,
+                        "side": side, "event_date": event, "sp500": view["sp500"], "headline": view["headline"]})
+
+    if not old:
+        add(f"start-{view['as_of']}", "all", "START", view["signals"]["trend"]["state"] + "/" + view["signals"]["calendar"]["state"])
+        return out
+    first = dict(zip(R.NAMES, next(a for a in old if a["kind"] == "START")["side"].split("/")))
+    for name in R.NAMES:
+        s = view["signals"][name]
+        sent = [a["side"] for a in old if a["signal"] == name and a["kind"] == "SIGNAL"]
+        told = {"SELL": "cash", "BUY": "stocks"}[sent[-1]] if sent else first[name]
+        if s["state"] != told:
+            event = ""
+            if name == "calendar":
+                a, b = R.calendar_window(R.next_shmita(_next_weekday(view["as_of"])))
+                event = (a if s["state"] == "cash" else R.calendar_window(R.next_shmita(_next_weekday(view["as_of"])) - 7)[1]).isoformat()
+            side = "SELL" if s["state"] == "cash" else "BUY"
+            add(f"{name}-{side.lower()}-{view['as_of']}", name, "SIGNAL", side, event)
+    ev = view["signals"]["calendar"]["event"]
+    due = [n for n in R.HEADS_UP_DAYS if ev["days"] <= n]
+    if due:
+        add(f"calendar-{ev['date']}-heads-up-{min(due)}", "calendar", "HEADS_UP", ev["side"], ev["date"])
+    return out
+
+
+def cmd_run(root: Path, fund_dir: Path, research_json: Path, clock=lambda: datetime.now(data.ET), load=market.load) -> int:
+    store, now = LocalStorage(root), clock()
+    stamp = now.isoformat(timespec="seconds")
+    m = load(data.last_complete_day(now))
+    daily = store.read_csv("daily.csv")
+    view, rounds = build_view(m, daily[0]["day"] if daily else m.days[-1])
+    old = store.read_csv("alerts.csv")
+    alerts = new_alerts(view, old, stamp)
+
+    fund = LocalStorage(fund_dir)
+    card = fund.read_json("summary.json") or {}
+    journal, bot = fund.read_csv("journal.csv"), []
+    if journal:
+        need = {r["ticker"] for r in journal if r["ticker"] and not FR.is_option(r["ticker"])} | set(FR.core_symbols())
+        since = date.fromisoformat(journal[0]["day"]) - timedelta(days=FR.HISTORY_DAYS)
+        px = data.fetch(need, since, m.days[-1], strict=True)
+        last = fund.read_json("state.json")["last_day"]
+        bot = trades.trade_rows(journal, px, load_plans(fund_dir), "live", last)
+    store.write_csv("bot_trades.csv", bot, trades.COLS)
+
+    t, c = view["signals"]["trend"], view["signals"]["calendar"]
+    if not daily or daily[-1]["day"] < view["as_of"]:
+        store.append_csv("daily.csv", [{
+            "day": view["as_of"], "recorded_at": stamp, "sp500": view["sp500"], "tbill_yield_pct": view["tbill_yield_pct"],
+            "trend_says": t["state"], "trend_gap_pct": t["now"]["gap_pct"], "trend_sells_below": t["now"]["sell_below"],
+            "trend_buys_above": t["now"]["buy_above"], "calendar_says": c["state"], "hebrew_year": c["hebrew_year"],
+            "days_to_next_calendar_date": c["event"]["days"], "bot_value": card.get("value", ""),
+            "bot_yardstick": card.get("spy_value", "")}], DAILY_COLS)
+    store.write_csv("months.csv", month_rows(m), MONTH_COLS)
+    store.write_csv("signal_record.csv", rounds, ROUND_COLS)
+    store.append_csv("alerts.csv", alerts, ALERT_COLS)
+    report = json.loads(research_json.read_text()) if research_json.exists() else None
+    store.write_json("latest.json", {**view, "updated_at": stamp, "readings": plain.readings(report),
+                                     "readings_as_of": report["meta"]["as_of"] if report else None})
+    print(json.dumps({"as_of": view["as_of"], "headline": view["headline"], "new_alerts": [a["id"] for a in alerts],
+                      "bot_trades": len(bot)}, indent=2))
+    return 0
+
+
+def cmd_notify(root: Path, clock=lambda: datetime.now(data.ET)) -> int:
+    """Safe to run any number of times: an alert that already has an issue is skipped."""
+    store = LocalStorage(root)
+    view = store.read_json("latest.json")
+    oldest = (clock() - timedelta(days=STALE_ALERT_DAYS)).isoformat()
+    todo = [a for a in store.read_csv("alerts.csv") if a["created_at"] >= oldest]
+    if not todo:
+        print("nothing to announce")
+        return 0
+    repo, token = os.environ.get("GITHUB_REPOSITORY", "owner/repo"), os.environ.get("GITHUB_TOKEN")
+    owner, name = repo.split("/")
+    site = f"https://{owner.lower()}.github.io/{name}/"
+    if not token:
+        for a in todo:
+            print(message.title(a) + "\n\n" + message.body(a, view, site) + "\n")
+        return 0
+    api, h = f"https://api.github.com/repos/{repo}/issues", {"Authorization": f"Bearer {token}",
+                                                             "Accept": "application/vnd.github+json"}
+    r = requests.get(api, headers=h, params={"labels": "signal", "state": "all", "per_page": 50}, timeout=20)
+    r.raise_for_status()
+    sent = "".join(i["body"] or "" for i in r.json() if i["user"]["login"] == "github-actions[bot]")
+    for a in todo:
+        marker = f"<!-- {a['id']} -->"
+        if marker in sent:
+            continue
+        r = requests.post(api, headers=h, timeout=20, json={
+            "title": message.title(a), "labels": ["signal"], "assignees": [owner],
+            "body": f"{message.body(a, view, site)}\n\ncc @{owner}\n{marker}"})
+        r.raise_for_status()
+        print("announced:", r.json()["html_url"])
+    return 0
+
+
+def cmd_replay(out: Path, cache: Path | None) -> int:
+    from fund.backtest import replay
+    f, px, plans, _ = replay(cache)
+    rows = trades.trade_rows(f.journal, px, plans, "replay", f.st["last_day"])
+    gained = sum(r["profit_usd"] for r in rows)
+    if abs(gained - (f.equity[-1]["total"] - FR.STARTING_CASH)) > 1 + 0.01 * len(rows):
+        raise RuntimeError("the trade log does not add up to the account's profit")
+    out.mkdir(parents=True, exist_ok=True)
+    LocalStorage(out).write_csv("bot_trades_replay.csv", rows, trades.COLS)
+    LocalStorage(out).write_json("bot_lessons.json", {
+        "rules_id": FR.rules_id(), "start": f.equity[0]["day"], "end": f.equity[-1]["day"], **trades.lessons(rows)})
+    print(f"{len(rows)} trades, profit ${gained:,.0f}, matches the account")
+    return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(prog="python -m signals", description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("command", choices=["run", "notify", "push", "replay"])
+    ap.add_argument("--data-dir", default=os.environ.get("SIGNALS_DATA_DIR", ".paper-data/signals"))
+    ap.add_argument("--fund-dir", default=os.environ.get("FUND_DATA_DIR", ".paper-data/fund"))
+    ap.add_argument("--research", default=".paper-data/research/latest.json")
+    ap.add_argument("--out", default="site/data", help="replay: where to write")
+    ap.add_argument("--cache", help="replay: keep downloaded prices in this file")
+    a = ap.parse_args()
+    if a.command == "run":
+        return cmd_run(Path(a.data_dir), Path(a.fund_dir), Path(a.research))
+    if a.command == "notify":
+        return cmd_notify(Path(a.data_dir))
+    if a.command == "push":
+        return cloud.push(Path(a.data_dir), Path(a.fund_dir))
+    return cmd_replay(Path(a.out), Path(a.cache) if a.cache else None)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

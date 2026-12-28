@@ -11,6 +11,7 @@ on:
 permissions:
   contents: write     # saves results to the paper-data branch
   issues: write       # announces trade plans; GitHub emails them to the owner
+  id-token: write     # proves to Supabase that this workflow is the one writing; no key is stored
 
 # Shared with the older paper bot: both save to the paper-data branch.
 concurrency:
@@ -46,6 +47,11 @@ jobs:
         continue-on-error: true
         run: python -m research run --data-dir .paper-data/research --fund-dir .paper-data/fund
 
+      - name: Update buy/sell signals and the trade log
+        id: signals
+        continue-on-error: true      # must never stop the fund's own record from being saved
+        run: python -m signals run --data-dir .paper-data/signals --fund-dir .paper-data/fund --research .paper-data/research/latest.json
+
       # Saved before it is announced and before the market opens: the commit time proves the plan came first.
       - name: Save results
         run: |
@@ -56,10 +62,30 @@ jobs:
             commit --quiet -m "fund: $(date -u +%FT%TZ)"
           git push --quiet origin paper-data
 
+      - name: Copy to Supabase
+        id: supabase
+        continue-on-error: true      # the site falls back to the paper-data branch
+        run: python -m signals push --data-dir .paper-data/signals --fund-dir .paper-data/fund
+
       - name: Email new plan
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python -m fund notify
 
+      - name: Email buy/sell signals
+        if: steps.signals.outcome == 'success'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m signals notify --data-dir .paper-data/signals
+
+      - name: Fail if the signals did not update
+        if: steps.signals.outcome == 'failure'
+        run: echo "Buy/sell signals did not update; see the step above." && exit 1
+
+      - name: Fail if the copy to Supabase did not work
+        if: always() && steps.supabase.outcome == 'failure'
+        run: echo "Supabase was not updated; see the step above." && exit 1
+
       - name: Fail if the audit found a problem
+        if: always()
         run: python -m fund check
