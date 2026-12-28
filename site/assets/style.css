@@ -236,7 +236,7 @@ input[type=range] { accent-color: var(--green); cursor: pointer; width: 100%; }
   nav .more div .nav-link { height: 46px; justify-content: flex-start; padding: 0 14px; font-size: 15px; }
   main { padding-bottom: 96px; }
   .table-wrap { overflow: visible; }
-  th { letter-spacing: 0; white-space: normal; vertical-align: bottom; overflow-wrap: anywhere; }
+  th { letter-spacing: 0; white-space: normal; vertical-align: bottom; }
   th, td { padding: 7px 5px; }
   #trades td { padding: 7px 3px; font-size: 13px; } #trades td .small { font-size: 11px; white-space: normal; }
   td, td.wrap { white-space: normal; min-width: 0; }

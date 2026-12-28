@@ -73,7 +73,7 @@ def test_runs_every_evening_and_catches_up(tmp_path):
     assert v["weights"] == {"SPY": 1.0, "BIL": 0.0} and v["days"] == [] and [r["ticker"] for r in v["picks"]["stocks"]["rows"]] == ["UP", "MID"]
     v = go(283, "cash")
     assert len(v["days"]) == 3 and v["weights"] == {"SPY": 0.0, "BIL": 1.0} and v["changed"]
-    assert v["sources"]["stocks"]["days"] == 3 and v["sources"]["crowd"]["days"] == 1
+    assert v["sources"]["stocks"]["days"] == 3 and v["sources"]["crowd"]["days"] == 1 and v["sources"]["mix"]["days"] == 3
     assert v["days"][-1]["engine_value"] == pytest.approx(v["days"][-1]["spy_value"], abs=0.02)
     again = (tmp_path / "e/days.csv").read_text()
     go(283, "cash")

@@ -25,7 +25,7 @@ def payload(signals: Path, fund: Path, site_data: Path) -> dict:
     clean = lambda rows: [{k: None if v == "" else v for k, v in r.items()} for r in rows]
     docs = {"signals": s.read_json("latest.json"), "bot_lessons": d.read_json("bot_lessons.json"),
             "fund_summary": f.read_json("summary.json"), "fund_audit": f.read_json("audit.json"),
-            "fund_state": f.read_json("state.json"),
+            "movers": s.read_json("movers.json"), "fund_state": f.read_json("state.json"),
             "engine": LocalStorage(signals.parent / "engine").read_json("latest.json")}
     docs |= {p.stem: json.loads(p.read_text()) for p in sorted((fund / "plans").glob("plan-*.json"))}
     return {"signal_days": clean(s.read_csv("daily.csv")), "signal_alerts": clean(s.read_csv("alerts.csv")),
