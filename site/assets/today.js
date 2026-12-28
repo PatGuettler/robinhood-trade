@@ -39,6 +39,13 @@ function autopilot(card, state) {
     `<span class="badge ${proven ? "green" : card.verdict === "Not working" ? "red" : "yellow"}">${esc(card.verdict)}</span>`);
 }
 
+function crowd(now, score) {
+  const top = [...now].filter(r => num(r.buzz)).sort((a, b) => num(b.buzz) - num(a.buzz)).slice(0, 3).map(r => r.ticker);
+  const passed = score.some(s => s.status === "worth a look"), days = Math.max(0, ...score.map(s => s.days));
+  return action("crowd.html", "Crowd buzz", passed ? "The crowd is worth a look" : "Just watch", `Sudden talk about ${top.join(", ") || "nothing special"} on Reddit. ${passed ? "" : `Day ${days} of 60 in testing whether the crowd is ever right.`}`,
+    passed ? badge("worth a look") : badge("testing"));
+}
+
 function dayTrades(score) {
   const ideas = score.filter(s => s.strategy !== "coin_flip"), good = ideas.filter(s => s.status === "worth a look");
   const days = Math.max(0, ...ideas.map(s => s.days));
@@ -70,11 +77,12 @@ async function breakdown(all) {
 }
 
 async function main() {
-  const [signals, card, state, score, ticks, latest, parts] = await Promise.all([doc("signals"), doc("fund_summary"), doc("fund_state"),
+  const [signals, card, state, score, ticks, latest, parts, talk, talkScore] = await Promise.all([doc("signals"), doc("fund_summary"), doc("fund_state"),
     rows("day_trade_score", "", "strategy"), rows("market_ticks", `at=gte.${new Date(Date.now() - 6 * 864e5).toISOString()}`, "at"),
-    rows("day_trades", `day=gte.${new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10)}`, "bought_at.desc,strategy,ticker"), rows("day_trade_breakdown", "", "strategy,topic.desc,bucket")]);
+    rows("day_trades", `day=gte.${new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10)}`, "bought_at.desc,strategy,ticker"), rows("day_trade_breakdown", "", "strategy,topic.desc,bucket"),
+    rows("crowd_now", "", "ticker").catch(() => []), rows("crowd_score", "", "topic,bucket").catch(() => [])]);
   $("error").innerHTML = "";
-  $("actions").innerHTML = (signals ? savings(signals) : "") + (signals?.shmita ? shmita(signals.shmita) : "") + (card && state ? autopilot(card, state) : "") + dayTrades(score);
+  $("actions").innerHTML = (signals ? savings(signals) : "") + (signals?.shmita ? shmita(signals.shmita) : "") + (card && state ? autopilot(card, state) : "") + dayTrades(score) + (talk.length ? crowd(talk, talkScore) : "");
 
   const t = ticks.at(-1);
   if (t) {

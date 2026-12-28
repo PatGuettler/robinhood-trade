@@ -202,3 +202,16 @@ input[type=range] { accent-color: var(--green); cursor: pointer; width: 100%; }
 .plan-bar .out { background: var(--red-dim); color: var(--red); }
 .plan-bar b { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--text); }
 .plan-bar b span { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-weight: 500; line-height: 18px; color: var(--text); }
+.grid-table td { padding: 6px 8px; }
+.grid-table td.best { outline: 2px solid var(--text); outline-offset: -2px; font-weight: 700; }
+.grid-table th:first-child, .grid-table td:first-child { position: sticky; left: 0; background: var(--surface); }
+
+/* Crowd: what the talk is based on */
+.mix { display: grid; grid-template-columns: auto 70px auto; gap: 1px 8px; align-items: center; font-size: 11px; line-height: 15px; min-width: 150px; }
+.mix i { height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; }
+.mix b { display: block; height: 100%; background: var(--text-2); }
+.mix b.fear { background: var(--red); }
+.mix b.tip { background: var(--green); }
+.mix em { font-style: normal; color: var(--muted); text-align: right; }
+.cut { max-width: 190px; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
+@media (max-width: 600px) { .cut { max-width: 120px; } }
