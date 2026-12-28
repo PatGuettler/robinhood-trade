@@ -124,6 +124,23 @@ def test_walk_forward_purge_gap_and_synthetic_report(tmp_path, monkeypatch):
     assert report["meta"]["synthetic"] is True
     assert (data_dir / "latest.json").exists()
     assert (data_dir / "history.csv").exists()
+    assert (data_dir / "llm_training_corpus.jsonl").exists()
     assert (data_dir / "paper_audit_log.jsonl").exists()
     assert len(report["phase4_bot_overlay"]["live_sleeves"]) == 5
     assert "cuba_shock" in report["phase3_event_shocks"]["scenarios"]
+
+    # Verify standalone export-llm CLI and strict 6-month purge gap (2019-07..2019-12 excluded)
+    llm_out = tmp_path / "corpus.jsonl"
+    monkeypatch.setattr(
+        "sys.argv",
+        ["research", "export-llm", "--in", str(out_json), "--out", str(llm_out)],
+    )
+    assert cli.main() == 0
+    lines = [json.loads(line) for line in llm_out.read_text().splitlines() if line.strip()]
+    assert len(lines) > 400
+    for ex in lines:
+        assert [m["role"] for m in ex["messages"]] == ["system", "user", "assistant"]
+        parsed_ans = json.loads(ex["messages"][2]["content"])
+        assert "decision" in parsed_ans and "metrics" in parsed_ans and "reasoning" in parsed_ans
+        if ex["metadata"]["task"] == "macro_regime_allocation":
+            assert not ("2019-07" <= ex["metadata"]["as_of"] <= "2019-12")

@@ -69,8 +69,9 @@ def _append_history_csv(csv_path: Path, report: dict) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(prog="python -m research", description=__doc__)
-    ap.add_argument("command", choices=["run"], nargs="?", default="run")
-    ap.add_argument("--out", help="Write full research JSON to this path (e.g. site/research.json)")
+    ap.add_argument("command", choices=["run", "export-llm"], nargs="?", default="run")
+    ap.add_argument("--in", dest="in_json", default="site/research.json", help="export-llm: input research JSON")
+    ap.add_argument("--out", help="Output path (e.g. site/research.json or site/llm_training_corpus.jsonl)")
     ap.add_argument(
         "--data-dir",
         default=os.environ.get("RESEARCH_DATA_DIR", ""),
@@ -84,6 +85,15 @@ def main() -> int:
     ap.add_argument("--backtest-json", default="site/backtest.json")
     ap.add_argument("--synthetic", action="store_true", help="Use offline synthetic feeds for testing")
     args = ap.parse_args()
+
+    from research.llm_export import write_llm_corpus_jsonl
+
+    if args.command == "export-llm":
+        report = json.loads(Path(args.in_json).read_text(encoding="utf-8"))
+        target = Path(args.out or "site/llm_training_corpus.jsonl")
+        stats = write_llm_corpus_jsonl(report, target)
+        print(json.dumps(stats, indent=2))
+        return 0
 
     fund_dir = Path(args.fund_dir) if args.fund_dir else None
     bt_path = Path(args.backtest_json) if args.backtest_json else None
@@ -105,6 +115,7 @@ def main() -> int:
         ddir.mkdir(parents=True, exist_ok=True)
         (ddir / "latest.json").write_text(payload, encoding="utf-8")
         _append_history_csv(ddir / "history.csv", report)
+        write_llm_corpus_jsonl(report, ddir / "llm_training_corpus.jsonl")
         with (ddir / "paper_audit_log.jsonl").open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(report["phase4_bot_overlay"]["advisory_ticket"]) + "\n")
 

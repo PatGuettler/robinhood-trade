@@ -25,4 +25,9 @@ python -m research run --out site/research.json --fund-dir .paper-data/fund
 
 # Offline deterministic mode (used in CI tests)
 python -m research run --synthetic --out /tmp/research.json
+
+# Export leak-free LLM fine-tuning JSONL corpus (train / 6m purge / val / live splits)
+python -m research export-llm --in site/research.json --out site/llm_training_corpus.jsonl
 ```
+
+See [docs/LLM_TRAINING_PLAYBOOK.md](LLM_TRAINING_PLAYBOOK.md) for the complete empirical trading findings, feature formulas, point-in-time lag rules, and LLM fine-tuning protocol.
