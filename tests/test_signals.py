@@ -78,12 +78,10 @@ def test_alerts_once_each_even_after_repeats_and_outages(run, tmp_path, monkeypa
     a = run("2027-03-31", **crash)
     assert [(x["signal"], x["side"]) for x in a[1:]] == [("trend", "SELL")]
     a = run("2027-12-06", **crash)                          # months missed: only the current answer is news
-    assert [(x["signal"], x["side"]) for x in a[2:]] == [("trend", "BUY"), ("calendar", "SELL")]
-    for day in ("2028-04-03", "2028-06-20", "2028-06-30", "2028-07-03", "2029-06-13", "2029-09-07"):
+    assert [(x["signal"], x["side"]) for x in a[2:]] == [("trend", "BUY"), ("calendar", "SELL")]     # reminder: the watch starts within a year
+    for day in ("2028-04-03", "2028-06-20", "2028-07-03"):
         a = run(day, **crash)
-    assert [(x["kind"], x["side"], x["event_date"]) for x in a[3:]] == [
-        *[("HEADS_UP", "SELL", "2028-07-01")] * 3, ("SIGNAL", "SELL", "2028-07-01"),
-        ("HEADS_UP", "BUY", "2029-09-10"), ("SIGNAL", "BUY", "2029-09-10")]
+    assert [(x["kind"], x["side"], x["event_date"]) for x in a[2:]] == [("SIGNAL", "BUY", ""), *[("HEADS_UP", "SELL", "2028-07-01")] * 3]
     view = json.loads((tmp_path / "latest.json").read_text())
     for x in a:
         assert message.title(x) and "Worst drop" in message.body(x, view, "https://x/")
@@ -100,10 +98,10 @@ def test_alerts_once_each_even_after_repeats_and_outages(run, tmp_path, monkeypa
     monkeypatch.setattr(cli.requests, "get", lambda *a, **k: Reply(posted))
     monkeypatch.setattr(cli.requests, "post", lambda *a, **k: posted.append(
         {**k["json"], "user": {"login": "github-actions[bot]"}}) or Reply({"html_url": "x"}))
-    clock = lambda: datetime(2029, 9, 7, 19, tzinfo=ET)
+    clock = lambda: datetime(2028, 6, 21, 19, tzinfo=ET)
     cli.cmd_notify(tmp_path, clock)
     cli.cmd_notify(tmp_path, clock)
-    assert len(posted) == 1 and "BUY signal" in posted[0]["title"] and "cc @Me" in posted[0]["body"]
+    assert len(posted) == 1 and "starts watching" in posted[0]["title"] and "cc @Me" in posted[0]["body"]
 
 
 def test_published_trade_log_is_complete_and_adds_up():
@@ -160,38 +158,44 @@ def test_watchlist_uses_only_finished_days_and_drops_stocks_without_prices():
     assert [p["ticker"] for p in picks] == ["SPY", "WILD", "CALM"] and picks[2]["range_pct"] == 2
 
 
-def test_shmita_sign_waits_for_the_alarm_inside_the_window_only():
-    phase = lambda m, day, state: shmita.view(m, date.fromisoformat(day), state)
-    # The crash comes in the window: the sign is known the same evening, and stays on after a rebound.
-    v = phase(make("2028-10-31", "2028-10-10"), "2028-11-01", "cash")
-    assert (v["phase"], v["sign_came_on"], v["buy_back"]) == ("sold", "2028-10-31", "2029-09-10")
-    assert phase(make("2029-06-15", "2028-10-10", "2029-02-05"), "2029-06-18", "stocks")["phase"] == "sold"
-    # No crash: open season, but hold. A crash that is over before July 1 doesn't count.
-    assert phase(make("2028-10-31"), "2028-11-01", "stocks")["phase"] == "waiting"
-    assert phase(make("2028-10-31", "2027-10-10", "2028-02-07"), "2028-11-01", "stocks")["phase"] == "waiting"
-    # An alarm already on by July 1 counts on July 1, not before.
-    m = make("2028-06-30", "2028-03-10")
-    assert phase(m, "2028-06-30", "cash")["phase"] == "before" and phase(m, "2028-07-03", "cash")["phase"] == "sold"
-    assert phase(make("2029-09-10"), "2029-09-11", "stocks")["shmita_year"] == 5796
+def test_shmita_plan_sells_on_the_signs_and_buys_back_on_the_rebound(run, tmp_path):
+    crash = {"crash": "2028-10-10", "rebound": "2029-02-05"}
+    look = lambda last, **kw: shmita.view(make(last, **kw), cli._next_weekday(last), "stocks")
+    assert look("2028-06-29", crash="2028-03-10")["phase"] == "before"          # the signs are on, but too early
+    assert look("2028-07-03", crash="2028-03-10")["phase"] == "out"
+    assert look("2028-10-31")["phase"] == "watching"
+    v = look("2028-12-29", **crash)
+    assert v["phase"] == "out" and v["buy_above"] > v["price"] and v["sold_on"] > "2028-10-10"
+    back = look("2029-06-15", **crash)
+    assert back["phase"] == "watching" and back["this_time"][0]["shares_after"] < 1     # a one-day crash cannot be dodged
+    assert look("2030-09-30", crash="2030-06-10")["shmita_year"] == 5796         # the watch is over
+
+    for d in ("2028-10-02", "2028-12-29", "2029-06-15"):
+        run(d, **crash)
+    alerts = cli.LocalStorage(tmp_path).read_csv("alerts.csv")
+    assert [a["side"] for a in alerts if a["signal"] == "calendar" and a["kind"] == "SIGNAL"] == ["SELL", "BUY"]
+    view = json.loads((tmp_path / "latest.json").read_text())
+    assert all("Shmita plan" in message.body(a, view, "https://x/") for a in alerts)
 
 
-def test_shmita_past_cycles_match_a_hand_check():
-    m = make("2024-12-31", "2007-11-12", "2010-01-04")
-    c = next(c for c in shmita.past(m) if c["shmita_year"] == 5768)
-    i, b = m.on_or_after("2007-12-03"), m.on_or_after("2008-09-30")
-    assert c["sign"] == (i, b) and c["july"][0] == m.on_or_after("2007-07-01")
-    assert c["sign_gain"] == round(m.growth("bills", i, b) - m.growth("stocks", i, b), 1)
-    assert next(c for c in shmita.past(m) if c["shmita_year"] == 5775)["sign"] is None
+def test_shmita_trades_never_use_later_prices():
+    full = make("2009-12-31", "2007-11-12", "2009-01-05")
+    lines = R.daily_lines(full)
+    a, b = (d.isoformat() for d in R.watch_window(5768))
+    (sold, back), *_ = R.daily_trades(full, lines, a, b)
+    assert full.price[sold - 1] <= 0.9 * max(full.price[sold - 252:sold]) and full.price[sold - 2] > 0.9 * max(full.price[sold - 253:sold - 1])
+    for last in (sold - 1, back - 1):                                            # the same answer with the future cut off
+        short = make(full.days[last], "2007-11-12", "2009-01-05")
+        assert R.daily_trades(short, R.daily_lines(short), a, b)[0][0] == sold
+    assert full.price[back - 1] >= 1.2 * min(full.price[sold:back])
 
 
 def test_buying_back_lower_means_more_shares():
-    m = make("2024-12-31", "2008-02-11", "2010-01-04")           # sold in July 2007, halved while out
-    i, j = m.on_or_after("2007-07-01"), m.on_or_after("2008-09-30")
+    m = make("2024-12-31", "2008-02-11", "2010-01-04")
+    i, j = m.on_or_after("2007-07-01"), m.on_or_after("2008-09-30")              # sold, then the market halved
     assert shmita.times_money(m, i, j) == pytest.approx(m.stocks[i] / m.stocks[j] * m.bills[j] / m.bills[i], rel=0.002)
-    assert shmita.times_money(m, i, j) > 1.7 and shmita._dip(m, i, j)["buy_back_price_pct"] < -40
-    a = shmita.view(m, date(2025, 1, 2), "stocks")["averages"]
-    assert a["best"]["all"] == max(v for row in a["grid"] for v in row if v) >= a["best"]["unseen"]
-    assert next(p for p in a["path"] if p["month"] == 7)["shmita"] == 100
+    assert shmita.times_money(m, i, j) > 1.7
+    assert next(p for p in shmita.average_path(m, 5789) if p["month"] == 7)["shmita"] == 100
 
 
 def test_outlook_points_at_the_crash_month_and_the_right_year():
@@ -204,4 +208,3 @@ def test_outlook_points_at_the_crash_month_and_the_right_year():
     assert o["danger_from"] <= o["highest"]["month"] <= o["danger_to"]
     after = shmita.view(make('2022-12-30'), date(2022, 9, 27), 'stocks')['outlook']   # the day after a shmita year ends
     assert after['now']['month'] == '2022-09-01' and after['cycle_year'] == 1
-    assert [f["began"] for f in o["falls"] if f["top"][:4] in ("2007", "2008")] == ["out"]
