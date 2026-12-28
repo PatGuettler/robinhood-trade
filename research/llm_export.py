@@ -321,6 +321,68 @@ def _empirical_rule_examples() -> list[dict]:
                 "reasoning": "Breaking headlines trigger instant 1st-order repricing and retail keyword/ticker confusion (e.g. Wikipedia 'Cuba' views spiking to 44k/day while institutional flow Z_pro on HERZ stays near 0.06). Alpha comes from following uncrowded 2nd-order institutional accumulation (D < -1.5, Z_pro > 1.5) and avoiding or fading exhausted Wild-Goose spikes only after 5-day VWAP breaks.",
             },
         ),
+        (
+            "rule_bot_lessons_breakout_jump_size_and_payoff_asymmetry",
+            "Across the 1,863 replayed Autopilot trades (2007–2026), which sub-patterns held up out-of-sample in both 2007–2016 and 2017–2026, and why do low-win-rate trend sleeves make money?",
+            {
+                "decision": {
+                    "validated_winner_holds_up": "Breakouts with jump > 12% (510 trades: +1.76% avg return, beat SPY by +0.95%, +1.28% vs other breakouts; positive in both halves)",
+                    "validated_losers_to_skip": [
+                        "Breakouts with mid-sized 8–12% jump (505 trades: trailed SPY by -0.62%, -1.10% vs other breakouts in both halves)",
+                        "Breakouts bought when Nasdaq is 5–10% above its 200-day SMA (436 trades: trailed SPY by -0.60% in both halves)",
+                    ],
+                    "rejected_overfit_noise": "Weekday effects such as buying QQQ calls on Thursday (+14.23% in-sample, holds_up=false)",
+                },
+                "metrics": {
+                    "turbo_win_rate_pct": 21.0,
+                    "turbo_avg_win_vs_loss_pct": "+61.3% vs -6.0% (10.2x payoff ratio, 94d avg hold)",
+                    "bitcoin_win_rate_pct": 32.0,
+                    "bitcoin_avg_win_vs_loss_pct": "+44.5% vs -4.5% (9.9x payoff ratio, 31d avg hold)",
+                    "svxy_post_2017_vs_spy_pct": -0.89,
+                },
+                "reasoning": "Trend sleeves win through 10:1 positive skew (+61.3% avg win vs -6.0% avg loss on TQQQ despite a 21% win rate), the mirror image of the failed day-trader bot. In 1,489 stock breakouts, only massive >12% catalyst jumps carried persistent post-earnings drift in both decades, while 8–12% jumps mean-reverted. Note also that SVXY beat SPY by +2.07%/trade before 2017 but lagged by -0.89%/trade after its 2018 deleveraging.",
+            },
+        ),
+        (
+            "rule_shmita_crash_hazard_window_and_daily_warning_plan",
+            "Within the 7-year Shmita cycle (14 cycles since 1928), when does 12-month crash risk (-20% drop) peak, why is selling a year early a mistake, and how does the daily Shmita Watch-Window warning rule beat fixed calendar dates?",
+            {
+                "decision": {
+                    "sell_year_early_july_2027": False,
+                    "watch_window": "July 1 before Shmita year until 1 year after Shmita ends (next: July 1, 2028 -> September 28, 2030)",
+                    "daily_sell_trigger_during_watch": "S&P 500 >= 10% below 252-day high AND below 200-day moving average (trade next close)",
+                    "daily_buyback_trigger": "S&P 500 >= 20% above lowest close since the sale, or watch window ends",
+                    "all_cycle_backup_alarm": "Month-end S&P 500 +-2% hysteresis band around 10-month SMA",
+                },
+                "metrics": {
+                    "baseline_12m_crash_odds_pct": 16.8,
+                    "cycle_year_5_dec_2026_crash_odds": "2/14 (14.3% — Normal)",
+                    "year_early_july_2027_helped": "2/14 (stocks averaged +13.9% vs +3.2% T-bills)",
+                    "peak_dec_2028_crash_odds": "7/14 (50.0% — 3x normal)",
+                    "daily_watch_plan_vs_hold": "7.7x Buy & Hold (3.5x ex-best cycle, 2.7x since 1959, 1.03x median, helped 8/14, avg 6.5 months out; 72/72 nearby threshold combos positive in Shmita watch vs mostly losing in other 6 cycle years)",
+                },
+                "reasoning": "Selling a full year early (July 2027) missed +13.9% average gains and hurt in 12/14 cycles. Replacing rigid July-to-September dates (1.8x, 1.1x ex-best) with a daily warning trigger inside the Shmita watch window (-10% off 1-yr high AND <200d SMA; re-enter on +20% rebound) cut average time out of stocks to 6.5 months and lifted relative wealth to 7.7x (3.5x ex-best, 2.7x since 1959), while failing in the other 6 non-Shmita cycle years—though sample size remains N=14 cycles dominated by 1929–32, 1973–74, 2000–02, and 2008.",
+            },
+        ),
+        (
+            "rule_intraday_watcher_and_social_buzz_promotion_bar",
+            "What statistical proof and normalization rules are required before promoting a 5-minute day-trading rule or Reddit/StockTwits social-buzz signal into live capital?",
+            {
+                "decision": {
+                    "promote_before_gate": False,
+                    "minimum_live_days": 60,
+                    "minimum_trades_or_calls": 100,
+                    "minimum_annualized_steadiness_sharpe": 2.5,
+                    "must_beat_coin_flip_and_both_halves": True,
+                },
+                "metrics": {
+                    "intraday_stop_vs_target": "1/3 daily range stop vs 2/3 daily range target (2:1 R:R, next-bar open + 5 bps/side, stop wins ties)",
+                    "reddit_surge_formula": "(mentions + 3) / (usual_share_of_total_talk + 3) >= 3.0 with >= 15 mentions",
+                    "stocktwits_skew_thresholds": ">= 75% bullish -> UP; <= 45% bullish -> DOWN (corrects structural retail optimism bias)",
+                },
+                "reasoning": "Raw social mention counts spike across all tickers on busy Mondays and retail posts skew permanently bullish. Normalizing by share-of-talk (+3 Laplace smoothing), stripping 60+ common English uppercase words (ALL, IT, NOW, ONE, DD), calibrating StockTwits bearishness at <=45% bullish, benchmarking intraday fills against a matched-exit coin_flip control, and restarting the 60-day / 100-trade / 2.5-steadiness clock whenever any parameter changes prevents data-mined illusions.",
+            },
+        ),
     ]
 
     return [
