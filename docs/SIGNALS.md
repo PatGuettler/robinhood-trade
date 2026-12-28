@@ -18,7 +18,7 @@ Notifications → *Participating, @mentions and custom* to include **Email**. Th
 
 ## Where the data is
 
-No database is needed. Live files are in `signals/` on the `paper-data` branch, so every change is dated by GitHub:
+The original files are in `signals/` on the `paper-data` branch, so every change is dated by GitHub:
 
 | File | One row per |
 |---|---|
@@ -51,3 +51,17 @@ trade. `beat_sp500_by` compares each trade with the S&P 500 over the same days.
 python -m signals run --data-dir /tmp/signals --research site/research.json
 python -m signals notify --data-dir /tmp/signals    # prints the emails when there is no GITHUB_TOKEN
 ```
+
+## Supabase
+
+`python -m signals push` copies every record to the Supabase project `robinhood-trade` after each run. The
+signals and report card pages read it first and fall back to the `paper-data` branch. That branch stays the original,
+because GitHub's dates are the outside proof the audit relies on. The fund's own page still reads it directly.
+
+* **Tables:** `signal_days`, `signal_alerts`, `signal_months`, `signal_record`, `bot_trades` (`source` is `live` or
+  `replay`), `fund_days`, `fund_journal`, and `documents` (JSON files). Set up by `supabase/migrations/`.
+* **Reading** is open to everyone, like the site. The key in `site/assets/supabase.json` is the publishable one, which is meant to be public.
+* **Writing** is only possible through the `ingest` edge function, which accepts only a token GitHub signs for the
+  `fund.yml` workflow on `main`. No secret key or database password is stored in the repo or in GitHub.
+* Saved journal rows, daily rows and alerts are never changed, even by that function.
+* If the repository is ever recreated, update `REPOSITORY_ID` in `supabase/functions/ingest/verify.ts`.

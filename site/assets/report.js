@@ -1,4 +1,5 @@
 import { nav, readRepoFile, getSettings, parseCSV, num, usd, pct, tone, esc, table, LOCAL_DATA } from "./core.js";
+import { rows } from "./db.js";
 
 nav("report.html");
 const $ = (id) => document.getElementById(id);
@@ -39,7 +40,8 @@ async function main() {
     { label: "Holds up?", html: p => `<span class="badge ${p.holds_up ? "green" : "gray"}">${p.holds_up ? "✓ passed" : "could be luck"}</span>` }], L.patterns.slice(0, 12));
 
   const liveText = await (LOCAL_DATA ? get(`${LOCAL_DATA}signals/bot_trades.csv`) : readRepoFile("signals/bot_trades.csv", "paper-data")).catch(() => null);
-  const live = parseCSV(liveText).reverse();
+  const cloud = LOCAL_DATA ? [] : await rows("bot_trades", "source=eq.live", "bought_on.desc,bet,ticker").catch(() => []);
+  const live = cloud.length ? cloud : parseCSV(liveText).reverse();
   $("live").innerHTML = table(tradeCols, live, "The live trade log starts with the next daily run.");
   const old = parseCSV(await get("data/bot_trades_replay.csv")).filter(r => r.status === "closed").sort((a, b) => num(b.return_pct) - num(a.return_pct));
   $("extremes").innerHTML = table(tradeCols, [...old.slice(0, 5), ...old.slice(-5)]);

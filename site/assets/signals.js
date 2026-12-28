@@ -1,4 +1,5 @@
 import { nav, readRepoFile, getSettings, parseCSV, num, pct, esc, table, barChart, LOCAL_DATA } from "./core.js";
+import { rows, doc } from "./db.js";
 
 nav("signals.html");
 const $ = (id) => document.getElementById(id);
@@ -40,9 +41,10 @@ function july(plans) {
 }
 
 async function main() {
-  let text = await live("latest.json"), snapshot = !text;
-  if (snapshot) text = await local("data/signals/latest.json");
-  const v = JSON.parse(text), { trend: t, calendar: c } = v.signals;
+  // Supabase first; the paper-data branch if that is missing or older; the copy saved with the site as a last resort.
+  const [cloud, branch] = await Promise.all([LOCAL_DATA ? null : doc("signals").catch(() => null), live("latest.json").then(t => t && JSON.parse(t))]);
+  const db = !!cloud && (!branch || cloud.updated_at >= branch.updated_at), snapshot = !cloud && !branch;
+  const v = db ? cloud : branch || JSON.parse(await local("data/signals/latest.json")), { trend: t, calendar: c } = v.signals;
   const out = [t, c].filter(s => s.state === "cash").length;
   $("sub").textContent += ` Based on prices through ${day(v.as_of)}.`;
   const stale = (Date.now() - new Date(v.updated_at)) / 864e5;
@@ -70,12 +72,12 @@ async function main() {
     { label: "Topic", get: r => r.topic }, { label: "Now", cls: () => "wrap", get: r => r.now }, { label: "What it means", cls: () => "wrap", get: r => r.meaning },
     { label: "", html: r => `<span class="badge ${mood[r.mood][0]}">${mood[r.mood][1]}</span>` }], v.readings, "Not available right now.");
 
-  const alerts = snapshot ? [] : parseCSV(await live("alerts.csv"));
+  const alerts = snapshot ? [] : db ? await rows("signal_alerts", "", "created_at") : parseCSV(await live("alerts.csv"));
   $("alerts").innerHTML = table([
     { label: "Date", get: a => day(a.created_at) }, { label: "Signal", get: a => NAMES[a.signal] || "All" },
     { label: "Said", get: a => a.kind === "START" ? "Emails turned on" : a.kind === "HEADS_UP" ? `Reminder: ${a.side} on ${day(a.event_date)}` : a.side },
     { label: "S&P 500 then", num: 1, get: a => num(a.sp500).toLocaleString("en-US", { maximumFractionDigits: 0 }) }], alerts.reverse(), "None yet.");
-  const rounds = parseCSV(snapshot ? await local("data/signals/signal_record.csv") : await live("signal_record.csv"));
+  const rounds = db ? await rows("signal_record", "", "sold_on.desc,signal") : parseCSV(snapshot ? await local("data/signals/signal_record.csv") : await live("signal_record.csv"));
   $("rounds").innerHTML = table([
     { label: "Signal", get: r => NAMES[r.signal] }, { label: "Sold", get: r => day(r.sold_on) }, { label: "Bought back", get: r => r.bought_back_on ? day(r.bought_back_on) : "still out" },
     { label: "Stocks did", num: 1, get: r => pct(r.stocks_did_pct) }, { label: "T-bills did", num: 1, get: r => pct(r.tbills_did_pct) },

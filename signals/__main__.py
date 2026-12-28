@@ -1,6 +1,7 @@
 """
   python -m signals run       update the signals, their record and the bot's trade log
   python -m signals notify    open a GitHub issue for each new alert (GitHub emails it to the owner)
+  python -m signals push      copy everything to Supabase (only works inside GitHub Actions)
   python -m signals replay    rebuild the trade log of the 2007-now backtest -> site/data/
 """
 
@@ -19,7 +20,7 @@ from fund import data
 from fund import rules as FR
 from fund.__main__ import load_plans
 from paper.storage import LocalStorage
-from signals import market, message, plain, study, trades
+from signals import cloud, market, message, plain, study, trades
 from signals import rules as R
 
 ALERT_COLS = ["id", "created_at", "based_on_close", "signal", "kind", "side", "event_date", "sp500", "headline"]
@@ -209,7 +210,7 @@ def cmd_replay(out: Path, cache: Path | None) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(prog="python -m signals", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["run", "notify", "replay"])
+    ap.add_argument("command", choices=["run", "notify", "push", "replay"])
     ap.add_argument("--data-dir", default=os.environ.get("SIGNALS_DATA_DIR", ".paper-data/signals"))
     ap.add_argument("--fund-dir", default=os.environ.get("FUND_DATA_DIR", ".paper-data/fund"))
     ap.add_argument("--research", default=".paper-data/research/latest.json")
@@ -220,6 +221,8 @@ def main() -> int:
         return cmd_run(Path(a.data_dir), Path(a.fund_dir), Path(a.research))
     if a.command == "notify":
         return cmd_notify(Path(a.data_dir))
+    if a.command == "push":
+        return cloud.push(Path(a.data_dir), Path(a.fund_dir))
     return cmd_replay(Path(a.out), Path(a.cache) if a.cache else None)
 
 

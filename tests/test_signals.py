@@ -129,3 +129,22 @@ def test_trade_rows_merge_top_ups_and_trims():
     assert (r["profit_usd"], r["cost_usd"], r["status"], r["fear_level"]) == (115, 1500, "closed", "scared")
     (r,) = trades.trade_rows(journal[:3], px, plans, "live", days[4])
     assert (r["profit_usd"], r["status"]) == (15, "open")
+
+
+def test_cloud_copy_has_every_record_and_no_blank_strings(tmp_path):
+    from signals import cloud
+    s, f = cli.LocalStorage(tmp_path / "s"), cli.LocalStorage(tmp_path / "f")
+    s.write_csv("bot_trades.csv", [{"source": "live", "sold_on": ""}], ["source", "sold_on"])
+    f.write_csv("journal.csv", [{"seq": 1, "hash": "h"}], ["seq", "hash"])
+    p = cloud.payload(s.root, f.root, tmp_path / "none")
+    assert p["bot_trades"] == [{"source": "live", "sold_on": None}] and len(p["fund_journal"]) == 1
+    assert p["documents"] == {}
+
+
+def test_nothing_secret_is_in_the_supabase_files(monkeypatch):
+    from signals import cloud
+    text = "".join(p.read_text() for d in ("supabase", "site", "signals") for p in cloud.Path(d).rglob("*")
+                   if p.suffix in (".ts", ".sql", ".toml", ".json", ".js", ".html", ".py"))
+    assert "sb_secret_" not in text and "eyJhbGci" not in text and "postgresql://" not in text
+    monkeypatch.delenv("ACTIONS_ID_TOKEN_REQUEST_URL", raising=False)
+    assert cloud.push(cloud.Path("x"), cloud.Path("y")) == 0
