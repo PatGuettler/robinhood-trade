@@ -1,6 +1,7 @@
 """Buy/sell signals: calendar maths, no peeking ahead, emails sent once, and a trade log that adds up."""
 
 import json
+import random
 import math
 from datetime import date, datetime, timedelta
 
@@ -232,3 +233,26 @@ def test_warning_all_year_round_but_no_sale():
     assert [a["kind"] for a in got if a["signal"] == "calendar"] == ["WARNING"] and v["signals"]["calendar"]["state"] == "stocks"
     assert "warning, not a sell" in message.body(got[-1], v, "") and message.title(got[-1]).startswith("Warning")
     assert not [a for a in cli.new_alerts(v, start + got, "now") if a["kind"] == "WARNING"]
+
+
+def test_plan_matches_a_separate_plain_rebuild():
+    """The sell and buy-back days, worked out again the slow way on random markets."""
+    for seed in range(12):
+        rnd, m = random.Random(seed), make("2024-12-31")
+        p = [100.0]
+        for _ in m.days[1:]:
+            p.append(p[-1] * (1 + rnd.gauss(0.0001, 0.013)))
+        m = market.Market(m.days, p, p, m.bills, m.bill_rate)
+        lines = R.daily_lines(m)
+        for h in (5775, 5782):
+            start, end = (d.isoformat() for d in R.watch_window(h))
+            want, out, low = [], False, 0.0
+            for i, d in enumerate(m.days):
+                if not out and start <= d < end and p[i] <= 0.9 * max(p[max(0, i - 251):i + 1]) and p[i] < sum(p[i - 199:i + 1]) / 200 and (not want or i >= want[-1][1]):
+                    want.append([i + 1, None])
+                    out, low = True, float("inf")
+                elif out and i >= want[-1][0]:
+                    low = min(low, p[i])
+                    if d >= end or p[i] >= low * 1.2:
+                        want[-1][1], out = (i if d >= end else i + 1), False
+            assert [list(x) for x in R.daily_trades(m, lines, start, end)] == want

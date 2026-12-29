@@ -30,18 +30,18 @@ def test_buys_and_exits_are_listed(view):
     e = engine(view["as_of"], [row("NEW", new=True), row("OLD", sell_below=96.0)], [row("BAD", gain_pct=-12.0, why="fell 20% from its high")])
     other = movers.view(make("2024-12-31"), fake(), date(2025, 1, 1))
     next(s for s in other["signs"] if s["id"] == "september")["verdict"] = "held up"
-    v = {**view, "shmita": {**view["shmita"], "sale_days": [100, 300, 500]}}
+    v = {**view, "shmita": {**view["shmita"], "first_sales": [{"days": 100, "gain": 0.5}, {"days": 300, "gain": 0.3}, {"days": 500, "gain": -0.1}]}}
     title, text = digest.write(v, e, other, "https://x/", [{"strategy": "rebound", "trades": 4, "avg_pct": 0.5}, {"strategy": "coin_flip", "trades": 4, "avg_pct": 0.1}])
     assert title == "Dec 31: stay in stocks. Practice: 1 buy, 1 exit"
     for want in ("| **NEW** | NEW / Inc | $100.00 | $80.00 |", "| **BAD** | $100.00 | -12.0% | fell 20% from its high |", "Close to an exit", "| OLD |",
-                 "Practice, with pretend money", "Sell if it closes under", "no sell-off signal", "from July 1, 2028", "Most likely sell date", "September 1, 2025", "Next quarter", "4 trades, average +0.50%", "April 2029", "overlap"):
+                 "Practice, with pretend money", "Sell if it closes under", "no sell-off signal", "from July 1, 2028", "Sell window", "September 1, 2025", "Next quarter", "4 trades, average +0.50%", "April 2029", "overlap"):
         assert want in text, want
 
 
-def test_likely_sale_drops_dates_that_passed():
-    sh = {"watch_from": "2028-07-01", "sale_days": [0, 100, 300, 500, 700]}
-    assert digest.likely_sale(sh, "2026-12-28")[1] == "2029-04-27"
-    assert digest.likely_sale(sh, "2029-05-01")[0] == "2029-11-13" and digest.likely_sale(sh, "2031-01-01") is None
+def test_sell_window_comes_from_the_big_sell_offs():
+    sh = {"watch_from": "2028-07-01", "first_sales": [{"days": 1, "gain": 1.2}, {"days": 117, "gain": -0.03}, {"days": 303, "gain": 0.65}, {"days": 788, "gain": 0.09}]}
+    assert digest.sell_window(sh) == {"from": "2028-07-02", "to": "2029-04-30", "in_time": [True, False, True], "late": [False]}
+    assert digest.sell_window({**sh, "first_sales": []}) is None
 
 
 def test_quiet_and_broken_days(view):

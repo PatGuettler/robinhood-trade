@@ -2,7 +2,7 @@ name: Tests
 
 on:
   push:
-    paths: ["paper/**", "fund/**", "research/**", "signals/**", "engine/**", "supabase/**", "tests/**", "requirements-paper.txt", ".github/workflows/tests.yml"]
+    paths: ["paper/**", "fund/**", "research/**", "signals/**", "engine/**", "site/**", "supabase/**", "tests/**", "requirements-paper.txt", ".github/workflows/tests.yml"]
   pull_request:
 
 # Read-only: pull requests from forks run this with no secrets and no write access.
@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: node --experimental-strip-types --test tests/watch.test.mjs tests/crowd.test.mjs
+      - run: node --experimental-strip-types --test tests/*.test.mjs
       - run: python -m pytest -q tests
       - name: End-to-end synthetic run (backtest, live ticks, verify, research)
         run: |

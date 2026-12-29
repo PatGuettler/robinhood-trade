@@ -38,7 +38,7 @@ function works(s) {
   const d = s.daily, j = s.july, h = s.hold;
   const won = s.cycles.filter(c => c.plan > c.stayed + 50).length, same = s.cycles.filter(c => Math.abs(c.plan - c.stayed) <= 50).length;
   $("works-note").innerHTML = `It came out ahead in ${won} of ${d.times} cycles, about even in ${same}, and behind in ${d.times - won - same}. <b>The big wins are the crashes:</b> when there was none, selling cost a little or nothing. Counting from 1930 and leaving out the best cycle, it still made ${times(d.without_best)} the money. ` +
-    `Run in the other years of the 7-year cycle, the same plan mostly lost (${d.other_years.filter(x => x < 1).length} of 6), so the timing matters. The signs were picked after seeing this history, and it is only ${d.times} cycles, so part of it could be luck.`;
+    `Run in the other years of the 7-year cycle, the same plan mostly lost (${d.other_years.filter(x => x < 1).length} of 6), so the timing matters. The signs were picked after seeing this history, and it is only ${d.times} cycles, so part of it could be luck. We rebuilt it with separate code and tried 60 versions of the settings: every one beat never selling in total, from 3x to 13x. <b>Only 1930, 1973, 2000 and 2007 won every time.</b> The smaller wins came and went.`;
   $("works").innerHTML = table([{ label: "", get: r => r[0] }, { label: "Money vs never selling", num: 1, html: r => r[1] ? `<b>${times(r[1].all)}</b>` : "1x" }, { label: "Since 1959", num: 1, get: r => r[1] ? times(r[1].since_1959) : "1x" }, { label: "Worst drop since 1959", num: 1, get: r => `${r[2].worst_drop_pct.toFixed(0)}%` }],
     [["Daily signs (the plan)", d, d.follow], ["Fixed dates: July 1, back when the year ends", j, j.follow], ["Never sell", null, h]]);
 }
@@ -153,7 +153,8 @@ async function livePrice(v) {
 function forecast(s, live) {
   const p = live.price, high = Math.max(s.high, p), line = Math.min(high * 0.9, s.avg), on = (p <= high * 0.9) + (p < s.avg), today = new Date().toISOString().slice(0, 10);
   const season = today >= s.watch_from && today < s.watch_until, gap = (p / line - 1) * 100, chance = s.odds.pct[`${on}${season ? "season" : "other"}`];
-  const left = s.sale_days.map(d => at(s.watch_from).getTime() + d * 864e5).filter(d => d >= Date.now()), pick = (q) => month(new Date(left[Math.round((left.length - 1) * q)]).toISOString());
+  const isBig = (x) => x.gain >= 0.2, hits = s.first_sales.filter(isBig).map(x => x.days).sort((a, b) => a - b), last = hits.at(-1), when = (d) => month(new Date(at(s.watch_from).getTime() + d * 864e5).toISOString());
+  const early = s.first_sales.filter(x => x.days <= last), late = s.first_sales.filter(x => x.days > last), count = (x) => `${x.filter(isBig).length} of ${x.length}`, passed = today > new Date(at(s.watch_from).getTime() + last * 864e5).toISOString();
   const say = s.phase === "out" ? ["err", `Be in T-bills or cash since ${esc(day(s.sold_on))}. Buy back above ${big(s.buy_above)}.`]
     : on === 2 ? season ? ["err", "Sell: both sell signs are on, in sell season."] : ["warn", `Warning: both sell signs are on. Not a sell yet: this early in the cycle, stocks fell another 15% in only ${s.odds.other.fell} of ${s.odds.other.times} cases.`]
     : on === 1 || gap < 3 ? ["warn", `Getting close. Keep your stocks: the S&P 500 is ${Math.max(0, gap).toFixed(1)}% above the level where both sell signs are on.`]
@@ -165,16 +166,18 @@ function forecast(s, live) {
   $("forecast").innerHTML = table([{ label: "Question", cls: () => "wrap", html: r => `<b>${r[0]}</b>` }, { label: "Answer now", cls: () => "wrap", html: r => r[1] }], [
     ["Is it starting now?", `${["No", "One of 2 signs is on", "Both signs are on"][on]}. The S&P 500 is at <b>${big(p)}</b>. Both come on below <b>${big(line)}</b>${on < 2 ? `, ${gap.toFixed(1)}% lower` : ""}.`],
     ["Chance of a 15% fall within a year", chance == null ? "Not enough history." : `<b>${chance}%</b>, from past days with ${on} sign${on === 1 ? "" : "s"} on ${season ? "in" : "outside"} sell season.`],
-    ["Most likely time to sell", left.length ? `<b class="neg">Around ${pick(0.5)}.</b> In the past shmitas where selling helped a lot, the signs came on between ${pick(0)} and ${pick(1)} on this calendar. That is only ${s.sale_days.length} shmitas. If the signs come on later, it still sells.` : "In the past, the big sell-offs had all started by now."],
+    ["When would we sell?", `<b class="neg">${when(hits[0])} to ${when(last)}.</b> Every past big sell-off gave its signs in that stretch. Signs that came on by then led to a big one in <b>${count(early)}</b> shmitas. Later signs: <b>${count(late)}</b>.${passed ? " That stretch is over, so a sign now is weaker." : ""}`],
+    ["Which month?", "Nobody can say. Guessing each past big one from the others missed by about 4 months, so the price decides, not a date."],
     ["What selling could do this one time", `Past shmitas, one at a time: ahead in <b>${won.length} of ${s.cycles.length}</b>, by ${pct(mid(won))} in the middle case and ${pct(Math.max(...won))} in the best. Behind in ${lost.length}, by ${pct(-Math.min(...lost))} at worst. The rest were even.`],
     ["What would change this?", season ? "Both signs coming on means sell that evening." : `A close below ${big(line)} brings a warning email the same evening. In sell season, from ${esc(day(s.watch_from))}, it means sell.`]]);
-  return { on, line, p, chance, left, pick };
+  const short = (x) => x.replace(/^(\w{3})\w*/, "$1");
+  return { on, line, p, chance, window: [short(when(hits[0])), short(when(last))] };
 }
 
 function drawTop(s, live) {
   const f = forecast(s, live), risk = (f.chance ?? 0) >= 30;
   $("kpis").innerHTML = kpi("S&P 500 now", big(f.p), live.when ? "live from the bot's last check" : "last close") + kpi(s.phase === "out" ? "Buy back above" : "Sell signs on below", big(s.phase === "out" ? s.buy_above : f.line), `${f.on} of 2 on now`, f.on === 2 ? "neg" : "") +
-    kpi("Likely sale", f.left.length ? f.pick(0.5).replace(/^(\w{3})\w*/, "$1") : "—", "middle of past big sell-offs", "neg") + kpi("Risk this year", f.chance == null ? "—" : `${f.chance}%`, "chance of a 15% fall", risk ? "neg" : "");
+    kpi("Sell window", f.window[0], `to ${f.window[1]}, if the signs come on`, "neg") + kpi("Risk this year", f.chance == null ? "—" : `${f.chance}%`, "chance of a 15% fall", risk ? "neg" : "");
 }
 
 async function world() {
@@ -188,7 +191,7 @@ async function world() {
 
 async function main() {
   let { v, snapshot } = await loadSignals();
-  if (!v.shmita?.odds) { v = JSON.parse(await localFile("data/signals/latest.json")); snapshot = true; }
+  if (!v.shmita?.first_sales) { v = JSON.parse(await localFile("data/signals/latest.json")); snapshot = true; }
   const s = { ...v.shmita, as_of: v.as_of }, stale = (Date.now() - new Date(v.updated_at)) / 864e5;
   if (snapshot || stale > 5) $("notice").innerHTML = snapshot ? `<div class="notice warn">Saved copy from ${esc(day(v.updated_at))}.</div>` : `<div class="notice err">Not updated for ${Math.floor(stale)} days. Check the repo's Actions tab.</div>`;
   const refresh = async () => drawTop(s, await livePrice(v));
