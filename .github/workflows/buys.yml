@@ -1,0 +1,31 @@
+name: Market-hours emails
+
+on:
+  schedule:
+    # Three or four times while the US market is open, summer and winter. Exits quietly when it is closed.
+    - cron: "17 14,15,17,19 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write       # each email is an issue, which GitHub sends to the owner
+
+concurrency:
+  group: buys
+  cancel-in-progress: false
+
+jobs:
+  email:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-paper.txt
+      - name: Email new ideas and exits
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m signals intraday

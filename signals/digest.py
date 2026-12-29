@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 
 from signals.message import nice
 
@@ -28,7 +28,15 @@ def _table(head: list[str], rows: list[list[str]]) -> list[str]:
     return [f"| {' | '.join(head)} |", "|" + "---|" * len(head), *(f"| {' | '.join(map(clean, r))} |" for r in rows), ""]
 
 
-def write(view: dict, engine: dict | None, movers: dict | None, site: str) -> tuple[str, str]:
+def likely_sale(sh: dict, today: str) -> tuple[str, str, str] | None:
+    """(early, middle, late) sale dates: when past cycles first sold, leaving out those whose time has already passed."""
+    start = date.fromisoformat(sh["watch_from"])
+    left = [d for d in sh["sale_days"] if start + timedelta(d) >= date.fromisoformat(today)]
+    pick = lambda q: (start + timedelta(left[round((len(left) - 1) * q)])).isoformat()
+    return (pick(0.25), pick(0.5), pick(0.75)) if left else None
+
+
+def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_trades: list[dict] = ()) -> tuple[str, str]:
     today, sh, trend = view["as_of"], view["shmita"], view["signals"]["trend"]
     fresh = bool(engine) and engine["as_of"] == today and "strongest" in engine
     movers = movers if movers and movers["as_of"] == today else None
@@ -57,7 +65,7 @@ def write(view: dict, engine: dict | None, movers: dict | None, site: str) -> tu
             text += ["**Practice, with pretend money.** These picks have not proved they beat the S&P 500 fund.", ""]
         if buys:
             text += ["**Buy at the next open**", ""]
-            text += _table(["Buy", "Company or market", "Last price", "Exit below"], [[f"**{r['ticker']}**", r["name"], f"${r['price']:,.2f}", f"${r['sell_below']:,.2f}"] for _, r in buys])
+            text += _table(["Buy", "Company or market", "Last price", "Sell if it closes under"], [[f"**{r['ticker']}**", r["name"], f"${r['price']:,.2f}", f"${r['sell_below']:,.2f}"] for _, r in buys])
         if exits:
             text += ["**Sell at the next open**", ""]
             text += _table(["Sell", "Last price", "Result", "Why"], [[f"**{r['ticker']}**", f"${r['price']:,.2f}", _pct(r["gain_pct"]) if r["gain_pct"] is not None else "", r["why"]] for _, r in exits])
@@ -66,24 +74,35 @@ def write(view: dict, engine: dict | None, movers: dict | None, site: str) -> tu
         near = sorted((((r["price"] / r["sell_below"] - 1) * 100, r) for p in picks.values() for r in p["rows"] if not r["new"] and r["price"] < r["sell_below"] * (1 + NEAR_EXIT / 100)), key=lambda x: x[0])
         if near:
             text += ["**Close to an exit**", ""]
-            text += _table(["Holding", "Last price", "Exit below", "Result so far"], [[r["ticker"], f"${r['price']:,.2f}", f"${r['sell_below']:,.2f}", _pct(r["gain_pct"] or 0)] for _, r in near])
-        text += ["The exit moves up as a price rises: it is always 20% under the highest close since buying.", ""]
+            text += _table(["Holding", "Last price", "Sell if it closes under", "Result so far"], [[r["ticker"], f"${r['price']:,.2f}", f"${r['sell_below']:,.2f}", _pct(r["gain_pct"] or 0)] for _, r in near])
+        if any(p["rows"] for p in picks.values()):
+            text += ["**\"Sell if it closes under\"** is your exit. If the stock ends a day below that price, sell it the next morning. It limits the loss to about 20%, "
+                     "and it moves up as the stock rises, to protect gains.", ""]
 
     o, year = sh["outlook"], lambda d: date.fromisoformat(d).strftime("%B %Y")
-    days = (date.fromisoformat(sh["watch_from"]) - date.fromisoformat(today)).days
     text += ["## Shmita"]
-    text += {"before": [f"* **Sell watch starts {nice(sh['watch_from'])}**, in {days:,} days. Nothing to sell before then."],
-             "watching": [f"* **The sell watch is on.** Sell if the S&P 500 closes below **{sh['sell_below']:,.0f}**. It is at {sh['price']:,.0f}, {(sh['price'] / sh['sell_below'] - 1) * 100:.1f}% above."],
-             "out": [f"* **Out of stocks.** Buy back if the S&P 500 closes above **{sh['buy_above'] or 0:,.0f}**. It is at {sh['price']:,.0f}."]}[sh["phase"]]
-    if sh["phase"] == "before":
-        text += [f"* If the watch were on today, it would sell below {sh['sell_below']:,.0f}. The S&P 500 is at {sh['price']:,.0f}."]
+    gap = (sh["price"] / sh["sell_below"] - 1) * 100
+    if sh["phase"] == "out":
+        text += [f"* **Out of stocks.** Buy back if the S&P 500 closes above **{sh['buy_above'] or 0:,.0f}**. It is at {sh['price']:,.0f}."]
+    else:
+        text += ["* **Checked again today: " + ("both sell signs are on.**" if sh["sign_on"] else "no sell-off signal.**") + (
+            f" The signs come on if the S&P 500 closes below **{sh['sell_below']:,.0f}**. It is at {sh['price']:,.0f}, {gap:.1f}% above." if not sh["sign_on"] else f" The S&P 500 is at {sh['price']:,.0f}.")]
+        text += [f"* **What they would mean now:** {'sell' if sh['phase'] == 'watching' else 'a warning, not a sell. They mean sell in the shmita sell season, from ' + nice(sh['watch_from'])}."]
+    text += [f"* **Most likely sell date:** around {year(likely_sale(sh, today)[1])}, going by past cycles."] if sh["phase"] != "out" and likely_sale(sh, today) else []
     text += [f"* **Crash odds from here:** {o['now']['crashes']} of {o['now']['times']} past cycles fell 20% within a year. Any random month: {o['normal_pct']:.0f}%.",
              f"* **Riskiest months:** around {year(o['danger_from'])} to {year(o['danger_to'])}.", ""]
 
     if movers:
+        both = next((s for s in movers["signs"] if s["id"] == "double"), None)
+        abroad = movers.get("world") or []
+        if both:
+            text[-1:] = [f"* **Watch hardest {'now' if not both['next']['on'] else 'from ' + nice(both['next']['date'])}:** that is when the shmita and a new president's term overlap. Selling on the signs then helped {both['helped']} of {both['times']} times."]
+        if abroad:
+            text += [f"* **Other countries:** the shmita year was the best of the 7 to use this plan in {sum(w['rank'] == 1 for w in abroad)} of {len(abroad)} markets."]
+        text += [""]
         held = [s for s in movers["signs"] if s["verdict"] == "held up"]
         on = [s["name"] for s in held if s["now"]]
-        ahead = sorted((s["next"]["date"], s["name"]) for s in held if (s.get("next") or {}).get("on"))
+        ahead = sorted((s["next"]["date"], s["name"]) for s in held if (s.get("next") or {}).get("on") and not s["next"].get("watch"))
         now = next(i for i, q in enumerate(movers["quarters"]) if q["now"])
         q = movers["quarters"][(now + 1) % 16]
         text += ["## Other signs", f"* **On now:** {', '.join(on) if on else 'none'} (of {len(held)} that held up in tests)."]
@@ -92,6 +111,12 @@ def write(view: dict, engine: dict | None, movers: dict | None, site: str) -> tu
             text += [f"* **{'Coming up: ' if left <= SOON_DAYS else ''}{nice(d)}:** {name}{f', in {left} days' if left <= SOON_DAYS else ''}."]
         text += [f"* **Next quarter:** went up {q['up']} of {q['times']} times at this point of the election cycle.", ""]
 
+    ideas = [t for t in day_trades if t["strategy"] != "coin_flip"]
+    if ideas:
+        n = sum(t["trades"] for t in ideas)
+        flip = next((float(t["avg_pct"]) for t in day_trades if t["strategy"] == "coin_flip"), None)
+        text += ["## Today's day trades (practice)", f"{n} trades, average {_pct(sum(float(t['avg_pct']) * t['trades'] for t in ideas) / n, 2)}"
+                 + (f". Buying at random made {_pct(flip, 2)}." if flip is not None else "."), ""]
     if fresh:
         good = [s["name"] for s in engine["sources"].values() if s["status"] == "proven"]
         lead = (engine["value"] / engine["spy_value"] - 1) * 100

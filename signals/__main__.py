@@ -3,6 +3,7 @@
   python -m signals movers    test every other market sign against history
   python -m signals notify    open a GitHub issue for each new alert (GitHub emails it to the owner)
   python -m signals daily     email the evening update: buys, exits, shmita and trends
+  python -m signals intraday  email the new day-trade ideas and their exits (.github/workflows/buys.yml)
   python -m signals watchlist pick the stocks the day-trading experiment watches next
   python -m signals push      copy everything to Supabase (only works inside GitHub Actions)
   python -m signals replay    rebuild the trade log of the 2007-now backtest -> site/data/
@@ -23,7 +24,7 @@ from fund import data
 from fund import rules as FR
 from fund.__main__ import load_plans
 from paper.storage import LocalStorage
-from signals import cloud, digest, market, message, movers, plain, shmita, study, trades, watchlist
+from signals import alerts, cloud, digest, market, message, movers, plain, shmita, study, trades, watchlist
 from signals import rules as R
 
 ALERT_COLS = ["id", "created_at", "based_on_close", "signal", "kind", "side", "event_date", "sp500", "headline"]
@@ -33,6 +34,7 @@ MONTH_COLS = ["month", "day", "sp500", "stocks_growth_of_1", "tbills_growth_of_1
               "calendar_says", "hebrew_year", "year_of_7", "shmita_year"]
 ROUND_COLS = ["signal", "sold_on", "bought_back_on", "days_out", "stocks_did_pct", "tbills_did_pct",
               "points_gained_by_selling", "selling_helped", "when"]
+WARN_AGAIN_DAYS = 60
 STALE_ALERT_DAYS = 10                        # an older alert that never went out is no longer news
 
 
@@ -53,7 +55,7 @@ def build_view(m: market.Market, live_since: str) -> tuple[dict, list[dict]]:
     sh = shmita.view(m, today, trend_state)
     trend_next = (f"Sell if the S&P 500 ends the month below {lines['sell_below']:,.0f}" if trend_state == "stocks"
                   else f"Buy if the S&P 500 ends the month above {lines['buy_above']:,.0f}")
-    cal_next = {"before": f"Starts watching for sell signs on {d(sh['watch_from'])}",
+    cal_next = {"before": f"Warn if the S&P 500 closes below {sh['sell_below']:,.0f}",
                 "watching": f"Sell if the S&P 500 closes below {sh['sell_below']:,.0f}",
                 "out": f"Buy back if the S&P 500 closes above {sh['buy_above'] or 0:,.0f}"}[sh["phase"]]
     signals = {
@@ -113,6 +115,9 @@ def new_alerts(view: dict, old: list[dict], now: str) -> list[dict]:
             side = "SELL" if s["state"] == "cash" else "BUY"
             add(f"{name}-{side.lower()}-{view['as_of']}", name, "SIGNAL", side)
     ev = view["signals"]["calendar"]["event"]
+    sh, warned = view["shmita"], [a["based_on_close"] for a in old if a["kind"] == "WARNING"]
+    if sh["phase"] == "before" and sh["sign_on"] and (not warned or (date.fromisoformat(view["as_of"]) - date.fromisoformat(warned[-1])).days > WARN_AGAIN_DAYS):
+        add(f"calendar-warning-{view['as_of']}", "calendar", "WARNING")
     due = [n for n in R.HEADS_UP_DAYS[ev["side"]] if ev["days"] <= n]
     if due:
         add(f"calendar-{ev['date']}-heads-up-{min(due)}", "calendar", "HEADS_UP", ev["side"], ev["date"])
@@ -178,6 +183,17 @@ def _site() -> str:
     return f"https://{owner.lower()}.github.io/{name}/"
 
 
+def _sent(label: str) -> str:
+    """The text of the latest emails of this kind. Only the bot's own count."""
+    repo, token = os.environ.get("GITHUB_REPOSITORY", "owner/repo"), os.environ.get("GITHUB_TOKEN")
+    if not token:
+        return ""
+    r = requests.get(f"https://api.github.com/repos/{repo}/issues", timeout=20, params={"labels": label, "state": "all", "per_page": 50},
+                     headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"})
+    r.raise_for_status()
+    return "".join(i["body"] or "" for i in r.json() if i["user"]["login"] == "github-actions[bot]")
+
+
 def _announce(mail: list[tuple[str, str, str]], label: str) -> int:
     """(id, title, text): opens one issue each, which GitHub emails to the owner. An id that was sent before is skipped."""
     repo, token = os.environ.get("GITHUB_REPOSITORY", "owner/repo"), os.environ.get("GITHUB_TOKEN")
@@ -186,11 +202,8 @@ def _announce(mail: list[tuple[str, str, str]], label: str) -> int:
         for _, title, text in mail:
             print(title + "\n\n" + text + "\n")
         return 0
-    api, h = f"https://api.github.com/repos/{repo}/issues", {"Authorization": f"Bearer {token}",
-                                                             "Accept": "application/vnd.github+json"}
-    r = requests.get(api, headers=h, params={"labels": label, "state": "all", "per_page": 50}, timeout=20)
-    r.raise_for_status()
-    sent = "".join(i["body"] or "" for i in r.json() if i["user"]["login"] == "github-actions[bot]")
+    api, h = f"https://api.github.com/repos/{repo}/issues", {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
+    sent = _sent(label)
     for key, title, text in mail:
         marker = f"<!-- {key} -->"
         if marker in sent:
@@ -207,8 +220,28 @@ def cmd_daily(root: Path) -> int:
     """One email per trading day, however often this runs."""
     store = LocalStorage(root)
     view, engine = store.read_json("latest.json"), LocalStorage(root.parent / "engine").read_json("latest.json")
-    title, text = digest.write(view, engine, store.read_json("movers.json"), _site())
+    try:
+        day_trades = cloud.rows(f"day_trade_days?day=eq.{view['as_of']}")
+    except Exception as e:  # noqa: BLE001: a missing extra must not stop the email
+        day_trades = []
+        print("no day trades in tonight's email:", e)
+    title, text = digest.write(view, engine, store.read_json("movers.json"), _site(), day_trades)
     return _announce([(f"daily-{view['as_of']}", title, text)], "daily")
+
+
+def cmd_intraday(clock=lambda: datetime.now(data.ET), rows=cloud.rows) -> int:
+    """During market hours: ideas not emailed yet, and how the emailed ones ended."""
+    now, ask = clock(), lambda path: rows(path)
+    day = now.date().isoformat()
+    tick = next(iter(ask("market_ticks?order=at.desc&limit=1")), None)
+    if not tick or tick["day"] != day or (now - datetime.fromisoformat(tick["at"])).total_seconds() > alerts.STALE_MINUTES * 60:
+        print("the market is closed or the watcher is resting")
+        return 0
+    got = alerts.write(ask(f"day_trades?day=eq.{day}&strategy=neq.coin_flip&order=bought_at.desc"), tick, ask("day_trade_score"), now, _sent("buys"), _site())
+    if not got:
+        print("nothing new")
+        return 0
+    return _announce([(f"buys-{now:%Y-%m-%d-%H%M}", *got)], "buys")
 
 
 def cmd_replay(out: Path, cache: Path | None) -> int:
@@ -229,7 +262,7 @@ def cmd_replay(out: Path, cache: Path | None) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(prog="python -m signals", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["run", "movers", "notify", "daily", "watchlist", "push", "replay"])
+    ap.add_argument("command", choices=["run", "movers", "notify", "daily", "intraday", "watchlist", "push", "replay"])
     ap.add_argument("--data-dir", default=os.environ.get("SIGNALS_DATA_DIR", ".paper-data/signals"))
     ap.add_argument("--fund-dir", default=os.environ.get("FUND_DATA_DIR", ".paper-data/fund"))
     ap.add_argument("--research", default=".paper-data/research/latest.json")
@@ -240,12 +273,14 @@ def main() -> int:
         return cmd_run(Path(a.data_dir), Path(a.fund_dir), Path(a.research))
     if a.command == "movers":
         m = market.load(data.last_complete_day(datetime.now(data.ET)))
-        LocalStorage(Path(a.data_dir)).write_json("movers.json", movers.view(m, movers.load_series(), _next_weekday(m.days[-1])))
+        LocalStorage(Path(a.data_dir)).write_json("movers.json", movers.view(m, movers.load_series(), _next_weekday(m.days[-1]), movers.load_world(m.days[-1])))
         return 0
     if a.command == "notify":
         return cmd_notify(Path(a.data_dir))
     if a.command == "daily":
         return cmd_daily(Path(a.data_dir))
+    if a.command == "intraday":
+        return cmd_intraday()
     if a.command == "watchlist":
         rows = watchlist.build(date.fromisoformat(data.last_complete_day(datetime.now(data.ET))))
         if len(rows) < 50:

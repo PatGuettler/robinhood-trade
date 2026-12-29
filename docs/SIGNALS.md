@@ -58,6 +58,19 @@ python -m signals notify --data-dir /tmp/signals    # prints the emails when the
 exits from the engine, the shmita countdown and sell level, trends, and sign dates ahead. It is a GitHub issue labelled `daily`, which GitHub
 emails. A change in the trend alarm or the shmita plan still gets its own email.
 
+## Always watching, but sell season matters
+
+The two sell signs are checked every evening of every year, and the Shmita page works them out again from the watcher's last price each time it is opened.
+Both on in sell season (July 1 of the year a shmita starts, until a year after it ends) means sell. Both on at any other time sends a warning.
+Selling in sell season made 7.7x the money of staying in since 1929 (2.6x since 1959). The same signs in every year made 0.4x, and 17 stricter versions
+all did worse than the sell-season plan. The likely sale date is the middle of when past cycles first sold.
+
+## Market-hours emails
+
+`.github/workflows/buys.yml` runs `python -m signals intraday` three or four times a day while the US market is open. It emails day-trade ideas the
+watcher bought with pretend money and that were not emailed before: price now, the most to pay, the exit, the profit target, and a 3:55 PM deadline. Later
+emails say how those ended. Ideas whose record says "not working" are dropped. Nothing new, no email. GitHub can start these up to an hour late.
+
 ## Supabase
 
 `python -m signals push` copies every record to the Supabase project `robinhood-trade` after each run. The

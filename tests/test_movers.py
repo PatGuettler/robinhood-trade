@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 from test_signals import make
 
+from fund.data import Series
 from signals import movers as M
 from signals.study import SWITCH_COST
 
@@ -52,6 +53,21 @@ def test_score_matches_a_replay():
 
 def test_view_is_complete():
     v = M.view(make("2024-12-31", "2020-03-10", "2020-10-05"), fake(), date(2025, 1, 1))
-    assert v["tested"] == 28 and len(v["quarters"]) == 16 and sum(q["now"] for q in v["quarters"]) == 1
+    assert v["tested"] == 30 and len(v["quarters"]) == 16 and sum(q["now"] for q in v["quarters"]) == 1
     assert v["buys"][0]["name"] == "Any day" and {c["name"] for c in v["compare"]} == {"Shmita plan", "Calendar mix"}
     assert not v["mix_out"] and M.mix_out(date(2027, 9, 3), False) and M.mix_out(date(2027, 1, 4), True)
+
+
+def test_windows_and_other_countries():
+    assert M.early_term(date(2029, 1, 2)) and not M.early_term(date(2030, 10, 1)) and not M.early_term(date(2028, 12, 31))
+    assert [M.shmita_watch(date(*d)) for d in ((2028, 6, 30), (2028, 7, 1), (2030, 9, 27), (2030, 9, 28))] == [False, True, True, False]
+    double = M.WINDOWED["double"][2]
+    assert M.next_change(double, date(2026, 12, 28)) == {"on": True, "date": "2029-01-01"}
+    # A crash inside the shmita watch (July 2021 to September 2023) is sold; the same crash years later is not
+    for crash, back, sells in (("2022-03-10", "2022-09-01", True), ("2019-03-11", "2019-09-02", False)):
+        out = M.signs(make("2024-12-31", crash, back), fake())
+        assert bool(out["double"]["out"].any()) == sells and bool(out["term_signs"]["out"].any()) == sells
+    m = make("2024-12-31", "2022-03-10", "2022-09-01")
+    s = Series(m.days, m.price, m.price, m.price, [1.0] * len(m.days))
+    w = M.world(m, {"^GDAXI": s})
+    assert w[0]["name"] == "Germany" and w[0]["money"] < 1 and 1 <= w[0]["rank"] <= 7

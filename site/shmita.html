@@ -12,17 +12,27 @@
   <nav id="nav"></nav>
   <main>
     <h1>Shmita: when to sell, when to buy back</h1>
-    <p class="subtitle" id="sub">Checked every weekday evening.</p>
+    <p class="subtitle" id="sub">Always watching. Worked out again from live prices each time you open this page.</p>
     <div id="verdict"></div>
+    <div id="notice"></div>
     <section class="kpis" id="kpis"></section>
+    <div class="card">
+      <div class="card-head"><h2>When is the sell-off?</h2><div class="spacer"></div><span class="muted" id="live-at"></span></div>
+      <div id="forecast"></div>
+    </div>
     <div class="card">
       <div class="card-head"><h2>Selling around the shmita, against staying in</h2></div>
       <p id="growth-note"></p>
       <div style="max-width:240px;margin-bottom:10px"><label for="since">$10,000 invested in</label><select id="since"><option value="1959">1959</option><option value="1930">1930</option><option value="1990">1990</option></select></div>
       <div class="chart-host" id="growth"></div>
-      <h3>$10,000 at the start of each shmita watch</h3>
+      <h3>$10,000 at the start of each sell season</h3>
       <div id="cycles"></div>
       <div id="trades"></div>
+    </div>
+    <div class="card" id="world-card" hidden>
+      <div class="card-head"><h2>Does it work in other countries?</h2></div>
+      <p id="world-note"></p>
+      <div id="world"></div>
     </div>
     <div class="card">
       <div class="card-head"><h2>Warning signs today</h2><div class="spacer"></div><span id="signs-count"></span></div>
@@ -30,7 +40,7 @@
       <div id="signs"></div>
     </div>
     <div class="card">
-      <div class="card-head"><h2>The plan</h2></div>
+      <div class="card-head"><h2>What the signs mean, and when</h2></div>
       <div id="timeline"></div>
     </div>
     <div class="card">

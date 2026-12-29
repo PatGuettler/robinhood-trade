@@ -40,7 +40,7 @@ function signsRow(v) {
 function shmita(s) {
   const day = (d) => new Date(d + "T12:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   const n = (x) => Math.round(x).toLocaleString("en-US"), peak = new Date(s.outlook.danger_from + "T12:00").toLocaleDateString("en-US", { month: "long", year: "numeric" });
-  const [what, why, color, label] = { before: ["Keep your stocks", `Start watching for sell signs ${day(s.watch_from)}. A crash is most likely around ${peak}, going by past cycles.`, "green", "Not sell season"],
+  const [what, why, color, label] = { before: [s.sign_on ? "Warning signs are on" : "Keep your stocks", `Checked every day. The sell signs come on below ${n(s.sell_below)}; the S&P 500 is at ${n(s.price)}. A crash is most likely from ${peak}, going by past cycles.`, s.sign_on ? "yellow" : "green", s.sign_on ? "Warning, not a sell" : "No sell-off signal"],
     watching: ["Keep, but watch", `Sell if the S&P 500 closes below ${n(s.sell_below)}. It is at ${n(s.price)}.`, "yellow", "Watching for signs"],
     out: ["Be in T-bills or cash", `Buy back if the S&P 500 closes above ${n(s.buy_above)}. It is at ${n(s.price)}.`, "red", "Sell signs are on"] }[s.phase];
   return action("shmita.html", "Shmita", what, why, `<span class="badge ${color}">${label}</span>`);
