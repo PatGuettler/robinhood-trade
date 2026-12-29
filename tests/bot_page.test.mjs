@@ -1,0 +1,72 @@
+// Runs the real Bot page code: what it owns, what it will trade and what it did must each be right at every stage.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { run } from "./page_stub.mjs";
+
+const pick = (t, k = {}) => ({ ticker: t, name: `${t} Inc`, price: 50, year_pct: 20, rank: 1, sell_below: 40, new: true, bought: null, paid: null, gain_pct: null, value: null, ...k });
+const book = (rows, k = {}) => ({ rows, scanned: 2202, selling: [], exits: [], done: [], history: [], next_review_in: 20, changing: false, of: 20, value: 10000, ...k });
+const engine = (k = {}) => ({ as_of: "2026-12-31", updated_at: "2026-12-31T23:00:00Z", weights: { SPY: 1, BIL: 0 }, sources: {}, value: 10100, main_price: { SPY: 745 },
+  main: [{ day: "2026-12-28", side: "BUY", ticker: "SPY", share: 1, amount: 10000, price: 738.58, why: "the shmita plan says to be in stocks" }], picks: { stocks: book([]), funds: book([], { of: 5 }) }, ...k });
+const FUND = { sleeves: { benchmark: { pos: { SPY: 137 } }, volatility: { pos: { SVXY: 361.548585 } }, turbo: { pos: {} } }, marks: { SVXY: 57.57, SPY: 745 }, pending: null };
+const JOURNAL = [{ seq: 7, day: "2026-12-22", sleeve: "volatility", type: "BUY", ticker: "SVXY", qty: 361.5, price: 55.3176, cash_delta: -20000 }, { seq: 8, day: "2026-12-22", sleeve: "benchmark", type: "BUY", ticker: "SPY", qty: 137, price: 729, cash_delta: -100000 }];
+const BETS = [{ source: "live", status: "open", bet: "volatility", ticker: "SVXY", bought_on: "2026-12-22", sold_on: null, return_pct: 4.07, cost_usd: 20000, why_bought: "Market is calm", why_sold: null }];
+const trade = (t, k = {}) => ({ strategy: "rebound", ticker: t, day: "2027-01-04", status: "open", bought_at: "2027-01-04T15:00:00Z", buy_price: 10, stop_price: 9.8, target_price: 10.4, last_price: 10.1, why_bought: "Down 3% but climbing", ...k });
+
+async function open(now, { e = engine(), fund = FUND, trades = [] } = {}) {
+  const tables = { fund_journal: JOURNAL, bot_trades: BETS, day_trades: trades }, asked = [];
+  const p = await run("bot.js", now, async (url) => {
+    url = String(url); asked.push(url);
+    const reply = (x) => ({ ok: true, status: 200, json: async () => x });
+    if (url.includes("supabase.json")) return reply({ url: "https://db", publishable_key: "k" });
+    if (url.includes("documents?name=eq.engine")) return reply(e ? [{ data: e }] : []);
+    if (url.includes("documents?name=eq.fund_state")) return reply([{ data: fund }]);
+    return reply(tables[url.match(/v1\/(\w+)/)[1]]);
+  });
+  const html = p.all();
+  for (const [k, h] of Object.entries(html)) assert.doesNotMatch(h, /undefined|NaN|Invalid Date|Infinity|null/, k);
+  assert.ok(asked.some(u => u.includes("strategy=neq.coin_flip")));
+  return { ...html, show: (who) => { p.nodes.who.value = who; p.nodes.who.onchange(); return [p.html("done-note"), p.html("done")]; }, done: p.done, list: html.done };
+}
+
+test("before the open: orders are listed with the right day, skipping the holiday and the weekend", async () => {
+  const p = await open("2027-01-01T15:00:00Z", { e: engine({ picks: { stocks: book([pick("RPRX"), pick("KO")], { changing: true }), funds: book([], { of: 5 }) } }) });
+  assert.match(p.verdict, /main money is in S&amp;P 500 fund \(SPY\).*buys 2 stocks and funds Monday, January 4 at 9:30 AM/s);
+  assert.match(p.next, /Buy<\/span> Stock picks, \$500\.00 each.*RPRX.*\$50\.00.*\$40\.00/s);
+  assert.doesNotMatch(p.owns, /RPRX/);                              // not owned until bought
+  assert.match(p.owns, /SPY.*\$738\.58.*Dec 28.*\+0\.87%.*Shmita sell signal/s);
+  assert.match(p.owns, /SVXY.*\$55\.32.*\+4\.07%/s);
+  p.done();
+});
+test("after the open, before the evening update: says the orders are being filled", async () => {
+  const e = engine({ picks: { stocks: book([pick("RPRX")], { changing: true }), funds: book([]) } });
+  const p = await open("2027-01-04T15:30:00Z", { e });
+  assert.match(p.verdict, /It had 1 order for the Jan 4 open/);
+  assert.match(p["next-note"], /after this evening's update/);
+  p.done();
+});
+test("holding, selling and past trades each land in their own list", async () => {
+  const own = pick("RPRX", { new: false, bought: "2026-12-29", paid: 45, gain_pct: 11.1, value: 555 }), out = pick("KO", { new: false, bought: "2026-12-29", paid: 60, gain_pct: -16.7, value: 416, why: "fell 20% from its high" });
+  const history = [{ day: "2026-12-29", side: "BUY", ticker: "DGX", name: "Quest", price: 270, amount: 500 }, { day: "2026-12-31", side: "SELL", ticker: "DGX", name: "Quest", price: 216, amount: 400, gain_pct: -20, why: "fell 20% from its high" }];
+  const p = await open("2027-01-04T16:00:00Z", { e: engine({ as_of: "2027-01-04", picks: { stocks: book([own], { exits: [out], selling: ["KO"], history }), funds: book([]) } }),
+    trades: [trade("COIN"), trade("PATH", { status: "closed", sold_at: "2027-01-04T15:40:00Z", sell_price: 10.4, return_pct: 3.95, why_sold: "Hit its target" })] });
+  assert.match(p.verdict, /sells 1 Tuesday, January 5/);
+  assert.match(p.next, /Sell<\/span>.*KO.*fell 20% from its high/s);
+  assert.match(p.owns, /RPRX.*Under \$40\.00/s);
+  assert.match(p.owns, /KO.*Selling at next open/s);
+  assert.match(p.owns, /COIN.*\$9\.80, \$10\.40 or 3:55 PM/s);
+  assert.doesNotMatch(p.owns, /PATH|DGX/);
+  assert.match(p["done-note"], /2 sales:<\/b> 1 made money, 1 did not/);
+  assert.match(p.kpis, /2 bought, 1 sold/);
+  assert.ok(p.list.indexOf("PATH") < p.list.indexOf("DGX"));       // newest first
+  const [note, list] = p.show("stocks");
+  assert.match(note, /1 sale:<\/b> 0 made money, 1 did not/);
+  assert.match(list, /Sold<\/span>.*DGX.*−20\.00%/s);
+  assert.doesNotMatch(list, /PATH|SVXY/);
+  p.done();
+});
+test("the yardstick's own purchase is never shown, and a missing engine record does not break the page", async () => {
+  const p = await open("2027-01-04T16:00:00Z", { e: null });
+  assert.doesNotMatch(p.owns + p.list, /SPY/);
+  assert.match(p.owns, /SVXY/);
+  p.done();
+});

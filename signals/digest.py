@@ -127,6 +127,6 @@ def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_t
         text += ["## Is the bot working?",
                  f"Its $10,000 of pretend money is now ${engine['value']:,.0f}, {_pct(lead)} against the S&P 500 since {nice(engine['since'])}. "
                  f"{', '.join(good) + ' passed the test' if good else 'None'} of its {len(engine['sources'])} sources {'' if good else 'has passed the test '}so far.", ""]
-    text += [f"[Today]({site}) · [Engine]({site}engine.html) · [Shmita]({site}shmita.html) · [Signs]({site}signs.html)", "",
+    text += [f"[Today]({site}) · [What the bot owns]({site}bot.html) · [Engine]({site}engine.html) · [Shmita]({site}shmita.html) · [Signs]({site}signs.html)", "",
              "Automatic message from fixed rules, not financial advice. To stop these, unsubscribe at the bottom of this email or tell Claude."]
     return title, "\n".join(text)

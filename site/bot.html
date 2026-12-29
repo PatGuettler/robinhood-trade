@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://ffuwqllmvvgpwjdtmmlm.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>What the bot owns · TradeBot</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <nav id="nav"></nav>
+  <main>
+    <h1>What is the bot doing?</h1>
+    <p class="subtitle" id="sub">Pretend money only.</p>
+    <div id="verdict"></div>
+    <section class="kpis" id="kpis"></section>
+    <div class="card">
+      <div class="card-head"><h2>What it owns now</h2></div>
+      <div id="owns"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Next: buying and selling</h2></div>
+      <p id="next-note"></p>
+      <div id="next"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>What it has done</h2></div>
+      <div style="max-width:320px;margin-bottom:10px"><label for="who">Show</label><select id="who"></select></div>
+      <p id="done-note"></p>
+      <div id="done"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>When does it trade?</h2></div>
+      <div id="when"></div>
+    </div>
+  </main>
+  <script type="module" src="assets/bot.js"></script>
+</body>
+</html>
