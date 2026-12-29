@@ -23,12 +23,11 @@ function savings(v) {
     `<span class="badge ${["green", "yellow", "red"][out]}">${["Both say stocks", "One says cash", "Both say cash"][out]}</span>`);
 }
 
-function engine(e) {
-  const w = Object.entries(e.weights).filter(([, x]) => x > 0), label = (k) => ({ SPY: "S&P 500 fund (SPY)", BIL: "T-bills (BIL)" })[k] || e.sources[k].name;
-  const proven = Object.values(e.sources).filter(s => s.status === "proven").length;
-  return action("engine.html", "Engine", w.map(([k, x]) => `${Math.round(x * 100)}% ${label(k)}`).join(", "),
-    `Looked at ${e.looked_at.toLocaleString("en-US")} stocks and funds. ${proven ? `${proven} of ${Object.keys(e.sources).length} sources have earned a say.` : "The shmita plan decides when to be in stocks. No stock picker has proved itself yet, so it uses the S&P 500 fund."}`,
-    `<span class="badge ${e.changed ? "yellow" : "green"}">${e.changed ? "Changed today" : "No change"}</span>`);
+function bot(e) {
+  const list = Object.values(e.picks), buying = list.reduce((a, p) => a + (p.changing ? p.rows.filter(r => r.new).length : 0), 0), selling = list.reduce((a, p) => a + p.exits.length, 0), own = list.reduce((a, p) => a + p.rows.filter(r => !r.new).length + p.exits.length, 0);
+  const next = [buying ? `buys ${buying}` : "", selling ? `sells ${selling}` : ""].filter(Boolean).join(" and ");
+  return action("bot.html", "What the bot owns", `Main money: ${Object.entries(e.weights).filter(([, x]) => x > 0).map(([k]) => ({ SPY: "S&P 500 fund", BIL: "T-bills" })[k] || e.sources[k].name).join(", ")}`,
+    `Practice picks: owns ${own}. ${next ? `After the ${date(e.as_of)} close it decided: ${next} at the next open.` : "No orders waiting."} Tap for every stock, order and past trade.`, `<span class="badge ${next ? "yellow" : "green"}">${next ? "Orders" : "No orders"}</span>`);
 }
 
 function signsRow(v) {
@@ -97,7 +96,7 @@ async function main() {
     rows("day_trades", `day=gte.${new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10)}`, "bought_at.desc,strategy,ticker"), rows("day_trade_breakdown", "", "strategy,topic.desc,bucket"),
     rows("crowd_now", "", "ticker").catch(() => []), rows("crowd_score", "", "topic,bucket").catch(() => []), doc("engine").catch(() => null), doc("movers").catch(() => null)]);
   $("error").innerHTML = "";
-  $("actions").innerHTML = (brain ? engine(brain) : "") + (signals ? savings(signals) : "") + (signals?.shmita ? shmita(signals.shmita) : "") + (signsNow ? signsRow(signsNow) : "") + (card && state ? autopilot(card, state) : "") + dayTrades(score) + (talk.length ? crowd(talk, talkScore) : "");
+  $("actions").innerHTML = (brain ? bot(brain) : "") + (signals ? savings(signals) : "") + (signals?.shmita ? shmita(signals.shmita) : "") + (signsNow ? signsRow(signsNow) : "") + (card && state ? autopilot(card, state) : "") + dayTrades(score) + (talk.length ? crowd(talk, talkScore) : "");
 
   const t = ticks.at(-1);
   if (t) {

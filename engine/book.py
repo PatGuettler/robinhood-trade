@@ -5,6 +5,7 @@ from __future__ import annotations
 from fund.data import Series
 
 COST = 0.001                                 # each buy and each sale of a stock or fund
+MONEY = 10_000                               # each book starts with this much pretend money; books count in shares of it
 EXIT = 0.20                                  # sell a pick this far under its highest close. Tested: docs/ENGINE.md
 
 
@@ -35,10 +36,10 @@ def step(book: dict, prices: dict[str, Series], prev: str, day: str) -> float:
     opens = {t: ratio(prices.get(t), prev, day, True) for t in held}
     ready = lambda t: prices.get(t) and prices[t].at(day) is not None
 
-    def sold(t, why):
+    def sold(t, why, value):
         p = pos.pop(t, None)
         book["trades"].append({"day": day, "side": "SELL", "ticker": t, "price": round(prices[t].open[prices[t].at(day)], 2) if ready(t) else None,
-                               "gain_pct": round((p["now"] * opens[t] - 1) * 100, 1) if p else None, "why": why})
+                               "gain_pct": round((p["now"] * opens[t] - 1) * 100, 1) if p else None, "why": why, "amount": round(value * MONEY, 2)})
 
     if want is not None:
         value = {t: v * opens[t] for t, v in held.items()}
@@ -48,7 +49,7 @@ def step(book: dict, prices: dict[str, Series], prev: str, day: str) -> float:
         fee = sum(abs((size if t in want else 0) - value.get(t, 0)) for t in set(want) | set(value)) * COST
         size -= fee / book["slots"]
         for t in sorted(set(held) - set(want)):
-            sold(t, sell.get(t, "no longer near the top"))
+            sold(t, sell.get(t, "no longer near the top"), value[t])
         for t in want:
             grown = ratio(prices[t], prev, day) / ratio(prices[t], prev, day, True)
             if t in held:
@@ -57,7 +58,7 @@ def step(book: dict, prices: dict[str, Series], prev: str, day: str) -> float:
             else:
                 paid = round(prices[t].open[prices[t].at(day)], 2)
                 pos[t] = {"now": grown, "top": 1.0, "bought": day, "paid": paid}
-                book["trades"].append({"day": day, "side": "BUY", "ticker": t, "price": paid})
+                book["trades"].append({"day": day, "side": "BUY", "ticker": t, "price": paid, "amount": round(size * MONEY, 2)})
             value[t] = size * grown
         book["cash"] = total - fee - size * len(want)
         book["held"] = {t: value[t] for t in want}
@@ -66,7 +67,7 @@ def step(book: dict, prices: dict[str, Series], prev: str, day: str) -> float:
         gone = [t for t in sell if t in held and ready(t)]
         for t in gone:
             book["cash"] += held[t] * opens[t] * (1 - COST)
-            sold(t, sell[t])
+            sold(t, sell[t], held[t] * opens[t])
         book["held"] = {t: v * trades[t] for t, v in held.items() if t not in gone}
         book["sell"] = {t: why for t, why in sell.items() if t in book["held"]}
         for t in book["held"]:

@@ -73,6 +73,12 @@ def test_runs_every_evening_and_catches_up(tmp_path):
     assert v["weights"] == {"SPY": 1.0, "BIL": 0.0} and v["days"] == [] and [r["ticker"] for r in v["picks"]["stocks"]["rows"]] == ["UP", "MID"]
     v = go(283, "cash")
     assert len(v["days"]) == 3 and v["weights"] == {"SPY": 0.0, "BIL": 1.0} and v["changed"]
+    # What it holds, what it did and what the main money is in, in dollars
+    assert [(t["side"], t["ticker"], t["day"]) for t in v["main"]] == [("BUY", "SPY", DAYS[279]), ("SELL", "SPY", DAYS[282]), ("BUY", "BIL", DAYS[282])]
+    assert v["main"][0]["amount"] == 10000 and v["main_price"].keys() == {"BIL"} and v["main"][1]["amount"] == pytest.approx(v["value"], rel=0.002)
+    p = v["picks"]["stocks"]
+    assert [(t["side"], t["ticker"], t["name"], t["amount"]) for t in p["history"]] == [("BUY", "UP", "Up Inc", 499.95), ("BUY", "MID", "Mid", 499.95)]         # 0.1% cost
+    assert p["value"] == pytest.approx(10000, rel=0.01) and all(r["value"] == pytest.approx(500, rel=0.03) and not r["new"] for r in p["rows"])
     assert v["sources"]["stocks"]["days"] == 3 and v["sources"]["crowd"]["days"] == 1 and v["sources"]["mix"]["days"] == 3
     assert v["days"][-1]["engine_value"] == pytest.approx(v["days"][-1]["spy_value"], abs=0.02)
     again = (tmp_path / "e/days.csv").read_text()

@@ -39,3 +39,9 @@ Seventeen setups on about 5,000 US stocks since 2005, held up to six months with
 
 Big movers are easy to spot early, but the usual one loses money. The last two rows edge out the fund before taxes, with larger falls, and neither beat it since
 2016. Stocks that went bust are partly missing from the data, so real results would be worse.
+
+## The Bot page
+
+`site/bot.html` puts every part of the bot in one place: what it owns, the orders waiting for the next open, and every past buy and sale with its result.
+The evening scan saves the main money's trades (`main`), each pick's dollar value and the last 200 trades of each list (`history`). Each list of picks starts with
+$10,000 of pretend money. Day trades come live from Supabase, without the coin-flip yardstick.
