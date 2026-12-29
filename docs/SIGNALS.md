@@ -63,7 +63,8 @@ emails. A change in the trend alarm or the shmita plan still gets its own email.
 The two sell signs are checked every evening of every year, and the Shmita page works them out again from the watcher's last price each time it is opened.
 Both on in sell season (July 1 of the year a shmita starts, until a year after it ends) means sell. Both on at any other time sends a warning.
 Selling in sell season made 7.7x the money of staying in since 1929 (2.6x since 1959). The same signs in every year made 0.4x, and 17 stricter versions
-all did worse than the sell-season plan. The likely sale date is the middle of when past cycles first sold.
+all did worse than the sell-season plan. The likely sale date is the middle of when the signs first came on in the cycles where selling left
+20%+ more shares (1930, 1937, 1973, 2000, 2007). Counting every cycle gave April 2029, because small late dips pulled it back.
 
 ## Market-hours emails
 

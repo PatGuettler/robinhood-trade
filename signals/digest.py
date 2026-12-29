@@ -29,11 +29,11 @@ def _table(head: list[str], rows: list[list[str]]) -> list[str]:
 
 
 def likely_sale(sh: dict, today: str) -> tuple[str, str, str] | None:
-    """(early, middle, late) sale dates: when past cycles first sold, leaving out those whose time has already passed."""
+    """(early, middle, late) sale dates: when the cycles with a big crash first sold, leaving out dates that have already passed."""
     start = date.fromisoformat(sh["watch_from"])
     left = [d for d in sh["sale_days"] if start + timedelta(d) >= date.fromisoformat(today)]
     pick = lambda q: (start + timedelta(left[round((len(left) - 1) * q)])).isoformat()
-    return (pick(0.25), pick(0.5), pick(0.75)) if left else None
+    return (pick(0), pick(0.5), pick(1)) if left else None
 
 
 def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_trades: list[dict] = ()) -> tuple[str, str]:
@@ -88,7 +88,7 @@ def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_t
         text += ["* **Checked again today: " + ("both sell signs are on.**" if sh["sign_on"] else "no sell-off signal.**") + (
             f" The signs come on if the S&P 500 closes below **{sh['sell_below']:,.0f}**. It is at {sh['price']:,.0f}, {gap:.1f}% above." if not sh["sign_on"] else f" The S&P 500 is at {sh['price']:,.0f}.")]
         text += [f"* **What they would mean now:** {'sell' if sh['phase'] == 'watching' else 'a warning, not a sell. They mean sell in the shmita sell season, from ' + nice(sh['watch_from'])}."]
-    text += [f"* **Most likely sell date:** around {year(likely_sale(sh, today)[1])}, going by past cycles."] if sh["phase"] != "out" and likely_sale(sh, today) else []
+    text += [f"* **Most likely sell date:** around {year(likely_sale(sh, today)[1])}. When selling helped a lot, it came between {year(likely_sale(sh, today)[0])} and {year(likely_sale(sh, today)[2])} on this calendar."] if sh["phase"] != "out" and likely_sale(sh, today) else []
     text += [f"* **Crash odds from here:** {o['now']['crashes']} of {o['now']['times']} past cycles fell 20% within a year. Any random month: {o['normal_pct']:.0f}%.",
              f"* **Riskiest months:** around {year(o['danger_from'])} to {year(o['danger_to'])}.", ""]
 

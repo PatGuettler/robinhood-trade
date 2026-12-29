@@ -165,7 +165,7 @@ function forecast(s, live) {
   $("forecast").innerHTML = table([{ label: "Question", cls: () => "wrap", html: r => `<b>${r[0]}</b>` }, { label: "Answer now", cls: () => "wrap", html: r => r[1] }], [
     ["Is it starting now?", `${["No", "One of 2 signs is on", "Both signs are on"][on]}. The S&P 500 is at <b>${big(p)}</b>. Both come on below <b>${big(line)}</b>${on < 2 ? `, ${gap.toFixed(1)}% lower` : ""}.`],
     ["Chance of a 15% fall within a year", chance == null ? "Not enough history." : `<b>${chance}%</b>, from past days with ${on} sign${on === 1 ? "" : "s"} on ${season ? "in" : "outside"} sell season.`],
-    ["Most likely time to sell", left.length ? `<b class="neg">Around ${pick(0.5)}.</b> The middle half of past cycles first sold between ${pick(0.25)} and ${pick(0.75)}.` : "Past cycles had all sold by now."],
+    ["Most likely time to sell", left.length ? `<b class="neg">Around ${pick(0.5)}.</b> In the past shmitas where selling helped a lot, the signs came on between ${pick(0)} and ${pick(1)} on this calendar. That is only ${s.sale_days.length} shmitas. If the signs come on later, it still sells.` : "In the past, the big sell-offs had all started by now."],
     ["What selling could do this one time", `Past shmitas, one at a time: ahead in <b>${won.length} of ${s.cycles.length}</b>, by ${pct(mid(won))} in the middle case and ${pct(Math.max(...won))} in the best. Behind in ${lost.length}, by ${pct(-Math.min(...lost))} at worst. The rest were even.`],
     ["What would change this?", season ? "Both signs coming on means sell that evening." : `A close below ${big(line)} brings a warning email the same evening. In sell season, from ${esc(day(s.watch_from))}, it means sell.`]]);
   return { on, line, p, chance, left, pick };
@@ -174,7 +174,7 @@ function forecast(s, live) {
 function drawTop(s, live) {
   const f = forecast(s, live), risk = (f.chance ?? 0) >= 30;
   $("kpis").innerHTML = kpi("S&P 500 now", big(f.p), live.when ? "live from the bot's last check" : "last close") + kpi(s.phase === "out" ? "Buy back above" : "Sell signs on below", big(s.phase === "out" ? s.buy_above : f.line), `${f.on} of 2 on now`, f.on === 2 ? "neg" : "") +
-    kpi("Likely sale", f.left.length ? f.pick(0.5).replace(/^(\w{3})\w*/, "$1") : "—", "the middle of past cycles", "neg") + kpi("Risk this year", f.chance == null ? "—" : `${f.chance}%`, "chance of a 15% fall", risk ? "neg" : "");
+    kpi("Likely sale", f.left.length ? f.pick(0.5).replace(/^(\w{3})\w*/, "$1") : "—", "middle of past big sell-offs", "neg") + kpi("Risk this year", f.chance == null ? "—" : `${f.chance}%`, "chance of a 15% fall", risk ? "neg" : "");
 }
 
 async function world() {

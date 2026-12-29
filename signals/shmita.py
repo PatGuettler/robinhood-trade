@@ -182,7 +182,9 @@ def view(m: Market, today: date, trend_state: str) -> dict:
         "sold_on": day(now[-1][0]) if out else "", "buy_above": round(low * (1 + R.REBOUND), 0) if out else None,
         "this_time": [_trade(m, lines, i, j) for i, j in now if j is not None and i < j < len(m.days)],
         "high": round(high, 2), "avg": round(avg, 2), "odds": live_odds(m, lines),
-        "sale_days": sorted((date.fromisoformat(m.days[c["daily"][0][0]]) - R.watch_window(c["shmita_year"])[0]).days for c in by_shift[0] if c["daily"]),
+        # Days from the start of sell season to the first sale, in the cycles where selling left 20%+ more shares
+        "sale_days": sorted((date.fromisoformat(m.days[c["daily"][0][0]]) - R.watch_window(c["shmita_year"])[0]).days for c in by_shift[0]
+                            if c["daily"] and prod(times_money(m, i, j) for i, j in c["daily"]) >= 1.2),
         "daily": _way(m, by_shift, "daily"), "july": _way(m, by_shift, "july"), "hold": study.path(m, [], "1959-01-01"),
         "path": average_path(m, nxt),
         "growth": {y: growth(m, every, f"{y}-01-01") for y in ("1930", "1959", "1990") if m.days[0] < y}, "outlook": outlook(m, today, nxt),
