@@ -15,3 +15,9 @@ What ordinary people say about stocks on social media, and whether they turn out
 
 The word lists were last changed on 2026-12-28 ("short squeeze" stopped counting as fear), minutes after the first three calls were
 recorded and before any result came in.
+
+## Retail "bad data" vs. brokers
+
+Each evening the research job checks the stocks the crowd is surging on against broker and professional footprints (FINRA
+off-exchange routing, time-of-day volume, sector and futures confirmation) and labels them, e.g. "bad-data trap" or "broker-backed".
+The Crowd tab shows that label next to each stock and the label recorded on the day of each call. Details: [FORENSICS.md](FORENSICS.md).

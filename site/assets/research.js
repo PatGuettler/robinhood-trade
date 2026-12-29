@@ -688,6 +688,191 @@ function renderCotChart() {
   });
 }
 
+// ── Retail "Bad Data" vs. Broker / Professional Forensics ───────────────────
+
+const FORENSIC_REGIMES = {
+  BAD_DATA_RETAIL_TRAP: ["red", "Bad-data retail trap", "#ff4d4d", "Crowd is buying off hype (Reddit buzz, tips, stale headlines) with retail-style routing and timing, and no pro support. Don't chase; only fade once it breaks below its 5-day average price."],
+  PRO_EXIT_LIQUIDITY: ["red", "Pros selling to the crowd", "#f87171", "Retail enthusiasm while price fades from the open and closes weak: professionals are using the crowd's buying to exit. Sell into strength, never chase."],
+  RETAIL_PANIC_PRO_ABSORPTION: ["cyan", "Retail panic, pros buying", "#38bdf8", "Crowd mood is fearful but the closing auction is bid and price holds its average. Watch for a contrarian entry."],
+  CONFIRMED_RISK_OFF: ["yellow", "Confirmed risk-off", "#f5c842", "Fear and weak pro flow agree. Stay in T-bills (SGOV) for this name."],
+  QUIET_BROKER_ACCUMULATION: ["green", "Quiet broker accumulation", "#00c896", "Little chatter, exchange-traded volume, strong closes, sector agrees. This is what institutional buying looks like."],
+  PRO_CONFIRMED_CATALYST: ["green", "Real catalyst (pros agree)", "#34d399", "The crowd is excited, but professionals are buying too. Valid move: use regular-hours limit orders only."],
+  BALANCED_PARTICIPATION: ["gray", "Balanced", "#a8a8a8", "No clear edge between crowd and professionals. Follow the normal bot rules."],
+};
+const UNSCORED = ["gray", "Not checked that day"];
+const FORENSIC_ACTIONS = {
+  AVOID_LONG_FADE_ONLY_BELOW_5D_VWAP: "Avoid · fade only below 5-day avg",
+  AVOID_OR_FADE_CONFIRMED: "Avoid · fade confirmed",
+  SELL_INTO_STRENGTH_DO_NOT_CHASE: "Sell into strength",
+  WATCH_CONTRARIAN_PRO_BID: "Watch contrarian buy",
+  STAY_IN_SGOV_TBILLS: "Stay in T-bills",
+  FOLLOW_INSTITUTIONAL_TREND: "Follow pro trend",
+  VALID_CATALYST_REGULAR_HOURS_LIMIT: "Valid · limit orders",
+  HOLD_CORE_RULES: "Normal rules",
+};
+const FORENSIC_GROUPS = {
+  trap: ["BAD_DATA_RETAIL_TRAP", "PRO_EXIT_LIQUIDITY"],
+  pro: ["QUIET_BROKER_ACCUMULATION", "PRO_CONFIRMED_CATALYST"],
+  panic: ["RETAIL_PANIC_PRO_ABSORPTION", "CONFIRMED_RISK_OFF"],
+};
+
+function forensicBadge(regime) {
+  const [cls, label] = FORENSIC_REGIMES[regime] || (regime === "UNSCORED" ? UNSCORED : ["gray", regime || "Balanced"]);
+  return `<span class="badge ${cls}">${esc(label)}</span>`;
+}
+
+const num1 = (v, suffix = "") => (v == null || !isFinite(v) ? "—" : `${Number(v).toFixed(1)}${suffix}`);
+const signed = (v) => (v == null || !isFinite(v) ? "—" : `${v >= 0 ? "+" : ""}${Number(v).toFixed(1)}%`);
+
+function renderForensicsScatter(host, items) {
+  host.innerHTML = "";
+  if (!items.length) {
+    host.innerHTML = `<p class="empty">No tickers audited yet.</p>`;
+    return;
+  }
+  const W = host.clientWidth || 500;
+  const H = 285;
+  const m = { l: 44, r: 16, t: 16, b: 34 };
+  const plotW = W - m.l - m.r;
+  const plotH = H - m.t - m.b;
+  const X = (v) => m.l + (Math.max(0, Math.min(100, v)) / 100) * plotW;
+  const Y = (v) => m.t + 18 + (1 - Math.max(0, Math.min(100, v)) / 100) * (plotH - 22);
+
+  let g = "";
+  g += `<rect x="${X(50)}" y="${Y(50)}" width="${X(100) - X(50)}" height="${Y(0) - Y(50)}" fill="#ff4d4d" fill-opacity="0.07"/>`;
+  g += `<rect x="${X(0)}" y="${Y(100)}" width="${X(50) - X(0)}" height="${Y(50) - Y(100)}" fill="#00c896" fill-opacity="0.06"/>`;
+  [0, 25, 50, 75, 100].forEach((v) => {
+    g += `<line class="${v === 50 ? "zero" : "grid"}" x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}"/>`;
+    g += `<line class="${v === 50 ? "zero" : "grid"}" x1="${X(v)}" x2="${X(v)}" y1="${Y(100)}" y2="${Y(0)}"/>`;
+    g += `<text class="axis" x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+    g += `<text class="axis" x="${X(v)}" y="${H - 16}" text-anchor="middle">${v}</text>`;
+  });
+  g += `<text class="axis" x="${m.l + plotW / 2}" y="${H - 2}" text-anchor="middle">Retail bad-data score →</text>`;
+  g += `<text class="axis" x="${m.l + 6}" y="${m.t + 11}" fill="#00c896">Pros, little hype</text>`;
+  g += `<text class="axis" x="${W - m.r - 6}" y="${m.t + 11}" text-anchor="end" fill="#34d399">Hype + pros agree</text>`;
+  g += `<text class="axis" x="${W - m.r - 6}" y="${Y(0) - 5}" text-anchor="end" fill="#ff4d4d">Hype, no pros (trap)</text>`;
+
+  const placed = [
+    { x: m.l + 52, y: m.t + 11, w: 105 },
+    { x: W - m.r - 55, y: m.t + 11, w: 110 },
+    { x: W - m.r - 60, y: Y(0) - 5, w: 120 },
+  ];
+  items.forEach((it, idx) => {
+    const cx = X(it.retail_bad_data_score);
+    const cy = Y(it.pro_conviction_score);
+    const buzz = Number(it.social?.reddit_buzz_x || 0);
+    const r = Math.max(4.5, Math.min(12, 4.5 + Math.max(0, buzz - 1) * 1.6));
+    const col = (FORENSIC_REGIMES[it.forensic_regime] || [])[2] || "#a8a8a8";
+    g += `<circle class="f-pt" data-i="${idx}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${col}" fill-opacity="0.82" stroke="#0d0d0d" stroke-width="1.2" style="cursor:pointer"/>`;
+    if (it.forensic_regime !== "BALANCED_PARTICIPATION") {
+      const lx = cx + r + 3;
+      const ly = cy + 3;
+      const bw = it.ticker.length * 6.5 + 4;
+      const hit = placed.some((b) => Math.abs(b.x - lx) < (b.w + bw) / 2 && Math.abs(b.y - ly) < 12);
+      if (!hit && lx + bw < W - 4) {
+        placed.push({ x: lx, y: ly, w: bw });
+        g += `<text class="axis" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" style="fill:#e0e0e0;font-size:10.5px;pointer-events:none">${esc(it.ticker)}</text>`;
+      }
+    }
+  });
+
+  host.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Retail bad-data score versus professional conviction">${g}</svg><div class="chart-tip"></div>`;
+  const svg = host.querySelector("svg");
+  const tip = host.querySelector(".chart-tip");
+  host.querySelectorAll(".f-pt").forEach((el) => {
+    el.addEventListener("pointerenter", () => {
+      const it = items[+el.dataset.i];
+      const box = svg.getBoundingClientRect();
+      tip.innerHTML = `<b>${esc(it.ticker)}</b> · <span class="muted">${esc(it.name || "")}</span><br>` +
+        `Bad-data: <b>${num1(it.retail_bad_data_score)}</b> · Pro: <b>${num1(it.pro_conviction_score)}</b> (${esc(it.pro_direction)})<br>` +
+        `Off-exchange: <b>${num1(it.finra_trf?.trf_off_exchange_pct, "%")}</b> · Open/close vol: <b>${num1(it.session_clock?.open_to_close_ratio, "x")}</b><br>` +
+        forensicBadge(it.forensic_regime);
+      tip.style.display = "block";
+      const px = (+el.getAttribute("cx") / W) * box.width;
+      const py = (+el.getAttribute("cy") / H) * box.height;
+      tip.style.left = `${Math.max(4, Math.min(px + 10, box.width - tip.offsetWidth - 6))}px`;
+      tip.style.top = `${Math.max(4, py - 70)}px`;
+    });
+    el.addEventListener("pointerleave", () => { tip.style.display = "none"; });
+  });
+}
+
+function renderForensicsSection() {
+  const fx = REPORT.retail_vs_pro_forensics;
+  if (!fx) {
+    $("forensics-kpis").innerHTML = "";
+    $("forensics-table").innerHTML = `<p class="empty">Forensics haven't run yet. They appear after the next evening research run.</p>`;
+    return;
+  }
+  const s = fx.summary || {};
+  const tickers = fx.tickers || [];
+  $("forensics-asof").textContent = fx.as_of ? `as of ${fx.as_of}` : "";
+  const avgBad = tickers.length ? tickers.reduce((a, r) => a + r.retail_bad_data_score, 0) / tickers.length : 0;
+  const settled = (v) => (v == null ? "waiting for results" : `${v >= 0 ? "+" : ""}${Number(v).toFixed(2)}% vs. SPY next day`);
+  $("forensics-kpis").innerHTML = [
+    kpi("Tickers checked", String(s.tickers_audited ?? tickers.length), "crowd favorites + core holdings"),
+    kpi("Bad-data traps", String(s.bad_data_traps_flagged ?? 0), settled(s.settled_trap_calls_avg_vs_spy_1d), (s.bad_data_traps_flagged || 0) > 0 ? "neg" : ""),
+    kpi("Pro-backed names", String(s.pro_backed_accumulations ?? 0), settled(s.settled_pro_calls_avg_vs_spy_1d), "pos"),
+    kpi("Average bad-data score", avgBad.toFixed(1), "0 = pro-like, 100 = pure hype"),
+    kpi("Crowd calls audited", String(s.crowd_calls_audited ?? 0), "from the Crowd watcher"),
+  ].join("");
+
+  renderForensicsScatter($("forensics-chart"), tickers);
+
+  $("forensics-legend").innerHTML = Object.entries(FORENSIC_REGIMES)
+    .map(([key, [, , , text]]) => {
+      const n = tickers.filter((t) => t.forensic_regime === key).length;
+      return `<p style="margin:0 0 10px">${forensicBadge(key)} <span class="muted">(${n})</span><br><span class="muted">${esc(text)}</span></p>`;
+    })
+    .join("");
+
+  const filter = $("forensics-filter").value;
+  const rows = tickers
+    .filter((t) => filter === "all" || (FORENSIC_GROUPS[filter] || []).includes(t.forensic_regime))
+    .slice()
+    .sort((a, b) => (b.retail_bad_data_score - b.pro_conviction_score) - (a.retail_bad_data_score - a.pro_conviction_score));
+
+  $("forensics-table").innerHTML = table(
+    [
+      { label: "Ticker", html: (r) => `<a class="ticker" href="${chartUrl(r.ticker)}" target="_blank" rel="noopener">${esc(r.ticker)}</a>` },
+      { label: "Price", num: 1, get: (r) => (r.price == null ? "—" : usd(r.price)) },
+      { label: "5d", num: 1, cls: (r) => tone(r.ret_5d_pct), get: (r) => signed(r.ret_5d_pct) },
+      { label: "Bad-data", num: 1, cls: (r) => (r.retail_bad_data_score >= 52 ? "neg" : ""), get: (r) => num1(r.retail_bad_data_score) },
+      { label: "Pro", num: 1, cls: (r) => (r.pro_conviction_score >= 55 ? "pos" : ""), get: (r) => num1(r.pro_conviction_score) },
+      { label: "Pros are", get: (r) => r.pro_direction },
+      { label: "Reddit buzz", num: 1, get: (r) => num1(r.social?.reddit_buzz_x, "x") },
+      { label: "Off-exchange", num: 1, get: (r) => num1(r.finra_trf?.trf_off_exchange_pct, "%") },
+      { label: "Short-exempt", num: 1, get: (r) => (r.finra_trf?.short_exempt_pct == null ? "—" : `${Number(r.finra_trf.short_exempt_pct).toFixed(2)}%`) },
+      { label: "Open/close vol", num: 1, get: (r) => num1(r.session_clock?.open_to_close_ratio, "x") },
+      { label: "Pattern", html: (r) => forensicBadge(r.forensic_regime) },
+      { label: "Bot", get: (r) => FORENSIC_ACTIONS[r.bot_action] || r.bot_action },
+      { label: "Why", get: (r) => (r.evidence || []).join(" · ") },
+    ],
+    rows,
+    "No tickers match this filter."
+  );
+
+  const calls = fx.audited_crowd_calls || [];
+  const beat = (v) => (v == null || !isFinite(v) ? "waiting" : `${v >= 0 ? "+" : ""}${Number(v).toFixed(1)}% vs. SPY`);
+  $("forensics-calls").innerHTML = table(
+    [
+      { label: "Day", get: (r) => r.day },
+      { label: "Ticker", get: (r) => r.ticker },
+      { label: "Crowd said", get: (r) => `${r.crowd_direction || "?"} (${r.crowd_reason || "—"})` },
+      { label: "Buzz", num: 1, get: (r) => num1(r.buzz_x, "x") },
+      { label: "Price", num: 1, get: (r) => (r.call_price == null ? "—" : usd(r.call_price)) },
+      { label: "Bad-data", num: 1, get: (r) => num1(r.retail_bad_data_score) },
+      { label: "Pro", num: 1, get: (r) => num1(r.pro_conviction_score) },
+      { label: "Off-exchange", num: 1, get: (r) => num1(r.trf_off_exchange_pct, "%") },
+      { label: "Verdict", html: (r) => forensicBadge(r.forensic_regime) },
+      { label: "Next day", num: 1, cls: (r) => tone(r.beat_spy_1d), get: (r) => beat(r.beat_spy_1d) },
+      { label: "Next week", num: 1, cls: (r) => tone(r.beat_spy_5d), get: (r) => beat(r.beat_spy_5d) },
+    ],
+    calls,
+    "No crowd calls logged yet."
+  );
+}
+
 function renderEventsSection() {
   const scenarios = REPORT.phase3_event_shocks.scenarios;
   const sel = $("scenario-select");
@@ -934,6 +1119,7 @@ function applyViewFilter() {
   if (activeView === "all" || activeView === "macro") renderMacroHistoryChart();
   if (activeView === "all" || activeView === "crowd") renderCrowdSection();
   if (activeView === "all" || activeView === "shmita") render99YrSimulator();
+  if (activeView === "all" || activeView === "forensics") renderForensicsSection();
 }
 
 function wireControls() {
@@ -963,6 +1149,7 @@ function wireControls() {
   });
 
   $("cot-market-select").addEventListener("change", renderCotChart);
+  $("forensics-filter").addEventListener("change", renderForensicsSection);
   $("scenario-select").addEventListener("change", renderEventsSection);
   $("ticker-filter").addEventListener("input", renderEventsSection);
 
@@ -1049,6 +1236,7 @@ async function boot() {
   renderBotOverlay();
   renderMacroSection();
   renderCrowdSection();
+  renderForensicsSection();
   renderEventsSection();
   renderShmitaSection();
 }

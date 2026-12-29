@@ -30,4 +30,6 @@ python -m research run --synthetic --out /tmp/research.json
 python -m research export-llm --in site/research.json --out site/llm_training_corpus.jsonl
 ```
 
+Retail "bad data" vs. broker/professional flow forensics (Research tab section 6): [docs/FORENSICS.md](FORENSICS.md).
+
 See [docs/LLM_TRAINING_PLAYBOOK.md](LLM_TRAINING_PLAYBOOK.md) for the complete empirical trading findings, feature formulas, point-in-time lag rules, and LLM fine-tuning protocol.

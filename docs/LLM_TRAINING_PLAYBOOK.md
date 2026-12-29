@@ -10,7 +10,7 @@ python -m research export-llm --in site/research.json --out site/llm_training_co
 
 ---
 
-## 1. Eight Hard-Won Empirical Findings (What Works vs. What Loses Money)
+## 1. Twelve Hard-Won Empirical Findings (What Works vs. What Loses Money)
 
 ### Finding 1 — Why "Never Sell at a Loss" Intraday Momentum Lost `-20.71%` Despite a "100% Win Rate"
 - **Evidence (`paper-data/summary.json`, Account #2, Oct–Dec 2026):** Closed `4 of 4` trades for a `100%` closed win rate (`+$136.26` realized P&L), yet total equity fell **`-$2,071.17` (`-20.71%`, `25.09%` max drawdown)** because `5` unclosed losing positions accumulated **`-$2,207.42` in unrealized losses**.
@@ -90,6 +90,12 @@ python -m research export-llm --in site/research.json --out site/llm_training_co
 - **Social Crowd Buzz (`crowd/rules.ts`):** Normalizes ApeWisdom Reddit mentions by **share of total stock talk** (`(mentions + 3) / (usual_share + 3) >= 3.0x`, `>= 15` mentions, stripping 61 common uppercase English words like `ALL, IT, NOW, ONE, DD`) and corrects StockTwits' structural retail bullish bias by setting **`UP >= 75%` bullish** and **`DOWN <= 45%` bullish** (`tip`, `fear`, `vibe` lexicons).
 - **Hard Promotion Gate:** No intraday or social-buzz rule is trusted until it clears **`60` live trading days, `100` trades/calls, positive return in *both* halves, beats `coin_flip` / `SPY` net of costs, and achieves annualized steadiness (Sharpe) `\ge 2.5`**—with any rule edit resetting the record to zero.
 
+### Finding 12 — Separating Retail "Bad-Data" Flow from Brokers & Professionals (`research/forensics.py`, `docs/FORENSICS.md`)
+- **Thesis:** Non-professional traders act on Reddit/StockTwits tips and stale headlines; that flow leaves a microstructure fingerprint distinct from institutional flow. Five free, point-in-time pillars: **(1) social source** (Reddit share-of-talk buzz, tip/vibe mix, echo chamber of ≥80% bullish tags, bullish tags on fear-dominated posts, buying *after* a 4-day news run-up), **(2) order routing** (FINRA RegSHO TRF off-exchange share vs. consolidated volume, dealer short ratio = wholesaler internalization, short-exempt %), **(3) session clock** (first-30m vs. last-30m volume, extended-hours %, gap-and-fade, close vs. intraday VWAP), **(4) mandate exclusion** (under \$5, under \$15M daily dollar volume, 3x ETFs, name-confusion tickers), **(5) confirmation** (sector ETF agreement vs. lone-ticker mirage, CFTC S&P small-trader vs. large-spec divergence).
+- **Live evidence (2026-12-24 → 12-28):** off-exchange share SPY `41%`, NVDA `50%`, MU `56%`, XRX `57–63%`, GPRO `69–79%`; short-exempt XRX `9.6%` / GPRO `8.7%` vs. under `1.2%` for large caps; SOXL open-30m `44.8%` vs. close-30m `7.5%` (retail morning rush) while LMT did `17.3%` into the close. Of today's 3 crowd calls (`2026-12-28`), `XRX` (`bad=62.4, pro=0`) and `GPRO` (`bad=59.5, pro=0`) were flagged **bad-data retail traps** while `AMZN` (`bad=31.3, pro=100`, `62%` lit exchange) was confirmed as a **pro-confirmed catalyst** (`4` traps/exit-liquidity names and `10` pro-backed names across 32 audited tickers).
+- **Point-in-time rule:** a crowd call is scored only with the verdict computed on its own evening (frozen in `forensic_calls.csv`); older calls without one are `UNSCORED` and excluded from scorecards.
+- **Caveats for training:** TRF includes institutional dark pools (a tilt, not a retail count); a high dealer short ratio is market-maker inventory, not bearish conviction; thresholds are hand-set and have **no track record yet**. The same 60-day / 100-call / steadiness 2.5 / both-halves promotion gate applies.
+
 ---
 
 ## 2. Fine-Tuning or Grounding Your LLM on `site/llm_training_corpus.jsonl`
@@ -117,5 +123,5 @@ Each line in [`site/llm_training_corpus.jsonl`](../site/llm_training_corpus.json
    - Train only on `split == "train"` (`1990-01` through `2019-06` + core empirical principles).
    - Notice `2019-07` through `2019-12` is **intentionally purged** (6-month gap) so no 6-month forward outcome from `2019-06` leaks into `2020-01`.
    - Validate out-of-sample on `split == "val"` (`2020-01` through `2026-05`, covering COVID 2020, the 2022 inflation/Shmita bear market, and 2023–2026 high-rate regimes).
-   - Use `split == "live"` (`2026-06+`, CFTC COT, and 29 live ticker fingerprints) as held-out live inference benchmarks.
-2. **Keep arithmetic in Python tools, judgment in the LLM:** Have Python compute exact rolling z-scores, `vwap_5d`, `atr_14`, and `Shallow_GBDT` `p_defensive` (`python -m research run`), and feed the structured prompt to your fine-tuned LLM to synthesize multi-order event impacts, audit rule compliance, and reject Wild-Goose traps before capital is committed.
+   - Use `split == "live"` (`2026-06+`, CFTC COT, 29 divergence fingerprints, and live `retail_vs_pro_forensics` ticker audits) as held-out live inference benchmarks.
+2. **Keep arithmetic in Python tools, judgment in the LLM:** Have Python compute exact rolling z-scores, `vwap_5d`, `atr_14`, FINRA TRF / session-clock scores, and `Shallow_GBDT` `p_defensive` (`python -m research run`), and feed the structured prompt to your fine-tuned LLM to synthesize multi-order event impacts, audit rule compliance, and reject bad-data retail traps before capital is committed.

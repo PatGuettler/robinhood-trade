@@ -21,18 +21,30 @@
     </div>
     <div class="card">
       <div class="card-head"><h2>Stocks people are talking about</h2></div>
-      <div style="max-width:320px;margin-bottom:10px"><label for="show">Show</label><select id="show">
+      <div style="max-width:340px;margin-bottom:10px"><label for="show">Show</label><select id="show">
         <option value="buzz">Sudden surges first</option><option value="mentions">Most talked about first</option>
+        <option value="traps">Bad-data retail traps (brokers absent)</option><option value="pro">Broker / institutional backing</option>
         <option value="up">Crowd thinks it goes up</option><option value="down">Crowd thinks it goes down</option>
         <option value="tip">Mostly tips</option><option value="fear">Mostly fear</option><option value="vibe">Mostly a vibe</option></select></div>
       <div id="stocks"></div>
       <p class="muted"><b>Tip</b>: telling others what to buy. <b>Fear</b>: worry, selling or crash talk. <b>Vibe</b>: a feeling with no reason, like rockets and "to the moon". Sorted by simple word lists, so jokes and sarcasm fool it.</p>
     </div>
     <div class="card">
+      <div class="card-head">
+        <h2>Retail “bad data” vs. brokers &amp; professionals</h2>
+        <div class="spacer"></div>
+        <a class="btn" href="research.html">Open 5-pillar forensic lab →</a>
+      </div>
+      <p class="muted" style="margin-top:0">
+        Separates non-professional hype (Reddit surges, StockTwits <i>vibe/tips</i>, recycled news, sub-$5 lottery stocks, morning market-order rushes, and FINRA off-exchange wholesaler internalization) from institutional broker execution (lit exchanges, 3:30–4:00 PM closing-bell auctions, intraday VWAP support, and sector confirmation).
+      </p>
+      <div id="forensics-highlights"></div>
+    </div>
+    <div class="card">
       <div class="card-head"><h2>Has the crowd been right?</h2></div>
       <p class="muted">Every trading day around 3:10 PM New York time, each stock with a sudden surge (3 times its usual talk) and a clear mood goes on the record. Then we see if it beat the S&amp;P 500 by the next day's close. "Down" calls win when the stock does worse.</p>
       <div id="score"></div>
-      <h3>Latest calls</h3>
+      <h3>Latest calls (with broker forensic check)</h3>
       <div id="calls"></div>
     </div>
   </main>
