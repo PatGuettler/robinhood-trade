@@ -1,7 +1,8 @@
 {
+  "format": 2,
   "as_of": "2026-12-28",
-  "updated_at": "2026-12-28T17:11:08-05:00",
-  "looked_at": 5814,
+  "updated_at": "2026-12-28T23:16:44-05:00",
+  "looked_at": 5808,
   "weights": {
     "SPY": 1.0,
     "BIL": 0.0
@@ -21,6 +22,14 @@
     },
     "funds": {
       "name": "Best world funds",
+      "days": 0,
+      "days_needed": 250,
+      "lead_pct": 0,
+      "steadiness": 0.0,
+      "status": "testing"
+    },
+    "mix": {
+      "name": "Calendar mix",
       "days": 0,
       "days_needed": 250,
       "lead_pct": 0,
@@ -84,224 +93,246 @@
           "name": "Royalty Pharma plc",
           "price": 67.66,
           "year_pct": 82.9,
-          "swing_pct": 1.4,
           "rank": 1,
-          "sell_below": 57.8,
-          "score": 93.6,
-          "new": true
+          "sell_below": 54.13,
+          "new": true,
+          "bought": null,
+          "paid": null,
+          "gain_pct": null
         },
         {
           "ticker": "DGX",
           "name": "Quest Diagnostics Incorporated",
           "price": 271.42,
           "year_pct": 53.5,
-          "swing_pct": 1.2,
           "rank": 2,
-          "sell_below": 224.11,
-          "score": 92.3,
-          "new": true
+          "sell_below": 217.14,
+          "new": true,
+          "bought": null,
+          "paid": null,
+          "gain_pct": null
         },
         {
           "ticker": "WKC",
           "name": "World Kinect Corporation",
           "price": 35.03,
           "year_pct": 56.3,
-          "swing_pct": 1.3,
           "rank": 3,
-          "sell_below": 32.3,
-          "score": 91.9,
-          "new": true
+          "sell_below": 28.02,
+          "new": true,
+          "bought": null,
+          "paid": null,
+          "gain_pct": null
         },
         {
           "ticker": "MSI",
           "name": "Motorola Solutions, Inc.",
           "price": 569.8,
           "year_pct": 44.9,
-          "swing_pct": 1.1,
           "rank": 5,
-          "sell_below": 457.35,
-          "score": 90.4,
-          "new": true
+          "sell_below": 455.84,
+          "new": true,
+          "bought": null,
+          "paid": null,
+          "gain_pct": null
         },
         {
           "ticker": "APLE",
           "name": "Apple Hospitality REIT, Inc.",
           "price": 18.83,
           "year_pct": 72.3,
-          "swing_pct": 1.7,
           "rank": 6,
-          "sell_below": 15.76,
-          "score": 90.1,
-          "new": true
+          "sell_below": 15.06,
+          "new": true,
+          "bought": null,
+          "paid": null,
+          "gain_pct": null
         },
         {
           "ticker": "KO",
           "name": "Coca-Cola Company (The)",
           "price": 94.86,
           "year_pct": 41.9,
-          "swing_pct": 1.1,
           "rank": 7,
-          "sell_below": 84.91,
-          "score": 90.1,
-          "new": true
+          "sell_below": 75.89,
+          "new": true,
+          "bought": null,
+          "paid": null,
+          "gain_pct": null
         },
         {
           "ticker": "DRH",
           "name": "Diamondrock Hospitality Company",
           "price": 14.13,
           "year_pct": 61.5,
-          "swing_pct": 1.5,
           "rank": 8,
-          "sell_below": 12.14,
-          "score": 90.0,
-          "new": true
+          "sell_below": 11.3,
+          "new": true,
+          "bought": null,
+          "paid": null,
+          "gain_pct": null
         },
         {
           "ticker": "CON",
           "name": "Concentra Group Holdings Parent, Inc.",
           "price": 46.1,
           "year_pct": 118.8,
-          "swing_pct": 1.9,
           "rank": 9,
-          "sell_below": 32.38,
-          "score": 89.8,
-          "new": true
+          "sell_below": 36.88,
+          "new": true,
+          "bought": null,
+          "paid": null,
+          "gain_pct": null
         },
         {
           "ticker": "RLJ",
           "name": "RLJ Lodging Trust",
           "price": 11.82,
           "year_pct": 73.4,
-          "swing_pct": 1.7,
           "rank": 10,
-          "sell_below": 10.65,
-          "score": 89.6,
-          "new": true
+          "sell_below": 9.46,
+          "new": true,
+          "bought": null,
+          "paid": null,
+          "gain_pct": null
         },
         {
           "ticker": "CBC",
           "name": "Central Bancompany, Inc.",
           "price": 34.12,
           "year_pct": 58.1,
-          "swing_pct": 1.5,
           "rank": 11,
-          "sell_below": 30.75,
-          "score": 89.4,
-          "new": true
+          "sell_below": 27.3,
+          "new": true,
+          "bought": null,
+          "paid": null,
+          "gain_pct": null
         },
         {
           "ticker": "PAGP",
           "name": "Plains GP Holdings, L.P.",
           "price": 26.14,
           "year_pct": 44.5,
-          "swing_pct": 1.2,
           "rank": 12,
-          "sell_below": 24.95,
-          "score": 89.4,
-          "new": true
+          "sell_below": 20.91,
+          "new": true,
+          "bought": null,
+          "paid": null,
+          "gain_pct": null
         },
         {
           "ticker": "XHR",
           "name": "Xenia Hotels & Resorts, Inc.",
           "price": 20.16,
           "year_pct": 51.9,
-          "swing_pct": 1.5,
           "rank": 13,
-          "sell_below": 18.63,
-          "score": 88.7,
-          "new": true
+          "sell_below": 16.13,
+          "new": true,
+          "bought": null,
+          "paid": null,
+          "gain_pct": null
         },
         {
           "ticker": "GSAT",
           "name": "Globalstar, Inc.",
           "price": 87.55,
           "year_pct": 35.8,
-          "swing_pct": 0.6,
           "rank": 15,
-          "sell_below": 81.03,
-          "score": 88.3,
-          "new": true
+          "sell_below": 70.04,
+          "new": true,
+          "bought": null,
+          "paid": null,
+          "gain_pct": null
         },
         {
           "ticker": "HG",
           "name": "Hamilton Insurance Group, Ltd.",
           "price": 36.26,
           "year_pct": 46.2,
-          "swing_pct": 1.4,
           "rank": 16,
-          "sell_below": 33.89,
-          "score": 88.3,
-          "new": true
+          "sell_below": 29.01,
+          "new": true,
+          "bought": null,
+          "paid": null,
+          "gain_pct": null
         },
         {
           "ticker": "TAK",
           "name": "Takeda Pharmaceutical Company Limited",
           "price": 21.55,
           "year_pct": 47.7,
-          "swing_pct": 1.4,
           "rank": 17,
-          "sell_below": 18.34,
-          "score": 88.2,
-          "new": true
+          "sell_below": 17.24,
+          "new": true,
+          "bought": null,
+          "paid": null,
+          "gain_pct": null
         },
         {
           "ticker": "SIRI",
           "name": "SiriusXM Holdings Inc.",
           "price": 33.55,
           "year_pct": 63.7,
-          "swing_pct": 1.8,
           "rank": 18,
-          "sell_below": 28.02,
-          "score": 88.0,
-          "new": true
+          "sell_below": 26.84,
+          "new": true,
+          "bought": null,
+          "paid": null,
+          "gain_pct": null
         },
         {
           "ticker": "DAC",
           "name": "Danaos Corporation",
           "price": 151.46,
           "year_pct": 51.9,
-          "swing_pct": 1.6,
           "rank": 19,
-          "sell_below": 137.44,
-          "score": 87.8,
-          "new": true
+          "sell_below": 121.17,
+          "new": true,
+          "bought": null,
+          "paid": null,
+          "gain_pct": null
         },
         {
           "ticker": "PEB",
           "name": "Pebblebrook Hotel Trust",
           "price": 20.12,
           "year_pct": 84.5,
-          "swing_pct": 1.9,
           "rank": 20,
-          "sell_below": 17.83,
-          "score": 87.8,
-          "new": true
+          "sell_below": 16.1,
+          "new": true,
+          "bought": null,
+          "paid": null,
+          "gain_pct": null
         },
         {
           "ticker": "BDX",
           "name": "Becton, Dickinson and Company",
           "price": 213.05,
           "year_pct": 46.3,
-          "swing_pct": 1.4,
           "rank": 21,
-          "sell_below": 172.77,
-          "score": 87.7,
-          "new": true
+          "sell_below": 170.44,
+          "new": true,
+          "bought": null,
+          "paid": null,
+          "gain_pct": null
         },
         {
           "ticker": "TRV",
           "name": "The Travelers Companies, Inc.",
           "price": 386.66,
           "year_pct": 40.0,
-          "swing_pct": 1.3,
           "rank": 22,
-          "sell_below": 347.32,
-          "score": 87.7,
-          "new": true
+          "sell_below": 309.33,
+          "new": true,
+          "bought": null,
+          "paid": null,
+          "gain_pct": null
         }
       ],
-      "scanned": 2201,
+      "scanned": 2202,
       "selling": [],
+      "exits": [],
+      "done": [],
       "next_review_in": 20,
       "changing": true,
       "of": 20
@@ -313,64 +344,110 @@
           "name": "US dollar",
           "price": 29.78,
           "year_pct": 9.8,
-          "swing_pct": 0.5,
           "rank": 1,
-          "sell_below": 28.43,
-          "score": 85.1,
-          "new": true
+          "sell_below": 23.82,
+          "new": true,
+          "bought": null,
+          "paid": null,
+          "gain_pct": null
         },
         {
           "ticker": "XLP",
           "name": "Everyday goods",
           "price": 89.29,
           "year_pct": 20.4,
-          "swing_pct": 1.1,
           "rank": 2,
-          "sell_below": 83.94,
-          "score": 84.5,
-          "new": true
+          "sell_below": 71.43,
+          "new": true,
+          "bought": null,
+          "paid": null,
+          "gain_pct": null
         },
         {
           "ticker": "VNQ",
           "name": "Real estate",
           "price": 98.08,
           "year_pct": 10.8,
-          "swing_pct": 1.0,
           "rank": 3,
-          "sell_below": 93.53,
-          "score": 83.9,
-          "new": true
+          "sell_below": 78.46,
+          "new": true,
+          "bought": null,
+          "paid": null,
+          "gain_pct": null
         },
         {
           "ticker": "XLV",
           "name": "Health",
           "price": 181.35,
           "year_pct": 19.4,
-          "swing_pct": 1.2,
           "rank": 4,
-          "sell_below": 162.6,
-          "score": 79.2,
-          "new": true
+          "sell_below": 145.08,
+          "new": true,
+          "bought": null,
+          "paid": null,
+          "gain_pct": null
         },
         {
           "ticker": "EWL",
           "name": "Switzerland",
           "price": 62.96,
           "year_pct": 7.7,
-          "swing_pct": 1.1,
           "rank": 5,
-          "sell_below": 61.63,
-          "score": 78.6,
-          "new": true
+          "sell_below": 50.37,
+          "new": true,
+          "bought": null,
+          "paid": null,
+          "gain_pct": null
         }
       ],
       "scanned": 57,
       "selling": [],
+      "exits": [],
+      "done": [],
       "next_review_in": 20,
       "changing": true,
       "of": 5
     }
   },
+  "strongest": [
+    {
+      "ticker": "XLC",
+      "name": "Media and phones",
+      "month_pct": 11.4
+    },
+    {
+      "ticker": "TAN",
+      "name": "Solar",
+      "month_pct": 9.4
+    },
+    {
+      "ticker": "EWY",
+      "name": "South Korea",
+      "month_pct": 9.3
+    },
+    {
+      "ticker": "XLK",
+      "name": "Technology",
+      "month_pct": 7.6
+    }
+  ],
+  "weakest": [
+    {
+      "ticker": "IBIT",
+      "name": "Bitcoin",
+      "month_pct": -19.2
+    },
+    {
+      "ticker": "ITB",
+      "name": "Home builders",
+      "month_pct": -13.8
+    },
+    {
+      "ticker": "UNG",
+      "name": "Natural gas",
+      "month_pct": -12.9
+    }
+  ],
   "value": 10000.0,
   "spy_value": 10000.0,
   "since": "2026-12-28",
