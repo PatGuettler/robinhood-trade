@@ -50,5 +50,16 @@
       "trades": []
     }
   },
-  "shmita_out": false
+  "shmita_out": false,
+  "main": [
+    {
+      "day": "2026-12-28",
+      "side": "BUY",
+      "ticker": "SPY",
+      "share": 1.0,
+      "amount": 10000.0,
+      "price": 738.58,
+      "why": "the shmita plan says to be in stocks"
+    }
+  ]
 }

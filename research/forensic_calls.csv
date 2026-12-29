@@ -1,0 +1,4 @@
+day,ticker,crowd_direction,crowd_reason,buzz_x,mentions,call_price,retail_bad_data_score,pro_conviction_score,forensic_regime,bot_action,trf_off_exchange_pct,short_exempt_pct
+2026-12-28,GPRO,up,fear,6.0,15,0.9051,59.8,0.0,BAD_DATA_RETAIL_TRAP,AVOID_LONG_FADE_ONLY_BELOW_5D_VWAP,78.6,5.75
+2026-12-28,AMZN,up,tip,5.16,31,273.91,28.6,100.0,PRO_CONFIRMED_CATALYST,VALID_CATALYST_REGULAR_HOURS_LIMIT,36.9,0.28
+2026-12-28,XRX,up,tip,4.25,25,1.74,63.2,0.0,BAD_DATA_RETAIL_TRAP,AVOID_LONG_FADE_ONLY_BELOW_5D_VWAP,56.0,0.3
