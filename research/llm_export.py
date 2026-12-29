@@ -383,6 +383,27 @@ def _empirical_rule_examples() -> list[dict]:
                 "reasoning": "Raw social mention counts spike across all tickers on busy Mondays and retail posts skew permanently bullish. Normalizing by share-of-talk (+3 Laplace smoothing), stripping 60+ common English uppercase words (ALL, IT, NOW, ONE, DD), calibrating StockTwits bearishness at <=45% bullish, benchmarking intraday fills against a matched-exit coin_flip control, and restarting the 60-day / 100-trade / 2.5-steadiness clock whenever any parameter changes prevents data-mined illusions.",
             },
         ),
+        (
+            "rule_retail_bad_data_vs_broker_forensics",
+            "How do you tell whether a stock's move is driven by non-professional traders acting on bad data (Reddit tips, stale news) versus brokers and professional institutions, using only free point-in-time data?",
+            {
+                "decision": {
+                    "pillars": ["social_source", "order_routing_finra_trf", "session_clock", "mandate_exclusion", "sector_and_futures_confirmation"],
+                    "bad_data_trap_rule": "bad_data >= 52 and pro < 42 -> do not chase; fade only after close < 5-day VWAP",
+                    "pro_exit_liquidity_rule": "bad_data >= 42 and pros distributing (gap-and-fade or weak closes under 5d VWAP) -> sell into strength",
+                    "quiet_accumulation_rule": "pro >= 58, quiet chatter (buzz < 2x, bad_data < 34), strong closes above 5d VWAP -> follow institutional trend",
+                    "score_past_calls_with": "verdict frozen on the call's own evening only",
+                    "promote_before_gate": False,
+                },
+                "metrics": {
+                    "bad_data_formula": "0.30*social + 0.26*routing + 0.24*clock + 0.20*mandate (+10 lone-ticker mirage, +4 CFTC small-trader long while mood up)",
+                    "off_exchange_share_live_2026_12": "SPY 41%, NVDA 50%, MU 56%, XRX 57-63%, GPRO 69-79%",
+                    "short_exempt_live_2026_12_24": "XRX 9.6%, GPRO 8.7% vs <1.2% large caps",
+                    "open30_vs_close30_volume": "SOXL 44.8% vs 7.5% (retail morning rush); LMT 17.3% into close",
+                },
+                "reasoning": "Retail orders acting on social tips are routed to wholesalers (high FINRA TRF share, dealer short internalization, short-exempt prints), cluster in the first 30 minutes and extended hours, chase gaps that fade below VWAP, and concentrate in sub-$5, thin or 3x-leveraged names institutions cannot own. Professional flow shows up on lit exchanges, in the closing auction, with strong close-location and sector/futures agreement. TRF also contains institutional dark pools, so routing is a tilt, not a retail count; the thresholds are hand-set and have no track record yet, so the 60-day / 100-call / 2.5 steadiness gate still applies.",
+            },
+        ),
     ]
 
     return [
@@ -398,8 +419,54 @@ def _empirical_rule_examples() -> list[dict]:
     ]
 
 
+def _forensics_examples(report: dict) -> list[dict]:
+    """Per-ticker retail bad-data vs. broker/professional verdicts (live split, point-in-time)."""
+    fx = report.get("retail_vs_pro_forensics") or {}
+    out: list[dict] = []
+    for t in fx.get("tickers") or []:
+        so, tr, ck, mf = t.get("social") or {}, t.get("finra_trf") or {}, t.get("session_clock") or {}, t.get("mandate_flags") or {}
+        user_msg = (
+            f"Is {t['ticker']} ({t.get('name', '')}) being driven by retail traders on bad data or by brokers/professionals, as of {fx.get('as_of')}?\n"
+            f"- Price ${t.get('price') or 0:.2f} | 1D {t.get('ret_1d_pct') or 0:+.2f}% | 5D {t.get('ret_5d_pct') or 0:+.2f}% | sector {t.get('sector_etf')} 5D {t.get('sector_ret_5d_pct') or 0:+.2f}%\n"
+            f"- Social: Reddit buzz {so.get('reddit_buzz_x', 0)}x ({so.get('reddit_mentions', 0)} posts), StockTwits mood {so.get('mood')}, tips {so.get('tip_pct', 0)}%, fear {so.get('fear_pct', 0)}%, vibe {so.get('vibe_pct', 0)}%, stale-news chase {so.get('stale_news_chase')}\n"
+            f"- FINRA: off-exchange TRF {tr.get('trf_off_exchange_pct')}%, dealer short ratio {tr.get('dealer_short_ratio_pct')}%, short-exempt {tr.get('short_exempt_pct')}%\n"
+            f"- Session clock: extended-hours {ck.get('ext_hours_vol_pct')}%, open-30m {ck.get('open_30m_vol_pct')}%, close-30m {ck.get('close_30m_vol_pct')}%, gap-and-fade {ck.get('gap_and_fade')}, closing-bell bid {ck.get('closing_bell_bid')}\n"
+            f"- Mandate flags: sub-$5 {mf.get('sub_5_penny')}, thin {mf.get('thin_liquidity')}, 3x ETF {mf.get('leveraged_retail_etf')}"
+        )
+        payload = {
+            "decision": {
+                "ticker": t["ticker"],
+                "forensic_regime": t["forensic_regime"],
+                "bot_action": t["bot_action"],
+                "pro_direction": t.get("pro_direction"),
+                "order_execution": "REGULAR_HOURS_LIMIT_ONLY",
+            },
+            "metrics": {
+                "retail_bad_data_score": t["retail_bad_data_score"],
+                "pro_conviction_score": t["pro_conviction_score"],
+            },
+            "reasoning": " ".join(t.get("evidence") or []) or "Balanced lit and off-exchange participation; no edge.",
+        }
+        out.append(
+            {
+                "messages": [
+                    {"role": "system", "content": SYSTEM_PROMPT},
+                    {"role": "user", "content": user_msg},
+                    {"role": "assistant", "content": json.dumps(payload)},
+                ],
+                "metadata": {
+                    "id": f"forensics_{t['ticker']}_{fx.get('as_of')}",
+                    "split": "live",
+                    "task": "retail_vs_pro_forensics",
+                    "as_of": fx.get("as_of"),
+                },
+            }
+        )
+    return out
+
+
 def build_llm_corpus(report: dict) -> list[dict]:
-    return _empirical_rule_examples() + _macro_examples(report) + _crowd_pro_examples(report)
+    return _empirical_rule_examples() + _macro_examples(report) + _crowd_pro_examples(report) + _forensics_examples(report)
 
 
 def write_llm_corpus_jsonl(report: dict, out_path: Path) -> dict:

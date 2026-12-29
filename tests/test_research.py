@@ -126,6 +126,11 @@ def test_walk_forward_purge_gap_and_synthetic_report(tmp_path, monkeypatch):
     assert (data_dir / "history.csv").exists()
     assert (data_dir / "llm_training_corpus.jsonl").exists()
     assert (data_dir / "paper_audit_log.jsonl").exists()
+    fx = json.loads((data_dir / "forensics.json").read_text())
+    assert fx["summary"]["tickers_audited"] >= 3
+    assert {"BAD_DATA_RETAIL_TRAP", "QUIET_BROKER_ACCUMULATION"} & {t["forensic_regime"] for t in fx["tickers"]}
+    assert (data_dir / "forensic_calls.csv").exists()
+    assert report["retail_vs_pro_forensics"]["as_of"] == fx["as_of"]
     assert len(report["phase4_bot_overlay"]["live_sleeves"]) == 5
     assert "cuba_shock" in report["phase3_event_shocks"]["scenarios"]
 
@@ -144,3 +149,118 @@ def test_walk_forward_purge_gap_and_synthetic_report(tmp_path, monkeypatch):
         assert "decision" in parsed_ans and "metrics" in parsed_ans and "reasoning" in parsed_ans
         if ex["metadata"]["task"] == "macro_regime_allocation":
             assert not ("2019-07" <= ex["metadata"]["as_of"] <= "2019-12")
+
+
+# ── Retail "bad data" vs. broker / professional forensics ────────────────────
+
+def _series(closes, volume, spread=0.02, close_strength=0.0):
+    """Daily bars; close_strength in [-1, 1] places the close within the day's range."""
+    from research.feeds import OHLCVSeries
+
+    days = [f"2026-11-{d:02d}" for d in range(1, len(closes) + 1)]
+    hi = [c * (1 + spread) for c in closes]
+    lo = [c * (1 - spread) for c in closes]
+    cl = [l + (h - l) * (0.5 + close_strength / 2) for h, l in zip(hi, lo)]
+    return OHLCVSeries(days=days, open=list(closes), high=hi, low=lo, close=cl, adj=cl, volume=[float(volume)] * len(closes))
+
+
+def test_forensics_flags_penny_hype_as_bad_data_trap():
+    from research import forensics as FX
+
+    ser = _series([0.70 + 0.01 * i for i in range(25)], volume=5_000_000, spread=0.06, close_strength=-0.4)
+    row = FX.score_ticker_forensics(
+        ticker="GPRO", name="GoPro", theme="Meme stocks", daily_ser=ser, sector_ser=_series([100] * 25, 1e7),
+        sector_etf="IWM",
+        social={"mentions": 18, "buzz": 5.8, "messages": 30, "bull": 14, "bear": 3, "tip": 4, "fear": 9, "vibe": 8, "mood": "up"},
+        finra_rows=[{"day": ser.days[-1], "short_vol": 2.4e6, "exempt_vol": 0.35e6, "trf_vol": 4.0e6,
+                     "short_ratio": 0.60, "exempt_ratio": 0.087}],
+        clock_5m={"ext_hours_vol_pct": 14.2, "open_30m_vol_pct": 31.0, "close_30m_vol_pct": 8.5,
+                  "open_to_close_vol_ratio": 3.65, "vwap_diff_pct": -2.4, "gap_and_fade": True, "closing_bell_bid": False},
+        wiki_z=0.0, news_z=0.0, sp500_cot_div=0.0,
+    )
+    assert row["forensic_regime"] == "BAD_DATA_RETAIL_TRAP"
+    assert row["retail_bad_data_score"] >= 56 > 44 > row["pro_conviction_score"]
+    assert row["mandate_flags"]["sub_5_penny"] and row["mandate_flags"]["thin_liquidity"]
+    assert row["finra_trf"]["trf_off_exchange_pct"] == pytest.approx(80.0, abs=0.1)
+    assert any("off-exchange" in e for e in row["evidence"])
+
+
+def test_forensics_recognises_quiet_broker_accumulation():
+    from research import forensics as FX
+
+    ser = _series([600 + 2 * i for i in range(25)], volume=1_500_000, spread=0.01, close_strength=0.8)
+    row = FX.score_ticker_forensics(
+        ticker="LMT", name="Lockheed Martin", theme="Other", daily_ser=ser,
+        sector_ser=_series([100 + 0.3 * i for i in range(25)], 1e7), sector_etf="ITA",
+        social={"mentions": 4, "buzz": 0.7, "messages": 10, "bull": 5, "bear": 4, "tip": 2, "fear": 1, "vibe": 0, "mood": "split"},
+        finra_rows=[{"day": ser.days[-1], "short_vol": 0.21e6, "exempt_vol": 0.002e6, "trf_vol": 0.52e6,
+                     "short_ratio": 0.40, "exempt_ratio": 0.003}],
+        clock_5m={"ext_hours_vol_pct": 2.1, "open_30m_vol_pct": 13.5, "close_30m_vol_pct": 17.5,
+                  "open_to_close_vol_ratio": 0.77, "vwap_diff_pct": 0.45, "gap_and_fade": False, "closing_bell_bid": True},
+        wiki_z=0.0, news_z=0.0, sp500_cot_div=0.0,
+    )
+    assert row["forensic_regime"] == "QUIET_BROKER_ACCUMULATION"
+    assert row["pro_direction"] == "accumulating"
+    assert row["pro_conviction_score"] >= 58 and row["retail_bad_data_score"] < 36
+
+
+def test_forensic_call_verdicts_are_point_in_time(tmp_path):
+    """Past crowd calls keep the verdict frozen on their own evening; only same-evening verdicts get frozen."""
+    from datetime import date
+
+    from research import forensics as FX
+
+    syn = F.synthetic_bundle(last_day="2026-12-24")
+    today = date(2026, 12, 24)
+    frozen = {("2026-12-24", "NVDA"): {"forensic_regime": "BAD_DATA_RETAIL_TRAP", "retail_bad_data_score": "61.0",
+                                        "pro_conviction_score": "20.0", "bot_action": "AVOID_OR_FADE_CONFIRMED",
+                                        "trf_off_exchange_pct": "", "short_exempt_pct": ""}}
+    rep = FX.build_forensics_report(end_dt=today, existing_ohlcv=syn["ohlcv"], universe_by_ticker={}, cftc_cot=[],
+                                    ticker_names={}, synthetic=True, frozen_calls=frozen)
+    calls = {c["ticker"]: c for c in rep["audited_crowd_calls"]}
+    assert calls["NVDA"]["verdict_timing"] == "frozen_on_call_day"
+    assert calls["NVDA"]["forensic_regime"] == "BAD_DATA_RETAIL_TRAP"
+    assert calls["NVDA"]["trf_off_exchange_pct"] is None
+    assert calls["GPRO"]["verdict_timing"] == "same_evening"
+    # NVDA's frozen trap verdict (+1.4% vs SPY) feeds the trap scorecard, not today's re-score
+    assert rep["summary"]["settled_trap_calls"] >= 1
+
+    csv_path = tmp_path / "forensic_calls.csv"
+    cli._append_forensic_calls_csv(csv_path, rep)
+    written = cli._load_frozen_calls(csv_path)
+    assert ("2026-12-24", "GPRO") in written and ("2026-12-24", "NVDA") not in written
+
+
+def test_forensics_separates_leveraged_retail_etf_from_loud_pro_catalyst():
+    from research import forensics as FX
+
+    # 3x daily-reset ETFs get 4 PM AP swap rebalance flow, NOT institutional buy-and-hold accumulation
+    tqqq_ser = _series([50 + 0.5 * i for i in range(25)], volume=40_000_000, spread=0.015, close_strength=0.7)
+    tqqq = FX.score_ticker_forensics(
+        ticker="TQQQ", name="ProShares UltraPro QQQ", theme="AI and chips", daily_ser=tqqq_ser,
+        sector_ser=_series([500 + 3 * i for i in range(25)], 3e7), sector_etf="QQQ",
+        social={"mentions": 5, "buzz": 0.9, "messages": 10, "bull": 6, "bear": 3, "tip": 1, "fear": 1, "vibe": 2, "mood": "split"},
+        finra_rows=[{"day": tqqq_ser.days[-1], "short_vol": 8e6, "exempt_vol": 0.08e6, "trf_vol": 16.8e6,
+                     "short_ratio": 0.48, "exempt_ratio": 0.004}],
+        clock_5m={"ext_hours_vol_pct": 4.0, "open_30m_vol_pct": 22.0, "close_30m_vol_pct": 16.0,
+                  "open_to_close_vol_ratio": 1.38, "vwap_diff_pct": 0.3, "gap_and_fade": False, "closing_bell_bid": True},
+        wiki_z=0.0, news_z=0.0, sp500_cot_div=0.0,
+    )
+    assert tqqq["mandate_flags"]["leveraged_retail_etf"] is True
+    assert tqqq["pro_direction"] != "accumulating"
+    assert tqqq["forensic_regime"] != "QUIET_BROKER_ACCUMULATION"
+
+    # Loud social surge + strong lit-exchange & closing-auction institutional buying -> PRO_CONFIRMED_CATALYST
+    amzn_ser = _series([250 + 1.2 * i for i in range(25)], volume=35_000_000, spread=0.01, close_strength=0.8)
+    amzn = FX.score_ticker_forensics(
+        ticker="AMZN", name="Amazon", theme="Big tech", daily_ser=amzn_ser,
+        sector_ser=_series([500 + 2 * i for i in range(25)], 3e7), sector_etf="QQQ",
+        social={"mentions": 31, "buzz": 5.1, "messages": 30, "bull": 24, "bear": 4, "tip": 14, "fear": 2, "vibe": 3, "mood": "up"},
+        finra_rows=[{"day": amzn_ser.days[-1], "short_vol": 5.5e6, "exempt_vol": 0.04e6, "trf_vol": 13.2e6,
+                     "short_ratio": 0.42, "exempt_ratio": 0.003}],
+        clock_5m={"ext_hours_vol_pct": 1.8, "open_30m_vol_pct": 16.0, "close_30m_vol_pct": 15.0,
+                  "open_to_close_vol_ratio": 1.07, "vwap_diff_pct": 0.5, "gap_and_fade": False, "closing_bell_bid": True},
+        wiki_z=0.5, news_z=0.8, sp500_cot_div=0.0,
+    )
+    assert amzn["forensic_regime"] == "PRO_CONFIRMED_CATALYST"
+    assert amzn["pro_conviction_score"] >= 55

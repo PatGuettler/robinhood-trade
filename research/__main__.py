@@ -67,6 +67,46 @@ def _append_history_csv(csv_path: Path, report: dict) -> None:
         w.writerow(row)
 
 
+FORENSIC_CALL_COLS = [
+    "day", "ticker", "crowd_direction", "crowd_reason", "buzz_x", "mentions",
+    "call_price", "retail_bad_data_score", "pro_conviction_score", "forensic_regime",
+    "bot_action", "trf_off_exchange_pct", "short_exempt_pct",
+]
+
+
+def _load_frozen_calls(csv_path: Path) -> dict[tuple[str, str], dict]:
+    """Verdicts recorded on the evening of each crowd call (point-in-time, never rewritten)."""
+    if not csv_path.exists():
+        return {}
+    with csv_path.open("r", encoding="utf-8", newline="") as fh:
+        return {(r.get("day", ""), r.get("ticker", "")): r for r in csv.DictReader(fh)}
+
+
+def _append_forensic_calls_csv(csv_path: Path, forensics: dict) -> None:
+    # Only freeze verdicts that were computed on the call's own evening.
+    calls = [c for c in forensics.get("audited_crowd_calls") or [] if c.get("verdict_timing") == "same_evening"]
+    if not calls:
+        return
+    seen: set[tuple[str, str]] = set()
+    if csv_path.exists():
+        with csv_path.open("r", encoding="utf-8", newline="") as fh:
+            for r in csv.DictReader(fh):
+                seen.add((r.get("day", ""), r.get("ticker", "")))
+    new_rows = [
+        {k: c.get(k, "") for k in FORENSIC_CALL_COLS}
+        for c in calls
+        if (str(c.get("day", "")), str(c.get("ticker", ""))) not in seen
+    ]
+    if not new_rows:
+        return
+    write_header = not csv_path.exists()
+    with csv_path.open("a", encoding="utf-8", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=FORENSIC_CALL_COLS)
+        if write_header:
+            w.writeheader()
+        w.writerows(new_rows)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(prog="python -m research", description=__doc__)
     ap.add_argument("command", choices=["run", "export-llm"], nargs="?", default="run")
@@ -98,10 +138,12 @@ def main() -> int:
     fund_dir = Path(args.fund_dir) if args.fund_dir else None
     bt_path = Path(args.backtest_json) if args.backtest_json else None
 
+    frozen = _load_frozen_calls(Path(args.data_dir) / "forensic_calls.csv") if args.data_dir else {}
     report = generate_research_report(
         synthetic=args.synthetic,
         fund_dir=fund_dir,
         backtest_json_path=bt_path,
+        frozen_calls=frozen,
     )
 
     payload = json.dumps(report, indent=1)
@@ -114,7 +156,11 @@ def main() -> int:
         ddir = Path(args.data_dir)
         ddir.mkdir(parents=True, exist_ok=True)
         (ddir / "latest.json").write_text(payload, encoding="utf-8")
+        (ddir / "forensics.json").write_text(
+            json.dumps(report["retail_vs_pro_forensics"], indent=1), encoding="utf-8"
+        )
         _append_history_csv(ddir / "history.csv", report)
+        _append_forensic_calls_csv(ddir / "forensic_calls.csv", report["retail_vs_pro_forensics"])
         write_llm_corpus_jsonl(report, ddir / "llm_training_corpus.jsonl")
         with (ddir / "paper_audit_log.jsonl").open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(report["phase4_bot_overlay"]["advisory_ticket"]) + "\n")
@@ -122,6 +168,7 @@ def main() -> int:
     lat = report["phase1_macro"]["latest"]
     gate = report["phase1_macro"]["model_gate"]
     ov = report["phase4_bot_overlay"]
+    fr_sum = report["retail_vs_pro_forensics"]["summary"]
     print(
         json.dumps(
             {
@@ -135,6 +182,9 @@ def main() -> int:
                 "tb3ms_pct": lat["tb3ms_pct"],
                 "cftc_markets_loaded": len(report["phase2_crowd_pro"]["cftc_cot"]),
                 "tickers_fingerprinted": len(report["phase2_crowd_pro"]["universe_fingerprints"]),
+                "forensics_audited": fr_sum["tickers_audited"],
+                "bad_data_traps_flagged": fr_sum["bad_data_traps_flagged"],
+                "pro_backed_accumulations": fr_sum["pro_backed_accumulations"],
                 "autopilot_idle_cash_usd": ov["idle_cash_usd"],
                 "annual_sgov_pickup_usd": ov["projected_annual_sgov_yield_usd"],
             },

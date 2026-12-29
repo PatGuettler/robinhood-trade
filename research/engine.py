@@ -478,8 +478,13 @@ def generate_research_report(
     synthetic: bool = False,
     fund_dir: Path | None = None,
     backtest_json_path: Path | None = Path("site/backtest.json"),
+    frozen_calls: dict[tuple[str, str], dict] | None = None,
 ) -> dict:
-    """Runs all 4 phases and returns a JSON-serializable report dictionary."""
+    """Runs all 4 phases and returns a JSON-serializable report dictionary.
+
+    ``frozen_calls`` maps (day, ticker) to the forensic verdict recorded the evening a crowd call
+    was made (from paper-data ``forensic_calls.csv``) so past calls are never re-judged with later data.
+    """
     clock = now or datetime.now(fund_data.ET)
     last_day = fund_data.last_complete_day(clock)
     end_dt = date.fromisoformat(last_day)
@@ -585,11 +590,25 @@ def generate_research_report(
         1928, 2026, trim_pct=100.0, taxable=False, use_tbills=True, exclude_1931=True, exclude_2008=True
     )
 
+    from research.forensics import build_forensics_report
+
+    forensics = build_forensics_report(
+        end_dt=end_dt,
+        existing_ohlcv=ohlcv_map,
+        universe_by_ticker=universe_by_ticker,
+        cftc_cot=cot_list,
+        ticker_names=TICKER_NAMES,
+        synthetic=synthetic,
+        frozen_calls=frozen_calls,
+    )
+
     sources_active = [
-        "Yahoo Finance Daily OHLCV (^GSPC, ^SP500TR, Global & Bot Tickers)",
+        "Yahoo Finance Daily & 5-Minute Extended-Hours Session-Clock OHLCV",
+        "FINRA RegSHO Daily Consolidated Off-Exchange (TRF) Wholesaler Volume",
+        "ApeWisdom Reddit Share-of-Talk + StockTwits Sentiment & Supabase Crowd Calls",
         "FRED Public Macro CSVs (GS10, TB3MS, BAA, FEDFUNDS, CPIAUCSL, SAHMREALTIME)",
         f"CFTC Commitments of Traders Socrata API ({len(cot_list)} futures markets, +3d Friday lag)",
-        "Wikimedia Pageviews REST API (45-day rolling retail attention velocity)",
+        "Wikimedia Pageviews + News RSS Attention Velocity",
         f"Crypto Perpetual Swap Funding ({crypto_fp['source']})",
     ]
     if rtat_rows:
@@ -602,6 +621,7 @@ def generate_research_report(
             "synthetic": synthetic,
             "sources_active": sources_active,
         },
+        "retail_vs_pro_forensics": forensics,
         "phase1_macro": {
             "latest": {
                 "ym": latest_m["ym"],

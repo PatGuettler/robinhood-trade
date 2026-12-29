@@ -31,6 +31,7 @@
       <button type="button" data-view="crowd" id="tab-crowd">3 · Crowd vs. Pro Flow</button>
       <button type="button" data-view="events" id="tab-events">4 · Event Shocks &amp; Wild-Goose</button>
       <button type="button" data-view="shmita" id="tab-shmita">5 · 99-Yr &amp; Global Shmita</button>
+      <button type="button" data-view="forensics" id="tab-forensics">6 · Retail Bad-Data vs. Brokers</button>
     </div>
 
     <div id="research-notice"></div>
@@ -178,6 +179,59 @@
           Retail investors represent ~20%–22% of all-day U.S. stock volume, ~48% of after-hours volume on retail-heavy venues, while total off-exchange volume (wholesalers + institutional dark pools) reached ~50%. Hover any year for structural milestones.
         </p>
         <div class="chart-host" id="retail-era-chart"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: RETAIL BAD-DATA vs. BROKER / PROFESSIONAL FORENSICS -->
+    <section class="section-block" id="sec-forensics" data-sec="forensics">
+      <div class="card">
+        <div class="card-head">
+          <h2>Who is really trading it? Retail “bad data” vs. brokers &amp; professionals</h2>
+          <span id="forensics-asof" class="muted"></span>
+        </div>
+        <p class="muted" style="margin-top:0">
+          Everyday traders tend to act on Reddit threads, StockTwits tips and old headlines: they pile in before the open, chase gaps, and their orders get routed to wholesalers (off-exchange, FINRA TRF).
+          Professionals tend to trade on exchanges, near the closing auction, in line with their sector, and with futures positioning behind them.
+          Each ticker gets two 0–100 scores from five pillars: <b>social source</b>, <b>order routing</b>, <b>time of day</b>, <b>price confirmation</b> and <b>futures positioning</b>.
+        </p>
+        <section class="kpis" id="forensics-kpis"></section>
+      </div>
+
+      <div class="split-2">
+        <div class="card">
+          <div class="card-head">
+            <h2>Bad-data score vs. pro conviction</h2>
+            <span class="muted">dot size = Reddit buzz</span>
+          </div>
+          <div class="chart-host" id="forensics-chart"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>What each pattern means</h2></div>
+          <div id="forensics-legend"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Ticker forensics</h2>
+          <div class="spacer"></div>
+          <select id="forensics-filter" style="width:auto;min-width:210px" aria-label="Filter forensic regime">
+            <option value="all">All tickers</option>
+            <option value="trap">Bad-data traps &amp; exit liquidity</option>
+            <option value="pro">Pro-backed (accumulation / catalyst)</option>
+            <option value="panic">Retail panic / risk-off</option>
+          </select>
+        </div>
+        <div id="forensics-table"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Crowd calls, checked against broker flow</h2>
+          <a class="muted" href="crowd.html">Open Crowd tab →</a>
+        </div>
+        <p class="muted" style="margin-top:0">Every “the crowd is piling in” call the watcher logged, with the forensic verdict on the day it was made. Results fill in as days pass.</p>
+        <div id="forensics-calls"></div>
       </div>
     </section>
 
