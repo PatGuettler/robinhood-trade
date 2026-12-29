@@ -2,6 +2,7 @@
   python -m signals run       update the signals, their record and the bot's trade log
   python -m signals movers    test every other market sign against history
   python -m signals notify    open a GitHub issue for each new alert (GitHub emails it to the owner)
+  python -m signals daily     email the evening update: buys, exits, shmita and trends
   python -m signals watchlist pick the stocks the day-trading experiment watches next
   python -m signals push      copy everything to Supabase (only works inside GitHub Actions)
   python -m signals replay    rebuild the trade log of the 2007-now backtest -> site/data/
@@ -22,7 +23,7 @@ from fund import data
 from fund import rules as FR
 from fund.__main__ import load_plans
 from paper.storage import LocalStorage
-from signals import cloud, market, message, movers, plain, shmita, study, trades, watchlist
+from signals import cloud, digest, market, message, movers, plain, shmita, study, trades, watchlist
 from signals import rules as R
 
 ALERT_COLS = ["id", "created_at", "based_on_close", "signal", "kind", "side", "event_date", "sp500", "headline"]
@@ -69,7 +70,8 @@ def build_view(m: market.Market, live_since: str) -> tuple[dict, list[dict]]:
         f"{R.NAMES[out[0]]} says cash, the other says stocks"
     rounds = [{**r, "when": "live" if r["sold_on"] > live_since else "past data"}
               for n in R.NAMES for r in study.rounds(m, sw[n])]
-    view = {"as_of": m.days[-1], "sp500": round(m.price[-1], 2), "tbill_yield_pct": m.bill_rate, "headline": headline,
+    view = {"as_of": m.days[-1], "sp500": round(m.price[-1], 2),
+            "sp500_day_pct": round((m.price[-1] / m.price[-2] - 1) * 100, 2), "sp500_month_pct": round((m.price[-1] / m.price[-22] - 1) * 100, 1), "tbill_yield_pct": m.bill_rate, "headline": headline,
             "signals": signals, "july": study.july_study(m, today),
             "shmita": sh}
     return view, sorted(rounds, key=lambda r: r["sold_on"], reverse=True)
@@ -167,28 +169,46 @@ def cmd_notify(root: Path, clock=lambda: datetime.now(data.ET)) -> int:
     if not todo:
         print("nothing to announce")
         return 0
+    site = _site()
+    return _announce([(a["id"], message.title(a), message.body(a, view, site)) for a in todo], "signal")
+
+
+def _site() -> str:
+    owner, name = os.environ.get("GITHUB_REPOSITORY", "owner/repo").split("/")
+    return f"https://{owner.lower()}.github.io/{name}/"
+
+
+def _announce(mail: list[tuple[str, str, str]], label: str) -> int:
+    """(id, title, text): opens one issue each, which GitHub emails to the owner. An id that was sent before is skipped."""
     repo, token = os.environ.get("GITHUB_REPOSITORY", "owner/repo"), os.environ.get("GITHUB_TOKEN")
-    owner, name = repo.split("/")
-    site = f"https://{owner.lower()}.github.io/{name}/"
+    owner = repo.split("/")[0]
     if not token:
-        for a in todo:
-            print(message.title(a) + "\n\n" + message.body(a, view, site) + "\n")
+        for _, title, text in mail:
+            print(title + "\n\n" + text + "\n")
         return 0
     api, h = f"https://api.github.com/repos/{repo}/issues", {"Authorization": f"Bearer {token}",
                                                              "Accept": "application/vnd.github+json"}
-    r = requests.get(api, headers=h, params={"labels": "signal", "state": "all", "per_page": 50}, timeout=20)
+    r = requests.get(api, headers=h, params={"labels": label, "state": "all", "per_page": 50}, timeout=20)
     r.raise_for_status()
     sent = "".join(i["body"] or "" for i in r.json() if i["user"]["login"] == "github-actions[bot]")
-    for a in todo:
-        marker = f"<!-- {a['id']} -->"
+    for key, title, text in mail:
+        marker = f"<!-- {key} -->"
         if marker in sent:
             continue
         r = requests.post(api, headers=h, timeout=20, json={
-            "title": message.title(a), "labels": ["signal"], "assignees": [owner],
-            "body": f"{message.body(a, view, site)}\n\ncc @{owner}\n{marker}"})
+            "title": title, "labels": [label], "assignees": [owner],
+            "body": f"{text}\n\ncc @{owner}\n{marker}"})
         r.raise_for_status()
         print("announced:", r.json()["html_url"])
     return 0
+
+
+def cmd_daily(root: Path) -> int:
+    """One email per trading day, however often this runs."""
+    store = LocalStorage(root)
+    view, engine = store.read_json("latest.json"), LocalStorage(root.parent / "engine").read_json("latest.json")
+    title, text = digest.write(view, engine, store.read_json("movers.json"), _site())
+    return _announce([(f"daily-{view['as_of']}", title, text)], "daily")
 
 
 def cmd_replay(out: Path, cache: Path | None) -> int:
@@ -209,7 +229,7 @@ def cmd_replay(out: Path, cache: Path | None) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(prog="python -m signals", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["run", "movers", "notify", "watchlist", "push", "replay"])
+    ap.add_argument("command", choices=["run", "movers", "notify", "daily", "watchlist", "push", "replay"])
     ap.add_argument("--data-dir", default=os.environ.get("SIGNALS_DATA_DIR", ".paper-data/signals"))
     ap.add_argument("--fund-dir", default=os.environ.get("FUND_DATA_DIR", ".paper-data/fund"))
     ap.add_argument("--research", default=".paper-data/research/latest.json")
@@ -224,6 +244,8 @@ def main() -> int:
         return 0
     if a.command == "notify":
         return cmd_notify(Path(a.data_dir))
+    if a.command == "daily":
+        return cmd_daily(Path(a.data_dir))
     if a.command == "watchlist":
         rows = watchlist.build(date.fromisoformat(data.last_complete_day(datetime.now(data.ET))))
         if len(rows) < 50:

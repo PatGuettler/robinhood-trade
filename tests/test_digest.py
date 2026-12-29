@@ -1,0 +1,71 @@
+"""The daily email: says what to do, once per trading day, and never passes practice off as proven."""
+
+import json
+from datetime import date
+
+import pytest
+from test_movers import fake
+from test_signals import make
+
+from signals import __main__ as cli
+from signals import digest, movers
+
+
+def row(t, **k):
+    return {"ticker": t, "name": f"{t} | Inc", "price": 100.0, "sell_below": 80.0, "new": False, "gain_pct": 5.0, **k}
+
+
+def engine(day, stocks=(), exits=(), status="testing"):
+    p = {"rows": list(stocks), "exits": list(exits), "next_review_in": 7}
+    return {"as_of": day, "picks": {"stocks": p, "funds": {"rows": [], "exits": [], "next_review_in": 7}}, "value": 10100, "spy_value": 10000, "since": day,
+            "sources": {k: {"name": k, "status": status} for k in ("stocks", "funds")}, "strongest": [{"name": "Gold", "month_pct": 5.0}], "weakest": [{"name": "Oil", "month_pct": -5.0}]}
+
+
+@pytest.fixture(scope="module")
+def view():
+    return cli.build_view(make("2024-12-31", "2020-03-10", "2020-10-05"), "2024-12-31")[0]
+
+
+def test_buys_and_exits_are_listed(view):
+    e = engine(view["as_of"], [row("NEW", new=True), row("OLD", sell_below=96.0)], [row("BAD", gain_pct=-12.0, why="fell 20% from its high")])
+    other = movers.view(make("2024-12-31"), fake(), date(2025, 1, 1))
+    next(s for s in other["signs"] if s["id"] == "september")["verdict"] = "held up"
+    title, text = digest.write(view, e, other, "https://x/")
+    assert title == "Dec 31: stay in stocks. Practice: 1 buy, 1 exit"
+    for want in ("| **NEW** | NEW / Inc | $100.00 | $80.00 |", "| **BAD** | $100.00 | -12.0% | fell 20% from its high |", "Close to an exit", "| OLD |",
+                 "Practice, with pretend money", "Sell watch starts July 1, 2028", "September 1, 2025", "Next quarter"):
+        assert want in text, want
+
+
+def test_quiet_and_broken_days(view):
+    title, text = digest.write(view, engine(view["as_of"]), None, "https://x/")
+    assert title.endswith("No buys or exits") and "reviewed again in 7 trading days" in text
+    _, text = digest.write(view, engine("2024-12-30", [row("NEW", new=True)]), None, "https://x/")
+    assert "did not finish" in text and "NEW" not in text
+    assert "Practice, with" not in digest.write(view, engine(view["as_of"], status="proven"), None, "https://x/")[1]
+
+
+@pytest.mark.parametrize("day,phase,want", [("2022-03-01", "watching", "Sell if the S&P 500 closes below"), ("2022-03-20", "out", "Buy back if the S&P 500 closes above")])
+def test_shmita_phases(day, phase, want):
+    v = cli.build_view(make(day, "2022-03-10"), day)[0]
+    title, text = digest.write(v, None, None, "https://x/")
+    assert v["shmita"]["phase"] == phase and want in text and ("be in T-bills" in title) == (phase == "out")
+
+
+def test_sent_once_per_trading_day(tmp_path, monkeypatch, view):
+    sent = []
+
+    class Answer:
+        def __init__(self, data): self.data = data
+        def raise_for_status(self): pass
+        def json(self): return self.data
+
+    monkeypatch.setenv("GITHUB_TOKEN", "x")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "Me/bot")
+    monkeypatch.setattr(cli.requests, "get", lambda *a, **k: Answer([{"body": s["body"], "user": {"login": "github-actions[bot]"}} for s in sent if s["labels"] == [k["params"]["labels"]]]))
+    monkeypatch.setattr(cli.requests, "post", lambda *a, json, **k: (sent.append(json), Answer({"html_url": "u"}))[1])
+    (tmp_path / "signals").mkdir()
+    (tmp_path / "signals/latest.json").write_text(json.dumps(view))
+    for _ in range(2):
+        assert cli.cmd_daily(tmp_path / "signals") == 0
+    assert len(sent) == 1 and sent[0]["labels"] == ["daily"] and sent[0]["assignees"] == ["Me"]

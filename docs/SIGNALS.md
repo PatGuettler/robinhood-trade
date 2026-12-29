@@ -52,6 +52,12 @@ python -m signals run --data-dir /tmp/signals --research site/research.json
 python -m signals notify --data-dir /tmp/signals    # prints the emails when there is no GITHUB_TOKEN
 ```
 
+## The daily email
+
+`python -m signals daily` (`signals/digest.py`) sends one email per trading day, however often the job runs: the big picture, practice buys and
+exits from the engine, the shmita countdown and sell level, trends, and sign dates ahead. It is a GitHub issue labelled `daily`, which GitHub
+emails. A change in the trend alarm or the shmita plan still gets its own email.
+
 ## Supabase
 
 `python -m signals push` copies every record to the Supabase project `robinhood-trade` after each run. The

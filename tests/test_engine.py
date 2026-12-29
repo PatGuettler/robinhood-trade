@@ -76,7 +76,11 @@ def test_runs_every_evening_and_catches_up(tmp_path):
     assert v["sources"]["stocks"]["days"] == 3 and v["sources"]["crowd"]["days"] == 1 and v["sources"]["mix"]["days"] == 3
     assert v["days"][-1]["engine_value"] == pytest.approx(v["days"][-1]["spy_value"], abs=0.02)
     again = (tmp_path / "e/days.csv").read_text()
-    go(283, "cash")
+    (tmp_path / "e/latest.json").write_text("{}")                     # an old format is rewritten, but never from older prices
+    with pytest.raises(RuntimeError):
+        go(282, "cash")
+    assert (tmp_path / "e/latest.json").read_text() == "{}"
+    assert go(283, "cash")["picks"]["stocks"]["rows"]
     assert (tmp_path / "e/days.csv").read_text() == again
 
 
@@ -84,3 +88,20 @@ def test_a_bad_download_changes_nothing(tmp_path):
     (tmp_path / "latest.json").write_text(json.dumps({"signals": {}}))
     with pytest.raises(RuntimeError):
         cli.run(tmp_path, tmp_path, tmp_path, DAYS[300], ({str(k): "" for k in range(99)}, {"SPY": series(0, 301), "BIL": series(0, 301)}), lambda p: [])
+
+
+def test_a_pick_is_sold_after_falling_from_its_high():
+    s = series(0.0)
+    path = [100.0] * 300 + [120, 130, 105, 103, 90] + [90.0] * (len(DAYS) - 305)
+    px = {"A": Series(DAYS, path, path, path, s.volume), "B": s}
+    b = {"held": {}, "cash": 1.0, "want": ["A", "B"], "slots": 2, "trades": []}
+    out = {}
+    for i in range(299, 306):
+        book.step(b, px, DAYS[i - 1], DAYS[i])
+        if "A" in b["held"]:
+            out[i] = round(book.exit_price(b["pos"]["A"], path[i]), 2)
+        b["sell"] = book.exits(b)
+    assert out == {299: 80, 300: 96, 301: 104, 302: 104, 303: 104}               # rises with the high, never falls
+    sale = b["trades"][-1]
+    assert (sale["side"], sale["ticker"], sale["day"], sale["price"], sale["gain_pct"]) == ("SELL", "A", DAYS[304], 90, -10)
+    assert set(b["held"]) == {"B"} and b["cash"] == pytest.approx(0.45, abs=0.01)
