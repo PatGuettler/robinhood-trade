@@ -7,6 +7,9 @@ const pick = (t, k = {}) => ({ ticker: t, name: `${t} Inc`, price: 50, year_pct:
 const book = (rows, k = {}) => ({ rows, scanned: 2202, selling: [], exits: [], done: [], history: [], next_review_in: 20, changing: false, of: 20, value: 10000, ...k });
 const engine = (k = {}) => ({ as_of: "2026-12-31", updated_at: "2026-12-31T23:00:00Z", weights: { SPY: 1, BIL: 0 }, sources: {}, value: 10100, main_price: { SPY: 745 },
   main: [{ day: "2026-12-28", side: "BUY", ticker: "SPY", share: 1, amount: 10000, price: 738.58, why: "the shmita plan says to be in stocks" }], picks: { stocks: book([]), funds: book([], { of: 5 }) }, ...k });
+const MARKETS = [{ market: "SPY", fund: "UPRO", name: "S&P 500", gain_pct: -3.2, above_pct: 0.7, sell_below: 733.25, price: 738.58 }, { market: "QQQ", fund: "TQQQ", name: "Nasdaq", gain_pct: -7.7, above_pct: -1.2, sell_below: 687, price: 678.67 }];
+const boost = (k = {}) => ({ goal: { start: "2026-12-29", from: 10000, target: 20000, by: "2027-12-29", reached: "" }, goals: [], why: "S&P 500 was the strongest", pick: MARKETS[0], seen: MARKETS, holding: [], next: null, history: [], ...k });
+const UPRO = { ticker: "UPRO", name: "3x S&P 500 fund", price: 110, bought: "2026-12-30", paid: 100, gain_pct: 10, value: 11000 };
 const FUND = { sleeves: { benchmark: { pos: { SPY: 137 } }, volatility: { pos: { SVXY: 361.548585 } }, turbo: { pos: {} } }, marks: { SVXY: 57.57, SPY: 745 }, pending: null };
 const JOURNAL = [{ seq: 7, day: "2026-12-22", sleeve: "volatility", type: "BUY", ticker: "SVXY", qty: 361.5, price: 55.3176, cash_delta: -20000 }, { seq: 8, day: "2026-12-22", sleeve: "benchmark", type: "BUY", ticker: "SPY", qty: 137, price: 729, cash_delta: -100000 }];
 const BETS = [{ source: "live", status: "open", bet: "volatility", ticker: "SVXY", bought_on: "2026-12-22", sold_on: null, return_pct: 4.07, cost_usd: 20000, why_bought: "Market is calm", why_sold: null }];
@@ -62,6 +65,25 @@ test("holding, selling and past trades each land in their own list", async () =>
   assert.match(note, /1 sale:<\/b> 0 made money, 1 did not/);
   assert.match(list, /Sold<\/span>.*DGX.*−20\.00%/s);
   assert.doesNotMatch(list, /PATH|SVXY/);
+  p.done();
+});
+test("main money: about to buy, holding, selling and doubled", async () => {
+  const picks = { stocks: book([]), funds: book([]) }, buy = { buy: { ticker: "UPRO", name: "3x S&P 500 fund", price: 100 }, sell: [], why: "S&P 500 was the strongest" };
+  let p = await open("2027-01-01T15:00:00Z", { e: engine({ value: 10000, picks, boost: boost({ next: buy }) }) });
+  assert.match(p.verdict, /main money is about to buy/);
+  assert.match(p.next, /Main money, \$10,000\.00 each.*UPRO/s);
+  assert.match(p.goal, /\$10,000\.00 of \$20,000\.00.*362 days left.*Picked/s);
+  p.done();
+  p = await open("2027-01-01T15:00:00Z", { e: engine({ value: 11000, picks, boost: boost({ holding: [UPRO], history: [{ day: "2026-12-30", side: "BUY", ticker: "UPRO", name: "3x S&P 500 fund", price: 100, amount: 10000, why: "strongest" }] }) }) });
+  assert.match(p.owns, /UPRO.*\+10\.00%.*S&amp;P 500 \(SPY\) closes under \$733\.25/s);
+  assert.match(p.goal, /width:10%/);
+  assert.match(p.list, /SPY.*738\.58/s);                             // what the old plan did stays in the record
+  p.done();
+  p = await open("2027-01-01T15:00:00Z", { e: engine({ value: 11000, picks, boost: boost({ holding: [UPRO], next: { buy: { ticker: "BIL", name: "T-bills", price: 91 }, sell: ["UPRO"], why: "S&P 500 fell under its 200-day average" } }) }) });
+  assert.match(p.next, /Sell<\/span> Main money.*UPRO.*fell under.*Buy<\/span> Main money.*BIL/s);
+  p.done();
+  p = await open("2027-07-01T15:00:00Z", { e: engine({ value: 20500, picks, boost: boost({ goal: { ...boost().goal, reached: "2027-06-20" }, holding: [{ ...UPRO, ticker: "BIL", name: "T-bills" }] }) }) });
+  assert.match(p.goal, /reached Jun 20.*safe in T-bills/s);
   p.done();
 });
 test("the yardstick's own purchase is never shown, and a missing engine record does not break the page", async () => {

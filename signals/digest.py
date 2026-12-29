@@ -62,6 +62,16 @@ def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_t
         *([["Strongest this month", ", ".join(f"{r['name']} {_pct(r['month_pct'])}" for r in engine["strongest"])],
            ["Weakest this month", ", ".join(f"{r['name']} {_pct(r['month_pct'])}" for r in engine["weakest"])]] if fresh else [])])
 
+    if fresh and engine.get("boost"):
+        b, g = engine["boost"], engine["boost"]["goal"]
+        owns = ", ".join(f"{h['name']} ({h['ticker']}), {_pct(h['gain_pct'])}" for h in b["holding"]) or "nothing yet"
+        text += ["## Main money: double in a year", f"* **${engine['value']:,.0f} of ${g['target']:,.0f}** by {nice(g['by'])}. " + ("The goal is reached, so it stays in T-bills." if g["reached"] else "Pretend money, high risk on purpose."), f"* **Owns:** {owns}."]
+        if b["next"]:
+            n = b["next"]
+            text += [f"* **Next open:** " + (f"sell {', '.join(n['sell'])}, " if n["sell"] else "") + f"buy {n['buy']['name']} ({n['buy']['ticker']}), last ${n['buy']['price']:,.2f}. Why: {n['why']}."]
+        if (b["next"] or {"buy": {"ticker": (b["holding"] or [{"ticker": "BIL"}])[0]["ticker"]}})["buy"]["ticker"] != "BIL":
+            text += [f"* **Exit:** sell if {b['pick']['name']} ({b['pick']['market']}) closes under ${b['pick']['sell_below']:,.2f}. It is at ${b['pick']['price']:,.2f}. That level moves a little each day."]
+        text += [""]
     text += ["## Buys and exits"]
     if not fresh:
         text += ["Tonight's scan of all stocks did not finish, so there are no new buys or exits. It tries again overnight.", ""]

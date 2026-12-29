@@ -6,6 +6,8 @@ const $ = (id) => document.getElementById(id);
 const PARTS = { main: "Main money", stocks: "Stock picks", funds: "World fund picks", autopilot: "Autopilot", day: "Day trades" };
 const IDEAS = { momentum: "Chase strength", rebound: "Buy the rebound", breakout: "Morning breakout", last_half_hour: "Last half hour" };
 const NAMES = { SPY: "S&P 500 fund", BIL: "T-bills", SVXY: "Gains while the market is calm", TQQQ: "3x Nasdaq fund", IBIT: "Bitcoin fund", QQQ: "Nasdaq fund" };
+// When the Autopilot sells each bet
+const BET_EXIT = { turbo: "Nasdaq trend turns down", volatility: "The market stops being calm", bitcoin: "Bitcoin trend turns down", breakouts: "After 20 trading days", options: "Nasdaq trend turns down" };
 // Weekdays the New York Stock Exchange is closed
 const CLOSED = new Set(["2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24",
   "2028-01-17", "2028-02-21", "2028-04-14", "2028-05-29", "2028-06-19", "2028-07-04", "2028-09-04", "2028-11-23", "2028-12-25"]);
@@ -33,7 +35,11 @@ export function nextOpen(after) {
 // Everything the bot owns, from all of its parts.
 function holdings(e, fund, bets, trades, today) {
   const out = [];
-  if (e?.main) for (const [t, share] of Object.entries(e.weights).filter(([, w]) => w > 0)) {
+  if (e?.boost) for (const h of e.boost.holding) {
+    const m = e.boost.pick;
+    out.push({ part: "main", ...h, gain: h.gain_pct, exit: h.ticker === "BIL" ? "A market is worth buying again" : e.boost.next ? "Selling at next open" : `${m.name} (${m.market}) closes under ${usd(m.sell_below)}` });
+  }
+  else if (e?.main) for (const [t, share] of Object.entries(e.weights).filter(([, w]) => w > 0)) {
     const buy = e.main.filter(x => x.ticker === t && x.side === "BUY").at(-1), price = e.main_price[t];
     out.push({ part: "main", ticker: t, name: NAMES[t] || e.sources[t]?.name || "", value: share * e.value, bought: buy?.day, paid: buy?.price, price, gain: buy?.price && price ? (price / buy.price - 1) * 100 : null,
       exit: t === "SPY" ? "Shmita sell signal" : t === "BIL" ? "Shmita buy signal" : "Stops earning its say" });
@@ -45,7 +51,7 @@ function holdings(e, fund, bets, trades, today) {
   }
   for (const [bet, s] of Object.entries(fund?.sleeves || {})) if (bet !== "benchmark") for (const [t, qty] of Object.entries(s.pos)) {
     const b = bets.find(x => x.source === "live" && x.status === "open" && x.bet === bet && x.ticker === t), price = num(fund.marks[t]), paid = b ? num(b.cost_usd) / qty : null;
-    out.push({ part: "autopilot", ticker: t, name: NAMES[t] || "", value: qty * price, bought: b?.bought_on, paid, price, gain: b ? num(b.return_pct) : null, exit: "Its rule turns off" });
+    out.push({ part: "autopilot", ticker: t, name: NAMES[t] || "", value: qty * price, bought: b?.bought_on, paid, price, gain: b ? num(b.return_pct) : null, exit: BET_EXIT[bet] || "—" });
   }
   for (const t of trades.filter(t => t.status === "open" && t.day === today))
     out.push({ part: "day", ticker: t.ticker, name: IDEAS[t.strategy], value: 1000 * num(t.last_price) / num(t.buy_price), bought: t.day, paid: num(t.buy_price), price: num(t.last_price), gain: (num(t.last_price) / num(t.buy_price) - 1) * 100,
@@ -55,7 +61,11 @@ function holdings(e, fund, bets, trades, today) {
 
 // Orders already decided, waiting for the market to open.
 function orders(e, fund) {
-  const out = [];
+  const out = [], n = e?.boost?.next;
+  if (n) {
+    out.push(...e.boost.holding.map(h => ({ part: "main", side: "SELL", ...h, why: n.why })));
+    out.push({ part: "main", side: "BUY", ...n.buy, amount: e.value, why: n.why });
+  }
   for (const k of ["stocks", "funds"]) {
     const p = e?.picks[k];
     if (!p) continue;
@@ -69,6 +79,7 @@ function orders(e, fund) {
 // Every finished buy and sale, newest first.
 function past(e, journal, bets, trades) {
   const out = (e?.main || []).map(t => ({ part: "main", ...t, name: NAMES[t.ticker] || "" }));
+  out.push(...(e?.boost?.history || []).map(t => ({ part: "main", ...t, gain: t.gain_pct })));
   for (const k of ["stocks", "funds"]) out.push(...(e?.picks[k].history || []).map(t => ({ part: k, ...t, gain: t.gain_pct, why: t.why || "joined the top of the list" })));
   for (const j of journal.filter(j => ["BUY", "SELL"].includes(j.type) && j.sleeve !== "benchmark")) {
     const b = bets.find(x => x.source === "live" && x.bet === j.sleeve && x.ticker === j.ticker && (j.type === "BUY" ? x.bought_on : x.sold_on) === j.day);
@@ -79,6 +90,16 @@ function past(e, journal, bets, trades) {
     if (t.status === "closed") out.push({ part: "day", day: t.day, time: t.sold_at, side: "SELL", ticker: t.ticker, name: IDEAS[t.strategy], price: num(t.sell_price), amount: 1000 * (1 + num(t.return_pct) / 100), gain: num(t.return_pct), why: t.why_sold });
   }
   return out.sort((a, b) => b.day.localeCompare(a.day) || (b.time || "").localeCompare(a.time || ""));
+}
+
+function drawGoal(e) {
+  const b = e?.boost, g = b?.goal;
+  if (!g) { $("goal").innerHTML = `<p>The new plan makes its first choice after today's close and buys at the next open.</p>`; return; }
+  const done = Math.max(0, Math.min(100, (e.value - g.from) / (g.target - g.from) * 100)), left = Math.max(0, Math.round((at(g.by) - Date.now()) / 864e5)), gain = (e.value / g.from - 1) * 100;
+  $("goal").innerHTML = `<p><b>${usd(e.value)} of ${usd(g.target)}</b> (<span class="${tone(gain)}">${pct(gain)}</span>), ${g.reached ? `reached ${esc(day(g.reached))}. The money stays safe in T-bills until ${esc(day(g.by))}.` : `${count(left, "day")} left, until ${esc(at(g.by).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }))}.`}</p>
+    <div class="meter"><i style="width:${done}%"></i></div>` + table([{ label: "Market", cls: () => "wrap", html: r => `<b>${esc(r.name)}</b>${r.market === b.pick.market ? ` <span class="badge green">Picked</span>` : ""}` }, { label: "3 months", num: 1, html: r => `<span class="${tone(r.gain_pct)}">${pct(r.gain_pct)}</span>` },
+      { label: "vs 200-day average", num: 1, html: r => `<span class="${tone(r.above_pct)}">${pct(r.above_pct)}</span>` }], b.seen) + `<p class="muted">Now: ${esc(b.why)}.</p>` +
+    (b.goals.length ? table([{ label: "Past years", get: x => `${x.start.slice(0, 4)}–${x.ended.slice(0, 4)}` }, { label: "Started", num: 1, get: x => usd(x.from) }, { label: "Ended", num: 1, get: x => usd(x.value) }, { label: "Doubled", get: x => x.reached ? "Yes" : "No" }], b.goals) : "");
 }
 
 const stock = (r) => `${ticker(r)}<div class="small muted">${esc(r.name || "")}</div>`;
@@ -113,9 +134,9 @@ async function main() {
   all = past(e, journal, bets, day_trades);
   const opens = e ? nextOpen(e.as_of) : null, filled = opens && (now.day > opens || (now.day === opens && now.time >= "09:30"));
   const buying = next.filter(o => o.side === "BUY"), selling = next.filter(o => o.side === "SELL"), when = opens ? (now.day === opens ? "today" : longDay(opens)) : "";
-  const old = e ? (Date.now() - new Date(e.updated_at)) / 864e5 : 0, core = own.filter(r => r.part === "main");
+  const old = e ? (Date.now() - new Date(e.updated_at)) / 864e5 : 0, core = own.filter(r => r.part === "main"), started = e?.boost && !core.length;
   $("sub").textContent = `Pretend money only. ${e ? `Last evening update: ${day(e.as_of)}. ` : ""}Day trades update every 5 minutes while the market is open.`;
-  $("verdict").innerHTML = `<div class="notice ok"><b>${core.length ? `The main money is in ${core.map(r => `${esc(r.name)} (${esc(r.ticker)})`).join(" and ")}.` : "The main money's details arrive with the next evening update."}</b> ` +
+  $("verdict").innerHTML = `<div class="notice ok"><b>${core.length ? `The main money is in ${core.map(r => `${esc(r.name)} (${esc(r.ticker)})`).join(" and ")}.` : started ? "The main money is about to buy." : "The main money's details arrive with the next evening update."}</b> ` +
     (next.length ? filled ? `It had ${count(next.length, "order")} for the ${esc(day(opens))} open. The prices it got show up this evening.` : `It ${[buying.length ? `buys ${count(buying.length, "stock").replace("stock", "stock or fund").replace("stock or funds", "stocks and funds")}` : "", selling.length ? `sells ${selling.length}` : ""].filter(Boolean).join(" and ")} ${esc(when)} at 9:30 AM New York time.` : "No orders are waiting.") + "</div>" +
     (old > 5 ? `<div class="notice err">Not updated for ${Math.floor(old)} days. Check the repo's Actions tab.</div>` : "");
   const todays = all.filter(r => r.day === now.day);
@@ -125,8 +146,9 @@ async function main() {
   const lists = [["SELL", selling], ["BUY", buying]].flatMap(([way, list]) => Object.keys(PARTS).map(k => [way, k, list.filter(o => o.part === k)])).filter(([, , x]) => x.length);
   $("next").innerHTML = lists.map(([way, k, list]) => `<h3>${side(way)} ${PARTS[k]}${way === "BUY" && list[0].amount ? `, ${usd(list[0].amount)} each` : ""}</h3>` + shortTable([
     { label: "Stock", cls: () => "wrap", html: stock }, { label: "Last price", num: 1, get: r => money(r.price) },
-    way === "BUY" && list[0].sell_below ? { label: "Sell if under", num: 1, get: r => usd(r.sell_below) } : { label: "Why", cls: () => "wrap", get: r => r.why }], list, 8)).join("") || `<p class="empty">Nothing is waiting to be bought or sold.</p>`;
+    way === "BUY" && k !== "main" && list[0].sell_below ? { label: "Sell if under", num: 1, get: r => usd(r.sell_below) } : { label: "Why", cls: () => "wrap", get: r => r.why }], list, 8)).join("") || `<p class="empty">Nothing is waiting to be bought or sold.</p>`;
   drawOwns(own);
+  drawGoal(e);
   if (!$("who").options.length) {
     $("who").innerHTML = [["all", "Everything"], ["slow", "Everything except day trades"], ...Object.entries(PARTS)].map(([k, n]) => `<option value="${k}">${n}</option>`).join("");
     $("who").addEventListener("change", () => drawDone(all));
@@ -134,7 +156,7 @@ async function main() {
   drawDone(all);
   const review = e?.picks.stocks;
   $("when").innerHTML = table([{ label: "Part", cls: () => "wrap", html: r => `<b>${r[0]}</b><div class="small muted">${r[1]}</div>` }, { label: "Buys and sells", cls: () => "wrap", html: r => r[2] }], [
-    [PARTS.main, "$10,000", "Only when the shmita plan or a proven part changes its mind. Checked every evening."],
+    [PARTS.main, "$10,000", "Picks the strongest market once a month. Goes to T-bills any day that market closes under its 200-day average, or when the shmita plan says sell."],
     [PARTS.stocks, "$10,000 in 20 stocks", `New list every 20 trading days${review ? `, next after ${count(review.next_review_in, "trading day")}` : ""}. Sales on any day a stock closes under its exit.`],
     [PARTS.funds, "$10,000 in 5 funds", "Same as the stock picks."],
     [`<a href="fund.html">${PARTS.autopilot}</a>`, "$100,000 in 5 risky bets", "Decides each evening, trades at the next open."],

@@ -24,10 +24,10 @@ function savings(v) {
 }
 
 function bot(e) {
-  const list = Object.values(e.picks), buying = list.reduce((a, p) => a + (p.changing ? p.rows.filter(r => r.new).length : 0), 0), selling = list.reduce((a, p) => a + p.exits.length, 0), own = list.reduce((a, p) => a + p.rows.filter(r => !r.new).length + p.exits.length, 0);
+  const list = Object.values(e.picks), main = e.boost?.next, buying = (main ? 1 : 0) + list.reduce((a, p) => a + (p.changing ? p.rows.filter(r => r.new).length : 0), 0), selling = (main ? e.boost.holding.length : 0) + list.reduce((a, p) => a + p.exits.length, 0), own = list.reduce((a, p) => a + p.rows.filter(r => !r.new).length + p.exits.length, 0);
   const next = [buying ? `buys ${buying}` : "", selling ? `sells ${selling}` : ""].filter(Boolean).join(" and ");
-  return action("bot.html", "What the bot owns", `Main money: ${Object.entries(e.weights).filter(([, x]) => x > 0).map(([k]) => ({ SPY: "S&P 500 fund", BIL: "T-bills" })[k] || e.sources[k].name).join(", ")}`,
-    `Practice picks: owns ${own}. ${next ? `After the ${date(e.as_of)} close it decided: ${next} at the next open.` : "No orders waiting."} Tap for every stock, order and past trade.`, `<span class="badge ${next ? "yellow" : "green"}">${next ? "Orders" : "No orders"}</span>`);
+  return action("bot.html", "What the bot owns", `Main money: ${e.boost ? e.boost.holding.map(h => h.name).join(", ") || `buying ${e.boost.next?.buy.name || "soon"}` : "S&P 500 fund"}`,
+    `${e.boost ? `Goal: double in a year. ${usd(e.value)} of ${usd(e.boost.goal.target)}. ` : ""}Practice picks: owns ${own}. ${next ? `After the ${date(e.as_of)} close it decided: ${next} at the next open.` : "No orders waiting."} Tap for every stock, order and past trade.`, `<span class="badge ${next ? "yellow" : "green"}">${next ? "Orders" : "No orders"}</span>`);
 }
 
 function signsRow(v) {
