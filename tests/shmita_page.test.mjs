@@ -32,7 +32,7 @@ async function open(change, now) {
   globalThis.Date = RealDate;
   const html = Object.fromEntries(Object.entries(nodes).map(([k, n]) => [k, n.innerHTML]));
   for (const [k, h] of Object.entries(html)) assert.doesNotMatch(h, /undefined|NaN|Invalid Date|Infinity|null/, k);
-  for (const k of ["verdict", "kpis", "forecast", "growth", "cycles", "signs", "timeline", "when-chart", "works", "years", "avg-path"]) assert.ok(html[k], `${k} is empty`);
+  for (const k of ["verdict", "kpis", "forecast", "growth", "cycles", "signs", "timeline", "when-chart", "works", "history", "so-far", "years", "avg-path"]) assert.ok(html[k], `${k} is empty`);
   return html;
 }
 const down = (s) => { s.price = 6600; s.high = 7600; s.avg = 7100; };
