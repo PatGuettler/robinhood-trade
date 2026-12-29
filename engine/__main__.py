@@ -78,6 +78,8 @@ def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, row
     prices = data.fetch(wanted, since, last) if load is None else load[1]
     cal = prices[brain.CORE].days
     today = cal[-1]
+    if st["last_day"] and today < st["last_day"]:              # Yahoo blanks the last close for a while some nights
+        raise RuntimeError(f"prices only reach {today}, but {st['last_day']} is already on record; nothing changed")
     if st["last_day"] == today and not redo:
         print("no new trading day")
         return 0

@@ -76,7 +76,11 @@ def test_runs_every_evening_and_catches_up(tmp_path):
     assert v["sources"]["stocks"]["days"] == 3 and v["sources"]["crowd"]["days"] == 1 and v["sources"]["mix"]["days"] == 3
     assert v["days"][-1]["engine_value"] == pytest.approx(v["days"][-1]["spy_value"], abs=0.02)
     again = (tmp_path / "e/days.csv").read_text()
-    go(283, "cash")
+    (tmp_path / "e/latest.json").write_text("{}")                     # an old format is rewritten, but never from older prices
+    with pytest.raises(RuntimeError):
+        go(282, "cash")
+    assert (tmp_path / "e/latest.json").read_text() == "{}"
+    assert go(283, "cash")["picks"]["stocks"]["rows"]
     assert (tmp_path / "e/days.csv").read_text() == again
 
 
