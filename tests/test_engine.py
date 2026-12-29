@@ -61,7 +61,7 @@ def test_orders_fill_at_the_next_open_and_pay_costs():
 
 def test_runs_every_evening_and_catches_up(tmp_path):
     def go(n, state="stocks", fresh=True):
-        px = {t: series(k, n, wobble=0.004) for t, k in {"SPY": 0.0005, "BIL": 0.0001, "UP": 0.002, "MID": 0.001, "GLD": 0.0008, "UUP": -0.0005}.items()}
+        px = {t: series(k, n, wobble=0.004) for t, k in {"SPY": 0.0005, "BIL": 0.0001, "QQQ": 0.0004, "SMH": 0.0003, "UPRO": 0.0015, "TQQQ": 0.0012, "SOXL": 0.0009, "UP": 0.002, "MID": 0.001, "GLD": 0.0008, "UUP": -0.0005}.items()}
         (tmp_path / "s").mkdir(exist_ok=True)
         (tmp_path / "s/latest.json").write_text(json.dumps({"signals": {"trend": {"state": "stocks"}, "calendar": {"state": state}}}))
         (tmp_path / "e").mkdir(exist_ok=True)
@@ -70,17 +70,17 @@ def test_runs_every_evening_and_catches_up(tmp_path):
         return json.loads((tmp_path / "e/latest.json").read_text())
 
     v = go(280)
-    assert v["weights"] == {"SPY": 1.0, "BIL": 0.0} and v["days"] == [] and [r["ticker"] for r in v["picks"]["stocks"]["rows"]] == ["UP", "MID"]
+    assert v["weights"] == {"boost": 1.0} and v["boost"]["next"]["buy"]["ticker"] == "UPRO" and v["days"] == [] and [r["ticker"] for r in v["picks"]["stocks"]["rows"]] == ["UP", "MID"]
     v = go(283, "cash")
-    assert len(v["days"]) == 3 and v["weights"] == {"SPY": 0.0, "BIL": 1.0} and v["changed"]
+    assert len(v["days"]) == 3 and v["boost"]["next"]["buy"]["ticker"] == "BIL" and v["stock_share"] == 0
     # What it holds, what it did and what the main money is in, in dollars
-    assert [(t["side"], t["ticker"], t["day"]) for t in v["main"]] == [("BUY", "SPY", DAYS[279]), ("SELL", "SPY", DAYS[282]), ("BUY", "BIL", DAYS[282])]
-    assert v["main"][0]["amount"] == 10000 and v["main_price"].keys() == {"BIL"} and v["main"][1]["amount"] == pytest.approx(v["value"], rel=0.002)
+    assert [(t["side"], t["ticker"], t["day"]) for t in v["boost"]["history"]] == [("BUY", "UPRO", DAYS[280])]
+    assert v["boost"]["holding"][0]["value"] == pytest.approx(v["value"], abs=0.02) and v["boost"]["next"]["sell"] == ["UPRO"] and v["boost"]["goal"]["target"] == pytest.approx(20000, rel=0.002)
     p = v["picks"]["stocks"]
     assert [(t["side"], t["ticker"], t["name"], t["amount"]) for t in p["history"]] == [("BUY", "UP", "Up Inc", 499.95), ("BUY", "MID", "Mid", 499.95)]         # 0.1% cost
     assert p["value"] == pytest.approx(10000, rel=0.01) and all(r["value"] == pytest.approx(500, rel=0.03) and not r["new"] for r in p["rows"])
     assert v["sources"]["stocks"]["days"] == 3 and v["sources"]["crowd"]["days"] == 1 and v["sources"]["mix"]["days"] == 3
-    assert v["days"][-1]["engine_value"] == pytest.approx(v["days"][-1]["spy_value"], abs=0.02)
+    assert v["value"] == pytest.approx(v["days"][-1]["engine_value"], rel=0.002)
     again = (tmp_path / "e/days.csv").read_text()
     (tmp_path / "e/latest.json").write_text("{}")                     # an old format is rewritten, but never from older prices
     with pytest.raises(RuntimeError):
@@ -111,3 +111,21 @@ def test_a_pick_is_sold_after_falling_from_its_high():
     sale = b["trades"][-1]
     assert (sale["side"], sale["ticker"], sale["day"], sale["price"], sale["gain_pct"]) == ("SELL", "A", DAYS[304], 90, -10)
     assert set(b["held"]) == {"B"} and b["cash"] == pytest.approx(0.45, abs=0.01)
+
+
+def test_moves_from_the_old_plan_without_using_known_prices(tmp_path):
+    """The record saved before the main money aimed to double held the S&P 500 fund."""
+    def go(n):
+        px = {t: series(k, n, wobble=0.004) for t, k in {"SPY": 0.0005, "BIL": 0.0001, "QQQ": 0.0004, "SMH": 0.0003, "UPRO": 0.0015, "TQQQ": 0.0012, "SOXL": 0.0009, "UP": 0.002}.items()}
+        cli.run(tmp_path / "e", tmp_path / "f", tmp_path / "s", DAYS[n - 1], ({"UP": "Up Inc"}, px), lambda path: [])
+        return json.loads((tmp_path / "e/latest.json").read_text())
+    for d in ("s", "e"):
+        (tmp_path / d).mkdir()
+    (tmp_path / "s/latest.json").write_text(json.dumps({"signals": {"trend": {"state": "stocks"}, "calendar": {"state": "stocks"}}}))
+    old = cli.new_state() | {"last_day": DAYS[279], "main": [{"day": DAYS[279], "side": "BUY", "ticker": "SPY", "share": 1.0, "amount": 10000, "price": 100, "why": "x"}]}
+    (tmp_path / "e/state.json").write_text(json.dumps(old))
+    v = go(281)
+    assert v["value"] == pytest.approx(v["spy_value"], rel=0.002) and v["boost"]["next"]["buy"]["ticker"] == "UPRO" and not v["boost"]["holding"]      # that day still belonged to the old plan
+    assert [(t["side"], t["ticker"], t["day"]) for t in v["main"]] == [("BUY", "SPY", DAYS[279]), ("SELL", "SPY", DAYS[280])]
+    v = go(282)
+    assert v["boost"]["holding"][0]["bought"] == DAYS[281] and len(v["main"]) == 2

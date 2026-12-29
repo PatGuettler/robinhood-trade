@@ -1,8 +1,7 @@
 """
 Which sources have earned a say, and what to hold.
 
-Everything starts in the S&P 500 fund, because the shmita plan is the only thing
-tested so far that has beaten it, by timing it. A source gets money only
+The core of the money aims to double in a year (engine/boost.py), under the shmita plan. A source gets money only
 after its own live record passes a bar that was fixed on 2026-12-28, and loses it when the record no longer does.
 """
 

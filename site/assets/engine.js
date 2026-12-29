@@ -23,18 +23,19 @@ function picks(e, k) {
 async function main() {
   const e = await doc("engine");
   if (!e) { $("verdict").innerHTML = `<div class="notice warn"><b>The first scan runs this evening.</b> Come back after 6:30 PM New York time.</div>`; return; }
-  const name = (k) => FIXED[k] || e.sources[k].name, hold = Object.entries(e.weights).filter(([, x]) => x > 0), all = Object.entries(e.sources), proven = all.filter(([, s]) => s.status === "proven");
+  const main = e.boost?.next?.buy.name || e.boost?.holding[0]?.name || "T-bills", name = (k) => k === "boost" ? main : FIXED[k] || e.sources[k].name, hold = Object.entries(e.weights).filter(([, x]) => x > 0), all = Object.entries(e.sources), proven = all.filter(([, s]) => s.status === "proven");
   $("sub").textContent += ` Last scan: ${day(e.as_of)}.`;
   const old = (Date.now() - new Date(e.updated_at)) / 864e5;
-  $("verdict").innerHTML = `<div class="notice ${e.stock_share < 1 ? "warn" : "ok"}"><b>Hold ${hold.map(([k, x]) => `${Math.round(x * 100)}% ${esc(name(k))}`).join(", ")}.</b> ${e.changed ? "Changed today: trade at the next market open." : "No change today."}</div>` +
+  $("verdict").innerHTML = `<div class="notice ${e.stock_share < 1 ? "warn" : "ok"}"><b>Hold ${hold.map(([k, x]) => `${Math.round(x * 100)}% ${esc(name(k))}`).join(", ")}.</b> ${e.changed || e.boost?.next ? "Changed today: trade at the next market open." : "No change today."}</div>` +
     (old > 5 ? `<div class="notice err">Not updated for ${Math.floor(old)} days. Check the repo's Actions tab.</div>` : "");
   const lead = (e.value / e.spy_value - 1) * 100;
   $("kpis").innerHTML = kpi("Looked at", e.looked_at.toLocaleString("en-US"), "stocks and funds tonight") + kpi("In the market", `${Math.round(e.stock_share * 100)}%`, "the rest is in T-bills") +
     kpi("Have a say", `${proven.length} of ${all.length}`, "sources that proved themselves") + kpi("$10,000 is now", usd(e.value), e.days.length ? `${pct(lead)} against the S&P 500` : "starts tomorrow", e.days.length ? tone(lead) : "");
   $("steps").innerHTML = table([{ label: "Question", cls: () => "wrap", html: r => `<b>${r[0]}</b>` }, { label: "Answer", cls: () => "wrap", html: r => r[1] }], [
     ["1. In stocks, or out?", `The <a href="shmita.html">shmita plan</a> decides, because timing the market with it has beaten staying in. It says <b>${esc(e.shmita)}</b>. (The trend alarm says ${esc(e.trend)}, for information.)`],
-    ["2. Which stocks?", proven.length ? `${proven.map(([, s]) => esc(s.name)).join(", ")} earned a share. The rest goes in the S&P 500 fund.` : `The S&P 500 fund, until one of the ${all.length} sources below proves it picks better.`],
-    ["3. So tonight", hold.map(([k, x]) => `${Math.round(x * 100)}% ${esc(name(k))}`).join("<br>")]]);
+    ["2. Which market?", e.boost ? `The strongest of three over 3 months, through a fund that moves 3 times as much. The <a href="bot.html">goal is to double in a year</a>, so this is risky on purpose. Now: ${esc(e.boost.why)}.` : "The S&P 500 fund."],
+    ["3. Any other source?", proven.length ? `${proven.map(([, s]) => esc(s.name)).join(", ")} earned a share.` : `None of the ${all.length} sources below has proved itself yet.`],
+    ["4. So tonight", hold.map(([k, x]) => `${Math.round(x * 100)}% ${esc(name(k))}`).join("<br>")]]);
   $("sources").innerHTML = table([
     { label: "Source", cls: () => "wrap", html: ([, s]) => esc(s.name) }, { label: "Verdict", html: ([, s]) => `<span class="badge ${STATUS[s.status][0]}">${STATUS[s.status][1]}</span>` },
     { label: "Days", num: 1, get: ([, s]) => `${s.days} of ${s.days_needed}` }, { label: "vs S&P 500", num: 1, html: ([, s]) => s.days ? colored(s.lead_pct) : "—" }], all);

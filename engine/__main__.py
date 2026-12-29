@@ -10,7 +10,7 @@ import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from engine import book, brain, scan
+from engine import book, boost, brain, scan
 from fund import data
 from paper.storage import LocalStorage
 from signals import cloud
@@ -27,7 +27,7 @@ NAMES = {"stocks": "Best stocks", "funds": "Best world funds", "mix": "Calendar 
          "last_half_hour": "Day trade: last half hour"}
 DAY_IDEAS = ("momentum", "rebound", "breakout", "last_half_hour")
 NEEDED = {"stocks": 250, "funds": 250, "mix": 250, "autopilot": 250}               # the rest settle within a day: 60
-DAY_COLS = ["day", "engine_value", "spy_value", *NAMES, "spy", "stock_share"]
+DAY_COLS = ["day", "engine_value", "spy_value", *NAMES, "spy", "stock_share", "boost"]
 
 
 def new_state() -> dict:
@@ -65,6 +65,7 @@ def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, row
     names = {**scan.listed_stocks(), **scan.FUNDS} if load is None else load[0]
     since = date.fromisoformat(st["last_day"] or last) - timedelta(days=400)
     held = {t for b in st["books"].values() for t in [*b["held"], *(b["want"] or [])]}
+    held |= boost.NEED
     wanted = set(names) | held | {brain.CORE, brain.CASH}
     prices = data.fetch(wanted, since, last) if load is None else load[1]
     cal = prices[brain.CORE].days
@@ -91,6 +92,8 @@ def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, row
         p = st["last_day"]
         got = {k: book.step(b, prices, p, d) for k, b in st["books"].items()}
         got |= {k: v[d] for k, v in other.items() if d in v}
+        if "boost" in st:
+            got["boost"] = boost.step(st["boost"], prices, p, d)
         spy, bills = grow(brain.CORE, p, d), grow(brain.CASH, p, d)
         away = mix_out(date.fromisoformat(d), st.get("shmita_out", False))
         got["mix"] = (bills if away else spy) - (SWITCH_COST * 100 if away != st.get("mix_away", away) else 0)
@@ -99,10 +102,10 @@ def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, row
         st["value"] *= 1 + sum(w * pay.get(k, 0) for k, w in st["weights"].items()) / 100
         st["spy_value"] *= 1 + spy / 100
         log.append({"day": d, "engine_value": round(st["value"], 2), "spy_value": round(st["spy_value"], 2), "spy": round(spy, 4),
-                    "stock_share": round(1 - st["weights"].get(brain.CASH, 0), 2), **{k: round(v, 4) for k, v in got.items()}})
+                    "stock_share": st.get("in_stocks", 1.0), **{k: round(v, 4) for k, v in got.items()}})
         st["last_day"], st["since_review"] = d, st["since_review"] + 1
 
-    stocks = scan.rank({t: s for t, s in prices.items() if t in names and t not in scan.FUNDS and t not in (brain.CORE, brain.CASH)}, today, stocks=True)
+    stocks = scan.rank({t: s for t, s in prices.items() if t in names and t not in scan.FUNDS and t not in (brain.CORE, brain.CASH) and t not in boost.NEED}, today, stocks=True)
     funds = scan.rank({t: s for t, s in prices.items() if t in scan.FUNDS}, today)
     ranked = {"stocks": stocks, "funds": funds}
     if st["since_review"] >= REVIEW_DAYS:
@@ -125,7 +128,8 @@ def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, row
         spy_on = {r["day"]: float(r["spy"]) for r in log} | {d: grow(brain.CORE, before(d), d) for d in got if d in cal[1:]}
         judged[k] = {"name": NAMES[k], **brain.verdict([ret[d] - spy_on[d] for d in got if d in spy_on], NEEDED.get(k, 60))}
     share = brain.stock_share(sig["signals"]["calendar"]["state"])
-    weights = brain.decide(judged, share)
+    weights = brain.decide(judged, 1.0) if share else {brain.CORE: 1.0, brain.CASH: 0.0}
+    weights = {"boost": weights.pop(brain.CORE), **{k: w for k, w in weights.items() if k != brain.CASH}}      # boost moves to T-bills by itself
     st["shmita_out"] = share == 0
     old = st["weights"]
     moved = sum(abs(weights.get(k, 0) - old.get(k, 0)) for k in set(weights) | set(old))
@@ -133,11 +137,15 @@ def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, row
     st["weights"] = weights
     for k in sorted(set(weights) | set(old), key=lambda k: weights.get(k, 0) - old.get(k, 0)):        # sales first
         change = weights.get(k, 0) - old.get(k, 0)
-        if abs(change) > 0.001:
+        if abs(change) > 0.001 and k != "boost":                   # boost keeps its own list of trades
             main.append({"day": today, "side": "BUY" if change > 0 else "SELL", "ticker": k, "share": round(weights.get(k, 0), 2), "amount": round(abs(change) * st["value"], 2),
                          "price": round(book.quote(prices[k], today), 2) if k in prices else None,
-                         "why": f"the shmita plan says {'stocks' if share else 'T-bills'}" if k in (brain.CORE, brain.CASH) else f"{NAMES.get(k, k)} {'earned' if change > 0 else 'lost'} its say"})
+                         "why": "moved to the plan that aims to double" if k in (brain.CORE, brain.CASH) else f"{NAMES.get(k, k)} {'earned' if change > 0 else 'lost'} its say"})
     st["main"] = main[-200:]
+    if "boost" not in st:
+        st["boost"] = boost.new(st["value"] * weights["boost"], today)
+    seen = boost.decide(st["boost"], prices, today, st["value"], share == 0)
+    st["in_stocks"] = 0.0 if (st["boost"]["book"]["want"] or list(st["boost"]["book"]["held"])) == [boost.CASH] else 1.0
 
     picks = {}
     for k, b in st["books"].items():
@@ -163,7 +171,7 @@ def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, row
     store.write_json("state.json", st)
     store.write_json("latest.json", {
         "format": FORMAT, "as_of": today, "updated_at": datetime.now(data.ET).isoformat(timespec="seconds"), "looked_at": len(prices), "weights": weights,
-        "changed": moved > 0.001, "stock_share": share, "trend": sig["signals"]["trend"]["state"], "shmita": sig["signals"]["calendar"]["state"],
+        "changed": moved > 0.001, "stock_share": st["in_stocks"], "boost": boost.show(st["boost"], prices, today, st["value"], weights["boost"], seen), "trend": sig["signals"]["trend"]["state"], "shmita": sig["signals"]["calendar"]["state"],
         "sources": judged, "picks": picks, "strongest": moves[:4], "weakest": moves[-3:][::-1], "value": round(st["value"], 2), "spy_value": round(st["spy_value"], 2),
         "main": st["main"], "main_price": {k: round(book.quote(prices[k], today), 2) for k, w in weights.items() if w and k in prices},
         "since": log[0]["day"] if log else today, "days": [{k: r[k] for k in ("day", "engine_value", "spy_value")} for r in log[-500:]]})

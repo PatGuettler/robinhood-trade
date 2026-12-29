@@ -45,3 +45,28 @@ Big movers are easy to spot early, but the usual one loses money. The last two r
 `site/bot.html` puts every part of the bot in one place: what it owns, the orders waiting for the next open, and every past buy and sale with its result.
 The evening scan saves the main money's trades (`main`), each pick's dollar value and the last 200 trades of each list (`history`). Each list of picks starts with
 $10,000 of pretend money. Day trades come live from Supabase, without the coin-flip yardstick.
+
+## The main money aims to double in a year (from 2026-12-29)
+
+The owner asked for a pretend-money bot that tries to double in a year. `engine/boost.py` does that with the main $10,000:
+
+1. On the first evening of each month, pick the market with the best past 3 months: S&P 500 (UPRO), Nasdaq (TQQQ) or computer chips (SOXL). Each fund moves 3 times as much a day.
+2. Hold T-bills instead on any day after that market closes under its 200-day average, or while the shmita plan says sell.
+3. At $20,000, stay in T-bills until the year is over. Then start a new year from whatever it has.
+
+Chance of doubling within a year, starting in each of 367 months since 1995. 3x funds are rebuilt from their indexes with fees and borrowing costs (daily moves match the real
+funds 99.7%+ since 2010) and orders fill a day late:
+
+| Plan | Doubled | Since 2000 | Middle year | Lost money | Lost half or more |
+|---|---|---|---|---|---|
+| **This plan** | 36% | 29% | +17% | 39% | 3% |
+| Same, without the shmita rule | 36% | 29% | +23% | 42% | 9% |
+| 3x chips, always | 44% | 41% | +58% | 40% | 23% |
+| 3x Nasdaq, always (since 1972) | 31% | 25% | +37% | 28% | 14% |
+| Nasdaq fund | 1% | 0% | +17% | 19% | 1% |
+
+* Other look-backs (1 to 12 months) and averages (100 to 250 days) gave 24% to 36%, so 3 months is at the lucky end. Always holding chips doubled more often but lost 82 to 95% in each of 2000, 2001, 2002 and 2008.
+* With only the S&P 500 and Nasdaq, since 1972: 21%.
+* From days like late December 2026 (S&P 500 strongest, but down over 3 months): 23%.
+* The worst fall from top to bottom was 91%. The start months overlap, so this is about 31 separate years, not 367.
+* Before 2026-12-29 the main money held the S&P 500 fund. That is still what it is compared with.
