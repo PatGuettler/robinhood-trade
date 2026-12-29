@@ -20,6 +20,50 @@
       "verdict": "held up"
     },
     {
+      "id": "double",
+      "name": "Shmita and a new term together",
+      "what": "The same signs, only when both windows are open",
+      "now": false,
+      "next": {
+        "on": true,
+        "date": "2029-01-01",
+        "watch": true
+      },
+      "since": "1929",
+      "times": 15,
+      "helped": 11,
+      "out_pct": 7,
+      "money": 4.45,
+      "first_half": 2.81,
+      "second_half": 1.58,
+      "since_1990": 1.46,
+      "worst_drop_pct": 83,
+      "luck_pct": 0.6,
+      "verdict": "held up"
+    },
+    {
+      "id": "term_signs",
+      "name": "Warning signs early in a president's term",
+      "what": "Shmita plan's signs, in a term's first 21 months",
+      "now": false,
+      "next": {
+        "on": true,
+        "date": "2029-01-01",
+        "watch": true
+      },
+      "since": "1929",
+      "times": 33,
+      "helped": 18,
+      "out_pct": 19,
+      "money": 3.46,
+      "first_half": 2.77,
+      "second_half": 1.25,
+      "since_1990": 1.37,
+      "worst_drop_pct": 79,
+      "luck_pct": 0.6,
+      "verdict": "held up"
+    },
+    {
       "id": "september",
       "name": "Skip September",
       "what": "Out for September, every year",
@@ -787,5 +831,84 @@
     }
   ],
   "mix_out": false,
-  "tested": 28
+  "tested": 30,
+  "world": [
+    {
+      "name": "US Nasdaq",
+      "since": "1971",
+      "money": 5.6,
+      "rank": 1,
+      "other_years": 0.43
+    },
+    {
+      "name": "Japan",
+      "since": "1965",
+      "money": 2.62,
+      "rank": 1,
+      "other_years": 0.8
+    },
+    {
+      "name": "Hong Kong",
+      "since": "1986",
+      "money": 2.06,
+      "rank": 1,
+      "other_years": 0.59
+    },
+    {
+      "name": "Germany",
+      "since": "1987",
+      "money": 1.82,
+      "rank": 1,
+      "other_years": 0.66
+    },
+    {
+      "name": "South Korea",
+      "since": "1996",
+      "money": 1.71,
+      "rank": 2,
+      "other_years": 0.95
+    },
+    {
+      "name": "Canada",
+      "since": "1979",
+      "money": 1.66,
+      "rank": 1,
+      "other_years": 0.74
+    },
+    {
+      "name": "Euro area",
+      "since": "2007",
+      "money": 1.22,
+      "rank": 1,
+      "other_years": 0.67
+    },
+    {
+      "name": "United Kingdom",
+      "since": "1984",
+      "money": 1.16,
+      "rank": 1,
+      "other_years": 0.62
+    },
+    {
+      "name": "Brazil",
+      "since": "1993",
+      "money": 1.06,
+      "rank": 1,
+      "other_years": 0.5
+    },
+    {
+      "name": "Australia",
+      "since": "1992",
+      "money": 1.03,
+      "rank": 1,
+      "other_years": 0.58
+    },
+    {
+      "name": "US small companies",
+      "since": "1987",
+      "money": 0.87,
+      "rank": 1,
+      "other_years": 0.52
+    }
+  ]
 }

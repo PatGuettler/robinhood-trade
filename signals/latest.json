@@ -61,7 +61,7 @@
     },
     "calendar": {
       "state": "stocks",
-      "next": "Starts watching for sell signs on July 1, 2028",
+      "next": "Warn if the S&P 500 closes below 7,037",
       "event": {
         "side": "SELL",
         "date": "2028-07-01",
@@ -601,6 +601,80 @@
     "sold_on": "",
     "buy_above": null,
     "this_time": [],
+    "high": 7818.93,
+    "avg": 7395.06,
+    "odds": {
+      "pct": {
+        "0season": 28,
+        "0other": 16,
+        "1season": 33,
+        "1other": 22,
+        "2season": 66,
+        "2other": 23
+      },
+      "season": {
+        "fell": 7,
+        "times": 15
+      },
+      "other": {
+        "fell": 8,
+        "times": 31
+      }
+    },
+    "first_sales": [
+      {
+        "days": 1,
+        "gain": 1.196
+      },
+      {
+        "days": 1,
+        "gain": 0.223
+      },
+      {
+        "days": 788,
+        "gain": 0.092
+      },
+      {
+        "days": 710,
+        "gain": -0.005
+      },
+      {
+        "days": 615,
+        "gain": -0.011
+      },
+      {
+        "days": 320,
+        "gain": -0.044
+      },
+      {
+        "days": 303,
+        "gain": 0.654
+      },
+      {
+        "days": 117,
+        "gain": -0.033
+      },
+      {
+        "days": 472,
+        "gain": 0.061
+      },
+      {
+        "days": 103,
+        "gain": 0.515
+      },
+      {
+        "days": 149,
+        "gain": 0.287
+      },
+      {
+        "days": 420,
+        "gain": -0.155
+      },
+      {
+        "days": 237,
+        "gain": 0.0
+      }
+    ],
     "daily": {
       "all": 7.71,
       "without_best": 3.51,
@@ -2699,7 +2773,7 @@
       }
     ]
   },
-  "updated_at": "2026-12-28T23:15:39-05:00",
+  "updated_at": "2026-12-28T23:46:26-05:00",
   "readings": [
     {
       "topic": "Jobs",
