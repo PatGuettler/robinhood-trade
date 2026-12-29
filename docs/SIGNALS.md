@@ -80,6 +80,19 @@ The plan was rebuilt with separate code and an outside Hebrew calendar. Prices m
 * **Selling on a fixed day** in any month from January 2028 to March 2030 made 1.0x to 3.3x. Waiting for the signs made 7.5x.
 * The signs never catch the top. They came on 9 to 16% below it, and 36% below in 1930.
 
+### All of history, 1871 on, and the run-up, 2026-12-29
+
+Monthly prices and dividends (Robert Shiller's series) and commercial paper rates less one point as cash, with the signs read once a month. On 1930 and later this
+monthly version makes 5.9x, against 7.5x with daily prices, so it is a fair stand-in.
+
+* **Before 1930 there was no edge.** Eight shmitas from 1874 to 1923: 1.07x, and 0.75x to 1.48x over 60 settings (middle 0.97x). Stocks fell 20%+ in 2 of 8, against
+  10 of 48 other years. These years played no part in choosing the rules, so they are the best test there is, and the plan only broke even.
+* **1874 to today together:** 6.3x, still the best of the 7 years; the next best made 2.2x.
+* **The run-up is real but not unique.** From December, 18 months before sell season, to July: up in 18 of 22, middle +22%, against +8% in other years. Random years
+  match the average 2.6% of the time. It shows up both before (+16% average) and after 1930 (+22%). Two other years of the cycle look about as good.
+* **How strong the run-up was says nothing about the fall after it.** How expensive stocks were says a little (rank correlation -0.47, 22 cycles).
+* **Worst falls between December and July:** -45% (1929), -34% (2020), -21% (1957), otherwise 6 to 19%. The plan does not sell for these.
+
 ## Market-hours emails
 
 `.github/workflows/buys.yml` runs `python -m signals intraday` three or four times a day while the US market is open. It emails day-trade ideas the

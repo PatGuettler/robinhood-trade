@@ -7,7 +7,7 @@ const at = (d) => new Date(d.slice(0, 10) + "T12:00");
 const day = (d) => d ? at(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—";
 const month = (d) => at(d).toLocaleDateString("en-US", { month: "long", year: "numeric" });
 const kpi = (k, v, s, cls = "") => `<div class="kpi"><div class="k">${esc(k)}</div><div class="v ${cls}">${esc(v)}</div><div class="s">${esc(s)}</div></div>`;
-const points = (x) => `${x < 0 ? "−" : x > 0 ? "+" : ""}${Math.abs(x).toFixed(1)}`;
+const points = (x) => `${x <= -0.05 ? "−" : x >= 0.05 ? "+" : ""}${Math.abs(x).toFixed(1)}`;
 
 const big = (x) => Math.round(x).toLocaleString("en-US");
 const times = (x) => `${x.toFixed(x < 10 ? 2 : 1)}x`;
@@ -38,7 +38,7 @@ function works(s) {
   const d = s.daily, j = s.july, h = s.hold;
   const won = s.cycles.filter(c => c.plan > c.stayed + 50).length, same = s.cycles.filter(c => Math.abs(c.plan - c.stayed) <= 50).length;
   $("works-note").innerHTML = `It came out ahead in ${won} of ${d.times} cycles, about even in ${same}, and behind in ${d.times - won - same}. <b>The big wins are the crashes:</b> when there was none, selling cost a little or nothing. Counting from 1930 and leaving out the best cycle, it still made ${times(d.without_best)} the money. ` +
-    `Run in the other years of the 7-year cycle, the same plan mostly lost (${d.other_years.filter(x => x < 1).length} of 6), so the timing matters. The signs were picked after seeing this history, and it is only ${d.times} cycles, so part of it could be luck. We rebuilt it with separate code and tried 60 versions of the settings: every one beat never selling in total, from 3x to 13x. <b>Only 1930, 1973, 2000 and 2007 won every time.</b> The smaller wins came and went.`;
+    `Run in the other years of the 7-year cycle, the same plan mostly lost (${d.other_years.filter(x => x < 1).length} of 6), so the timing matters. From 1874 to 1929 it only broke even. The signs were picked after seeing the history since 1930, and it is only ${d.times} cycles, so part of it could be luck. We rebuilt it with separate code and tried 60 versions of the settings: every one beat never selling in total, from 3x to 13x. <b>Only 1930, 1973, 2000 and 2007 won every time.</b> The smaller wins came and went.`;
   $("works").innerHTML = table([{ label: "", get: r => r[0] }, { label: "Money vs never selling", num: 1, html: r => r[1] ? `<b>${times(r[1].all)}</b>` : "1x" }, { label: "Since 1959", num: 1, get: r => r[1] ? times(r[1].since_1959) : "1x" }, { label: "Worst drop since 1959", num: 1, get: r => `${r[2].worst_drop_pct.toFixed(0)}%` }],
     [["Daily signs (the plan)", d, d.follow], ["Fixed dates: July 1, back when the year ends", j, j.follow], ["Never sell", null, h]]);
 }
@@ -176,8 +176,18 @@ function forecast(s, live) {
 
 function drawTop(s, live) {
   const f = forecast(s, live), risk = (f.chance ?? 0) >= 30;
+  history(f.p);
   $("kpis").innerHTML = kpi("S&P 500 now", big(f.p), live.when ? "live from the bot's last check" : "last close") + kpi(s.phase === "out" ? "Buy back above" : "Sell signs on below", big(s.phase === "out" ? s.buy_above : f.line), `${f.on} of 2 on now`, f.on === 2 ? "neg" : "") +
     kpi("Sell window", f.window[0], `to ${f.window[1]}, if the signs come on`, "neg") + kpi("Risk this year", f.chance == null ? "—" : `${f.chance}%`, "chance of a 15% fall", risk ? "neg" : "");
+}
+
+// Fixed results of a one-time check (docs/SIGNALS.md): monthly prices since 1871, the shmita plan with monthly signs
+const HISTORY = [["1874–1929", "1.1x", "2 of 8", "10 of 48"], ["Since 1930", "5.9x", "5 of 14", "14 of 78"]];
+const CHECKED = { price: 7419, on: "2026-12-28" };
+
+function history(p) {
+  $("so-far").innerHTML = `This time so far: <b>${points((p / CHECKED.price - 1) * 100)}%</b> since ${esc(day(CHECKED.on))}.`;
+  $("history").innerHTML = table([{ label: "Years", html: r => `<b>${r[0]}</b>` }, { label: "Plan vs staying in", num: 1, get: r => r[1] }, { label: "Shmitas that fell 20%+", num: 1, get: r => r[2] }, { label: "Other years", num: 1, get: r => r[3] }], HISTORY);
 }
 
 async function world() {
