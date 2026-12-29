@@ -17,7 +17,9 @@ def title(a: dict) -> str:
     if a["kind"] == "START":
         return "Buy/sell emails are on. Right now: " + a["headline"]
     if a["kind"] == "HEADS_UP":
-        return f"Coming up: {name} {'starts watching for sell signs' if a['side'] == 'SELL' else 'ends'} on {nice(a['event_date'])}"
+        return f"Coming up: {name}, {'sell season starts' if a['side'] == 'SELL' else 'sell season ends'} on {nice(a['event_date'])}"
+    if a["kind"] == "WARNING":
+        return f"Warning: both sell signs are on, {nice(a['based_on_close'])}"
     return f"{a['side']} signal: {name}, {nice(a['based_on_close'])}"
 
 
@@ -31,13 +33,18 @@ def _what(a: dict, view: dict) -> list[str]:
                 "its 10-month average.**", "",
                 "The rule says move from stocks to T-bills or cash." if sell else "The rule says move back into stocks.", ""]
     sh = view["shmita"]
+    if a["kind"] == "WARNING":
+        o = sh["odds"]
+        return [f"**The S&P 500 closed at {sh['price']:,.0f}, more than 10% off its high and under its 200-day average.**", "",
+                f"This is a warning, not a sell. Outside the shmita's sell season, stocks went on to fall another 15% in {o['other']['fell']} of {o['other']['times']} such times. "
+                f"In sell season it was {o['season']['fell']} of {o['season']['times']}. Selling around the shmita more than doubled the money since 1959. Selling on these signs in every year made less than staying in.", ""]
     if a["kind"] == "HEADS_UP":
-        return ([f"**From {nice(a['event_date'])}, the plan checks for warning signs every day.** Nothing to sell yet.", ""] if sell else
-                [f"**The shmita watch ends on {nice(a['event_date'])}.** If you are still out of stocks then, the plan buys back that day.", ""])
+        return ([f"**From {nice(a['event_date'])}, warning signs mean sell.** Until then they are only warnings. Nothing to sell yet.", ""] if sell else
+                [f"**The sell season ends on {nice(a['event_date'])}.** If you are still out of stocks then, the plan buys back that day.", ""])
     if sell:
         return ["**Move from stocks to T-bills or cash.**", "", "Stocks are 10% or more below their high and under their 200-day average, "
-                "during the shmita watch.", ""]
-    return ["**Move back into stocks.**", "", "Stocks have climbed 20% from their low, or the shmita watch has ended.", ""]
+                "in the shmita's sell season.", ""]
+    return ["**Move back into stocks.**", "", "Stocks have climbed 20% from their low, or the sell season has ended.", ""]
 
 
 def track_record(name: str, view: dict) -> list[str]:
@@ -56,7 +63,7 @@ def shmita_plan(view: dict) -> list[str]:
               f"{o['now']['times']} past cycles. For any random month it is {o['normal_pct']:.0f}%. "
               f"The riskiest months to be holding stocks begin around {month(o['danger_from'])} to {month(o['danger_to'])}.")
     w = s["daily"]
-    now = {"before": f"The plan starts watching on {nice(s['watch_from'])}. Until then it keeps your stocks.",
+    now = {"before": f"The signs are checked every day. {'Both are on: a warning.' if s['sign_on'] else 'They are not both on.'} They mean sell from {nice(s['watch_from'])}, the start of sell season.",
            "watching": f"The plan is watching. It sells if the S&P 500 closes below {s['sell_below']:,.0f}.",
            "out": f"The plan is out of stocks. It buys back if the S&P 500 closes above {s['buy_above'] or 0:,.0f}, "
                   f"and no later than {nice(s['watch_until'])}."}[s["phase"]]

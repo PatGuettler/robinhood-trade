@@ -9,6 +9,7 @@ The control: the same plan is also tried in the other six years of the cycle.
 
 from __future__ import annotations
 
+from collections import deque
 from datetime import date
 from math import prod
 from statistics import mean, median
@@ -131,6 +132,32 @@ def outlook(m: Market, today: date, nxt: int) -> dict:
             "cycle_year": R.hebrew_year(today) % 7 or 7}
 
 
+def live_odds(m: Market, lines: dict) -> dict:
+    """How often stocks fell another 15%+ within a year, by how many sell signs were on and whether it was sell season."""
+    n, i0, season = len(m.days), m.on_or_after("1929-01-01"), bytearray(len(m.days))
+    for h in range(R.next_shmita(date.fromisoformat(m.days[0])) - 7, R.hebrew_year(date.fromisoformat(m.days[-1])) + 8, 7):
+        a, b = (m.on_or_after(d.isoformat()) for d in R.watch_window(h))
+        season[a:b] = b"\1" * (b - a)
+    low, ahead = [0.0] * n, deque()
+    for i in range(n - 1, -1, -1):                                 # lowest close of the next 252 days
+        while ahead and ahead[0] > i + 252:
+            ahead.popleft()
+        low[i] = m.price[ahead[0]] if ahead else m.price[i]
+        while ahead and m.price[ahead[-1]] >= m.price[i]:
+            ahead.pop()
+        ahead.append(i)
+    got = {f"{k}{s}": [0, 0] for k in range(3) for s in ("season", "other")}
+    for i in range(i0, n - 252):
+        on = (m.price[i] <= lines["high"][i] * (1 - R.FALL)) + (m.price[i] < lines["avg"][i])
+        c = got[f"{on}{'season' if season[i] else 'other'}"]
+        c[0] += low[i] <= m.price[i] * 0.85
+        c[1] += 1
+    # Each time both signs came on after 60 quiet days counts once
+    first = [i for i in range(i0, n - 252) if lines["sell"][i] and not any(lines["sell"][max(0, i - 60):i])]
+    case = lambda s: {"fell": sum(low[i] <= m.price[i] * 0.85 for i in first if season[i] == s), "times": sum(season[i] == s for i in first)}
+    return {"pct": {k: round(a / b * 100) if b else None for k, (a, b) in got.items()}, "season": case(1), "other": case(0)}
+
+
 def view(m: Market, today: date, trend_state: str) -> dict:
     """`today` is the next trading day, so the answer is what to hold from then on."""
     h = R.next_shmita(today)
@@ -154,6 +181,10 @@ def view(m: Market, today: date, trend_state: str) -> dict:
         "sell_below": round(min(high * (1 - R.FALL), avg), 0), "sign_on": lines["sell"][-1],
         "sold_on": day(now[-1][0]) if out else "", "buy_above": round(low * (1 + R.REBOUND), 0) if out else None,
         "this_time": [_trade(m, lines, i, j) for i, j in now if j is not None and i < j < len(m.days)],
+        "high": round(high, 2), "avg": round(avg, 2), "odds": live_odds(m, lines),
+        # The first sale of each past cycle: days into sell season, and how far ahead of staying in the cycle ended
+        "first_sales": [{"days": (date.fromisoformat(m.days[c["daily"][0][0]]) - R.watch_window(c["shmita_year"])[0]).days,
+                         "gain": round(prod(times_money(m, i, j) for i, j in c["daily"]) - 1, 3)} for c in by_shift[0] if c["daily"]],
         "daily": _way(m, by_shift, "daily"), "july": _way(m, by_shift, "july"), "hold": study.path(m, [], "1959-01-01"),
         "path": average_path(m, nxt),
         "growth": {y: growth(m, every, f"{y}-01-01") for y in ("1930", "1959", "1990") if m.days[0] < y}, "outlook": outlook(m, today, nxt),

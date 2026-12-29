@@ -8,8 +8,11 @@ const kpi = (k, v, s, cls = "") => `<div class="kpi"><div class="k">${esc(k)}</d
 const times = (x) => `<span class="${x > 1 ? "pos" : x < 1 ? "neg" : ""}">${x.toFixed(x < 10 ? 2 : 1)}x</span>`;
 const YEARS = ["Year 1: after the election", "Year 2: midterms", "Year 3: before the election", "Year 4: election year"];
 
+const EXTRA = ["Dow theory", "Fear curve upside down", "Fear level over 30", "Small companies lagging", "Chip stocks falling", "Copper against gold", "Most world markets falling", "Banks lagging", "Strong dollar", "Banks tightening loans", "Stocks very expensive (CAPE over 30)", "Business loans shrinking", "Owning stocks only at the turn of the month",
+  "The shmita plan's signs used only: in midterm years, when stocks are expensive, after 5 calm years, after stocks doubled in 5 years, after interest rates turn upside down, after Fed raises, after an oil jump, at very low or rising unemployment, after high inflation"];
+
 function signCols() {
-  return [{ label: "Sign", cls: () => "wrap", html: r => `<b>${esc(r.name)}</b><div class="small muted">${esc(r.what)}${r.next?.on ? `. Next: ${day(r.next.date)}` : ""}</div>` },
+  return [{ label: "Sign", cls: () => "wrap", html: r => `<b>${esc(r.name)}</b><div class="small muted">${esc(r.what)}${r.next?.on ? `. ${r.next.watch ? "Next watch" : "Next"}: ${day(r.next.date)}` : ""}</div>` },
     { label: "Now", html: r => `<span class="badge ${r.now ? r.verdict === "held up" ? "red" : "yellow" : "gray"}">${r.now ? "On" : "Off"}</span>` },
     { label: "Helped", num: 1, get: r => `${r.helped} of ${r.times}` }, { label: "Money", num: 1, html: r => times(r.money) }];
 }
@@ -39,7 +42,7 @@ async function main() {
   const v = await doc("movers");
   if (!v) { $("verdict").innerHTML = `<div class="notice warn"><b>The first check runs this evening.</b> Come back after 6:30 PM New York time.</div>`; return; }
   const held = v.signs.filter(s => s.verdict === "held up"), on = held.filter(s => s.now), rest = v.signs.filter(s => s.verdict !== "held up");
-  const next = held.filter(s => s.next?.on).sort((a, b) => a.next.date < b.next.date ? -1 : 1)[0], buy = v.buys.find(b => b.active && b.luck_pct < 5), any = v.buys[0];
+  const next = held.filter(s => s.next?.on && !s.next.watch).sort((a, b) => a.next.date < b.next.date ? -1 : 1)[0], buy = v.buys.find(b => b.active && b.luck_pct < 5), any = v.buys[0];
   $("sub").textContent = `${v.tested} well-known signs, each tested the same way as the shmita. Prices through ${day(v.as_of)}.`;
   $("verdict").innerHTML = `<div class="notice ${on.length ? "warn" : "ok"}"><b>${on.length ? `Careful: ${on.map(s => esc(s.name)).join(", ")} ${on.length > 1 ? "are" : "is"} on.` : "None of the sell signs that held up is on."}</b>` +
     (buy ? ` One buy sign is: stocks rose in the 12 months after ${buy.up} of ${buy.times} ${esc(buy.name.toLowerCase())}s, by ${buy.avg_pct}% on average. This one began ${day(buy.last)}.` : "") + `</div>`;
@@ -55,7 +58,8 @@ async function main() {
     `It is being tested with pretend money on the <a href="engine.html">Engine</a> page before it can change what the bot does.`;
   $("buys").innerHTML = table([{ label: "Sign", cls: () => "wrap", html: r => `<b>${esc(r.name)}</b><div class="small muted">${esc(r.what)}${r.active ? `. Began ${day(r.last)}, ${r.so_far_pct > 0 ? "+" : ""}${r.so_far_pct}% so far` : ""}</div>` },
     { label: "Went up", num: 1, get: r => r.times > 999 ? `${Math.round(r.up / r.times * 100)}%` : `${r.up} of ${r.times}` }, { label: "Average", num: 1, html: r => `<span class="${tone(r.avg_pct)}">${r.avg_pct > 0 ? "+" : ""}${r.avg_pct}%</span>` }, { label: "Worst", num: 1, html: r => `<span class="${tone(r.worst_pct)}">${r.worst_pct}%</span>` }], v.buys);
-  $("trust").innerHTML = `The rules are the usual textbook ones, but testing ${v.tested} of them means one or so can look good by luck. We also tried a bot that, each year from 1960, used every sign that had worked so far. <b>It made about a quarter less than staying in.</b> Signs that worked before often stopped. That is why only the shmita plan steers the bot, and the rest must prove themselves live. Before taxes, which matter more the more often you sell.`;
+  $("trust").innerHTML = `The rules are the usual textbook ones, but testing ${v.tested} of them means one or so can look good by luck. We also tried a bot that, each year from 1960, used every sign that had worked so far. <b>It made about a quarter less than staying in.</b> Signs that worked before often stopped. That is why only the shmita plan steers the bot, and the rest must prove themselves live. In December 2026 we also tried 23 more, listed below. None held up. Before taxes, which matter more the more often you sell.`;
+  $("extra").innerHTML = `<details><summary class="muted">The 23 extra ones</summary><ul>${EXTRA.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>`;
 }
 
 main().catch(x => { $("verdict").innerHTML = `<div class="notice err">Live data could not be loaded (${esc(x.message)}).</div>`; });

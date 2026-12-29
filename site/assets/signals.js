@@ -38,7 +38,7 @@ async function main() {
   const alerts = snapshot ? [] : db ? await rows("signal_alerts", "", "created_at") : parseCSV(await live("alerts.csv"));
   $("alerts").innerHTML = table([
     { label: "Date", get: a => day(a.created_at) }, { label: "Signal", get: a => NAMES[a.signal] || "All" },
-    { label: "Said", get: a => a.kind === "START" ? "Emails turned on" : a.kind === "HEADS_UP" ? `Reminder: shmita watch ${a.side === "SELL" ? "starts" : "ends"} ${day(a.event_date)}` : a.side },
+    { label: "Said", get: a => a.kind === "START" ? "Emails turned on" : a.kind === "WARNING" ? "Warning: sell signs on" : a.kind === "HEADS_UP" ? `Reminder: shmita sell season ${a.side === "SELL" ? "starts" : "ends"} ${day(a.event_date)}` : a.side },
     { label: "S&P 500 then", num: 1, get: a => num(a.sp500).toLocaleString("en-US", { maximumFractionDigits: 0 }) }], alerts.reverse(), "None yet.");
   const rounds = db ? await rows("signal_record", "", "sold_on.desc,signal") : parseCSV(snapshot ? await local("data/signals/signal_record.csv") : await live("signal_record.csv"));
   $("rounds").innerHTML = table([

@@ -35,6 +35,14 @@ def payload(signals: Path, fund: Path, site_data: Path) -> dict:
             "documents": {k: v for k, v in docs.items() if v is not None}}
 
 
+def rows(path: str) -> list[dict]:
+    """Reads from the public read-only side of the database."""
+    c = json.loads(CONFIG.read_text())
+    r = requests.get(f"{c['url']}/rest/v1/{path}", headers={"apikey": c["publishable_key"]}, timeout=20)
+    r.raise_for_status()
+    return r.json()
+
+
 def _github_token() -> str:
     r = requests.get(os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"], params={"audience": AUDIENCE}, timeout=20,
                      headers={"Authorization": f"Bearer {os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']}"})

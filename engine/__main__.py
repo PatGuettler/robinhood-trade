@@ -10,11 +10,10 @@ import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-import requests
-
 from engine import book, brain, scan
 from fund import data
 from paper.storage import LocalStorage
+from signals import cloud
 from signals.movers import mix_out
 from signals.study import SWITCH_COST
 
@@ -36,15 +35,7 @@ def new_state() -> dict:
             "books": {k: {"held": {}, "cash": 1.0, "want": None, "slots": n, "trades": []} for k, n in SLOTS.items()}}
 
 
-def cloud_rows(path: str) -> list[dict]:
-    """Records of the day-trading ideas and the crowd, from the public read-only database."""
-    c = json.loads(Path("site/assets/supabase.json").read_text())
-    r = requests.get(f"{c['url']}/rest/v1/{path}", headers={"apikey": c["publishable_key"]}, timeout=20)
-    r.raise_for_status()
-    return r.json()
-
-
-def outside(fund_dir: Path, rows=cloud_rows) -> dict[str, dict[str, float]]:
+def outside(fund_dir: Path, rows=cloud.rows) -> dict[str, dict[str, float]]:
     """{source: {day: return in percent}} for everything that keeps its own record."""
     out: dict[str, dict[str, float]] = {k: {} for k in NAMES if k not in SLOTS and k != "mix"}
     eq = LocalStorage(fund_dir).read_csv("equity.csv")
@@ -62,7 +53,7 @@ def outside(fund_dir: Path, rows=cloud_rows) -> dict[str, dict[str, float]]:
     return out
 
 
-def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, rows=cloud_rows) -> int:
+def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, rows=cloud.rows) -> int:
     store, sig = LocalStorage(root), LocalStorage(signals_dir).read_json("latest.json")
     if not sig:
         raise RuntimeError("no market signals yet")

@@ -58,6 +58,34 @@ python -m signals notify --data-dir /tmp/signals    # prints the emails when the
 exits from the engine, the shmita countdown and sell level, trends, and sign dates ahead. It is a GitHub issue labelled `daily`, which GitHub
 emails. A change in the trend alarm or the shmita plan still gets its own email.
 
+## Always watching, but sell season matters
+
+The two sell signs are checked every evening of every year, and the Shmita page works them out again from the watcher's last price each time it is opened.
+Both on in sell season (July 1 of the year a shmita starts, until a year after it ends) means sell. Both on at any other time sends a warning.
+Selling in sell season made 7.7x the money of staying in since 1929 (2.6x since 1959). The same signs in every year made 0.4x, and 17 stricter versions
+all did worse than the sell-season plan.
+
+### Audit, 2026-12-29
+
+The plan was rebuilt with separate code and an outside Hebrew calendar. Prices match 11 well-known closes, and all 14 shmitas match to within two points.
+
+* **Settings:** 60 versions (fall 5-15%, average 100-250 days, rebound 15-25%) all beat never selling: 3.1x to 12.7x, middle 5.5x. Only 1930, 1973, 2000 and
+  2007 were clearly ahead in every version.
+* **Other years:** the same plan made 1.13x or less in each of the other six years of the cycle. Fourteen random years did as well as the shmitas 0.02% of the time,
+  but the rules were chosen after seeing this history, so the real odds of luck are higher.
+* **A date can't be trusted.** Earlier versions of the page said April 2029, then October 2028. Guessing each past sale from the others missed by about 4 months
+  for the big ones, up to 8. In 1930 and 1937 the signs were already on when sell season opened.
+* **The window means more than the month.** Signs that first came on by the end of April (July 2028 to April 2029 this time) led to a big win in 5 of 7 shmitas, later
+  signs in 0 of 6. In foreign and other US indexes later signs also never led to a big win. The sell rule still acts on later signs; the page calls them weaker.
+* **Selling on a fixed day** in any month from January 2028 to March 2030 made 1.0x to 3.3x. Waiting for the signs made 7.5x.
+* The signs never catch the top. They came on 9 to 16% below it, and 36% below in 1930.
+
+## Market-hours emails
+
+`.github/workflows/buys.yml` runs `python -m signals intraday` three or four times a day while the US market is open. It emails day-trade ideas the
+watcher bought with pretend money and that were not emailed before: price now, the most to pay, the exit, the profit target, and a 3:55 PM deadline. Later
+emails say how those ended. Ideas whose record says "not working" are dropped. Nothing new, no email. GitHub can start these up to an hour late.
+
 ## Supabase
 
 `python -m signals push` copies every record to the Supabase project `robinhood-trade` after each run. The

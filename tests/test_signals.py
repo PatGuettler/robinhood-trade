@@ -1,6 +1,7 @@
 """Buy/sell signals: calendar maths, no peeking ahead, emails sent once, and a trade log that adds up."""
 
 import json
+import random
 import math
 from datetime import date, datetime, timedelta
 
@@ -72,16 +73,18 @@ def run(tmp_path):
 
 
 def test_alerts_once_each_even_after_repeats_and_outages(run, tmp_path, monkeypatch):
+    calm = lambda a: [x for x in a if x["kind"] != "WARNING"]
     crash = {"crash": "2027-03-10", "rebound": "2027-10-05"}
     assert [a["kind"] for a in run("2027-03-01", **crash)] == ["START"]
     run("2027-03-31", **crash)
     a = run("2027-03-31", **crash)
-    assert [(x["signal"], x["side"]) for x in a[1:]] == [("trend", "SELL")]
+    assert [(x["signal"], x["side"]) for x in calm(a)[1:]] == [("trend", "SELL")]
+    assert [x["kind"] for x in a].count("WARNING") == 1
     a = run("2027-12-06", **crash)                          # months missed: only the current answer is news
-    assert [(x["signal"], x["side"]) for x in a[2:]] == [("trend", "BUY"), ("calendar", "SELL")]     # reminder: the watch starts within a year
+    assert [(x["signal"], x["side"]) for x in calm(a)[2:]] == [("trend", "BUY"), ("calendar", "SELL")]     # reminder: the watch starts within a year
     for day in ("2028-04-03", "2028-06-20", "2028-07-03"):
         a = run(day, **crash)
-    assert [(x["kind"], x["side"], x["event_date"]) for x in a[2:]] == [("SIGNAL", "BUY", ""), *[("HEADS_UP", "SELL", "2028-07-01")] * 3]
+    assert [(x["kind"], x["side"], x["event_date"]) for x in calm(a)[2:]] == [("SIGNAL", "BUY", ""), *[("HEADS_UP", "SELL", "2028-07-01")] * 3]
     view = json.loads((tmp_path / "latest.json").read_text())
     for x in a:
         assert message.title(x) and "Worst drop" in message.body(x, view, "https://x/")
@@ -101,7 +104,7 @@ def test_alerts_once_each_even_after_repeats_and_outages(run, tmp_path, monkeypa
     clock = lambda: datetime(2028, 6, 21, 19, tzinfo=ET)
     cli.cmd_notify(tmp_path, clock)
     cli.cmd_notify(tmp_path, clock)
-    assert len(posted) == 1 and "starts watching" in posted[0]["title"] and "cc @Me" in posted[0]["body"]
+    assert len(posted) == 1 and "sell season starts" in posted[0]["title"] and "cc @Me" in posted[0]["body"]
 
 
 def test_published_trade_log_is_complete_and_adds_up():
@@ -208,3 +211,48 @@ def test_outlook_points_at_the_crash_month_and_the_right_year():
     assert o["danger_from"] <= o["highest"]["month"] <= o["danger_to"]
     after = shmita.view(make('2022-12-30'), date(2022, 9, 27), 'stocks')['outlook']   # the day after a shmita year ends
     assert after['now']['month'] == '2022-09-01' and after['cycle_year'] == 1
+
+
+def test_live_odds_match_a_plain_count():
+    m = make("2024-12-31", "2020-03-10", "2020-10-05")
+    g, n = R.daily_lines(m), len(m.days)
+    got = shmita.live_odds(m, g)
+    hit = [min(m.price[i:i + 253]) <= m.price[i] * 0.85 for i in range(n - 252)]
+    none_on = [i for i in range(n - 252) if m.price[i] > g["high"][i] * 0.9 and m.price[i] >= g["avg"][i]]
+    season = lambda i: any(a.isoformat() <= m.days[i] < b.isoformat() for a, b in (R.watch_window(h) for h in range(5747, 5796, 7)))
+    want = [hit[i] for i in none_on if not season(i)]
+    assert got["pct"]["0other"] == round(sum(want) / len(want) * 100)
+    assert got["other"]["times"] + got["season"]["times"] >= 1
+
+
+def test_warning_all_year_round_but_no_sale():
+    m = make("2020-03-20", "2020-03-10")
+    v, _ = cli.build_view(m, "2020-01-01")
+    start = [{"id": "start", "kind": "START", "signal": "all", "side": "stocks/stocks", "based_on_close": "2020-01-02"}]
+    got = cli.new_alerts(v, start, "now")
+    assert [a["kind"] for a in got if a["signal"] == "calendar"] == ["WARNING"] and v["signals"]["calendar"]["state"] == "stocks"
+    assert "warning, not a sell" in message.body(got[-1], v, "") and message.title(got[-1]).startswith("Warning")
+    assert not [a for a in cli.new_alerts(v, start + got, "now") if a["kind"] == "WARNING"]
+
+
+def test_plan_matches_a_separate_plain_rebuild():
+    """The sell and buy-back days, worked out again the slow way on random markets."""
+    for seed in range(12):
+        rnd, m = random.Random(seed), make("2024-12-31")
+        p = [100.0]
+        for _ in m.days[1:]:
+            p.append(p[-1] * (1 + rnd.gauss(0.0001, 0.013)))
+        m = market.Market(m.days, p, p, m.bills, m.bill_rate)
+        lines = R.daily_lines(m)
+        for h in (5775, 5782):
+            start, end = (d.isoformat() for d in R.watch_window(h))
+            want, out, low = [], False, 0.0
+            for i, d in enumerate(m.days):
+                if not out and start <= d < end and p[i] <= 0.9 * max(p[max(0, i - 251):i + 1]) and p[i] < sum(p[i - 199:i + 1]) / 200 and (not want or i >= want[-1][1]):
+                    want.append([i + 1, None])
+                    out, low = True, float("inf")
+                elif out and i >= want[-1][0]:
+                    low = min(low, p[i])
+                    if d >= end or p[i] >= low * 1.2:
+                        want[-1][1], out = (i if d >= end else i + 1), False
+            assert [list(x) for x in R.daily_trades(m, lines, start, end)] == want

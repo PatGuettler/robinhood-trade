@@ -14,6 +14,7 @@ from datetime import date, timedelta
 
 import numpy as np
 
+from fund import data
 from research import feeds as F
 from signals import rules as R
 from signals.market import Market
@@ -60,16 +61,31 @@ def holy_days(d: date) -> bool:
     return 0 <= (d - R.rosh_hashanah(d.year + 3761)).days <= 9
 
 
+def early_term(d: date) -> bool:
+    """The first 21 months after a presidential inauguration year begins"""
+    return d.year % 4 == 1 or (d.year % 4 == 2 and d.month <= 9)
+
+
 CALENDAR = {
     "september": ("Skip September", "Out for September, every year", september),
     "summer": ("Skip the midterm summer", "Out May to September of midterm election years", election_summer),
     "holy": ("Sell Rosh Hashanah, buy Yom Kippur", "An old Wall Street saying. Out for those 10 days", holy_days),
     "may": ("Sell in May", "Out from May to October", lambda d: 5 <= d.month <= 10),
-    "term": ("Early presidential term", "Out for the first 21 months of a president's term", lambda d: d.year % 4 == 1 or (d.year % 4 == 2 and d.month <= 9)),
+    "term": ("Early presidential term", "Out for the first 21 months of a president's term", early_term),
     "decade": ("Start of a decade", "Out in years ending in 0, 1 or 2", lambda d: d.year % 10 <= 2),
     "moon": ("Full moon", "Out the week around each full moon", lambda d: abs((d.toordinal() - FULL_MOON + MOON / 2) % MOON - MOON / 2) <= 3.7),
     "property": ("18.6-year property cycle", "Out for 2 years after each top, counted back from 2007",
                  lambda d: any(0 < d.toordinal() - PROPERTY_TOP - k * PROPERTY_YEARS * 365.25 <= 730 for k in range(-5, 3)))}
+
+
+def shmita_watch(d: date) -> bool:
+    h = R.next_shmita(d)
+    return any(a <= d < b for a, b in (R.watch_window(h), R.watch_window(h - 7)))
+
+
+# Risky windows. Inside one, the shmita plan's own warning signs say when to sell and buy back.
+WINDOWED = {"term_signs": ("Warning signs early in a president's term", "Shmita plan's signs, in a term's first 21 months", early_term),
+            "double": ("Shmita and a new term together", "The same signs, only when both windows are open", lambda d: early_term(d) and shmita_watch(d))}
 
 
 def next_change(fn, today: date) -> dict:
@@ -120,6 +136,15 @@ def signs(m: Market, fred: dict[str, dict[str, float]]) -> dict[str, dict]:
         for s in sw:
             x[s["i"] + 1:] = s["side"] == "SELL"
         out[key] = {"name": name, "what": what, "out": x, "now": R.state_of(sw) == "cash"}
+    lines = R.daily_lines(m)
+    for key, (name, what, fn) in WINDOWED.items():
+        x, on = np.zeros(n), [fn(d) for d in days] + [fn(tomorrow)]
+        opens = [i for i in range(n) if on[i] and (i == 0 or not on[i - 1])]
+        for i in opens:
+            stop = next((k for k in range(i, n + 1) if not on[k]), n)
+            for a, b in R.daily_trades(m, lines, m.days[i], m.days[stop] if stop < n else "9999"):
+                x[a + 1:n if b is None else b + 1] = 1
+        out[key] = {"name": name, "what": what, "out": x, "now": bool(x[-1] == 1 and on[-1]), "next": {**next_change(fn, tomorrow), "watch": True}}
     ends: dict[str, float] = {d[:7]: x for d, x in zip(m.days, m.price)}
     out["january"] = {"name": "After a bad January", "what": "Out until New Year if January fell",
                       "out": np.array([float(d.month > 1 and ends.get(f"{d.year}-01", 1e9) < ends.get(f"{d.year - 1}-12", 0)) for d in days]),
@@ -247,12 +272,42 @@ def buys(m: Market, fred: dict[str, dict[str, float]]) -> list[dict]:
              "worst_pct": round(float(every.min())), "luck_pct": None, "last": "", "active": False, "so_far_pct": None}] + sorted(out, key=lambda r: r["luck_pct"])
 
 
+COUNTRIES = {"^N225": "Japan", "^GSPTSE": "Canada", "^FTSE": "United Kingdom", "^HSI": "Hong Kong", "^GDAXI": "Germany", "^AXJO": "Australia",
+             "^BVSP": "Brazil", "^KS11": "South Korea", "^STOXX50E": "Euro area", "^IXIC": "US Nasdaq", "^RUT": "US small companies"}
+DIVIDENDS = 0.025                            # a year, added to indexes that leave them out. The German one includes them
+
+
+def load_world(last_day: str) -> dict[str, data.Series]:
+    return data.fetch(COUNTRIES, date(1965, 1, 1), last_day)
+
+
+def world(m: Market, prices: dict[str, data.Series]) -> list[dict]:
+    """The shmita plan on other markets, with the same rules, and in the other six years of the cycle."""
+    out = []
+    for t, name in COUNTRIES.items():
+        s = prices.get(t)
+        if not s or len(s.days) < 252 * 10:
+            continue
+        o = np.array([date.fromisoformat(d).toordinal() for d in s.days])
+        grow = np.array(s.close) / s.close[0] * np.exp((0 if t == "^GDAXI" else DIVIDENDS) * (o - o[0]) / 365.25)
+        there = Market(s.days, s.close, list(grow), [m.bills[max(0, m.upto(d))] for d in s.days], m.bill_rate)
+        lines, money, last = R.daily_lines(there), [], R.hebrew_year(date.fromisoformat(s.days[-1])) + 8
+        for shift in range(7):
+            x = np.zeros(len(s.days))
+            for h in range(5684 + shift, last, 7):
+                for a, b in R.daily_trades(there, lines, *(d.isoformat() for d in R.watch_window(h))):
+                    x[a + 1:len(x) if b is None else b + 1] = 1
+            money.append(score(there, x)["money"])
+        out.append({"name": name, "since": s.days[0][:4], "money": money[0], "rank": 1 + sum(k > money[0] for k in money[1:]), "other_years": round(float(np.exp(np.mean(np.log(money[1:])))), 2)})
+    return sorted(out, key=lambda r: -r["money"])
+
+
 def mix_out(d: date, shmita_out: bool) -> bool:
     """The practice mix: the shmita plan, plus the two calendar signs that held up in every period."""
     return shmita_out or september(d) or election_summer(d)
 
 
-def view(m: Market, fred: dict[str, dict[str, float]], today: date) -> dict:
+def view(m: Market, fred: dict[str, dict[str, float]], today: date, abroad: dict[str, data.Series] | None = None) -> dict:
     got = signs(m, fred)
     rows = [{"id": k, "name": s["name"], "what": s["what"], "now": bool(s["now"]), "next": s.get("next"), **score(m, s["out"])} for k, s in got.items()]
     order = {HELD: 0, MIXED: 1, FAILED: 2}
@@ -260,4 +315,4 @@ def view(m: Market, fred: dict[str, dict[str, float]], today: date) -> dict:
     mix = np.max([got[k]["out"] for k in ("shmita", "september", "summer")], axis=0)
     compare = [{"name": name, **{y: score(m, x, f"{y}-01-01")["money"] for y in WINDOWS if m.days[0] < y}} for name, x in (("Shmita plan", got["shmita"]["out"]), ("Calendar mix", mix))]
     return {"as_of": m.days[-1], "signs": rows, "quarters": quarters(m, today), "buys": buys(m, fred), "compare": compare,
-            "mix_out": mix_out(today, got["shmita"]["now"]), "tested": len(rows)}
+            "mix_out": mix_out(today, got["shmita"]["now"]), "tested": len(rows), "world": world(m, abroad or {})}
