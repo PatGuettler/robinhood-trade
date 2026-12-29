@@ -23,3 +23,19 @@ The one used made 9.6% with a smaller worst drop. The 20% exit was added on 2026
 Eight price signals were checked across all stocks; most had no reliable link with later returns.
 
 Files: `engine/state.json`, `days.csv` and `latest.json` on the `paper-data` branch; the last one is document `engine` in Supabase.
+
+## Buying "big movers" (tested 2026-12-28, not used)
+
+Seventeen setups on about 5,000 US stocks since 2005, held up to six months with a 25% trailing exit, bought the next morning. Yardstick: 9% of all entries gained
+50% or more at some point; the S&P 500 fund made 10.7% a year.
+
+| Setup | Gained 50%+ | Middle trade | A year |
+|---|---|---|---|
+| Doubled in 6 months | 32% | -8.5% | 2.3% |
+| Down 60%, then up 30% off the low | 40% | -14.0% | -15.9% |
+| Jumped 10%+ on 3x volume to a new high | 21% | -6.6% | 8.6% |
+| Same, only while the market is above its 200-day average | 21% | -6.5% | 11.6% |
+| Up 50-100% in 6 months, near the high | 16% | -0.5% | 11.4% |
+
+Big movers are easy to spot early, but the usual one loses money. The last two rows edge out the fund before taxes, with larger falls, and neither beat it since
+2016. Stocks that went bust are partly missing from the data, so real results would be worse.
