@@ -160,10 +160,13 @@ function forecast(s, live) {
     : ["ok", "No sell-off signal right now. Keep your stocks."];
   $("verdict").innerHTML = `<div class="notice ${say[0]}"><b>${say[1]}</b></div>`;
   $("live-at").textContent = live.when ? `Live, ${live.when.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : `Last close, ${day(s.as_of)}`;
+  const gains = s.cycles.map(c => c.plan / c.stayed - 1), won = gains.filter(g => g > 0.005), lost = gains.filter(g => g < -0.005);
+  const mid = (x) => [...x].sort((a, b) => a - b)[Math.floor(x.length / 2)], pct = (x) => `${Math.round(x * 100)}%`;
   $("forecast").innerHTML = table([{ label: "Question", cls: () => "wrap", html: r => `<b>${r[0]}</b>` }, { label: "Answer now", cls: () => "wrap", html: r => r[1] }], [
     ["Is it starting now?", `${["No", "One of 2 signs is on", "Both signs are on"][on]}. The S&P 500 is at <b>${big(p)}</b>. Both come on below <b>${big(line)}</b>${on < 2 ? `, ${gap.toFixed(1)}% lower` : ""}.`],
     ["Chance of a 15% fall within a year", chance == null ? "Not enough history." : `<b>${chance}%</b>, from past days with ${on} sign${on === 1 ? "" : "s"} on ${season ? "in" : "outside"} sell season.`],
     ["Most likely time to sell", left.length ? `<b class="neg">Around ${pick(0.5)}.</b> The middle half of past cycles first sold between ${pick(0.25)} and ${pick(0.75)}.` : "Past cycles had all sold by now."],
+    ["What selling could do this one time", `Past shmitas, one at a time: ahead in <b>${won.length} of ${s.cycles.length}</b>, by ${pct(mid(won))} in the middle case and ${pct(Math.max(...won))} in the best. Behind in ${lost.length}, by ${pct(-Math.min(...lost))} at worst. The rest were even.`],
     ["What would change this?", season ? "Both signs coming on means sell that evening." : `A close below ${big(line)} brings a warning email the same evening. In sell season, from ${esc(day(s.watch_from))}, it means sell.`]]);
   return { on, line, p, chance, left, pick };
 }

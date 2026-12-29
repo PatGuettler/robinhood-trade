@@ -94,11 +94,8 @@ def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_t
 
     if movers:
         both = next((s for s in movers["signs"] if s["id"] == "double"), None)
-        abroad = movers.get("world") or []
         if both:
             text[-1:] = [f"* **Watch hardest {'now' if not both['next']['on'] else 'from ' + nice(both['next']['date'])}:** that is when the shmita and a new president's term overlap. Selling on the signs then helped {both['helped']} of {both['times']} times."]
-        if abroad:
-            text += [f"* **Other countries:** the shmita year was the best of the 7 to use this plan in {sum(w['rank'] == 1 for w in abroad)} of {len(abroad)} markets."]
         text += [""]
         held = [s for s in movers["signs"] if s["verdict"] == "held up"]
         on = [s["name"] for s in held if s["now"]]
