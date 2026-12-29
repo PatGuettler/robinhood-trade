@@ -19,6 +19,7 @@ from signals.movers import mix_out
 from signals.study import SWITCH_COST
 
 START_MONEY = 10_000.0
+FORMAT = 2                                   # raise when latest.json gains fields: the next run then rewrites it
 SLOTS = {"stocks": 20, "funds": 5}
 REVIEW_DAYS = 20                             # trading days between changes of the picks
 NAMES = {"stocks": "Best stocks", "funds": "Best world funds", "mix": "Calendar mix",
@@ -66,7 +67,8 @@ def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, row
     if not sig:
         raise RuntimeError("no market signals yet")
     st = store.read_json("state.json") or new_state()
-    if st["last_day"] and st["last_day"] >= last:
+    redo = (store.read_json("latest.json") or {}).get("format") != FORMAT
+    if st["last_day"] and st["last_day"] >= last and not redo:
         print("already done for", last)
         return 0
     names = {**scan.listed_stocks(), **scan.FUNDS} if load is None else load[0]
@@ -76,7 +78,7 @@ def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, row
     prices = data.fetch(wanted, since, last) if load is None else load[1]
     cal = prices[brain.CORE].days
     today = cal[-1]
-    if st["last_day"] == today:
+    if st["last_day"] == today and not redo:
         print("no new trading day")
         return 0
     if len(prices) < 0.7 * len(wanted) or not prices.get(brain.CASH) or any(t not in prices for t in held):
@@ -108,9 +110,14 @@ def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, row
     ranked = {"stocks": stocks, "funds": funds}
     if st["since_review"] >= REVIEW_DAYS:
         for k, b in st["books"].items():
-            b["want"] = book.choose(ranked[k], b["held"], b["slots"])
+            b["sell"] = book.exits(b)
+            b["want"] = book.choose([r for r in ranked[k] if r["ticker"] not in b["sell"]], b["held"], b["slots"])
             b["trades"] = b["trades"][-200:]
         st["since_review"] = 0
+    else:
+        for b in st["books"].values():
+            if b["want"] is None:
+                b["sell"] = book.exits(b)
 
     # The autopilot and day-trade records are longer than this log only at the start, so judge on the log alone.
     judged = {}
@@ -128,21 +135,30 @@ def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, row
     st["value"] *= 1 - moved * book.COST / 2
     st["weights"] = weights
 
-    show = lambda k, r, new: {"ticker": r["ticker"], "name": names.get(r["ticker"], ""), "price": round(r["price"], 2), "year_pct": round(r["year_pct"], 1),
-                              "swing_pct": round(r["swing_pct"], 1), "rank": r["rank"], "sell_below": round(r["avg_price"], 2), "score": r["score"], "new": new}
     picks = {}
     for k, b in st["books"].items():
-        target = b["want"] if b["want"] is not None else list(b["held"])
+        target = b["want"] if b["want"] is not None else [t for t in b["held"] if t not in b["sell"]]
         by = {r["ticker"]: r for r in ranked[k]}
-        picks[k] = {"rows": [show(k, by[t], t not in b["held"]) for t in target if t in by], "scanned": len(ranked[k]),
-                    "selling": sorted(set(b["held"]) - set(target)), "next_review_in": REVIEW_DAYS - st["since_review"],
-                    "changing": b["want"] is not None, "of": b["slots"]}
+
+        def show(t):
+            p, r, price = b.get("pos", {}).get(t) if t in b["held"] else None, by.get(t, {}), book.quote(prices[t], today)
+            return {"ticker": t, "name": names.get(t, ""), "price": round(price, 2), "year_pct": round(r["year_pct"], 1) if r else None, "rank": r.get("rank"),
+                    "sell_below": round(book.exit_price(p, price), 2), "new": t not in b["held"], "bought": p and p["bought"], "paid": p and p["paid"],
+                    "gain_pct": round((p["now"] - 1) * 100, 1) if p else None}
+
+        leaving = sorted(set(b["held"]) - set(target))
+        why = b.get("sell") or {}
+        picks[k] = {"rows": [show(t) for t in target], "scanned": len(ranked[k]), "selling": leaving,
+                    "exits": [{**show(t), "why": why.get(t, "no longer near the top")} for t in leaving],
+                    "done": [t for t in b["trades"] if t["day"] == today], "next_review_in": REVIEW_DAYS - st["since_review"], "changing": b["want"] is not None, "of": b["slots"]}
+    moves = sorted(({"ticker": t, "name": n, "month_pct": round(m, 1)} for t, n in scan.FUNDS.items() if t in prices and (m := scan.month_gain(prices[t], today)) is not None),
+                   key=lambda r: -r["month_pct"])
     store.write_csv("days.csv", log, DAY_COLS)
     store.write_json("state.json", st)
     store.write_json("latest.json", {
-        "as_of": today, "updated_at": datetime.now(data.ET).isoformat(timespec="seconds"), "looked_at": len(prices), "weights": weights,
+        "format": FORMAT, "as_of": today, "updated_at": datetime.now(data.ET).isoformat(timespec="seconds"), "looked_at": len(prices), "weights": weights,
         "changed": moved > 0.001, "stock_share": share, "trend": sig["signals"]["trend"]["state"], "shmita": sig["signals"]["calendar"]["state"],
-        "sources": judged, "picks": picks, "value": round(st["value"], 2), "spy_value": round(st["spy_value"], 2),
+        "sources": judged, "picks": picks, "strongest": moves[:4], "weakest": moves[-3:][::-1], "value": round(st["value"], 2), "spy_value": round(st["spy_value"], 2),
         "since": log[0]["day"] if log else today, "days": [{k: r[k] for k in ("day", "engine_value", "spy_value")} for r in log[-500:]]})
     print(json.dumps({"as_of": today, "prices": len(prices), "stocks": len(stocks), "funds": len(funds), "weights": weights}))
     return 0

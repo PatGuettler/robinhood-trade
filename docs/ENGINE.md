@@ -13,9 +13,13 @@ Every weekday evening (`python -m engine run`, in `fund.yml`) one program reads 
    must cost $5+, trade $10 million+ a day and have a year of prices. Stocks whose usual daily move is
    under 0.25% are skipped: a buyout offer is holding their price. Rank = past year's gain without the last month, plus half a rank for calm.
    The two practice portfolios (20 stocks, 5 funds) change every 20 trading days, at the next open, and pay 0.1% per trade.
+   In between, every pick is checked each evening and sold at the next open if it closed 20% or more under its highest close since it was bought.
+   The money waits in cash until the next review.
 
 **What the test said** (weekly data, 2005 to 2026, next-open prices, costs included): none of 36 ways to rank stocks or funds beat SPY's 10.7% a year.
-The one used made 9.6% with a smaller worst drop. Free data leaves out companies that went bust, so real results would have been worse.
+The one used made 9.6% with a smaller worst drop. The 20% exit was added on 2026-12-28, before the first trade. In the same test, with daily prices, it made
+9.9% a year for stocks and 8.2% for funds, against 9.4% and 7.5% with monthly reviews only, and smaller worst drops (42% and 24%, against 47% and 31%).
+10%, 15% and 25% exits and the 200-day average were also tried: 10% was clearly worse, the rest were close. So the exit limits losses; it is not an edge. Free data leaves out companies that went bust, so real results would have been worse.
 Eight price signals were checked across all stocks; most had no reliable link with later returns.
 
 Files: `engine/state.json`, `days.csv` and `latest.json` on the `paper-data` branch; the last one is document `engine` in Supabase.

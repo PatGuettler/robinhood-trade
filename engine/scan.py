@@ -56,6 +56,11 @@ def measure(s: Series, day: str) -> dict | None:
             "avg_price": s.close[i] * avg200 / a[i], "swing_pct": pstdev(a[k] / a[k - 1] - 1 for k in range(i - 62, i + 1)) * 100}
 
 
+def month_gain(s: Series, day: str) -> float | None:
+    i = s.at(day)
+    return None if i is None or i < 21 else (s.adj[i] / s.adj[i - 21] - 1) * 100
+
+
 def rank(prices: dict[str, Series], day: str, stocks: bool = False) -> list[dict]:
     """
     Best first. Rank by the past year's gain (leaving out the last month), plus half a rank for being calm.

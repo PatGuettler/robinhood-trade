@@ -93,6 +93,12 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: python -m signals notify --data-dir .paper-data/signals
 
+      - name: Email the daily update
+        if: steps.signals.outcome == 'success'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m signals daily --data-dir .paper-data/signals
+
       - name: Fail if the signals did not update
         if: steps.signals.outcome == 'failure'
         run: echo "Buy/sell signals did not update; see the step above." && exit 1

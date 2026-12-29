@@ -5,6 +5,7 @@ from __future__ import annotations
 from fund.data import Series
 
 COST = 0.001                                 # each buy and each sale of a stock or fund
+EXIT = 0.20                                  # sell a pick this far under its highest close. Tested: docs/ENGINE.md
 
 
 def ratio(s: Series | None, a: str, b: str, opening: bool = False) -> float:
@@ -18,32 +19,71 @@ def ratio(s: Series | None, a: str, b: str, opening: bool = False) -> float:
     return end / s.adj[i]
 
 
+def quote(s: Series, day: str) -> float:
+    return s.close[s.upto(day) - 1]
+
+
 def step(book: dict, prices: dict[str, Series], prev: str, day: str) -> float:
     """
-    Moves a portfolio one day on and returns its gain in percent. Orders in `book["want"]` were decided at
-    `prev`'s close and are filled at `day`'s open.
+    Moves a portfolio one day on and returns its gain in percent. Orders were decided at `prev`'s close and are
+    filled at `day`'s open: `want` is a whole new list after a review, `sell` only takes things out.
+    `pos` remembers, for each holding, its growth since it was bought and the highest that got.
     """
     held, before = book["held"], sum(book["held"].values()) + book["cash"]
-    if book.get("want") is not None:
-        held = {t: v * ratio(prices.get(t), prev, day, True) for t, v in held.items()}
-        want = [t for t in book["want"] if prices.get(t) and prices[t].at(day) is not None]
-        total = sum(held.values()) + book["cash"]
+    pos, sell, want = book.setdefault("pos", {}), book.get("sell") or {}, book.get("want")
+    trades = {t: ratio(prices.get(t), prev, day) for t in held}
+    opens = {t: ratio(prices.get(t), prev, day, True) for t in held}
+    ready = lambda t: prices.get(t) and prices[t].at(day) is not None
+
+    def sold(t, why):
+        p = pos.pop(t, None)
+        book["trades"].append({"day": day, "side": "SELL", "ticker": t, "price": round(prices[t].open[prices[t].at(day)], 2) if ready(t) else None,
+                               "gain_pct": round((p["now"] * opens[t] - 1) * 100, 1) if p else None, "why": why})
+
+    if want is not None:
+        value = {t: v * opens[t] for t, v in held.items()}
+        want = [t for t in want if ready(t)]
+        total = sum(value.values()) + book["cash"]
         size = total / book["slots"]
-        traded = sum(abs((size if t in want else 0) - held.get(t, 0)) for t in set(want) | set(held))
-        for t in set(held) - set(want):
-            book["trades"].append({"day": day, "side": "SELL", "ticker": t})
-        for t in want:
-            if t not in held:
-                book["trades"].append({"day": day, "side": "BUY", "ticker": t})
-        fee = traded * COST
+        fee = sum(abs((size if t in want else 0) - value.get(t, 0)) for t in set(want) | set(value)) * COST
         size -= fee / book["slots"]
-        rest = lambda t: ratio(prices[t], prev, day) / ratio(prices[t], prev, day, True)
+        for t in sorted(set(held) - set(want)):
+            sold(t, sell.get(t, "no longer near the top"))
+        for t in want:
+            grown = ratio(prices[t], prev, day) / ratio(prices[t], prev, day, True)
+            if t in held:
+                pos.setdefault(t, {"now": 1.0, "top": 1.0, "bought": prev, "paid": quote(prices[t], prev)})
+                pos[t]["now"] *= trades[t]
+            else:
+                paid = round(prices[t].open[prices[t].at(day)], 2)
+                pos[t] = {"now": grown, "top": 1.0, "bought": day, "paid": paid}
+                book["trades"].append({"day": day, "side": "BUY", "ticker": t, "price": paid})
+            value[t] = size * grown
         book["cash"] = total - fee - size * len(want)
-        book["held"] = {t: size * rest(t) for t in want}
-        book["want"] = None
+        book["held"] = {t: value[t] for t in want}
+        book["want"], book["sell"] = None, {}
     else:
-        book["held"] = {t: v * ratio(prices.get(t), prev, day) for t, v in held.items()}
+        gone = [t for t in sell if t in held and ready(t)]
+        for t in gone:
+            book["cash"] += held[t] * opens[t] * (1 - COST)
+            sold(t, sell[t])
+        book["held"] = {t: v * trades[t] for t, v in held.items() if t not in gone}
+        book["sell"] = {t: why for t, why in sell.items() if t in book["held"]}
+        for t in book["held"]:
+            if t in pos:
+                pos[t]["now"] *= trades[t]
+    for p in pos.values():
+        p["top"] = max(p["top"], p["now"])
     return ((sum(book["held"].values()) + book["cash"]) / before - 1) * 100
+
+
+def exit_price(p: dict | None, price: float) -> float:
+    """Sell when a day closes below this: EXIT under the highest close since it was bought."""
+    return price * (p["top"] / p["now"] if p else 1) * (1 - EXIT)
+
+
+def exits(book: dict) -> dict[str, str]:
+    return {t: f"fell {EXIT:.0%} from its high" for t, p in book.get("pos", {}).items() if p["now"] < p["top"] * (1 - EXIT)}
 
 
 def choose(ranked: list[dict], held, slots: int) -> list[str]:
