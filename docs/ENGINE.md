@@ -14,12 +14,15 @@ Every weekday evening (`python -m engine run`, in `fund.yml`) one program reads 
    under 0.25% are skipped: a buyout offer is holding their price. Rank = past year's gain without the last month, plus half a rank for calm.
    The two practice portfolios (20 stocks, 5 funds) change every 20 trading days, at the next open, and pay 0.1% per trade.
    In between, every pick is checked each evening and sold at the next open if it closed 20% or more under its highest close since it was bought.
+   Since 2026-12-30 it also sells the day after a close at or above its **profit target**: 1.5 normal 3-month swings above the buy price (daily swing x sqrt(60) x 1.5).
    The money waits in cash until the next review.
 
 **What the test said** (weekly data, 2005 to 2026, next-open prices, costs included): none of 36 ways to rank stocks or funds beat SPY's 10.7% a year.
 The one used made 9.6% with a smaller worst drop. The 20% exit was added on 2026-12-28, before the first trade. In the same test, with daily prices, it made
 9.9% a year for stocks and 8.2% for funds, against 9.4% and 7.5% with monthly reviews only, and smaller worst drops (42% and 24%, against 47% and 31%).
 10%, 15% and 25% exits and the 200-day average were also tried: 10% was clearly worse, the rest were close. So the exit limits losses; it is not an edge. Free data leaves out companies that went bust, so real results would have been worse.
+**Profit targets** (2007 to 2026, past S&P 500 members and the world funds, a separate and simpler replay): with none, stocks made 7.7% a year and funds 5.4%; with this one, 8.2% and 5.6%.
+Targets of +10% to +50% and of 1 to 3 swings gave 7.0% to 8.4% and 4.0% to 5.6%. That is within luck, so the target locks in gains without a clear cost; it is not an edge. About 3 in 10 stock picks and 4 in 10 funds reached it.
 Eight price signals were checked across all stocks; most had no reliable link with later returns.
 
 Files: `engine/state.json`, `days.csv` and `latest.json` on the `paper-data` branch; the last one is document `engine` in Supabase.

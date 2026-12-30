@@ -18,7 +18,7 @@ from signals.movers import mix_out
 from signals.study import SWITCH_COST
 
 START_MONEY = 10_000.0
-FORMAT = 4                                   # raise when latest.json gains fields: the next run then rewrites it
+FORMAT = 5                                   # raise when latest.json gains fields: the next run then rewrites it
 SLOTS = {"stocks": 20, "funds": 5}
 REVIEW_DAYS = 20                             # trading days between changes of the picks
 NAMES = {"stocks": "Best stocks", "funds": "Best world funds", "mix": "Calendar mix",
@@ -108,11 +108,17 @@ def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, row
     stocks = scan.rank({t: s for t, s in prices.items() if t in names and t not in scan.FUNDS and t not in (brain.CORE, brain.CASH, *spread.NEED) and t not in boost.NEED}, today, stocks=True)
     funds = scan.rank({t: s for t, s in prices.items() if t in scan.FUNDS}, today)
     ranked = {"stocks": stocks, "funds": funds}
+    swings = {k: {r["ticker"]: r["swing_pct"] for r in v} for k, v in ranked.items()}
+    for k, b in st["books"].items():
+        for t, p in b.get("pos", {}).items():                      # bought before targets existed (2026-12-30)
+            if "target" not in p and t in swings[k]:
+                p["target"] = round(book.target(swings[k][t]), 4)
     if st["since_review"] >= REVIEW_DAYS:
         for k, b in st["books"].items():
             b["sell"] = book.exits(b)
             b["want"] = book.choose([r for r in ranked[k] if r["ticker"] not in b["sell"]], b["held"], b["slots"])
             b["trades"] = b["trades"][-200:]
+            b["targets"] = {t: round(book.target(swings[k][t]), 4) for t in b["want"] if t in swings[k]}
             b["reasons"] = {r["ticker"]: f"number {r['rank']} of {len(ranked[k]):,}: {r['year_pct']:+.0f}% over the past year with a steady price, and above its 200-day average" for r in ranked[k] if r["ticker"] in b["want"]}
         st["since_review"] = 0
     else:
@@ -158,7 +164,7 @@ def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, row
         def show(t):
             p, r, price = b.get("pos", {}).get(t) if t in b["held"] else None, by.get(t, {}), book.quote(prices[t], today)
             return {"ticker": t, "name": names.get(t, ""), "price": round(price, 2), "year_pct": round(r["year_pct"], 1) if r else None, "rank": r.get("rank"),
-                    "sell_below": round(book.exit_price(p, price), 2), "new": t not in b["held"], "bought": p and p["bought"], "paid": p and p["paid"],
+                    "sell_below": round(book.exit_price(p, price), 2), "take_profit": (x := book.profit_price(p, price, (b.get("targets") or {}).get(t))) and round(x, 2), "new": t not in b["held"], "bought": p and p["bought"], "paid": p and p["paid"],
                     "gain_pct": round((p["now"] - 1) * 100, 1) if p else None,
                     "value": round(b["held"][t] * book.MONEY, 2) if t in b["held"] else None}
 
@@ -172,7 +178,7 @@ def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, row
     options = st["spread"].get("show")
     rows_, spy = store.read_csv("trades.csv"), prices[brain.CORE]
     for k, p in picks.items():
-        held = {r["ticker"]: {**r, "exit": f"closes under ${r['sell_below']:,.2f}"} for r in [*p["rows"], *p["exits"]] if r["gain_pct"] is not None}
+        held = {r["ticker"]: {**r, "exit": (f"reaches ${r['take_profit']:,.2f} for a profit, or " if r["take_profit"] else "") + f"closes under ${r['sell_below']:,.2f}"} for r in [*p["rows"], *p["exits"]] if r["gain_pct"] is not None}
         events = [{**t, "why": t.get("why") or "among the strongest and steadiest of the past year when the list was made"} if t["side"] == "BUY" else t for t in p["history"]]
         rows_ = ledger.update(rows_, k, NAMES[k], "stock" if k == "stocks" else "fund", events, held, spy, today)
     rows_ = ledger.update(rows_, "main", "Stay in the S&P 500", "fund", [t for t in st["main"] if t["ticker"] in (brain.CORE, brain.CASH)], {}, spy, today, at_close=True)

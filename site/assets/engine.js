@@ -16,7 +16,7 @@ function picks(e, k) {
   $(`${k}-note`).textContent = `Top of ${p.scanned.toLocaleString("en-US")} that trade enough to buy easily. ${p.changing ? "The practice portfolio buys these at the next market open" : `Next change in ${p.next_review_in} trading days`}, ${Math.round(100 / p.of)}% of its money in each.` + (p.selling.length ? ` It sells ${p.selling.join(", ")}.` : "") + " \"Sell if under\" is the exit: if a day ends below that price, sell the next morning. It is 20% under the highest close since buying, so it moves up as the price rises.";
   $(k).innerHTML = shortTable([
     { label: k === "stocks" ? "Stock" : "Market", cls: () => "wrap", html: r => `<a class="ticker" href="${chartUrl(r.ticker)}" target="_blank" rel="noopener noreferrer">${esc(r.ticker)}</a>${r.new ? ` <span class="badge green">new</span>` : ""}<div class="small muted">${esc(r.name)}</div>` },
-    { label: "Price", num: 1, get: r => usd(r.price) }, { label: "Past year", num: 1, html: r => r.year_pct == null ? "—" : colored(r.year_pct) }, { label: "Sell if under", num: 1, get: r => usd(r.sell_below) },
+    { label: "Price", num: 1, get: r => usd(r.price) }, { label: "Past year", num: 1, html: r => r.year_pct == null ? "—" : colored(r.year_pct) }, { label: "Sells at", num: 1, html: r => `${r.take_profit ? `<span class="pos">Profit: ${usd(r.take_profit)}</span><br>` : ""}Loss: ${usd(r.sell_below)}` },
   ], p.rows, 8, "Nothing is above its average right now.");
 }
 
