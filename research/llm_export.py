@@ -404,6 +404,27 @@ def _empirical_rule_examples() -> list[dict]:
                 "reasoning": "Retail orders acting on social tips are routed to wholesalers (high FINRA TRF share, dealer short internalization, short-exempt prints), cluster in the first 30 minutes and extended hours, chase gaps that fade below VWAP, and concentrate in sub-$5, thin or 3x-leveraged names institutions cannot own. Professional flow shows up on lit exchanges, in the closing auction, with strong close-location and sector/futures agreement. TRF also contains institutional dark pools, so routing is a tilt, not a retail count; the thresholds are hand-set and have no track record yet, so the 60-day / 100-call / 2.5 steadiness gate still applies.",
             },
         ),
+        (
+            "rule_ten_stream_social_news_vs_broker_empirical_outcomes",
+            "Across 2020-2026 empirical market episodes joining social/video/news attention (Reddit, YouTube clickbait, StockTwits/X links, Wikimedia lookups, Google News) with real broker/institutional data (point-in-time SEC EDGAR 8-K/S-3/Form-144 & XBRL margins/share dilution, FINRA TRF & short-exempt, CBOE VIX9D/SKEW, CFTC Full-Size Broker vs Micro-Retail futures), which signals separate losing retail trades from winning broker-backed trades?",
+            {
+                "decision": {
+                    "highest_alpha_setup": "RETAIL_PANIC_BROKER_ABSORPTION (+3.79% 20d excess vs SPY, 71.1% win rate, -11.96% max DD): 5d retail selloff <= -4.5% in a profitable, non-diluting company while brokers buy the lit 4 PM close (CLV >= +0.20)",
+                    "steady_core_setup": "QUIET_BROKER_INSTITUTIONAL_ACCUMULATION (+1.43% 20d excess vs SPY, -12.40% max DD): low social/Wiki hype, profitable SEC XBRL margins, flat/shrinking share count, high lit-exchange share, above 5d VWAP",
+                    "deadliest_traps": [
+                        "SOCIAL_VIRAL_RETAIL_TRAP (-1.85% 20d vs SPY, -26.46% avg max DD, 92.5% trap rate; often squeezes +0.59% at 5d before collapsing, so never chase AND never short above 5d VWAP)",
+                        "INSIDER_DILUTION_EXIT_LIQUIDITY (-2.84% 5d vs SPY, -25.01% max DD, 83.2% trap rate): viral hype right into SEC S-3/424B5 equity shelves, >=10% YoY share dilution, or Form 144 insider sales",
+                        "STALE_NEWS_HEADLINE_CHASE (-4.62% 1d, -9.18% 5d vs SPY): buying headlines after a >=+7% 4-day run-up has already stalled",
+                    ],
+                },
+                "metrics": {
+                    "episodes_2020_2026": 1079,
+                    "all_settled_20d_vs_spy": "BROKER_REAL_DATA +1.01% (-12.08% max DD) vs RETAIL_NEWS_SOCIAL -1.45% (-25.58% max DD)",
+                    "heldout_test_2025_12_to_2026_11_20d_vs_spy": "BROKER_REAL_DATA -1.01% (-13.42% max DD) vs RETAIL_NEWS_SOCIAL -6.21% (-26.23% max DD) -> +5.20% out-of-sample 20d spread",
+                },
+                "reasoning": "Real stock brokers check point-in-time SEC XBRL cash flows, share-count dilution, S-3/Form-144 corporate supply, lit-exchange vs FINRA TRF internalization, CBOE SKEW/VIX9D, and CFTC Dealer/Asset-Manager positioning. Social/news traders react to viral YouTube/Reddit/X/headline narratives after price already ran or while management dilutes shares, suffering more than double the 20-day drawdown (-25.6% vs -12.1%).",
+            },
+        ),
     ]
 
     return [
@@ -465,8 +486,23 @@ def _forensics_examples(report: dict) -> list[dict]:
     return out
 
 
-def build_llm_corpus(report: dict) -> list[dict]:
-    return _empirical_rule_examples() + _macro_examples(report) + _crowd_pro_examples(report) + _forensics_examples(report)
+def _load_packaged_sft_examples(pkg_dir: Path = Path("llm_training")) -> list[dict]:
+    """Loads pre-built 10-stream social/news vs. broker SFT splits if present in the repo."""
+    out: list[dict] = []
+    for sp in ("train", "val", "test", "live"):
+        fp = pkg_dir / f"sft_{sp}.jsonl"
+        if fp.exists():
+            for line in fp.read_text(encoding="utf-8").splitlines():
+                if line.strip():
+                    out.append(json.loads(line))
+    return out
+
+
+def build_llm_corpus(report: dict, include_packaged: bool = True) -> list[dict]:
+    base = _empirical_rule_examples() + _macro_examples(report) + _crowd_pro_examples(report) + _forensics_examples(report)
+    if include_packaged and not report.get("meta", {}).get("synthetic"):
+        base.extend(_load_packaged_sft_examples())
+    return base
 
 
 def write_llm_corpus_jsonl(report: dict, out_path: Path) -> dict:

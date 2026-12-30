@@ -264,3 +264,104 @@ def test_forensics_separates_leveraged_retail_etf_from_loud_pro_catalyst():
     )
     assert amzn["forensic_regime"] == "PRO_CONFIRMED_CATALYST"
     assert amzn["pro_conviction_score"] >= 55
+
+
+# ── 10-Stream Social/News vs. Broker Dataset & Agent Evaluator Tests ─────────
+
+def test_sec_point_in_time_snapshot_has_zero_future_leakage():
+    from research import social_vs_broker_dataset as SBD
+
+    bundle = {
+        "cik": "0001326380",
+        "filings": [
+            {"filingDate": "2024-05-10", "form": "144", "items": ""},
+            {"filingDate": "2024-05-17", "form": "424B5", "items": ""},
+            {"filingDate": "2024-06-07", "form": "8-K", "items": "2.02"},
+        ],
+        "revs": [
+            {"filed": "2023-06-08", "start": "2023-02-01", "end": "2023-04-30", "val": 120_000_000.0},
+            {"filed": "2024-06-07", "start": "2024-02-01", "end": "2024-04-30", "val": 90_000_000.0},
+        ],
+        "op_inc": [
+            {"filed": "2023-06-08", "start": "2023-02-01", "end": "2023-04-30", "val": -20_000_000.0},
+            {"filed": "2024-06-07", "start": "2024-02-01", "end": "2024-04-30", "val": -30_000_000.0},
+        ],
+        "net_inc": [{"filed": "2023-06-08", "start": "2023-02-01", "end": "2023-04-30", "val": -15_000_000.0}],
+        "ocf": [],
+        "cash": [{"filed": "2023-06-08", "start": "", "end": "2023-04-30", "val": 50_000_000.0}],
+        "debt": [{"filed": "2023-06-08", "start": "", "end": "2023-04-30", "val": 100_000_000.0}],
+        "shares": [
+            {"filed": "2023-06-08", "start": "", "end": "2023-05-30", "val": 300_000_000.0},
+            {"filed": "2024-06-11", "start": "", "end": "2024-06-10", "val": 420_000_000.0},
+        ],
+    }
+    # On 2024-05-14, the 2024-05-17 424B5 dilution shelf and 2024-06-07 8-K/XBRL MUST NOT be visible
+    pit_may14 = SBD.point_in_time_sec_snapshot(bundle, "2024-05-14")
+    assert pit_may14["dilution_filing_30d"] is False
+    assert pit_may14["has_8k_or_10q_catalyst_3d"] is False
+    assert pit_may14["form144_insider_sale_30d"] == 1
+    assert pit_may14["share_dilution_yoy_pct"] is None
+
+    # On 2024-05-18, the 424B5 shelf IS visible; on 2024-06-12, the +40% share dilution IS visible
+    assert SBD.point_in_time_sec_snapshot(bundle, "2024-05-18")["dilution_filing_30d"] is True
+    pit_jun12 = SBD.point_in_time_sec_snapshot(bundle, "2024-06-12")
+    assert pit_jun12["share_dilution_yoy_pct"] == pytest.approx(40.0, abs=0.1)
+    assert pit_jun12["revenue_yoy_pct"] == pytest.approx(-25.0, abs=0.1)
+
+
+def test_social_vs_broker_purge_gaps_synthetic_build_and_evaluator(tmp_path, monkeypatch):
+    from llm_training import evaluate_agent as EV
+    from research import social_vs_broker_dataset as SBD
+
+    # 1-month purge gaps must drop June 2024 and November 2025 to prevent 20d outcome leakage
+    assert SBD._split_for_day("2024-05-31", "2026-11-25") == "train"
+    assert SBD._split_for_day("2024-06-15", "2026-11-25") is None
+    assert SBD._split_for_day("2024-07-01", "2026-11-25") == "val"
+    assert SBD._split_for_day("2025-11-14", "2026-11-25") is None
+    assert SBD._split_for_day("2025-12-02", "2026-11-25") == "test"
+    assert SBD._split_for_day("2026-12-28", "2026-11-25") == "live"
+
+    out_dir = tmp_path / "llm_pkg"
+    monkeypatch.setattr(
+        "sys.argv",
+        ["research", "build-llm-data", "--synthetic", "--out-dir", str(out_dir)],
+    )
+    assert cli.main() == 0
+    for fname in (
+        "sft_train.jsonl",
+        "sft_val.jsonl",
+        "sft_test.jsonl",
+        "sft_live.jsonl",
+        "dpo_preferences.jsonl",
+        "episodes_features_outcomes.csv",
+        "dataset_stats.json",
+    ):
+        assert (out_dir / fname).exists()
+
+    test_rows = [json.loads(l) for l in (out_dir / "sft_test.jsonl").read_text().splitlines() if l.strip()]
+    assert len(test_rows) >= 12
+    # Prompts must never leak forward 20d returns
+    for row in test_rows:
+        prompt_txt = row["messages"][1]["content"]
+        assert "fwd_excess_vs_spy" not in prompt_txt
+        assert "trap_materialized" not in prompt_txt
+
+    # Evaluator & GRPO verifiable reward check
+    ev_gold = EV.evaluate_predictions(out_dir / "sft_test.jsonl", out_dir / "sft_test.jsonl")
+    assert ev_gold["schema_valid_rate_pct"] == 100.0
+    assert ev_gold["primary_actor_accuracy_pct"] == 100.0
+    assert ev_gold["opposite_side_error_rate_pct"] == 0.0
+
+    # Mistaking a retail trap for real broker accumulation or returning invalid JSON must be penalized
+    trap_row = next(r for r in test_rows if r["metadata"]["primary_actor"] == "RETAIL_NEWS_SOCIAL")
+    good_r = EV.compute_verifiable_reward(trap_row["messages"][2]["content"], trap_row["metadata"])
+    bad_json = SBD.format_naive_retail_rejected_json({
+        "ticker": trap_row["metadata"]["ticker"],
+        "as_of": trap_row["metadata"]["as_of"],
+        "primary_actor": "RETAIL_NEWS_SOCIAL",
+        "vol_ratio_20d": 3.0,
+        "ret_5d_pct": 15.0,
+    })
+    bad_r = EV.compute_verifiable_reward(bad_json, trap_row["metadata"])
+    assert good_r > 1.5 and bad_r < 0.0
+    assert EV.compute_verifiable_reward("not json", trap_row["metadata"]) == -2.0
