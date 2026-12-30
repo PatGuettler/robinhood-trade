@@ -72,6 +72,7 @@ def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_t
             text += [f"* **Next open:** " + (f"sell {', '.join(n['sell'])}, " if n["sell"] else "") + f"buy {n['buy']['name']} ({n['buy']['ticker']}), last ${n['buy']['price']:,.2f}. Why: {n['why']}."]
         if (b["next"] or {"buy": {"ticker": (b["holding"] or [{"ticker": "BIL"}])[0]["ticker"]}})["buy"]["ticker"] != "BIL":
             text += [f"* **Exit:** sell if {b['pick']['name']} ({b['pick']['market']}) closes under ${b['pick']['sell_below']:,.2f}. It is at ${b['pick']['price']:,.2f}. That level moves a little each day."]
+            text += [f"* **Take profit:** sell when {h['ticker']} nears ${h['take_profit']:,.2f}. The money has doubled there." for h in b["holding"] if h.get("take_profit")]
         text += [""]
     if fresh and engine.get("options"):
         o = engine["options"]
@@ -88,18 +89,24 @@ def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_t
             text += ["**Practice, with pretend money.** These picks have not proved they beat the S&P 500 fund.", ""]
         if buys:
             text += ["**Buy at the next open**", ""]
-            text += _table(["Buy", "Company or market", "Last price", "Sell if it closes under"], [[f"**{r['ticker']}**", r["name"], f"${r['price']:,.2f}", f"${r['sell_below']:,.2f}"] for _, r in buys])
+            text += _table(["Buy", "Company or market", "Last price", "Take profit at", "Sell if it closes under"], [[f"**{r['ticker']}**", r["name"], f"${r['price']:,.2f}", f"${r['take_profit']:,.2f}" if r.get("take_profit") else "", f"${r['sell_below']:,.2f}"] for _, r in buys])
         if exits:
             text += ["**Sell at the next open**", ""]
             text += _table(["Sell", "Last price", "Result", "Why"], [[f"**{r['ticker']}**", f"${r['price']:,.2f}", _pct(r["gain_pct"]) if r["gain_pct"] is not None else "", r["why"]] for _, r in exits])
         if not buys and not exits:
             text += ["No practice picks to buy or sell. " + " ".join(f"The {KINDS[k]} list is reviewed again in {_n(p['next_review_in'], 'trading day')}." for k, p in list(picks.items())[:1]), ""]
+        high = [r for p in picks.values() for r in p["rows"] if not r["new"] and r.get("take_profit") and r["price"] > r["take_profit"] * (1 - NEAR_EXIT / 100)]
+        if high:
+            text += ["**Close to its profit target**", ""]
+            text += _table(["Holding", "Last price", "Take profit at", "Result so far"], [[r["ticker"], f"${r['price']:,.2f}", f"${r['take_profit']:,.2f}", _pct(r["gain_pct"] or 0)] for r in high])
         near = sorted((((r["price"] / r["sell_below"] - 1) * 100, r) for p in picks.values() for r in p["rows"] if not r["new"] and r["price"] < r["sell_below"] * (1 + NEAR_EXIT / 100)), key=lambda x: x[0])
         if near:
-            text += ["**Close to an exit**", ""]
+            text += ["**Close to its loss exit**", ""]
             text += _table(["Holding", "Last price", "Sell if it closes under", "Result so far"], [[r["ticker"], f"${r['price']:,.2f}", f"${r['sell_below']:,.2f}", _pct(r["gain_pct"] or 0)] for _, r in near])
         if any(p["rows"] for p in picks.values()):
-            text += ["**\"Sell if it closes under\"** is your exit. If the stock ends a day below that price, sell it the next morning. It limits the loss to about 20%, "
+            text += ["**\"Take profit at\"** is the good exit. If the stock ends a day at or above that price, sell it the next morning. The bot sells there too. It is set by how much the stock normally moves. "
+                     "In tests about 3 in 10 picks got there.", ""]
+            text += ["**\"Sell if it closes under\"** is the exit that limits a loss. If the stock ends a day below that price, sell it the next morning. It limits the loss to about 20%, "
                      "and it moves up as the stock rises, to protect gains.", ""]
 
     o, year = sh["outlook"], lambda d: date.fromisoformat(d).strftime("%B %Y")

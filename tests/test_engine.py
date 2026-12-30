@@ -129,3 +129,20 @@ def test_moves_from_the_old_plan_without_using_known_prices(tmp_path):
     assert [(t["side"], t["ticker"], t["day"]) for t in v["main"]] == [("BUY", "SPY", DAYS[279]), ("SELL", "SPY", DAYS[280])]
     v = go(282)
     assert v["boost"]["holding"][0]["bought"] == DAYS[281] and len(v["main"]) == 2
+
+
+def test_takes_profit_at_the_target_and_not_before():
+    px = {"A": series(0.01)}
+    b = {"held": {}, "cash": 1.0, "want": ["A"], "slots": 1, "trades": [], "targets": {"A": book.target(1.0)}}
+    assert book.target(1.0) == pytest.approx(1.116, abs=0.001) and book.target(3.0) > book.target(1.0)
+    book.step(b, px, DAYS[300], DAYS[301])
+    goal = book.profit_price(b["pos"]["A"], px["A"].close[301])
+    assert goal == pytest.approx(px["A"].open[301] * book.target(1.0))
+    for i in range(302, 320):
+        b["sell"] = book.exits(b)
+        assert bool(b["sell"]) == (px["A"].close[i - 1] >= goal)
+        book.step(b, px, DAYS[i - 1], DAYS[i])
+        if not b["held"]:
+            break
+    sale = b["trades"][-1]
+    assert sale["side"] == "SELL" and "profit target" in sale["why"] and sale["gain_pct"] > 10 and sale["day"] == DAYS[i]

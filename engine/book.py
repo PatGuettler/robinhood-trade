@@ -7,6 +7,12 @@ from fund.data import Series
 COST = 0.001                                 # each buy and each sale of a stock or fund
 MONEY = 10_000                               # each book starts with this much pretend money; books count in shares of it
 EXIT = 0.20                                  # sell a pick this far under its highest close. Tested: docs/ENGINE.md
+SWINGS, TARGET_DAYS = 1.5, 60                # take profit this many normal 3-month swings above the buy price
+
+
+def target(swing_pct: float) -> float:
+    """Growth at which to take profit. A stock that moves more each day gets a higher target."""
+    return 1 + SWINGS * swing_pct / 100 * TARGET_DAYS ** 0.5
 
 
 def ratio(s: Series | None, a: str, b: str, opening: bool = False) -> float:
@@ -58,6 +64,8 @@ def step(book: dict, prices: dict[str, Series], prev: str, day: str) -> float:
             else:
                 paid = round(prices[t].open[prices[t].at(day)], 2)
                 pos[t] = {"now": grown, "top": 1.0, "bought": day, "paid": paid}
+                if goal := (book.get("targets") or {}).get(t):
+                    pos[t]["target"] = goal
                 book["trades"].append({"day": day, "side": "BUY", "ticker": t, "price": paid, "amount": round(size * MONEY, 2), "why": (book.get("reasons") or {}).get(t, "")})
             value[t] = size * grown
         book["cash"] = total - fee - size * len(want)
@@ -84,7 +92,14 @@ def exit_price(p: dict | None, price: float) -> float:
 
 
 def exits(book: dict) -> dict[str, str]:
-    return {t: f"fell {EXIT:.0%} from its high" for t, p in book.get("pos", {}).items() if p["now"] < p["top"] * (1 - EXIT)}
+    out = {t: f"fell {EXIT:.0%} from its high" for t, p in book.get("pos", {}).items() if p["now"] < p["top"] * (1 - EXIT)}
+    return out | {t: f"reached its profit target of {(p['target'] - 1) * 100:+.0f}%" for t, p in book.get("pos", {}).items() if t not in out and p["now"] >= p.get("target", 1e9)}
+
+
+def profit_price(p: dict | None, price: float, goal: float | None = None) -> float | None:
+    """Take profit when a day closes at or above this. For a stock not bought yet, `goal` counts from today's price."""
+    goal, now = (p.get("target"), p["now"]) if p else (goal, 1.0)
+    return price * goal / now if goal else None
 
 
 def choose(ranked: list[dict], held, slots: int) -> list[str]:

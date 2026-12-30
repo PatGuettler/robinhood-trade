@@ -87,7 +87,8 @@ def show(b: dict, prices: dict[str, Series], today: str, value: float, share: fl
     price = lambda t: round(book.quote(prices[t], today), 2)
     total = sum(bk["held"].values()) + bk["cash"]
     holding = [{"ticker": t, "name": NAMES[t], "price": price(t), "bought": bk["pos"][t]["bought"], "paid": bk["pos"][t]["paid"],
-                "gain_pct": round((bk["pos"][t]["now"] - 1) * 100, 2), "value": round(value * share * v / total, 2)} for t, v in bk["held"].items()]
+                "gain_pct": round((bk["pos"][t]["now"] - 1) * 100, 2),
+                "take_profit": None if t == CASH else round(price(t) * b["goal"]["target"] / value, 2), "value": round(value * share * v / total, 2)} for t, v in bk["held"].items()]
     want = (bk["want"] or [None])[0]
     return {"goal": b["goal"], "goals": b["goals"], "why": b["why"], "pick": m, "seen": seen, "holding": holding,
             "next": want and {"buy": {"ticker": want, "name": NAMES[want], "price": price(want)}, "sell": [h["ticker"] for h in holding], "why": b["why"]},

@@ -33,7 +33,7 @@ def test_buys_and_exits_are_listed(view):
     v = {**view, "shmita": {**view["shmita"], "first_sales": [{"days": 100, "gain": 0.5}, {"days": 300, "gain": 0.3}, {"days": 500, "gain": -0.1}]}}
     title, text = digest.write(v, e, other, "https://x/", [{"strategy": "rebound", "trades": 4, "avg_pct": 0.5}, {"strategy": "coin_flip", "trades": 4, "avg_pct": 0.1}])
     assert title == "Dec 31: stay in stocks. Practice: 1 buy, 1 exit"
-    for want in ("| **NEW** | NEW / Inc | $100.00 | $80.00 |", "| **BAD** | $100.00 | -12.0% | fell 20% from its high |", "Close to an exit", "| OLD |",
+    for want in ("| **NEW** | NEW / Inc | $100.00 |  | $80.00 |", "| **BAD** | $100.00 | -12.0% | fell 20% from its high |", "Close to its loss exit", "| OLD |",
                  "Practice, with pretend money", "Sell if it closes under", "no sell-off signal", "from July 1, 2028", "Sell window", "September 1, 2025", "Next quarter", "4 trades, average +0.50%", "April 2029", "overlap"):
         assert want in text, want
 
@@ -97,3 +97,9 @@ def test_sent_once_per_trading_day(tmp_path, monkeypatch, view):
     for _ in range(2):
         assert cli.cmd_daily(tmp_path / "signals") == 0
     assert len(sent) == 1 and sent[0]["labels"] == ["daily"] and sent[0]["assignees"] == ["Me"]
+
+
+def test_profit_targets_are_in_the_email(view):
+    e = engine(view["as_of"], [row("NEW", new=True, take_profit=118.0), row("HIGH", price=117.0, take_profit=118.0)])
+    _, text = digest.write(view, e, None, "https://x/")
+    assert "| **NEW** | NEW / Inc | $100.00 | $118.00 | $80.00 |" in text and "| HIGH | $117.00 | $118.00 |" in text and "is the good exit" in text
