@@ -7,6 +7,8 @@ from datetime import datetime
 IDEAS = {"momentum": "Chase strength", "rebound": "Buy the rebound", "breakout": "Morning breakout", "last_half_hour": "Last half hour"}
 PASSED, FAILED = "worth a look", "not working"             # from the day_trade_score view
 STALE_MINUTES, LAST_BUY_MINUTES, MOST = 25, 60, 8
+TIMES = ("10:05", "11:15", "12:30", "13:45", "14:50", "15:57")          # New York time of each check. The last one reports exits
+CLOSE, WAIT_HOURS, STAY_HOURS = "16:00", 4, 5.6                         # GitHub stops a job after 6 hours
 CHASE = 0.25                                 # don't pay more than this part of the way to the target
 
 

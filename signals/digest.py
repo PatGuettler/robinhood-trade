@@ -51,8 +51,9 @@ def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_t
     exits = [(k, r) for k, p in picks.items() for r in p["exits"]]
     out = sh["phase"] == "out"
 
+    order = (engine.get("boost") or {}).get("next") if fresh else None
     todo = [t for t in (_n(len(buys), "buy") if buys else "", _n(len(exits), "exit") if exits else "") if t]
-    title = f"{_short(today)}: {'be in T-bills or cash' if out else 'stay in stocks'}. " + (f"Practice: {', '.join(todo)}" if todo else "No buys or exits")
+    title = f"{_short(today)}: {'be in T-bills or cash' if out else 'stay in stocks'}. " + (". ".join(([f"Main money: buy {order['buy']['ticker']}"] if order else []) + ([f"Practice: {', '.join(todo)}"] if todo else [])) or "No buys or exits")
 
     text = [f"## {'Be in T-bills or cash' if out else 'Stay in stocks'}",
             "The shmita plan's warning signs are on." if out else "The shmita plan sees no reason to sell.", ""]
@@ -85,7 +86,7 @@ def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_t
             text += ["**Sell at the next open**", ""]
             text += _table(["Sell", "Last price", "Result", "Why"], [[f"**{r['ticker']}**", f"${r['price']:,.2f}", _pct(r["gain_pct"]) if r["gain_pct"] is not None else "", r["why"]] for _, r in exits])
         if not buys and not exits:
-            text += ["Nothing to buy or sell. " + " ".join(f"The {KINDS[k]} list is reviewed again in {_n(p['next_review_in'], 'trading day')}." for k, p in list(picks.items())[:1]), ""]
+            text += ["No practice picks to buy or sell. " + " ".join(f"The {KINDS[k]} list is reviewed again in {_n(p['next_review_in'], 'trading day')}." for k, p in list(picks.items())[:1]), ""]
         near = sorted((((r["price"] / r["sell_below"] - 1) * 100, r) for p in picks.values() for r in p["rows"] if not r["new"] and r["price"] < r["sell_below"] * (1 + NEAR_EXIT / 100)), key=lambda x: x[0])
         if near:
             text += ["**Close to an exit**", ""]

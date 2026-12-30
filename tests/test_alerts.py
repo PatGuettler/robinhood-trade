@@ -2,6 +2,8 @@
 
 from datetime import datetime, timedelta
 
+import requests
+
 from fund.data import ET
 from signals import __main__ as cli
 from signals import alerts
@@ -48,3 +50,36 @@ def test_quiet_when_closed(capsys):
     for tick in ([], [old], [{**TICK, "day": "2026-12-28"}]):
         assert cli.cmd_intraday(lambda: NOW, lambda path, tick=tick: tick if "ticks" in path else 1 / 0) == 0
     assert "closed" in capsys.readouterr().out
+
+
+def on_duty(start, check=lambda: 0, in_charge=lambda t: True):
+    """Runs the watch on a pretend clock. Returns (exit code, times it checked, time it stopped)."""
+    t, seen = [start], []
+    def look():
+        seen.append(f"{t[0]:%H:%M}")
+        return check()
+    code = cli.cmd_watch(lambda: t[0], lambda s: t.__setitem__(0, t[0] + timedelta(seconds=s)), look, lambda: in_charge(t[0]))
+    return code, seen, f"{t[0]:%H:%M}"
+
+
+def test_one_run_covers_the_day_and_a_late_one_catches_up():
+    assert on_duty(NOW.replace(hour=10, minute=0))[:2] == (0, ["10:05", "11:15", "12:30", "13:45", "14:50"])         # leaves before GitHub's 6 hours
+    assert on_duty(NOW.replace(hour=12, minute=17))[:2] == (0, ["12:17", "12:30", "13:45", "14:50", "15:57"])
+    for early_or_late in (NOW.replace(hour=2), NOW.replace(hour=16, minute=18), NOW.replace(day=27)):
+        assert on_duty(early_or_late)[1] == []
+
+
+def test_a_second_run_waits_and_then_takes_over():
+    assert on_duty(NOW.replace(hour=11, minute=0), in_charge=lambda t: t.hour >= 13)[1] == ["13:00", "13:45", "14:50", "15:57"]
+
+
+def test_a_failed_check_is_tried_again():
+    tries = iter([requests.ConnectionError(), 0])
+    def check():
+        x = next(tries, 0)
+        if x:
+            raise x
+        return 0
+    code, seen, _ = on_duty(NOW.replace(hour=14, minute=50), check)
+    assert code == 0 and seen == ["14:50", "14:51", "15:57"]
+    assert on_duty(NOW.replace(hour=15, minute=50), lambda: 1)[0] == 1

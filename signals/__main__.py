@@ -4,6 +4,7 @@
   python -m signals notify    open a GitHub issue for each new alert (GitHub emails it to the owner)
   python -m signals daily     email the evening update: buys, exits, shmita and trends
   python -m signals intraday  email the new day-trade ideas and their exits (.github/workflows/buys.yml)
+  python -m signals watch     the same, several times through the trading day
   python -m signals watchlist pick the stocks the day-trading experiment watches next
   python -m signals push      copy everything to Supabase (only works inside GitHub Actions)
   python -m signals replay    rebuild the trade log of the 2007-now backtest -> site/data/
@@ -15,6 +16,7 @@ import argparse
 import json
 import os
 import sys
+import time
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -244,6 +246,37 @@ def cmd_intraday(clock=lambda: datetime.now(data.ET), rows=cloud.rows) -> int:
     return _announce([(f"buys-{now:%Y-%m-%d-%H%M}", *got)], "buys")
 
 
+def _in_charge() -> bool:
+    """GitHub starts scheduled runs hours late or not at all, so several overlap. Only the oldest one sends."""
+    me = os.environ.get("GITHUB_RUN_ID")
+    if not me:
+        return True
+    r = requests.get(f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/buys.yml/runs", params={"status": "in_progress", "per_page": 50},
+                     headers={"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}"}, timeout=30)
+    r.raise_for_status()
+    return min([int(me), *(x["id"] for x in r.json()["workflow_runs"])]) == int(me)
+
+
+def cmd_watch(clock=lambda: datetime.now(data.ET), sleep=time.sleep, check=cmd_intraday, in_charge=_in_charge) -> int:
+    """Stay on through the trading day and check at each time in alerts.TIMES. A failed check is tried again a minute later."""
+    begin, done, failed = clock(), "", False
+    if begin.weekday() > 4 or begin < begin.replace(hour=9, minute=30) - timedelta(hours=alerts.WAIT_HOURS):
+        print("too early, a later run takes over")
+        return 0
+    while (now := clock()) - begin < timedelta(hours=alerts.STAY_HOURS) and f"{now:%H:%M}" < alerts.CLOSE and done != alerts.TIMES[-1]:
+        due = max((t for t in alerts.TIMES if t <= f"{now:%H:%M}"), default="")
+        if due != done:
+            try:
+                if in_charge():
+                    failed = check() != 0
+                    done = done if failed else due
+            except requests.RequestException as e:
+                failed = True
+                print(f"{now:%H:%M} check failed, trying again: {type(e).__name__}")
+        sleep(60)
+    return int(failed)
+
+
 def cmd_replay(out: Path, cache: Path | None) -> int:
     from fund.backtest import replay
     f, px, plans, _ = replay(cache)
@@ -262,7 +295,7 @@ def cmd_replay(out: Path, cache: Path | None) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(prog="python -m signals", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["run", "movers", "notify", "daily", "intraday", "watchlist", "push", "replay"])
+    ap.add_argument("command", choices=["run", "movers", "notify", "daily", "intraday", "watch", "watchlist", "push", "replay"])
     ap.add_argument("--data-dir", default=os.environ.get("SIGNALS_DATA_DIR", ".paper-data/signals"))
     ap.add_argument("--fund-dir", default=os.environ.get("FUND_DATA_DIR", ".paper-data/fund"))
     ap.add_argument("--research", default=".paper-data/research/latest.json")
@@ -271,6 +304,8 @@ def main() -> int:
     a = ap.parse_args()
     if a.command == "run":
         return cmd_run(Path(a.data_dir), Path(a.fund_dir), Path(a.research))
+    if a.command == "watch":
+        return cmd_watch()
     if a.command == "movers":
         m = market.load(data.last_complete_day(datetime.now(data.ET)))
         LocalStorage(Path(a.data_dir)).write_json("movers.json", movers.view(m, movers.load_series(), _next_weekday(m.days[-1]), movers.load_world(m.days[-1])))
