@@ -51,9 +51,9 @@ def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_t
     exits = [(k, r) for k, p in picks.items() for r in p["exits"]]
     out = sh["phase"] == "out"
 
-    order = (engine.get("boost") or {}).get("next") if fresh else None
+    order, bet = ((engine.get(k) or {}).get("next") if fresh else None for k in ("boost", "options"))
     todo = [t for t in (_n(len(buys), "buy") if buys else "", _n(len(exits), "exit") if exits else "") if t]
-    title = f"{_short(today)}: {'be in T-bills or cash' if out else 'stay in stocks'}. " + (". ".join(([f"Main money: buy {order['buy']['ticker']}"] if order else []) + ([f"Practice: {', '.join(todo)}"] if todo else [])) or "No buys or exits")
+    title = f"{_short(today)}: {'be in T-bills or cash' if out else 'stay in stocks'}. " + (". ".join(([f"Main money: buy {order['buy']['ticker']}"] if order else []) + ([f"Options: {bet['side'].lower()}"] if bet else []) + ([f"Practice: {', '.join(todo)}"] if todo else [])) or "No buys or exits")
 
     text = [f"## {'Be in T-bills or cash' if out else 'Stay in stocks'}",
             "The shmita plan's warning signs are on." if out else "The shmita plan sees no reason to sell.", ""]
@@ -72,6 +72,13 @@ def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_t
             text += [f"* **Next open:** " + (f"sell {', '.join(n['sell'])}, " if n["sell"] else "") + f"buy {n['buy']['name']} ({n['buy']['ticker']}), last ${n['buy']['price']:,.2f}. Why: {n['why']}."]
         if (b["next"] or {"buy": {"ticker": (b["holding"] or [{"ticker": "BIL"}])[0]["ticker"]}})["buy"]["ticker"] != "BIL":
             text += [f"* **Exit:** sell if {b['pick']['name']} ({b['pick']['market']}) closes under ${b['pick']['sell_below']:,.2f}. It is at ${b['pick']['price']:,.2f}. That level moves a little each day."]
+        text += [""]
+    if fresh and engine.get("options"):
+        o = engine["options"]
+        text += ["## Options: a second try to double", f"* **${o['value']:,.0f} of ${o['goal']:,.0f}.** Pretend money. Prices are estimates."]
+        text += [f"* **Owns:** {h['name']}, {_pct(h['gain_pct'])}. **Exit:** when SPY nears ${h['doubles_at']} and the money doubles, or on its last day. Under ${h['zero_at']} at the end, it is worth almost nothing." for h in o["holding"]]
+        if o["next"]:
+            text += [f"* **Next open:** {o['next']['side'].lower()} {o['next']['ticker']}, about ${o['next']['price']:,.2f} a share. Why: {o['next']['why']}."]
         text += [""]
     text += ["## Buys and exits"]
     if not fresh:
@@ -138,6 +145,6 @@ def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_t
         text += ["## Is the bot working?",
                  f"Its $10,000 of pretend money is now ${engine['value']:,.0f}, {_pct(lead)} against the S&P 500 since {nice(engine['since'])}. "
                  f"{', '.join(good) + ' passed the test' if good else 'None'} of its {len(engine['sources'])} sources {'' if good else 'has passed the test '}so far.", ""]
-    text += [f"[Today]({site}) · [What the bot owns]({site}bot.html) · [Engine]({site}engine.html) · [Shmita]({site}shmita.html) · [Signs]({site}signs.html)", "",
+    text += [f"[Today]({site}) · [What the bot owns]({site}bot.html) · [Every trade]({site}trades.html) · [Engine]({site}engine.html) · [Shmita]({site}shmita.html) · [Signs]({site}signs.html)", "",
              "Automatic message from fixed rules, not financial advice. To stop these, unsubscribe at the bottom of this email or tell Claude."]
     return title, "\n".join(text)

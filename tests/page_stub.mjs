@@ -11,7 +11,7 @@ const RealDate = Date;
 export async function run(script, now, fetchStub, hostname = "localhost") {
   const nodes = {};
   const make = () => ({ innerHTML: "", textContent: "", hidden: false, value: "", options: [], clientWidth: 390, offsetWidth: 90, style: {}, dataset: {}, classList: { add() {}, remove() {}, toggle() {} },
-    addEventListener(k, f) { this[`on${k}`] = f; }, setAttribute() {}, append() {}, appendChild() {}, querySelector: make, querySelectorAll: () => [], getBoundingClientRect: () => ({ left: 0, width: 390 }) });
+    addEventListener(k, f) { this[`on${k}`] = f; }, setAttribute() {}, append() {}, appendChild() {}, click() {}, remove() {}, querySelector: make, querySelectorAll: () => [], getBoundingClientRect: () => ({ left: 0, width: 390 }) });
   globalThis.document = { hidden: false, documentElement: make(), body: make(), getElementById: (id) => (nodes[id] ??= Object.assign(make(), { value: { since: "1959", who: "all" }[id] || "" })), querySelector: make, querySelectorAll: () => [], createElement: make, addEventListener() {} };
   globalThis.window = globalThis;
   globalThis.location = { hostname, search: "", href: `http://${hostname}/`, pathname: "/page.html" };

@@ -106,7 +106,8 @@ signals and report card pages read it first and fall back to the `paper-data` br
 because GitHub's dates are the outside proof the audit relies on. The fund's own page still reads it directly.
 
 * **Tables:** `signal_days`, `signal_alerts`, `signal_months`, `signal_record`, `bot_trades` (`source` is `live` or
-  `replay`), `fund_days`, `fund_journal`, and `documents` (JSON files). Set up by `supabase/migrations/`.
+  `replay`), `fund_days`, `fund_journal`, `engine_trades`, and `documents` (JSON files). Set up by `supabase/migrations/`.
+* **Every trade in one place:** the view `all_trades`, shown on `site/trades.html`.
 * **Reading** is open to everyone, like the site. The key in `site/assets/supabase.json` is the publishable one, which is meant to be public.
 * **Writing** is only possible through the `ingest` edge function, which accepts only a token GitHub signs for the
   `fund.yml` workflow on `main`. No secret key or database password is stored in the repo or in GitHub.
