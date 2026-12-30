@@ -44,6 +44,10 @@ OPTION_STRIKE_STEP = 5.0
 OPTION_IV, OPTION_SKEW = 0.93, 0.09          # turns the Nasdaq volatility index into a price per strike
 VXN, RATE = "^VXN", "^IRX"
 
+# {sleeve: (stop loss, take profit)}, from the first price paid. None: no profit target, because selling trend winners early cost a lot in tests.
+# After a stop, a sleeve that follows a signal waits until that signal has switched off once.
+EXITS = {"turbo": (0.25, None), "volatility": (0.20, None), "bitcoin": (0.20, None), "breakouts": (0.25, 0.25), "options": (0.70, None)}
+
 REBALANCE_BAND = 0.10                        # move money between sleeves only if one is 10%+ off
 IDLE_CASH = 0.02
 SLIPPAGE = {"fund": 0.0005, "stock": 0.0010, "option": 0.03}   # cost of each trade

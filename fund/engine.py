@@ -51,7 +51,13 @@ class Fund:
             if q > 1e-6:
                 sl["pos"][ticker] = q
                 sl["days"].setdefault(ticker, 0)
+                entry = sl.setdefault("entry", {})            # the first price paid; its stop and profit prices count from here
+                if kind == "BUY":
+                    entry.setdefault(ticker, price)
+                elif kind == "SPLIT" and ticker in entry:
+                    entry[ticker] = round(entry[ticker] / price, 4)
             else:
+                sl.setdefault("entry", {}).pop(ticker, None)
                 sl["pos"].pop(ticker, None)
                 sl["days"].pop(ticker, None)
         self.st["seq"] += 1
@@ -202,12 +208,33 @@ class Fund:
         """After every trading day. After an outage only the latest day counts; missed ones are not replayed."""
         return self.st["last_plan_day"] != self.st["last_day"]
 
+    @staticmethod
+    def _on(sig: dict, sleeve: str) -> bool:
+        return bool(sig["option"]) if sleeve == "options" else sig["on"].get(sleeve, True)
+
+    def _exits(self, sig: dict):
+        """Adds each holding's price, stop loss and profit target to the signals, so the plan holds all that was used to decide."""
+        levels = {}
+        for s, (stop, profit) in R.EXITS.items():
+            sl = self.st["sleeves"][s]
+            if not self._on(sig, s):
+                sl["wait"] = False
+            sl["exits"] = {t: {"price": round(self.st["marks"][t], 4), "stop": round(paid * (1 - stop), 4), "profit": round(paid * (1 + profit), 4) if profit else None}
+                           for t, paid in sorted(sl.get("entry", {}).items()) if t in self.st["marks"]}
+            if sl["exits"]:
+                levels[s] = sl["exits"]
+        sig["exits"], sig["waiting"] = levels, [s for s in R.EXITS if self.st["sleeves"][s].get("wait")]
+
     def decide(self, members, created_at: str) -> dict | None:
         """Plans for the next open, or None when there is nothing to do."""
         day = self.st["last_day"]
         sig = strategy.signals(self.px, members, day)
         held = {s: dict(sorted(self.st["sleeves"][s]["days"].items())) for s in R.SLEEVES}
+        self._exits(sig)
         todo = strategy.orders(sig, held, day)
+        for o in todo:
+            if o["side"] == "SELL" and o["sleeve"] != "breakouts" and self._on(sig, o["sleeve"]) and "days left" not in o["why"]:
+                self.st["sleeves"][o["sleeve"]]["wait"] = True          # stopped out while its signal was still on
         first = self.st["last_plan_day"] is None
         rebalance = not first and self.st["last_rebalance"] != day[:7]
         if first:                                     # the yardstick buys SPY once and holds it

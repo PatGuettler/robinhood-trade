@@ -77,7 +77,7 @@ funds 99.7%+ since 2010) and orders fill a day late:
 ## The options account: a second try to double (from 2026-12-30)
 
 `engine/spread.py`, with its own $10,000. It buys an S&P 500 fund (SPY) call option near today's price that lasts about a year, and sells one further up. The higher
-price is the lowest one that turns $10,000 into $20,000 with whole contracts. It sells when the money has doubled, when the options end, or when the shmita plan says
+price is the lowest one that turns $10,000 into $20,000 with whole contracts. It sells when the money has doubled, when 70% of it is gone (a stop loss, from 2026-12-30), when the options end, or when the shmita plan says
 sell. Then a new try starts with a fresh $10,000, and the result of each try is kept.
 
 The bot's own code, replayed on real SPY prices, 198 starts from 1993 to 2025 (every second month): **doubled 50%, lost money 31%, lost half or more 25%, lost 90%
@@ -86,6 +86,8 @@ or more 21%**, average result +35%. Before 2007 it doubled 44% of the time, sinc
 * **Prices are estimates.** Free feeds have no option quotes, so both options are priced from the 1-year volatility index (`^VIX1Y`, real from 2007, estimated from the VIX before that),
   with dearer low strikes. A simpler version of the test gave 48% to 66% for other skews, and 42% with every assumption set against it at once.
 * It works because the S&P 500 rises in most years and options price in less than that. A long flat or falling stretch breaks it: 2000 and 2001 had no wins in the simpler test.
+* **The stop loss** was tested on 128 start dates since 1993. Doubled: 45% of the time with it, 48% without. Lost 90% or more: 2% with it, 23% without. Average ending money: $13,000 with it, $13,400 without.
+  Tighter stops (30% to 60%) doubled only 33% to 40% of the time. Selling for a profit before the money doubles also lowered the average. A crash overnight can go far past the stop.
 * Shorter options were worse: 43% within six months and 33% within three.
 * The start months overlap, so this is about 33 separate years, not 198.
 

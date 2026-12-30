@@ -193,6 +193,67 @@ def test_an_option_is_swapped_before_it_expires():
     assert todo == [("SELL", "QQQ 2026-02-16 C600"), ("BUY", sig["option"])]
 
 
+def bet(sleeve, ticker, price, qty=100.0):
+    f = Fund(new_state(), world("2026-01-20"), "t")
+    f.start("2026-01-20")
+    f.st["last_plan_day"], f.st["last_rebalance"] = "2026-01-16", "2026-01"
+    f._write("2026-01-20", sleeve, "BUY", ticker, qty=qty, price=price, cash=-1000)
+    return f
+
+
+def decided(f, sleeve, mark, ticker, day="2026-01-20"):
+    f.st["marks"][ticker] = mark
+    p = f.decide([], f"{day}T18:00:00-05:00") or {"orders": [], "signals": None, "held": None}
+    return p, [(o["side"], o["ticker"], o["why"][:9]) for o in p["orders"] if o["sleeve"] == sleeve]
+
+
+def test_stop_sells_then_waits_for_the_signal_to_reset():
+    f = bet("volatility", "SVXY", 100.0)
+    assert decided(f, "volatility", 81.0, "SVXY")[1] == []
+    assert f.st["sleeves"]["volatility"]["exits"]["SVXY"] == {"price": 81.0, "stop": 80.0, "profit": None}
+    plan, todo = decided(f, "volatility", 79.0, "SVXY")
+    assert todo == [("SELL", "SVXY", "Stop loss")]
+    assert strategy.orders(plan["signals"], plan["held"], "2026-01-20") == plan["orders"]      # the audit can repeat it
+    f._write("2026-01-20", "volatility", "SELL", "SVXY", qty=-100, price=79, cash=7900)
+    assert f.st["sleeves"]["volatility"]["entry"] == {} and decided(f, "volatility", 79.0, "SVXY")[1] == []       # still calm: wait
+    calm, sig = strategy.signals, strategy.signals(f.px, [], "2026-01-20")
+    try:
+        strategy.signals = lambda *a: {**sig, "on": {**sig["on"], "volatility": False}}
+        f.decide([], "x")
+    finally:
+        strategy.signals = calm
+    assert ("BUY", "SVXY", "Market is") in decided(f, "volatility", 79.0, "SVXY")[1]           # it switched off and on again
+
+
+def test_breakouts_take_profit_and_trend_bets_do_not():
+    assert decided(bet("breakouts", "SAA", 100.0), "breakouts", 125.5, "SAA")[1] == [("SELL", "SAA", "Took prof")]
+    assert decided(bet("breakouts", "SAA", 100.0), "breakouts", 124.0, "SAA")[1] == []
+    assert decided(bet("breakouts", "SAA", 100.0), "breakouts", 74.0, "SAA")[1] == [("SELL", "SAA", "Stop loss")]
+    assert decided(bet("turbo", "TQQQ", 10.0), "turbo", 90.0, "TQQQ")[1] == []
+
+
+def test_a_stopped_option_is_not_bought_back():
+    o = "QQQ 2026-06-19 C600"
+    assert decided(bet("options", o, 100.0, 10), "options", 29.0, o)[1] == [("SELL", o, "Stop loss")]
+
+
+def test_split_moves_the_stop_and_old_records_get_an_entry_price(live):
+    f = bet("turbo", "TQQQ", 100.0)
+    f._write("2026-01-20", "turbo", "SPLIT", "TQQQ", qty=100, price=2.0)
+    f._write("2026-01-20", "turbo", "BUY", "TQQQ", qty=5, price=80, cash=-400)                  # a top-up keeps the first price
+    assert f.st["sleeves"]["turbo"]["entry"] == {"TQQQ": 50.0}
+    live("2026-01-20")
+    store = live("2026-01-21")
+    st = store.read_json("state.json")
+    bought = st["sleeves"]["turbo"]["entry"]["TQQQ"]
+    for sl in st["sleeves"].values():
+        sl.pop("entry", None), sl.pop("exits", None)
+    store.write_json("state.json", st)
+    st = live("2026-01-22").read_json("state.json")
+    assert st["sleeves"]["turbo"]["entry"]["TQQQ"] == bought and st["sleeves"]["turbo"]["exits"]["TQQQ"]["stop"] == pytest.approx(bought * 0.75, abs=0.001)
+    assert store.read_json("audit.json")["overall"] == "pass"
+
+
 def test_signals_never_see_the_future():
     for day in ("2026-01-22", "2026-03-20"):
         assert strategy.signals(world(day), STOCKS, day) == strategy.signals(world("2026-05-29"), STOCKS, day)
