@@ -35,3 +35,6 @@ jobs:
           python -m research export-llm --in /tmp/research.json --out /tmp/corpus.jsonl
           python -m research build-llm-data --synthetic --out-dir /tmp/llmd
           python llm_training/evaluate_agent.py --gold /tmp/llmd/sft_test.jsonl --preds /tmp/llmd/sft_test.jsonl
+          python -m research build-review-datasets --synthetic --out-dir /tmp/revd
+          python llm_training/datasets/validate_datasets.py --dir /tmp/revd
+          python llm_training/datasets/validate_datasets.py --dir llm_training/datasets

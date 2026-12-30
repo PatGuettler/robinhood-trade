@@ -109,10 +109,15 @@ def _append_forensic_calls_csv(csv_path: Path, forensics: dict) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(prog="python -m research", description=__doc__)
-    ap.add_argument("command", choices=["run", "export-llm", "build-llm-data"], nargs="?", default="run")
+    ap.add_argument(
+        "command",
+        choices=["run", "export-llm", "build-llm-data", "build-review-datasets"],
+        nargs="?",
+        default="run",
+    )
     ap.add_argument("--in", dest="in_json", default="site/research.json", help="export-llm: input research JSON")
     ap.add_argument("--out", help="Output path (e.g. site/research.json or site/llm_training_corpus.jsonl)")
-    ap.add_argument("--out-dir", default="llm_training", help="build-llm-data: output package directory")
+    ap.add_argument("--out-dir", default="", help="Output package directory (defaults to llm_training or llm_training/datasets)")
     ap.add_argument(
         "--data-dir",
         default=os.environ.get("RESEARCH_DATA_DIR", ""),
@@ -132,8 +137,15 @@ def main() -> int:
     if args.command == "build-llm-data":
         from research.social_vs_broker_dataset import build_social_vs_broker_dataset
 
-        stats = build_social_vs_broker_dataset(out_dir=Path(args.out_dir), synthetic=args.synthetic)
+        stats = build_social_vs_broker_dataset(out_dir=Path(args.out_dir or "llm_training"), synthetic=args.synthetic)
         print(json.dumps(stats, indent=2))
+        return 0
+
+    if args.command == "build-review-datasets":
+        from research.average_joe_datasets import build_all_review_datasets
+
+        manifest = build_all_review_datasets(out_dir=Path(args.out_dir or "llm_training/datasets"), synthetic=args.synthetic)
+        print(json.dumps(manifest, indent=2))
         return 0
 
     if args.command == "export-llm":
