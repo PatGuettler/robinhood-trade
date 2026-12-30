@@ -365,3 +365,36 @@ def test_social_vs_broker_purge_gaps_synthetic_build_and_evaluator(tmp_path, mon
     bad_r = EV.compute_verifiable_reward(bad_json, trap_row["metadata"])
     assert good_r > 1.5 and bad_r < 0.0
     assert EV.compute_verifiable_reward("not json", trap_row["metadata"]) == -2.0
+
+
+def test_modular_average_joe_review_datasets_and_causality_validator(tmp_path, monkeypatch):
+    from pathlib import Path
+    from llm_training.datasets import validate_datasets as VD
+
+    # 1. Committed live datasets in repo must pass 100% schema & zero-lookahead validation
+    live_dir = Path("llm_training/datasets")
+    if (live_dir / "MANIFEST.json").exists():
+        live_res = VD.validate_suite(live_dir)
+        assert live_res["overall"] == "pass"
+        assert live_res["error_count"] == 0
+        assert live_res["total_rows_verified"] >= 4000
+
+    # 2. Synthetic CLI build + negative test proving lookahead violations are caught
+    syn_dir = tmp_path / "rev_pkg"
+    monkeypatch.setattr(
+        "sys.argv",
+        ["research", "build-review-datasets", "--synthetic", "--out-dir", str(syn_dir)],
+    )
+    assert cli.main() == 0
+    syn_res = VD.validate_suite(syn_dir)
+    assert syn_res["overall"] == "pass"
+    assert syn_res["datasets_checked"] == 6
+
+    # Inject a future visible_as_of > decision_date and confirm validator flags lookahead
+    p01 = syn_dir / "01_finra_pfof_wholesaler_vs_ats_darkpool.jsonl"
+    rows01 = [json.loads(l) for l in p01.read_text().splitlines() if l.strip()]
+    rows01[0]["visible_as_of"] = "2099-01-01"
+    p01.write_text("\n".join(json.dumps(r) for r in rows01) + "\n")
+    bad_res = VD.validate_suite(syn_dir)
+    assert bad_res["overall"] == "fail"
+    assert any("LOOKAHEAD VIOLATION" in e for e in bad_res["errors"])

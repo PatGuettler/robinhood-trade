@@ -6,6 +6,10 @@ This directory (`llm_training/`) is a self-contained, zero-lookahead training, p
 2. **`BROKER_REAL_DATA`** — Trades driven by **real stock brokers, institutional desks, and regulated asset managers** acting on **audited SEC EDGAR XBRL fundamentals** (revenue growth, operating margins, positive operating cash flow, share buybacks vs. dilution), **material SEC Form `8-K`/`10-Q`/`10-K` & `SC 13D/13G` filings**, **lit-exchange & closing-auction (`CLV`/`5d VWAP`) execution**, **CBOE `SKEW`/`VIX9D` options pricing**, and **CFTC Full-Size E-Mini Dealer/Asset-Manager vs. Micro E-Mini Retail futures positioning**.
 3. **`MIXED_CONTESTED`** — Balanced or contested tape where social/retail and institutional signals conflict (`BALANCED_NO_EDGE` → hold core rules or `SGOV` T-bills rather than forcing a low-edge trade).
 
+
+> **NEW — 6 Specialized "Average Joe vs. Broker" Review Datasets (`4,429` verified records):**
+> See [`datasets/AGENT_REVIEW_GUIDE.md`](datasets/AGENT_REVIEW_GUIDE.md) and [`datasets/MANIFEST.json`](datasets/MANIFEST.json) (validated via `python3 llm_training/datasets/validate_datasets.py`) for modular CSV + JSONL datasets isolating **(1) FINRA Venue-Level PFOF Wholesalers (Citadel/Virtu) vs. Institutional ATS Dark Pools**, **(2) Single-Stock 2x/3x Leveraged ETF Fever & Volatility Drag**, **(3) Behavioral Split, Wrong-Ticker Confusion & Averaging-Down Traps**, **(4) Payday, Monday-Backlog & 7-Bucket Intraday Session Clocks**, **(5) 1998–2026 FINRA Customer Margin Debt vs. CBOE SKEW**, and **(6) `1,836` Multi-Task Review/SFT Prompts**.
+
 ---
 
 ## 1. Files in `llm_training/` (Ready for Immediate Agent Ingestion)
