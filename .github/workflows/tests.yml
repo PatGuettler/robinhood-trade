@@ -2,7 +2,7 @@ name: Tests
 
 on:
   push:
-    paths: ["paper/**", "fund/**", "research/**", "signals/**", "engine/**", "site/**", "supabase/**", "tests/**", "requirements-paper.txt", ".github/workflows/tests.yml"]
+    paths: ["paper/**", "fund/**", "research/**", "llm_training/**", "signals/**", "engine/**", "site/**", "supabase/**", "tests/**", "requirements-paper.txt", ".github/workflows/tests.yml"]
   pull_request:
 
 # Read-only: pull requests from forks run this with no secrets and no write access.
@@ -33,3 +33,5 @@ jobs:
           python -c "import json,sys; r=json.load(open('/tmp/pd/verify_report.json')); print(r['overall']); sys.exit(r['overall']=='fail')"
           python -m research run --synthetic --out /tmp/research.json --data-dir /tmp/rd
           python -m research export-llm --in /tmp/research.json --out /tmp/corpus.jsonl
+          python -m research build-llm-data --synthetic --out-dir /tmp/llmd
+          python llm_training/evaluate_agent.py --gold /tmp/llmd/sft_test.jsonl --preds /tmp/llmd/sft_test.jsonl

@@ -68,3 +68,7 @@ small overlap; it is labelled `same_evening` in the data.
 * The thresholds are hand-set from first principles, not fitted. They have **no track record yet**.
 * Before any of this may touch real trades it needs the same bar as every other idea here: 60 trading days, 100 settled calls,
   steadiness (t-stat) of 2.5, and a gain in both halves of the record. Changing a threshold restarts the record.
+
+## LLM training dataset (`2020–2026`, 10 data streams)
+
+For training another agent's LLM on `1,079` historical and live episodes joining Reddit, YouTube, X/StockTwits, Wikimedia, and Google News against point-in-time SEC EDGAR filings/XBRL fundamentals, FINRA RegSHO archives, CBOE `VIX9D`/`SKEW`, and CFTC Broker vs. Micro-Retail futures (SFT splits, `707` DPO preference pairs, CSV features/outcomes, JSON Schema, and `GRPO` evaluator), see [`llm_training/README.md`](../llm_training/README.md).

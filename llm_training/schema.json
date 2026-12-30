@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TradeBotRetailVsBrokerForensicDecision",
+  "description": "Structured JSON output schema for classifying social/news retail flow versus real stock-broker / institutional data-driven trades. Compatible with OpenAI response_format, Gemini response_schema, vLLM/Outlines guided JSON, and TRL GRPO verifiable rewards.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["classification", "scores", "evidence_audit"],
+  "properties": {
+    "classification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ticker",
+        "as_of",
+        "primary_actor",
+        "driver_regime",
+        "execution_policy",
+        "regular_hours_limit_only"
+      ],
+      "properties": {
+        "ticker": { "type": "string" },
+        "as_of": { "type": "string", "description": "YYYY-MM-DD decision date" },
+        "primary_actor": {
+          "type": "string",
+          "enum": ["RETAIL_NEWS_SOCIAL", "BROKER_REAL_DATA", "MIXED_CONTESTED"]
+        },
+        "driver_regime": {
+          "type": "string",
+          "enum": [
+            "SOCIAL_VIRAL_RETAIL_TRAP",
+            "INSIDER_DILUTION_EXIT_LIQUIDITY",
+            "STALE_NEWS_HEADLINE_CHASE",
+            "RETAIL_PANIC_BROKER_ABSORPTION",
+            "BROKER_FILING_CONFIRMED_CATALYST",
+            "QUIET_BROKER_INSTITUTIONAL_ACCUMULATION",
+            "BALANCED_NO_EDGE"
+          ]
+        },
+        "execution_policy": {
+          "type": "string",
+          "enum": [
+            "AVOID_CHASE_FADE_ONLY_BELOW_5D_VWAP",
+            "DO_NOT_BUY_SELL_INTO_RETAIL_STRENGTH",
+            "SKIP_LATE_HEADLINE_WAIT_FOR_PULLBACK",
+            "CONTRARIAN_ACCUMULATE_REGULAR_HOURS_LIMIT",
+            "PARTICIPATE_REGULAR_HOURS_LIMIT_1_5X_ATR_STOP",
+            "FOLLOW_INSTITUTIONAL_TREND_CORE_SIZE",
+            "HOLD_CORE_ALLOCATION_OR_SGOV"
+          ]
+        },
+        "regular_hours_limit_only": { "type": "boolean" }
+      }
+    },
+    "scores": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "social_news_bad_data_score",
+        "broker_real_data_score",
+        "broker_minus_retail_edge"
+      ],
+      "properties": {
+        "social_news_bad_data_score": { "type": "number", "minimum": 0, "maximum": 100 },
+        "broker_real_data_score": { "type": "number", "minimum": 0, "maximum": 100 },
+        "broker_minus_retail_edge": { "type": "number", "minimum": -100, "maximum": 100 }
+      }
+    },
+    "evidence_audit": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "type": "string" }
+    }
+  }
+}
