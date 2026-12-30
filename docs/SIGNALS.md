@@ -95,9 +95,9 @@ monthly version makes 5.9x, against 7.5x with daily prices, so it is a fair stan
 
 ## Market-hours emails
 
-`.github/workflows/buys.yml` runs `python -m signals intraday` three or four times a day while the US market is open. It emails day-trade ideas the
+`.github/workflows/buys.yml` runs `python -m signals watch`, which stays on through the trading day and checks at 10:05, 11:15, 12:30, 13:45, 14:50 and 15:57 New York time. It emails day-trade ideas the
 watcher bought with pretend money and that were not emailed before: price now, the most to pay, the exit, the profit target, and a 3:55 PM deadline. Later
-emails say how those ended. Ideas whose record says "not working" are dropped. Nothing new, no email. GitHub can start these up to an hour late.
+emails say how those ended. Ideas whose record says "not working" are dropped. Nothing new, no email. GitHub starts scheduled runs hours late and skips some, so many are scheduled; the oldest one running sends and the others wait to take over.
 
 ## Supabase
 

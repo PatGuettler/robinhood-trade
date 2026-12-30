@@ -42,9 +42,10 @@ def test_main_money_goal_order_and_exit(view):
     pick = {"market": "SPY", "name": "S&P 500", "sell_below": 733.25, "price": 738.58}
     order = {"buy": {"ticker": "UPRO", "name": "3x S&P 500 fund", "price": 110.0}, "sell": [], "why": "it was the strongest"}
     e = engine(view["as_of"]) | {"boost": {"goal": {"target": 20000, "by": "2027-12-29", "reached": ""}, "holding": [], "next": order, "pick": pick}}
-    _, text = digest.write(view, e, None, "https://x/")
+    title, text = digest.write(view, e, None, "https://x/")
     for want in ("$10,100 of $20,000** by December 29, 2027", "buy 3x S&P 500 fund (UPRO), last $110.00", "sell if S&P 500 (SPY) closes under $733.25"):
         assert want in text, want
+    assert title.endswith("Main money: buy UPRO")
     e["boost"] |= {"holding": [{"ticker": "BIL", "name": "T-bills", "gain_pct": 0.1}], "next": None}
     assert "**Exit:**" not in digest.write(view, e, None, "https://x/")[1]
 
