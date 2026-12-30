@@ -70,3 +70,34 @@ funds 99.7%+ since 2010) and orders fill a day late:
 * From days like late December 2026 (S&P 500 strongest, but down over 3 months): 23%.
 * The worst fall from top to bottom was 91%. The start months overlap, so this is about 31 separate years, not 367.
 * Before 2026-12-29 the main money held the S&P 500 fund. That is still what it is compared with.
+
+## The options account: a second try to double (from 2026-12-30)
+
+`engine/spread.py`, with its own $10,000. It buys an S&P 500 fund (SPY) call option near today's price that lasts about a year, and sells one further up. The higher
+price is the lowest one that turns $10,000 into $20,000 with whole contracts. It sells when the money has doubled, when the options end, or when the shmita plan says
+sell. Then a new try starts with a fresh $10,000, and the result of each try is kept.
+
+The bot's own code, replayed on real SPY prices, 198 starts from 1993 to 2025 (every second month): **doubled 50%, lost money 31%, lost half or more 25%, lost 90%
+or more 21%**, average result +35%. Before 2007 it doubled 44% of the time, since then 54%.
+
+* **Prices are estimates.** Free feeds have no option quotes, so both options are priced from the 1-year volatility index (`^VIX1Y`, real from 2007, estimated from the VIX before that),
+  with dearer low strikes. A simpler version of the test gave 48% to 66% for other skews, and 42% with every assumption set against it at once.
+* It works because the S&P 500 rises in most years and options price in less than that. A long flat or falling stretch breaks it: 2000 and 2001 had no wins in the simpler test.
+* Shorter options were worse: 43% within six months and 33% within three.
+* The start months overlap, so this is about 33 separate years, not 198.
+
+### Tested and left out
+
+After costs of 0.04% for a round trip, 1999 or later to December 2026:
+
+* **Day trading funds.** Buying the open and selling the close lost money in QQQ and SPY. In TQQQ since 2010 it averaged +0.02% a day and still lost 66% in total. Buying gaps, first-hour strength or
+  first-hour weakness had no edge large enough to tell from luck.
+* **Buying dips in an uptrend and holding a few days**, with 3x funds since 1995: 4% to 17% a year depending on small changes to the rule, with falls of 62% to 84%. Too fragile, and it doubled in only 8% of years.
+
+The four day-trade ideas keep running at $1,000 a trade to build a record.
+
+## Every trade
+
+`engine/ledger.py` keeps one row per trade in `engine/trades.csv`: what was bought, why, when it sells, and how it ended, after costs. Finished rows never change. They are copied to the Supabase table
+`engine_trades`. The view `all_trades` joins them with the day trades and the Autopilot's trades, and `site/trades.html` shows and downloads all of it.
+Monthly resizing of a pick that stays on the list is not a separate trade.

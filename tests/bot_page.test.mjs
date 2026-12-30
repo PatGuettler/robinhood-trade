@@ -86,6 +86,17 @@ test("main money: about to buy, holding, selling and doubled", async () => {
   assert.match(p.goal, /reached Jun 20.*safe in T-bills/s);
   p.done();
 });
+test("options: waiting, holding, and past tries", async () => {
+  const picks = { stocks: book([]), funds: book([]) }, o = { as_of: "2026-12-31", value: 10000, goal: 20000, from: 10000, spot: 736.27, why: "stocks rise in most years", holding: [], tries: [], history: [], next: { side: "BUY", ticker: "SPY 2027-12-17 C755/C820", name: "S&P 500 options", price: 31.55, why: "w", doubles_at: 820, zero_at: 755 } };
+  let p = await open("2027-01-01T15:00:00Z", { e: engine({ picks, options: o }) });
+  assert.match(p.options, /\$10,000\.00 of \$20,000\.00.*\$820\.00 or more.*About double.*Not bought yet/s);
+  assert.match(p.next, /Options, \$10,000\.00 each.*SPY 2027-12-17 C755\/C820/s);
+  p.done();
+  p = await open("2027-01-05T15:00:00Z", { e: engine({ picks, options: { ...o, value: 11500, next: null, holding: [{ ticker: "SPY 2027-12-17 C755/C820", name: "S&P 500 options", contracts: 3, bought: "2027-01-04", paid: 31, price: 36, value: 10800, gain_pct: 16.1, doubles_at: 820, even_at: 786, zero_at: 755 }], tries: [{ start: "a", ended: "b", value: 1, doubled: true }] } }) });
+  assert.match(p.owns, /Options: \$10,800\.00.*\+16\.10%.*\$820\.00 on SPY/s);
+  assert.match(p.options, /width:15%.*Bought Jan 4.*1 past try:<\/b> 1 doubled/s);
+  p.done();
+});
 test("the yardstick's own purchase is never shown, and a missing engine record does not break the page", async () => {
   const p = await open("2027-01-04T16:00:00Z", { e: null });
   assert.doesNotMatch(p.owns + p.list, /SPY/);

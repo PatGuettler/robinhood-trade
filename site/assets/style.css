@@ -252,3 +252,10 @@ input[type=range] { accent-color: var(--green); cursor: pointer; width: 100%; }
   table.stack td.wrap { grid-column: 1 / -1; }
   table.stack td:not(:first-child)[data-label]:not([data-label=""])::before { content: attr(data-label); display: block; color: var(--muted); font-size: 11px; font-weight: 400; }
 }
+
+/* Every trade: one block each, reasons in full */
+.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.trade { border-top: 1px solid var(--border); padding: 12px 0; overflow-wrap: anywhere; }
+.trade .top { display: flex; justify-content: space-between; gap: 12px; }
+.trade .num { text-align: right; white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
+.trade p { margin: 6px 0 0; font-size: 13px; }

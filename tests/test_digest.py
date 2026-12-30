@@ -50,6 +50,15 @@ def test_main_money_goal_order_and_exit(view):
     assert "**Exit:**" not in digest.write(view, e, None, "https://x/")[1]
 
 
+def test_options_order_and_exit(view):
+    leg = {"ticker": "SPY 2027-12-17 C755/C820", "price": 31.55, "why": "stocks rise in most years"}
+    e = engine(view["as_of"]) | {"options": {"value": 10000, "goal": 20000, "holding": [], "next": {"side": "BUY", **leg}}}
+    title, text = digest.write(view, e, None, "https://x/")
+    assert title.endswith("Options: buy") and "buy SPY 2027-12-17 C755/C820, about $31.55" in text and "$10,000 of $20,000" in text
+    e["options"] |= {"next": None, "holding": [{"name": "S&P 500 options", "gain_pct": 4.0, "doubles_at": 820, "zero_at": 755}]}
+    assert "**Exit:** when SPY nears $820" in digest.write(view, e, None, "https://x/")[1]
+
+
 def test_sell_window_comes_from_the_big_sell_offs():
     sh = {"watch_from": "2028-07-01", "first_sales": [{"days": 1, "gain": 1.2}, {"days": 117, "gain": -0.03}, {"days": 303, "gain": 0.65}, {"days": 788, "gain": 0.09}]}
     assert digest.sell_window(sh) == {"from": "2028-07-02", "to": "2029-04-30", "in_time": [True, False, True], "late": [False]}

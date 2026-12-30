@@ -39,7 +39,7 @@ def step(book: dict, prices: dict[str, Series], prev: str, day: str) -> float:
     def sold(t, why, value):
         p = pos.pop(t, None)
         book["trades"].append({"day": day, "side": "SELL", "ticker": t, "price": round(prices[t].open[prices[t].at(day)], 2) if ready(t) else None,
-                               "gain_pct": round((p["now"] * opens[t] - 1) * 100, 1) if p else None, "why": why, "amount": round(value * MONEY, 2)})
+                               "gain_pct": round((p["now"] * opens[t] - 1) * 100, 2) if p else None, "why": why, "amount": round(value * MONEY, 2)})
 
     if want is not None:
         value = {t: v * opens[t] for t, v in held.items()}
@@ -58,7 +58,7 @@ def step(book: dict, prices: dict[str, Series], prev: str, day: str) -> float:
             else:
                 paid = round(prices[t].open[prices[t].at(day)], 2)
                 pos[t] = {"now": grown, "top": 1.0, "bought": day, "paid": paid}
-                book["trades"].append({"day": day, "side": "BUY", "ticker": t, "price": paid, "amount": round(size * MONEY, 2)})
+                book["trades"].append({"day": day, "side": "BUY", "ticker": t, "price": paid, "amount": round(size * MONEY, 2), "why": (book.get("reasons") or {}).get(t, "")})
             value[t] = size * grown
         book["cash"] = total - fee - size * len(want)
         book["held"] = {t: value[t] for t in want}
