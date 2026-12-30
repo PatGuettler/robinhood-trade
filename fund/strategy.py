@@ -72,6 +72,20 @@ def orders(sig: dict, held: dict[str, dict[str, int]], day: str) -> list[dict]:
         elif not sig["on"][sleeve] and fund in held[sleeve]:
             add(sleeve, "SELL", fund, why[sleeve])
 
+    waiting = set(sig.get("waiting", []))
+    out = [o for o in out if not (o["side"] == "BUY" and o["sleeve"] in waiting)]
+    leaving = {(o["sleeve"], o["ticker"]) for o in out}
+    cut = {}
+    for sleeve, levels in sig.get("exits", {}).items():
+        for t, x in levels.items():
+            if x["price"] <= x["stop"]:
+                cut[(sleeve, t)] = f"Stop loss: closed at ${x['price']:,.2f}, under ${x['stop']:,.2f}"
+            elif x["profit"] and x["price"] >= x["profit"]:
+                cut[(sleeve, t)] = f"Took profit: closed at ${x['price']:,.2f}, over ${x['profit']:,.2f}"
+    for sleeve, fund in R.SWITCHES.items():
+        if (sleeve, fund) in cut and (sleeve, fund) not in leaving:
+            add(sleeve, "SELL", fund, cut[(sleeve, fund)])
+
     keep = False
     for o in held["options"]:
         left = (options.parse(o)[1] - date.fromisoformat(day)).days
@@ -79,15 +93,21 @@ def orders(sig: dict, held: dict[str, dict[str, int]], day: str) -> list[dict]:
             add("options", "SELL", o, why["turbo"])
         elif left <= R.OPTION_EXIT_DAYS:
             add("options", "SELL", o, f"Only {left} days left; swapping for a later one")
+        elif ("options", o) in cut:
+            add("options", "SELL", o, cut[("options", o)])
+            waiting.add("options")
         else:
             keep = True
-    if sig["option"] and not keep:
+    if sig["option"] and not keep and "options" not in waiting:
         add("options", "BUY", sig["option"], why["turbo"])
 
     stocks = dict(held["breakouts"])
     for t, n in sorted(held["breakouts"].items()):
         if n >= R.BREAKOUT_HOLD_DAYS:
             add("breakouts", "SELL", t, f"Held {n} trading days")
+            del stocks[t]
+        elif ("breakouts", t) in cut:
+            add("breakouts", "SELL", t, cut[("breakouts", t)])
             del stocks[t]
     for b in sig["breakouts"]:
         if len(stocks) < R.BREAKOUT_SLOTS and b["ticker"] not in held["breakouts"]:

@@ -43,6 +43,9 @@ def cmd_run(root: Path, clock=lambda: datetime.now(data.ET)) -> int:
     missing = [t for t in R.core_symbols() if t not in prices]
     if missing:
         raise RuntimeError(f"no prices for {missing}")
+    for name, sl in state["sleeves"].items():                 # bought before stop prices existed (2026-12-30)
+        if "entry" not in sl:
+            sl["entry"] = {t: float(next(r["price"] for r in reversed(store.read_csv("journal.csv")) if r["type"] == "BUY" and r["sleeve"] == name and r["ticker"] == t)) for t in sl["pos"]}
     f = Fund(state, prices, now.isoformat(timespec="seconds"))
     calendar = prices[R.MARKET].days
     if not state["started"]:

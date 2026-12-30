@@ -44,15 +44,15 @@ function holdings(e, fund, bets, trades, today) {
     out.push({ part: "main", ticker: t, name: NAMES[t] || e.sources[t]?.name || "", value: share * e.value, bought: buy?.day, paid: buy?.price, price, gain: buy?.price && price ? (price / buy.price - 1) * 100 : null,
       exit: t === "SPY" ? "Shmita sell signal" : t === "BIL" ? "Shmita buy signal" : "Stops earning its say" });
   }
-  for (const h of e?.options?.holding || []) out.push({ part: "options", ...h, gain: h.gain_pct, exit: e.options.next ? "Selling at next open" : `Profit: near ${usd(h.doubles_at)} on SPY. Otherwise its last day` });
+  for (const h of e?.options?.holding || []) out.push({ part: "options", ...h, gain: h.gain_pct, exit: e.options.next ? "Selling at next open" : `Profit: near ${usd(h.doubles_at)} on SPY. Loss: ${h.stop_price ? `under ${usd(h.stop_price)}` : "none set"}, or its last day` });
   for (const k of ["stocks", "funds"]) {
     const p = e?.picks[k], leaving = new Set(p?.selling || []);
     for (const r of [...(p?.rows || []), ...(p?.exits || [])].filter(r => r.bought))
       out.push({ part: k, ...r, value: r.value, gain: r.gain_pct, exit: leaving.has(r.ticker) ? "Selling at next open" : `Loss: under ${usd(r.sell_below)}` });
   }
   for (const [bet, s] of Object.entries(fund?.sleeves || {})) if (bet !== "benchmark") for (const [t, qty] of Object.entries(s.pos)) {
-    const b = bets.find(x => x.source === "live" && x.status === "open" && x.bet === bet && x.ticker === t), price = num(fund.marks[t]), paid = b ? num(b.cost_usd) / qty : null;
-    out.push({ part: "autopilot", ticker: t, name: NAMES[t] || "", value: qty * price, bought: b?.bought_on, paid, price, gain: b ? num(b.return_pct) : null, exit: BET_EXIT[bet] || "—" });
+    const b = bets.find(x => x.source === "live" && x.status === "open" && x.bet === bet && x.ticker === t), price = num(fund.marks[t]), x = s.exits?.[t], paid = b ? num(b.cost_usd) / qty : null;
+    out.push({ part: "autopilot", ticker: t, name: NAMES[t] || "", value: qty * price, bought: b?.bought_on, paid, price, gain: b ? num(b.return_pct) : null, take_profit: x?.profit, exit: x ? `Loss: under ${usd(x.stop)}. Also when: ${BET_EXIT[bet][0].toLowerCase()}${BET_EXIT[bet].slice(1)}` : BET_EXIT[bet] || "—" });
   }
   for (const t of trades.filter(t => t.status === "open" && t.day === today))
     out.push({ part: "day", ticker: t.ticker, name: IDEAS[t.strategy], value: 1000 * num(t.last_price) / num(t.buy_price), bought: t.day, paid: num(t.buy_price), price: num(t.last_price), gain: (num(t.last_price) / num(t.buy_price) - 1) * 100,
@@ -174,10 +174,10 @@ async function main() {
   const review = e?.picks.stocks;
   $("when").innerHTML = table([{ label: "Part", cls: () => "wrap", html: r => `<b>${r[0]}</b><div class="small muted">${r[1]}</div>` }, { label: "Buys and sells", cls: () => "wrap", html: r => r[2] }], [
     [PARTS.main, "$10,000", "Picks the strongest market once a month. Goes to T-bills any day that market closes under its 200-day average, or when the shmita plan says sell."],
-    [PARTS.options, "$10,000", "One bet lasting about a year. Sells when the money doubles, when the options end, or when the shmita plan says sell. Then it tries again with a new $10,000."],
+    [PARTS.options, "$10,000", "One bet lasting about a year. Sells when the money doubles, when 70% of it is gone, when the options end, or when the shmita plan says sell. Then it tries again with a new $10,000."],
     [PARTS.stocks, "$10,000 in 20 stocks", `New list every 20 trading days${review ? `, next after ${count(review.next_review_in, "trading day")}` : ""}. Sales on the day after a stock closes at its profit target or under its loss exit.`],
     [PARTS.funds, "$10,000 in 5 funds", "Same as the stock picks."],
-    [`<a href="fund.html">${PARTS.autopilot}</a>`, "$100,000 in 5 risky bets", "Decides each evening, trades at the next open."],
+    [`<a href="fund.html">${PARTS.autopilot}</a>`, "$100,000 in 5 risky bets", "Decides each evening, trades at the next open. Each bet has a stop loss. Only the stock breakouts have a profit price, because selling trend winners early cost money in tests."],
     [PARTS.day, "$1,000 a trade", "Between 9:35 AM and 3:55 PM New York time. Never holds overnight. Random comparison trades are left out here."]]);
 }
 

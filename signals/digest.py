@@ -77,7 +77,7 @@ def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_t
     if fresh and engine.get("options"):
         o = engine["options"]
         text += ["## Options: a second try to double", f"* **${o['value']:,.0f} of ${o['goal']:,.0f}.** Pretend money. Prices are estimates."]
-        text += [f"* **Owns:** {h['name']}, {_pct(h['gain_pct'])}. **Exit:** when SPY nears ${h['doubles_at']} and the money doubles, or on its last day. Under ${h['zero_at']} at the end, it is worth almost nothing." for h in o["holding"]]
+        text += [f"* **Owns:** {h['name']}, {_pct(h['gain_pct'])}. **Exit:** when SPY nears ${h['doubles_at']} and the money doubles, or on its last day. **Stop loss:** when the pair is worth ${h.get('stop_price') or 0:,.2f} a share or less. Under ${h['zero_at']} at the end, it is worth almost nothing." for h in o["holding"]]
         if o["next"]:
             text += [f"* **Next open:** {o['next']['side'].lower()} {o['next']['ticker']}, about ${o['next']['price']:,.2f} a share. Why: {o['next']['why']}."]
         text += [""]

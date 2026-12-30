@@ -42,8 +42,24 @@ def test_the_goal_needs_the_upper_price_and_whole_contracts():
 def test_rising_market_doubles_and_falling_market_loses_it():
     up, down = go(world(lambda i: 700 * 1.001 ** i), 262), go(world(lambda i: 700 * 0.999 ** i), 262)
     assert up["tries"][0]["doubled"] and up["tries"][0]["value"] >= 19_900 and up["trades"][1]["day"] <= up["trades"][0]["ticker"].split()[1]
-    assert not down["tries"][0]["doubled"] and down["tries"][0]["value"] < 1_000 and down["trades"][1]["price"] == 0
+    assert not down["tries"][0]["doubled"] and 2_500 < down["tries"][0]["value"] < 3_100 and down["trades"][1]["why"].startswith("stop loss")
     assert down["cash"] <= 10_000 and len(down["trades"]) >= 2                       # the next try starts with a fresh $10,000
+
+
+def test_the_stop_sells_at_the_shown_price_and_a_crash_can_go_past_it():
+    px = world(lambda i: 700 * 0.999 ** i)
+    b, shown = spread.new(), None
+    for k in range(300):
+        b = spread.run(b, px, DAYS[:10 + k], False)
+        if b["order"] and b["order"]["side"] == "SELL":
+            assert spread.to_sell(b["pos"], px, DAYS[9 + k]) <= shown + 0.01
+            break
+        if b["pos"]:
+            shown = spread.stop_price(b)
+            assert spread.to_sell(b["pos"], px, DAYS[9 + k]) > shown - 0.01
+    assert "70%" in b["order"]["why"] and shown > 0
+    crash = go(world(lambda i: 700 if i < 40 else 350), 60)
+    assert crash["tries"][0]["value"] < 1_000                                        # it can only sell at the next open
 
 
 def test_never_uses_later_prices_and_waits_when_prices_are_missing():

@@ -19,6 +19,19 @@ Each gets a fifth of the money, rebalanced monthly. All rules are in [`fund/rule
 | Stock breakouts | Buy S&P 500 stocks that open 5%+ higher, close 4%+ higher and trade 3x normal volume. Hold 20 days |
 | Options | Buy deep in-the-money QQQ calls, about 3 months out, in the same uptrend as Turbo. Swap at 30 days left |
 
+**Stop losses and profit targets** (from 2026-12-30), counted from the first price paid. It checks each close and sells at the next open:
+
+| Bet | Stop loss | Take profit | Selling at a profit in tests, bet's own yearly return |
+|---|---|---|---|
+| Turbo Nasdaq | 25% down | None | 22.5% became 0.4% to 14.9% |
+| Short volatility | 20% down | None | 14.2% became 9.3% to 13.1% |
+| Bitcoin trend | 20% down | None | 33.4% became 15.5% to 26.5% |
+| Stock breakouts | 25% down | 25% up | 5.2% became 6.5% |
+| Options | 70% down | None | 13.6% became -6.8% to 2.5% |
+
+Trend bets earn most of their money from a few big winners, so a profit target hurts them. The stops for the first three were never reached since 2007, because the signal
+switched off first: they are a safety net. A trailing or tighter stop mostly lowered returns. After a stop, a bet waits until its signal has switched off once.
+
 SPY is never traded. A separate yardstick account holds it to show the score.
 
 ## Schedule and emails
@@ -36,9 +49,11 @@ far better equipment. Holding QQQ only during the day lost money in testing.
 
 | | Bot per year | S&P 500 per year | Bot worst drop | S&P 500 worst drop |
 |---|---|---|---|---|
-| 2007–2026 | 23.6% | 10.3% | 40% | 55% |
-| 2007–2016 | 11.5% | 6.2% | 34% | 55% |
-| 2017–2026 | 35.5% | 14.3% | 40% | 34% |
+| 2007–2026 | 24.0% | 10.4% | 40% | 55% |
+| 2007–2016 | 11.7% | 6.2% | 34% | 55% |
+| 2017–2026 | 36.1% | 14.4% | 40% | 34% |
+
+Without the stop losses and profit targets it was 23.6% a year, so they changed little. The figures below were measured before they were added.
 
 **Reasons to doubt it:**
 

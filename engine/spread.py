@@ -24,6 +24,7 @@ STRIKE_STEP, SHARES = 5, 100
 VOL_CUT, SKEW, DIVIDENDS = 0.02, 0.30, 0.012  # the index averages all strikes, so the middle one is a bit cheaper; skew per unit of distance
 COST = 0.005                                 # of each option's price, each way
 NEAR = 0.03                                  # the first option starts within this much of today's price
+STOP = 0.70                                  # sell when this much of the $10,000 is gone
 SPARE = 0.03                                 # money kept free in case the open is dearer
 _N = NormalDist().cdf
 
@@ -95,6 +96,11 @@ def value(b: dict, prices: dict[str, Series], day: str) -> float:
     return b["cash"] + (b["pos"]["n"] * SHARES * to_sell(b["pos"], prices, day) if b["pos"] else 0)
 
 
+def stop_price(b: dict) -> float:
+    """The price per share of the pair at which the stop loss sells."""
+    return round(max(START * (1 - STOP) - b["cash"], 0) / (b["pos"]["n"] * SHARES), 2)
+
+
 def _close(b: dict, day: str, price: float, why: str) -> None:
     p = b["pos"]
     b["cash"] += p["n"] * SHARES * price
@@ -129,6 +135,8 @@ def decide(b: dict, prices: dict[str, Series], day: str, shmita_cash: bool) -> N
     if b["pos"]:
         if value(b, prices, day) >= GOAL:
             b["order"] = {"side": "SELL", "why": "the money doubled"}
+        elif value(b, prices, day) <= START * (1 - STOP):
+            b["order"] = {"side": "SELL", "why": f"stop loss: {STOP:.0%} of the money was gone"}
         elif shmita_cash:
             b["order"] = {"side": "SELL", "why": "the shmita plan says sell"}
         b["why"] = b["order"]["why"] if b["order"] else "waiting for the S&P 500 to rise"
@@ -164,7 +172,7 @@ def show(b: dict, prices: dict[str, Series], day: str) -> dict:
     if p:
         now = to_sell(p, prices, day)
         out = [{"ticker": symbol(p), "name": describe(p), "contracts": p["n"], "bought": p["bought"], "paid": round(p["paid"], 2), "price": round(now, 2), "value": round(p["n"] * SHARES * now, 2),
-                "gain_pct": round((now / p["paid"] - 1) * 100, 2), "exit": f"The money doubles, or {p['expiry']}", "doubles_at": p["high"], "even_at": round(p["low"] + p["paid"], 2), "zero_at": p["low"]}]
+                "gain_pct": round((now / p["paid"] - 1) * 100, 2), "exit": f"the money doubles, the price falls to ${stop_price(b):,.2f}, or it ends on {p['expiry']}", "doubles_at": p["high"], "stop_price": stop_price(b), "even_at": round(p["low"] + p["paid"], 2), "zero_at": p["low"]}]
     buy = o and o["side"] == "BUY"
     return {"as_of": day, "value": round(value(b, prices, day), 2), "goal": GOAL, "from": START, "spot": spot, "why": b["why"], "holding": out, "tries": b["tries"], "history": b["trades"],
             "next": o and {"side": o["side"], "ticker": symbol(o if buy else p), "name": describe(o if buy else p), "price": round(to_buy(o, prices, day) if buy else to_sell(p, prices, day), 2), "why": o["why"],

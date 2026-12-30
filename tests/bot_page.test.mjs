@@ -93,7 +93,7 @@ test("options: waiting, holding, and past tries", async () => {
   assert.match(p.next, /Options, \$10,000\.00 each.*SPY 2027-12-17 C755\/C820/s);
   p.done();
   p = await open("2027-01-05T15:00:00Z", { e: engine({ picks, options: { ...o, value: 11500, next: null, holding: [{ ticker: "SPY 2027-12-17 C755/C820", name: "S&P 500 options", contracts: 3, bought: "2027-01-04", paid: 31, price: 36, value: 10800, gain_pct: 16.1, doubles_at: 820, even_at: 786, zero_at: 755 }], tries: [{ start: "a", ended: "b", value: 1, doubled: true }] } }) });
-  assert.match(p.owns, /Options: \$10,800\.00.*\+16\.10%.*near \$820\.00 on SPY/s);
+  assert.match(p.owns, /Options: \$10,800\.00.*\+16\.10%.*near \$820\.00 on SPY\. Loss: none set/s);
   assert.match(p.options, /width:15%.*Bought Jan 4.*1 past try:<\/b> 1 doubled/s);
   p.done();
 });
@@ -101,6 +101,14 @@ test("each holding shows where it takes profit and where it stops a loss", async
   const held = pick("KO", { new: false, bought: "2026-12-29", paid: 48, gain_pct: 4, value: 520, take_profit: 57.5 });
   const p = await open("2027-01-05T15:00:00Z", { e: engine({ picks: { stocks: book([held]), funds: book([]) }, boost: boost({ holding: [{ ...UPRO, take_profit: 200 }] }) }), trades: [trade("DAY", { day: "2027-01-05", bought_at: "2027-01-05T14:50:00Z" })] });
   assert.match(p.owns, /UPRO.*Profit: \$200\.00.*Loss: SPY closes under \$733\.25.*KO.*Profit: \$57\.50.*Loss: under \$40\.00.*DAY.*Profit: \$10\.40.*Loss: \$9\.80, or 3:55 PM/s);
+  p.done();
+});
+test("the Autopilot shows its stop loss, and a profit price only when it has one", async () => {
+  const sl = (t, x) => ({ pos: { [t]: 10 }, exits: { [t]: x } });
+  const fund = { ...FUND, sleeves: { ...FUND.sleeves, volatility: sl("SVXY", { price: 57.57, stop: 44.25, profit: null }) } };
+  const p = await open("2027-01-05T15:00:00Z", { e: engine({ picks: { stocks: book([]), funds: book([]) } }), fund });
+  assert.match(p.owns, /SVXY.*Loss: under \$44\.25\. Also when: the market stops being calm/s);
+  assert.doesNotMatch(p.owns, /SVXY.*Profit/s);
   p.done();
 });
 test("the yardstick's own purchase is never shown, and a missing engine record does not break the page", async () => {
