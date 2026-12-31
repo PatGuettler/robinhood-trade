@@ -15,8 +15,8 @@ const JOURNAL = [{ seq: 7, day: "2026-12-22", sleeve: "volatility", type: "BUY",
 const BETS = [{ source: "live", status: "open", bet: "volatility", ticker: "SVXY", bought_on: "2026-12-22", sold_on: null, return_pct: 4.07, cost_usd: 20000, why_bought: "Market is calm", why_sold: null }];
 const trade = (t, k = {}) => ({ strategy: "rebound", ticker: t, day: "2027-01-04", status: "open", bought_at: "2027-01-04T15:00:00Z", buy_price: 10, stop_price: 9.8, target_price: 10.4, last_price: 10.1, why_bought: "Down 3% but climbing", ...k });
 
-async function open(now, { e = engine(), fund = FUND, trades = [], days = [] } = {}) {
-  const tables = { fund_journal: JOURNAL, bot_trades: BETS, day_trades: trades, day_trade_days: days }, asked = [];
+async function open(now, { e = engine(), fund = FUND, trades = [], days = [], crowd = [] } = {}) {
+  const tables = { fund_journal: JOURNAL, bot_trades: BETS, day_trades: trades, day_trade_days: days, crowd_trades: crowd }, asked = [];
   const p = await run("bot.js", now, async (url) => {
     url = String(url); asked.push(url);
     const reply = (x) => ({ ok: true, status: 200, json: async () => x });
@@ -144,7 +144,19 @@ test("all accounts add up: stocks plus cash is the total, and the yardstick is l
   const held = pick("KO", { new: false, bought: "2026-12-29", paid: 48, gain_pct: 4, value: 520 }), sl = (cash, pos = {}) => ({ cash, pos });
   const fund = { marks: { SVXY: 50, SPY: 745 }, pending: null, sleeves: { benchmark: sl(0, { SPY: 137 }), volatility: sl(0, { SVXY: 400 }), turbo: sl(80000) } };
   const p = await open("2027-01-05T15:00:00Z", { e: engine({ value: 11000, picks: { stocks: book([held]), funds: book([]) }, boost: boost({ holding: [{ ...UPRO, ticker: "BIL", name: "T-bills" }] }) }), fund });
-  assert.match(p.port, /\$231,000\.00.*\+\$1,000\.00.*\$20,520\.00.*9%.*\$210,480\.00.*91%/s);           // T-bills count as cash
+  assert.match(p.port, /\$331,000\.00.*\+\$1,000\.00.*\$20,520\.00.*6%.*\$310,480\.00.*94%/s);           // T-bills count as cash
   assert.doesNotMatch(p.owns, /BIL|SPY/);
+  p.done();
+});
+
+test("the crowd account: what it owns, what it sold and why, and its money", async () => {
+  const c = (ticker, k = {}) => ({ id: ticker, ticker, name: `${ticker} Inc`, status: "open", bought_at: "2027-01-04T14:40:00Z", buy_price: 100, shares: 99.9, amount_usd: 10000, why_bought: "Reddit says it goes up", target_price: 110, stop_price: 80, last_price: 105, profit_usd: 480, return_pct: 4.8, ...k });
+  const p = await open("2027-01-05T15:00:00Z", { crowd: [c("BB"), c("GME", { status: "closed", sold_at: "2027-01-05T14:40:00Z", sell_price: 79, profit_usd: -2116, return_pct: -21.16, why_sold: "It hit its stop loss, 20% down" })] });
+  const a = p.pick("crowd");
+  assert.match(a.port, /\$98,364\.00.*\$10,480\.00.*\$87,884\.00/s);
+  assert.match(a.owns, /BB.*\+4\.80%.*\$100\.00.*\$105\.00.*\$110\.00.*\$80\.00.*Reddit says it goes up/s);
+  assert.doesNotMatch(a.owns, /GME|SVXY/);
+  assert.match(a.next, /every 30 minutes/);
+  assert.match(p.show("crowd")[1], /Sold.*GME.*stop loss.*21\.16%/s);
   p.done();
 });
