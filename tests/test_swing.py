@@ -109,3 +109,24 @@ def test_watches_the_stocks_that_move_most():
     px = {f"S{k:03}": series(lambda i, k=k: 100 + (k / 20 if i % 2 else 0)) for k in range(130)} | {"ARM": series(lambda i: 100), "NEW": series(lambda i: 100 + 30 * (i % 2), start=N - 50)}
     got = swing.choose(px, {t: t for t in px}, DAYS[N])
     assert len(got) == swing.WATCH and got[:2] == ["ARM", "S129"] and "NEW" not in got and "S010" not in got
+
+
+def test_version_2_stops_buying_in_a_jumpy_market_but_still_sells():
+    px = world(A=path(95, 100, 110, 112, 112, 100, 101))
+    sectors = {"A": "Tech"}
+    run = lambda px, n: [b := None] and [b := swing.run(b, px, DAYS[:k + 1], {"A": "A"}, {}, False, sectors=sectors) for k in range(N - 1, N - 1 + n)][-1]
+    calm = run(px, 7)
+    assert [t["side"] for t in calm["trades"]] == ["BUY", "SELL", "BUY"] and calm["show"]["v2"] == {"jumpy_pct": 0.0, "limit_pct": 25, "paused": False, "per_sector": 4}
+    wild = {**px, "SPY": series(lambda i: 500 if i < N or i % 2 else 460)}                  # the market swings 8% a day from the first buy on
+    b = run(wild, 7)
+    assert [t["side"] for t in b["trades"]] == ["BUY", "SELL"] and b["show"]["v2"]["paused"] and not any(w["order"] for w in b["show"]["watch"])
+    assert "v2" not in go(px, 2)["show"]
+
+
+def test_version_2_owns_at_most_four_of_a_sector():
+    px = world(**{f"S{k}": path(89 - k / 10, 88, 87) for k in range(12)})
+    sectors, b = {f"S{k}": "Tech" if k < 8 else "Energy" for k in range(11)}, None            # S11 has no known sector
+    for k in range(N - 1, N + 4):
+        b = swing.run(b, px, DAYS[:k + 1], {t: t for t in px if t != "SPY"}, {}, False, sectors=sectors)
+    held = [sectors.get(t, t) for t in b["pos"]]
+    assert held.count("Tech") == 4 and held.count("Energy") == 3 and held.count("S11") == 1

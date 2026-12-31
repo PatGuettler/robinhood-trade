@@ -3,7 +3,7 @@ import { rows } from "./db.js";
 
 nav("trades.html");
 const $ = (id) => document.getElementById(id);
-const PARTS = { swing: "10% plan", crowd: "Crowd", autopilot: "Autopilot", shmita: "Shmita plan", main: "3x fund test", options: "Options", stocks: "Stock picks", funds: "World fund picks", day: "Day trades", random: "Random comparison trades" };
+const PARTS = { swing: "10% plan", swing2: "10% v2", crowd: "Crowd", autopilot: "Autopilot", shmita: "Shmita plan", main: "3x fund test", options: "Options", stocks: "Stock picks", funds: "World fund picks", day: "Day trades", random: "Random comparison trades" };
 const IDEAS = { momentum: "Chase strength", rebound: "Buy the rebound", breakout: "Morning breakout", last_half_hour: "Last half hour", coin_flip: "Random pick",
   crowd: "Follow the crowd", turbo: "Turbo Nasdaq", volatility: "Short volatility", bitcoin: "Bitcoin trend", breakouts: "Stock breakouts", options: "Nasdaq options" };
 const RESULTS = { all: "All", good: "Made money", bad: "Lost money", open: "Still open" };
@@ -68,8 +68,8 @@ function drawIdeas() {
 }
 
 async function main() {
-  // Three of the four trial bots started on 2026-12-31. Their earlier trades were filled in afterwards with the same rules.
-  all = (await rows("all_trades", "", "opened_on.desc,opened_at.desc.nullslast,id")).map(t => ({ ...t, filled_in: ["swing", "crowd", "shmita"].includes(t.account) && t.opened_on < "2026-12-31" }));
+  // Four of the five trial bots started later than the trial (engine/trial.py). Their earlier trades were filled in afterwards with the same rules.
+  all = (await rows("all_trades", "", "opened_on.desc,opened_at.desc.nullslast,id")).map(t => ({ ...t, filled_in: t.opened_on < ({ swing: "2026-12-31", crowd: "2026-12-31", shmita: "2026-12-31", swing2: "2027-01-04" }[t.account] || "") }));
   const mine = all.filter(t => !t.random), done = mine.filter(t => t.status === "closed"), open = mine.filter(t => t.status === "open"), good = done.filter(t => t.result === "good");
   $("verdict").innerHTML = mine.length ? `<div class="notice ok"><b>${count(mine.length, "trade")} so far, ${open.length} still open.</b> Each one stays on record, good or bad.</div>` : `<div class="notice ok">No trades yet.</div>`;
   $("kpis").innerHTML = kpi("Made money", String(good.length), "finished trades") + kpi("Lost money", String(done.length - good.length), "finished trades") +

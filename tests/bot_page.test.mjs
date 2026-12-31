@@ -141,7 +141,7 @@ test("the yardstick's own purchase is never shown, and a missing engine record d
   assert.match(p.owns, /SVXY/);
   p.done();
 });
-test("the total is the four bots only: stocks plus cash, without the other tests or the yardstick", async () => {
+test("the total is the trial bots only: stocks plus cash, without the other tests or the yardstick", async () => {
   const held = pick("KO", { new: false, bought: "2026-12-29", paid: 48, gain_pct: 4, value: 520 }), sl = (cash, pos = {}) => ({ cash, pos });
   const fund = { marks: { SVXY: 50, SPY: 745 }, pending: null, sleeves: { benchmark: sl(0, { SPY: 137 }), volatility: sl(0, { SVXY: 400 }), turbo: sl(80000) } };
   const p = await open("2027-01-05T15:00:00Z", { e: engine({ value: 11000, picks: { stocks: book([held]), funds: book([]) }, boost: boost({ holding: [{ ...UPRO, ticker: "BIL", name: "T-bills" }] }) }), fund });
@@ -162,17 +162,19 @@ test("the crowd account: what it owns, what it sold and why, and its money", asy
   assert.match(p.show("crowd")[1], /Sold.*GME.*stop loss.*21\.16%/s);
   p.done();
 });
-test("the trial ranks the four bots, counts the days and marks what was filled in afterwards", async () => {
+test("the trial ranks the bots, counts the days and marks what was filled in afterwards", async () => {
   const days = ["2026-12-22", "2026-12-23", "2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30"], line = (k, end) => days.map((day, i) => ({ day, [k]: 100000 + (end - 100000) * (i + 1) / 6 }));
   const plan = { from: 100000, value: 98000, next: null, days: line("value", 98000), holding: [{ ticker: "SPY", name: "S&P 500 fund", bought: "2026-12-22", paid: 728.9, price: 729.59, value: 98000, gain_pct: 0.09, exit: "The shmita plan's warning signs trigger" }],
     history: [{ day: "2026-12-22", side: "BUY", ticker: "SPY", name: "S&P 500 fund", price: 728.9, amount: 100000, why: "the shmita plan says to be in stocks" }] };
   const swing = { since: "2026-12-21", from: 100000, value: 101000, spy_value: 100500, cash: 101000, slots: 20, each: 5050, next_list_in: 20, sales: 0, wins: 0, holding: [], watch: [], history: [{ day: "2026-12-31", side: "BUY", ticker: "WIN", name: "Win", price: 50, amount: 5000, why: "at its average" }], days: line("value", 101000) };
   const fund = { ...FUND, sleeves: { ...FUND.sleeves, volatility: { cash: 0, pos: { SVXY: 350 } }, turbo: { cash: 80000, pos: {} } } };
   const of = (now) => open(now, { fund, e: engine({ as_of: "2026-12-30", swing, plan, picks: { stocks: book([]), funds: book([]) } }), crowd_days: line("total", 100000), fund_days: line("total", 100485).map(r => ({ ...r, benchmark: 100047 })) });
+  const swing2 = { ...swing, value: 100200, cash: 95200, days: line("value", 100200), holding: [{ ticker: "WIN", name: "Win", bought: "2026-12-31", paid: 50, price: 50, value: 5000, gain_pct: 0, take_profit: 55, sell_below: 40, selling: null }], v2: { jumpy_pct: 27, limit_pct: 25, paused: true, per_sector: 4 } };
   let p = await of("2026-12-31T04:00:00Z");
   assert.match(p.trial, /day 6 of 124/);
   assert.match(p.trial, /10% plan.*101,000.*\+1\.00%.*Autopilot.*Just holding the S&amp;P 500.*100,047.*Crowd.*Shmita plan.*98,000.*−2\.00%/s);
-  assert.equal(p.trial.match(/<path/g).length, 4);
+  assert.equal(p.trial.match(/<path/g).length, 5);
+  assert.doesNotMatch(p.trial, /10% v2<\/span>/);             // until its first evening it has no place in the ranking
   assert.match(p.trial, /Dec 22<div class="small muted">Filled in/);
   assert.match(p.show("shmita")[1], /Bought.*SPY.*The shmita plan says to be in stocks.*Filled in/s);
   assert.doesNotMatch(p.show("swing")[1], /Filled in/);            // bought live on Dec 31
@@ -183,5 +185,16 @@ test("the trial ranks the four bots, counts the days and marks what was filled i
   p.done();
   p = await of("2027-01-01T16:00:00Z");
   assert.match(p.trial, /day 6 of 124/);                             // a holiday is not a trading day
+  p.done();
+  p = await open("2026-12-31T04:00:00Z", { fund, e: engine({ as_of: "2026-12-30", swing, swing2, plan, picks: { stocks: book([]), funds: book([]) } }), crowd_days: line("total", 100000), fund_days: line("total", 100485).map(r => ({ ...r, benchmark: 100047 })) });
+  assert.match(p.trial, /10% plan<\/span>.*class="ring".*10% v2<\/span><b>\$100,200.*\+0\.20%.*Autopilot/s);
+  assert.match(p.trial, /stroke-dasharray/);
+  assert.match(p.pick("swing2").owns, /WIN.*\$55\.00.*\$40\.00/s);
+  assert.match(p.show("swing2")[1], /WIN.*Filled in/s);               // its first live trades are on Jan 4
+  p.pick("swing2");
+  assert.match(globalThis.document.getElementById("how").innerHTML, /How 10% v2 works.*brakes for a crash.*Buys when.*4 stocks from one sector.*Sells when.*Likes.*Struggles with/s);
+  p.pick("all");
+  assert.match(globalThis.document.getElementById("how").innerHTML, /How the bots work.*10% plan.*10% v2.*Crowd.*Autopilot.*Shmita plan/s);
+  assert.match(p.v2, /Buying is paused.*27%.*Buying stops above <b>25%/s);
   p.done();
 });

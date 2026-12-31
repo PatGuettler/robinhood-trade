@@ -19,7 +19,7 @@ from signals.study import SWITCH_COST
 
 START_MONEY = 100_000.0
 WAIT_DAYS = 6                                # after this many days without a new shmita check, go on with its last answer
-FORMAT = 8                                   # raise when latest.json gains fields: the next run then rewrites it
+FORMAT = 9                                   # raise when latest.json gains fields: the next run then rewrites it
 SLOTS = {"stocks": 20, "funds": 5}
 REVIEW_DAYS = 20                             # trading days between changes of the picks
 NAMES = {"stocks": "Best stocks", "funds": "Best world funds", "mix": "Calendar mix",
@@ -102,7 +102,8 @@ def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, row
     held |= boost.NEED
     wanted = set(names) | held | {brain.CORE, brain.CASH}
     plan = st.get("swing") or swing.new()
-    also = {*members, *swing.ALWAYS, *plan["watch"], *plan["pos"]} if members or plan["pos"] else set()
+    second = st.get("swing2") or swing.new()
+    also = {*members, *swing.ALWAYS, *plan["watch"], *plan["pos"], *second["watch"], *second["pos"]} if members or plan["pos"] else set()
     prices = data.fetch(wanted | spread.NEED | also, since, last) if load is None else load[1]
     cal = prices[brain.CORE].days
     today = cal[-1]
@@ -199,6 +200,9 @@ def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, row
     if ten and members and trial.EVE in cal and ten["started"] > trial.EVE and not ten["trades"]:
         ten = None                                                 # it had not traded yet on 2026-12-30: start it with the trial
     st["swing"] = swing.run(ten, prices, cal, members, {**names, **members}, share == 0, trial.EVE if members else None)
+    st["sectors"] = (data.sectors() if load is None else (*load, {}, {}, {})[3]) or st.get("sectors") or {}
+    if st["sectors"] and (st.get("swing2") or members):            # version 2: the same plan with two more rules for buying
+        st["swing2"] = swing.run(st.get("swing2"), prices, cal, members, {**names, **members}, share == 0, trial.EVE, st["sectors"])
     st["plan"] = trial.run(st.get("plan"), prices, cal, share == 0)
 
     picks = {}
@@ -235,6 +239,9 @@ def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, row
     lead = st["swing"].get("show")
     if lead:
         rows_ = ledger.update(rows_, "swing", "10% plan", "stock", lead["history"], {h["ticker"]: h for h in lead["holding"]}, spy, today, cost=swing.COST)
+    lead2 = (st.get("swing2") or {}).get("show")
+    if lead2:
+        rows_ = ledger.update(rows_, "swing2", "10% v2", "stock", lead2["history"], {h["ticker"]: h for h in lead2["holding"]}, spy, today, cost=swing.COST)
     steady = trial.show(st["plan"], prices, today)
     rows_ = ledger.update(rows_, "shmita", "Shmita plan", "fund", steady["history"], {h["ticker"]: h for h in steady["holding"]}, spy, today, cost=trial.COST)
     if options:                                                   # their prices already include the cost of trading
@@ -246,7 +253,7 @@ def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, row
     store.write_json("state.json", st)
     store.write_json("latest.json", {
         "format": FORMAT, "base": START_MONEY, "as_of": today, "updated_at": datetime.now(data.ET).isoformat(timespec="seconds"), "looked_at": len(prices), "weights": weights,
-        "changed": moved > 0.001, "stock_share": st["in_stocks"], "swing": lead, "plan": steady, "trial": {"start": trial.START, "end": trial.END, "live": trial.LIVE, "money": trial.MONEY}, "boost": boosted, "options": options, "trend": sig["signals"]["trend"]["state"], "shmita": sig["signals"]["calendar"]["state"],
+        "changed": moved > 0.001, "stock_share": st["in_stocks"], "swing": lead, "swing2": lead2, "plan": steady, "trial": {"start": trial.START, "end": trial.END, "live": trial.LIVE, "live_v2": trial.LIVE_V2, "money": trial.MONEY}, "boost": boosted, "options": options, "trend": sig["signals"]["trend"]["state"], "shmita": sig["signals"]["calendar"]["state"],
         "sources": judged, "picks": picks, "strongest": moves[:4], "weakest": moves[-3:][::-1], "value": round(st["value"], 2), "spy_value": round(st["spy_value"], 2),
         "main": st["main"], "main_price": {k: round(book.quote(prices[k], today), 2) for k, w in weights.items() if w and k in prices},
         "since": log[0]["day"] if log else today, "days": [{k: r[k] for k in ("day", "engine_value", "spy_value")} for r in log[-500:]]})

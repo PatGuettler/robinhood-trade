@@ -143,17 +143,25 @@ The four day-trade ideas keep running at $2,500 a trade ($1,000 until 2026-12-30
 
 ## The six-month trial
 
-Four bots, $100,000 each, from 2026-12-22 (the Autopilot's first trading day) to 2027-06-22. `engine/trial.py` has the dates.
+Five bots, $100,000 each, from 2026-12-22 (the Autopilot's first trading day) to 2027-06-22. `engine/trial.py` has the dates.
 
 | Bot | Code | Daily values | Before 2026-12-31 |
 |---|---|---|---|
 | 10% plan | `engine/swing.py` | `swing.days` in the engine document | Filled in: the engine starts it on the evening of 2026-12-21 and runs each day in turn |
+| 10% v2 | `engine/swing.py` with `sectors` | `swing2.days` in the engine document | Filled in the same way, up to 2026-12-31 |
 | Crowd | `supabase/functions/crowd` | `crowd_days` | Filled in by `replay.mjs` (docs/CROWD.md) |
 | Autopilot | `fund/` | `fund_days` | Traded live |
 | Shmita plan | `engine/trial.py` | `plan.days` in the engine document | Filled in: the plan said stocks on every one of those days |
 
 Filled-in days use the same rules and only what was known at each moment. But the rules themselves were written around 2026-12-30, so those six days are weaker evidence than live ones.
-The filled-in 10% plan uses the S&P 500 list as of the first run. The view `trial_trades` has every trade of the four, with `filled_in`. The other tests (3x fund, options, stock and fund picks, day trades) keep running and keep their records, but are not in the trial's totals.
+The filled-in 10% plan uses the S&P 500 list as of the first run. The view `trial_trades` has every trade of the five, with `filled_in`. The other tests (3x fund, options, stock and fund picks, day trades) keep running and keep their records, but are not in the trial's totals.
+
+**10% v2** (added in the evening of 2026-12-31; its first live trades are on 2027-01-04) is the same plan with two more rules for buying. Sales are unchanged.
+
+1. No buying while the S&P 500's daily moves over the last 20 days are above a yearly rate of 25% (`JUMPY`).
+2. At most 4 stocks from one sector (`PER_SECTOR`). Sectors are Wikipedia's; the last list is kept when it cannot be read.
+
+Why these two, and how sure that is: docs/WHATIF.md. The original keeps its rules, so the two can be compared.
 
 ## Every trade
 

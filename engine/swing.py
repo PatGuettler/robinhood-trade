@@ -7,6 +7,7 @@ Orders are set after each close and stay fixed for the next day, so the day's re
 
 from __future__ import annotations
 
+from collections import Counter
 from datetime import date
 from math import log, sqrt
 
@@ -20,6 +21,9 @@ REFRESH = 21                                 # trading days between new watch li
 COST = 0.001                                 # each way
 MIN_PRICE, GONE_AFTER, WAIT_DAYS = 5.0, 15, 6
 ALWAYS = ("ARM",)                            # watched whatever its rank
+# Version 2 adds two rules for buying. Tested: docs/WHATIF.md
+JUMPY, JUMPY_DAYS = 0.25, 20                 # no buying while the S&P 500's daily moves over 20 days are above this yearly rate
+PER_SECTOR = 4                               # stocks from one sector at most
 
 
 def new() -> dict:
@@ -37,6 +41,23 @@ def _low(s: Series, i: int) -> float:
 
 def swing(s: Series, i: int) -> float:
     return sqrt(sum(log(s.adj[k] / s.adj[k - 1]) ** 2 for k in range(i + 1 - SWING_DAYS, i + 1)) / SWING_DAYS)
+
+
+def jumpy(spy: Series, day: str, n: int = JUMPY_DAYS) -> float:
+    """How much the S&P 500 has moved from day to day over n days, as a yearly rate. About 0.12 is calm, 0.25 is a scare, 0.80 was March 2020."""
+    i = spy.at(day)
+    return sqrt(sum(log(spy.adj[k] / spy.adj[k - 1]) ** 2 for k in range(i + 1 - n, i + 1)) / n * 252) if i and i >= n else 0.0
+
+
+def spread_out(b: dict, buys: list[dict], sectors: dict[str, str], most: int) -> list[dict]:
+    """Drops buys that would put more than `most` stocks of one sector in the account. A stock without a known sector counts as its own."""
+    count, kept = Counter(sectors.get(t, t) for t in b["pos"]), []
+    for o in buys:
+        k = sectors.get(o["ticker"], o["ticker"])
+        if count[k] < most:
+            kept.append(o)
+            count[k] += 1
+    return kept
 
 
 def choose(prices: dict[str, Series], members, day: str) -> list[str]:
@@ -104,8 +125,8 @@ def step(b: dict, prices: dict[str, Series], day: str) -> None:
     b.setdefault("days", []).append({"day": day, "value": round(value(b), 2), "spy": round(b["spy"], 2)})
 
 
-def decide(b: dict, prices: dict[str, Series], members, day: str, shmita_cash: bool = False) -> None:
-    """Sets the orders for the next trading day."""
+def decide(b: dict, prices: dict[str, Series], members, day: str, shmita_cash: bool = False, sectors: dict[str, str] | None = None) -> None:
+    """Sets the orders for the next trading day. With `sectors` it follows version 2."""
     b["last_day"], b["orders"] = day, []
     if b["since"] >= REFRESH and members:
         b["watch"], b["since"] = choose(prices, members, day), 0
@@ -127,6 +148,10 @@ def decide(b: dict, prices: dict[str, Series], members, day: str, shmita_cash: b
     for t in sorted(b["points"], key=lambda t: (b["points"][t]["price"] / b["points"][t]["limit"], t))[:free]:
         x = b["points"][t]
         b["orders"].append({"side": "BUY", "ticker": t, "limit": x["limit"], "why": f"at or under its {AVERAGE_DAYS}-day average price of ${x['limit']:,.2f}"})
+    if sectors:
+        b["jumpy"] = round(jumpy(prices["SPY"], day), 4)
+        buys = [o for o in b["orders"] if o["side"] == "BUY"]
+        b["orders"] = [o for o in b["orders"] if o["side"] == "SELL"] + ([] if b["jumpy"] > JUMPY else spread_out(b, buys, sectors, PER_SECTOR))
 
 
 def _splits(b: dict, prices: dict[str, Series], after: str, today: str) -> None:
@@ -141,14 +166,14 @@ def _splits(b: dict, prices: dict[str, Series], after: str, today: str) -> None:
                         o["limit"] /= ratio
 
 
-def run(b: dict | None, prices: dict[str, Series], cal: list[str], members, names: dict[str, str], shmita_cash: bool, first: str | None = None) -> dict:
+def run(b: dict | None, prices: dict[str, Series], cal: list[str], members, names: dict[str, str], shmita_cash: bool, first: str | None = None, sectors: dict[str, str] | None = None) -> dict:
     """Catches up on every day since it last ran, then sets the next orders. A new plan can start on a past evening, `first`: it then trades each day since with what was known that day."""
     today = cal[-1]
     if not b:
         b = new()
         if first in cal[:-1]:
             b["started"] = first
-            decide(b, prices, members, first)
+            decide(b, prices, members, first, sectors=sectors)
     need = {*b["pos"], *(o["ticker"] for o in b["orders"])}
     late = [t for t in need if t not in prices or prices[t].at(today) is None]
     if late and (date.fromisoformat(today) - date.fromisoformat(b["last_day"])).days < WAIT_DAYS:
@@ -159,9 +184,9 @@ def run(b: dict | None, prices: dict[str, Series], cal: list[str], members, name
         for d in [d for d in cal if d > b["last_day"]]:
             step(b, prices, d)
             if d != today:
-                decide(b, prices, members, d, shmita_cash)
+                decide(b, prices, members, d, shmita_cash, sectors)
     b["started"] = b["started"] or today
-    decide(b, prices, members, today, shmita_cash)
+    decide(b, prices, members, today, shmita_cash, sectors)
     b["trades"] = b["trades"][-400:]
     b["show"] = show(b, names, today)
     return b
@@ -178,4 +203,5 @@ def show(b: dict, names: dict[str, str], day: str) -> dict:
               "take_profit": r2(min(x["limit"], x["price"]) * (1 + GAIN)), "sell_below": r2(min(x["limit"], x["price"]) * (1 - STOP))} for t, x in sorted(b["points"].items(), key=lambda x: (x[1]["price"] / x[1]["limit"], x[0]))]
     sold = [t for t in b["trades"] if t["side"] == "SELL"]
     return {"as_of": day, "since": b["started"], "from": START, "value": r2(value(b)), "spy_value": r2(b["spy"]), "cash": r2(b["cash"]), "days": b.get("days", []), "slots": SLOTS, "each": r2(value(b) / SLOTS), "holding": holding, "watch": watch, "next_list_in": REFRESH - b["since"],
-            "sales": len(sold), "wins": sum(t["gain_pct"] > 0 for t in sold), "history": [{**t, "name": label(t["ticker"])} for t in b["trades"]]}
+            "sales": len(sold), "wins": sum(t["gain_pct"] > 0 for t in sold), "history": [{**t, "name": label(t["ticker"])} for t in b["trades"]],
+            **({"v2": {"jumpy_pct": round(b["jumpy"] * 100, 1), "limit_pct": round(JUMPY * 100), "paused": b["jumpy"] > JUMPY, "per_sector": PER_SECTOR}} if "jumpy" in b else {})}

@@ -63,16 +63,22 @@ def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_t
 
     if plan and engine.get("trial") and plan.get("days"):
         t, worth = engine["trial"], {"10% plan": plan["value"], "Shmita plan": engine["plan"]["value"]}
+        worth |= {"10% v2": engine["swing2"]["value"]} if engine.get("swing2") else {}
         worth |= {"Crowd": 100_000 + sum(float(x["profit_usd"]) for x in crowd)} if crowd else {}
         worth |= {"Autopilot": auto} if auto else {}
-        text += [f"## The six-month trial: day {len(plan['days'])}", f"Four bots, ${t['money']:,.0f} of pretend money each, from {nice(t['start'])} to {nice(t['end'])}.", ""]
+        text += [f"## The six-month trial: day {len(plan['days'])}", f"{'Five' if engine.get('swing2') else 'Four'} bots, ${t['money']:,.0f} of pretend money each, from {nice(t['start'])} to {nice(t['end'])}.", ""]
         text += _table(["Bot", "Worth", "Since the start"], [[f"**{k}**", f"${v:,.0f}", _pct((v / t["money"] - 1) * 100, 2)] for k, v in sorted(worth.items(), key=lambda x: -x[1])])
-    if plan:
+    for name, plan in (("The 10% plan", plan), ("10% v2", engine.get("swing2") if fresh else None)):
+        if not plan:
+            continue
+        extra = plan.get("v2")
         done = [t for t in plan["history"] if t["day"] == today]
         money = lambda x: f"${x:,.2f}"
-        text += ["## The 10% plan", "Buy at or under the 20-day average price, sell at a 10% gain, cut the loss at 20%. Pretend money.", "",
+        text += [f"## {name}", f"The same plan, but it owns at most {extra['per_sector']} stocks from one sector and stops buying when the market is too jumpy. Pretend money." if extra else
+                 "Buy at or under the 20-day average price, sell at a 10% gain, cut the loss at 20%. Pretend money.", "",
                  f"* **${plan['value']:,.0f}**, {_pct((plan['value'] / plan['from'] - 1) * 100)} since {nice(plan['since'])}. The S&P 500: {_pct((plan['spy_value'] / plan['from'] - 1) * 100)}.",
-                 f"* **Owns {len(plan['holding'])}** of {plan['slots']} at most. {_n(plan['sales'], 'sale')} so far, {plan['wins']} for a profit.", ""]
+                 f"* **Owns {len(plan['holding'])}** of {plan['slots']} at most. {_n(plan['sales'], 'sale')} so far, {plan['wins']} for a profit.",
+                 *([f"* **{'Buying is paused' if extra['paused'] else 'Buying as normal'}.** The market's jumpiness is {extra['jumpy_pct']:.0f}%. Buying stops above {extra['limit_pct']}%."] if extra else []), ""]
         if done:
             text += ["**Traded today**", ""] + _table(["Trade", "Price", "Result", "Why"], [[f"{'Bought' if t['side'] == 'BUY' else 'Sold'} **{t['ticker']}**", money(t["price"]), _pct(t["gain_pct"]) if t["side"] == "SELL" else "", t["why"]] for t in done])
         cut = [h for h in plan["holding"] if h["selling"]]

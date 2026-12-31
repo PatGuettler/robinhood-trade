@@ -120,4 +120,5 @@ gave worst falls of 32% to 41% and 7.7% to 15.1% a year. So the smaller falls ar
 **Reasons to doubt it.** Prices are missing for about a third of the 2007 members, some of which failed. That flatters every version, most of all in 2008. Sectors are today's, and stocks that left the index have none, so rule 2 is
 only roughly tested before about 2015. 16 versions were compared, which flatters the best ones.
 
-**Not switched on.** The trial bot keeps its rules until June 22, 2027, so the four bots stay comparable.
+**Running as "10% v2"** since the evening of 2026-12-31, as a fifth account in the trial (docs/ENGINE.md). The original keeps its rules until June 22, 2027, so the two can be compared. `python -m whatif plans` tests the live
+version 2, and a test checks that both trade the same.
