@@ -60,7 +60,7 @@ emails. A change in the trend alarm or the shmita plan still gets its own email.
 
 ## Always watching, but sell season matters
 
-The two sell signs are checked every evening of every year, and the Shmita page works them out again from the watcher's last price each time it is opened.
+The two sell signs are checked every evening of every year, from the closing price. The Shmita page also shows where the watcher's last price would put them, as a preview.
 Both on in sell season (July 1 of the year a shmita starts, until a year after it ends) means sell. Both on at any other time sends a warning.
 Selling in sell season made 7.7x the money of staying in since 1929 (2.6x since 1959). The same signs in every year made 0.4x, and 17 stricter versions
 all did worse than the sell-season plan.
@@ -75,10 +75,42 @@ The plan was rebuilt with separate code and an outside Hebrew calendar. Prices m
   but the rules were chosen after seeing this history, so the real odds of luck are higher.
 * **A date can't be trusted.** Earlier versions of the page said April 2029, then October 2028. Guessing each past sale from the others missed by about 4 months
   for the big ones, up to 8. In 1930 and 1937 the signs were already on when sell season opened.
-* **The window means more than the month.** Signs that first came on by the end of April (July 2028 to April 2029 this time) led to a big win in 5 of 7 shmitas, later
-  signs in 0 of 6. In foreign and other US indexes later signs also never led to a big win. The sell rule still acts on later signs; the page calls them weaker.
+* **Early or late?** Corrected 2026-12-31, see below.
 * **Selling on a fixed day** in any month from January 2028 to March 2030 made 1.0x to 3.3x. Waiting for the signs made 7.5x.
 * The signs never catch the top. They came on 9 to 16% below it, and 36% below in 1930.
+
+### Outside review, 2026-12-31
+
+A separate review rebuilt these numbers from its own price archive. Its counts match ours, and it found one real mistake.
+
+* **The mistake.** The page and the email said every past big sell-off gave its signs between July and the next April, and that later signs led to a big one in 0 of 6 shmitas. "Big" meant the
+  *plan* ended 20% ahead over the whole cycle, not that *stocks* fell. The cutoff was also picked from the same wins, so no later win was possible. In 1987 the plan sold on October 16, day 472, and stocks fell
+  20.5% the next trading day. It counted as "not big" because the cycle ended only 6% ahead.
+* **Now** `first_sales` keeps both: `gain` (the plan against staying in) and `fell` (the lowest close of the next 252 trading days against the sale; empty until all have passed). The split is the first year of the season
+  against later, not a fitted date. Stocks fell another 15% after 6 of 8 sales in the first year and 2 of 5 later ones.
+* **The odds** on the page are how often it happened on past days, with the counts. One crash covers many days, so they are not a forecast.
+* **Does the calendar add anything to the price signs?** Predicting a further 15% fall within a year, tested on 1990 to 2024 with only earlier data: the error fell from 0.158 to 0.144 with sell season added, better than all six shifted
+  calendars (0.151 to 0.166). But it helped only in 1997-2003 and 2004-2010, hurt in the other three periods, and the 95% range (-0.041 to +0.008) includes zero. A promising pattern, not a proven one.
+* **Where the money came from:** 7.71x over 14 cycles, 1.09x without 1930, 1972, 2000 and 2007.
+
+Fixed in the rules at the same time (none of it changes a past trade):
+
+* **Only a close decides.** The page used the live price and the visitor's clock, so a dip at noon could read "Sell". Live prices are now a labelled preview, and a reading older than 5 days says not to act on it.
+* **The end of sell season.** The forced buy-back is now known on the evening before the first trading day after the season (Friday, September 27, 2030), not a day late. Nothing is sold if the sale could only happen on or after that day.
+* **Market holidays.** `rules.next_session` knows them. Before, a month whose last weekday was a holiday (May 2027) was only closed a trading day late for the trend alarm.
+
+### "Periods When to Make Money", tested 2026-12-31
+
+An old card with "panic" (A), "sell" (B) and "buy" (C) years. Yearly S&P 500 closes, 1928 to 2025, without dividends:
+
+| | Next year, average | Next years up |
+|---|---|---|
+| After a sell year (B) | +1.7% | 4 of 10 |
+| After a buy year (C) | +13.6% | 10 of 11 |
+| All years | +8.1% | 66 of 98 |
+
+None of the five panic years (1945, 1965, 1981, 1999, 2019) had a 20% fall within the year; 25 of 93 other years did. Owning stocks from the end of each buy year to the end of the next sell year made 12.9% a year since 1940,
+against 5.0% in the rest. With every date moved one year later it is 6.1% against 8.3%, so the edge does not survive a small change. The age of the card is not confirmed. No bot uses it.
 
 ### All of history, 1871 on, and the run-up, 2026-12-29
 

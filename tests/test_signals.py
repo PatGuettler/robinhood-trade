@@ -163,7 +163,7 @@ def test_watchlist_uses_only_finished_days_and_drops_stocks_without_prices():
 
 def test_shmita_plan_sells_on_the_signs_and_buys_back_on_the_rebound(run, tmp_path):
     crash = {"crash": "2028-10-10", "rebound": "2029-02-05"}
-    look = lambda last, **kw: shmita.view(make(last, **kw), cli._next_weekday(last), "stocks")
+    look = lambda last, **kw: shmita.view(make(last, **kw), R.next_session(last), "stocks")
     assert look("2028-06-29", crash="2028-03-10")["phase"] == "before"          # the signs are on, but too early
     assert look("2028-07-03", crash="2028-03-10")["phase"] == "out"
     assert look("2028-10-31")["phase"] == "watching"
@@ -248,7 +248,7 @@ def test_plan_matches_a_separate_plain_rebuild():
             start, end = (d.isoformat() for d in R.watch_window(h))
             want, out, low = [], False, 0.0
             for i, d in enumerate(m.days):
-                if not out and start <= d < end and p[i] <= 0.9 * max(p[max(0, i - 251):i + 1]) and p[i] < sum(p[i - 199:i + 1]) / 200 and (not want or i >= want[-1][1]):
+                if not out and start <= d < end and p[i] <= 0.9 * max(p[max(0, i - 251):i + 1]) and p[i] < sum(p[i - 199:i + 1]) / 200 and i + 1 < len(m.days) and m.days[i + 1] < end and (not want or i >= want[-1][1]):
                     want.append([i + 1, None])
                     out, low = True, float("inf")
                 elif out and i >= want[-1][0]:
@@ -256,3 +256,31 @@ def test_plan_matches_a_separate_plain_rebuild():
                     if d >= end or p[i] >= low * 1.2:
                         want[-1][1], out = (i if d >= end else i + 1), False
             assert [list(x) for x in R.daily_trades(m, lines, start, end)] == want
+
+
+def test_trading_days_skip_weekends_and_holidays():
+    after = lambda d: R.next_session(d).isoformat()
+    assert [after(d) for d in ("2026-12-31", "2027-03-25", "2027-05-28", "2021-12-31", "2028-06-30")] == ["2027-01-04", "2027-03-29", "2027-06-01", "2022-01-03", "2028-07-03"]
+    m = make("2027-05-28")                                         # Monday the 31st is Memorial Day, so May ended on the Friday
+    assert R.month_ends(m)[-1] == len(m.days) - 1
+
+
+def test_sell_season_ends_on_time():
+    end = "2030-09-28"                                             # a Saturday: the last session is Friday the 27th, everything is back in on Monday the 30th
+    out = make("2030-09-27", "2030-06-10")
+    sold, back = R.daily_trades(out, R.daily_lines(out), "2028-07-01", end)[-1]
+    assert sold < back == len(out.days)                           # the buy-back is known on Friday evening
+    v, _ = cli.build_view(out, "2030-01-01")
+    assert v["signals"]["calendar"]["state"] == "stocks" and v["shmita"]["phase"] == "before"
+    day_before = make("2030-09-26", "2030-06-10")
+    assert R.daily_trades(day_before, R.daily_lines(day_before), "2028-07-01", end)[-1][1] is None
+    late = make("2030-09-27", "2030-09-27")                      # signs first come on at the last close: too late to sell
+    assert late.price[-1] <= 0.9 * max(late.price[-252:]) and R.daily_trades(late, R.daily_lines(late), "2028-07-01", end) == []
+    longer = make("2030-10-04", "2030-09-27")
+    assert R.daily_trades(longer, R.daily_lines(longer), "2028-07-01", end) == []
+
+
+def test_what_followed_a_sale_waits_for_the_whole_year():
+    m = make("2024-12-31", "2020-03-10")
+    i = m.on_or_after("2020-03-09")
+    assert shmita.after(m, i) < -0.45 and shmita.after(m, len(m.days) - 100) is None

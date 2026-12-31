@@ -42,9 +42,9 @@ def _what(a: dict, view: dict) -> list[str]:
         return ([f"**From {nice(a['event_date'])}, warning signs mean sell.** Until then they are only warnings. Nothing to sell yet.", ""] if sell else
                 [f"**The sell season ends on {nice(a['event_date'])}.** If you are still out of stocks then, the plan buys back that day.", ""])
     if sell:
-        return ["**Move from stocks to T-bills or cash.**", "", "Stocks are 10% or more below their high and under their 200-day average, "
+        return ["**Move from stocks to T-bills or cash at the next open.**", "", "Stocks are 10% or more below their high and under their 200-day average, "
                 "in the shmita's sell season.", ""]
-    return ["**Move back into stocks.**", "", "Stocks have climbed 20% from their low, or the sell season has ended.", ""]
+    return ["**Move back into stocks at the next open.**", "", "Stocks have climbed 20% from their low, or the sell season has ended.", ""]
 
 
 def track_record(name: str, view: dict) -> list[str]:
@@ -69,7 +69,7 @@ def shmita_plan(view: dict) -> list[str]:
                   f"and no later than {nice(s['watch_until'])}."}[s["phase"]]
     return ["### Shmita plan", now, "", chance, "",
             f"In {w['times']} past cycles this plan ended with {w['all']:.1f} times the money of never selling. It helped in {w['helped']}, "
-            f"and without the best cycle it is {w['without_best']:.1f} times.", ""]
+            f"but four crashes (1930, 1973, 2000 and 2007) made nearly all of it. Without them it is {w['without_four']:.2f} times.", ""]
 
 
 def body(a: dict, view: dict, site: str) -> str:
