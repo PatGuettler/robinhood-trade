@@ -53,7 +53,8 @@ def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_t
 
     order, bet = ((engine.get(k) or {}).get("next") if fresh else None for k in ("boost", "options"))
     todo = [t for t in (_n(len(buys), "buy") if buys else "", _n(len(exits), "exit") if exits else "") if t]
-    title = f"{_short(today)}: {'be in T-bills or cash' if out else 'stay in stocks'}. " + (". ".join(([f"Main money: buy {order['buy']['ticker']}"] if order else []) + ([f"Options: {bet['side'].lower()}"] if bet else []) + ([f"Practice: {', '.join(todo)}"] if todo else [])) or "No buys or exits")
+    plan = engine.get("swing") if fresh else None
+    title = f"{_short(today)}: {'be in T-bills or cash' if out else 'stay in stocks'}. " + (". ".join(([f"10% plan: {_n(sum(w['order'] for w in plan['watch']), 'buy price')}"] if plan and any(w["order"] for w in plan["watch"]) else []) + ([f"3x fund: buy {order['buy']['ticker']}"] if order else []) + ([f"Options: {bet['side'].lower()}"] if bet else []) + ([f"Practice: {', '.join(todo)}"] if todo else [])) or "No buys or exits")
 
     text = [f"## {'Be in T-bills or cash' if out else 'Stay in stocks'}",
             "The shmita plan's warning signs are on." if out else "The shmita plan sees no reason to sell.", ""]
@@ -63,10 +64,24 @@ def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_t
         *([["Strongest this month", ", ".join(f"{r['name']} {_pct(r['month_pct'])}" for r in engine["strongest"])],
            ["Weakest this month", ", ".join(f"{r['name']} {_pct(r['month_pct'])}" for r in engine["weakest"])]] if fresh else [])])
 
+    if plan:
+        done = [t for t in plan["history"] if t["day"] == today]
+        money = lambda x: f"${x:,.2f}"
+        text += ["## The 10% plan", "Buy after a 10% drop, sell at a 10% gain, cut the loss at 20%. Pretend money.", "",
+                 f"* **${plan['value']:,.0f}**, {_pct((plan['value'] / plan['from'] - 1) * 100)} since {nice(plan['since'])}. The S&P 500: {_pct((plan['spy_value'] / plan['from'] - 1) * 100)}.",
+                 f"* **Owns {len(plan['holding'])}** of {plan['slots']} at most. {_n(plan['sales'], 'sale')} so far, {plan['wins']} for a profit.", ""]
+        if done:
+            text += ["**Traded today**", ""] + _table(["Trade", "Price", "Result", "Why"], [[f"{'Bought' if t['side'] == 'BUY' else 'Sold'} **{t['ticker']}**", money(t["price"]), _pct(t["gain_pct"]) if t["side"] == "SELL" else "", t["why"]] for t in done])
+        cut = [h for h in plan["holding"] if h["selling"]]
+        if cut:
+            text += ["**Sell at the next open**", ""] + _table(["Sell", "Last price", "Result", "Why"], [[f"**{h['ticker']}**", money(h["price"]), _pct(h["gain_pct"]), h["selling"]] for h in cut])
+        if any(w["order"] for w in plan["watch"]):
+            text += ["**Buy prices for the next trading day**", ""] + _table(["Stock", "Now", "Buy at", "Take profit at", "Cut the loss under"],
+                [[f"**{w['ticker']}**", money(w["price"]), f"{money(w['buy_at'])} or less" if w["away_pct"] else "the open", money(w["take_profit"]), money(w["sell_below"])] for w in plan["watch"] if w["order"]])
     if fresh and engine.get("boost"):
         b, g = engine["boost"], engine["boost"]["goal"]
         owns = ", ".join(f"{h['name']} ({h['ticker']}), {_pct(h['gain_pct'])}" for h in b["holding"]) or "nothing yet"
-        text += ["## Main money: double in a year", f"* **${engine['value']:,.0f} of ${g['target']:,.0f}** by {nice(g['by'])}. " + ("The goal is reached, so it stays in T-bills." if g["reached"] else "Pretend money, high risk on purpose."), f"* **Owns:** {owns}."]
+        text += ["## Side test: double with a 3x fund", f"* **${engine['value']:,.0f} of ${g['target']:,.0f}** by {nice(g['by'])}. " + ("The goal is reached, so it stays in T-bills." if g["reached"] else "Pretend money, high risk on purpose."), f"* **Owns:** {owns}."]
         if b["next"]:
             n = b["next"]
             text += [f"* **Next open:** " + (f"sell {', '.join(n['sell'])}, " if n["sell"] else "") + f"buy {n['buy']['name']} ({n['buy']['ticker']}), last ${n['buy']['price']:,.2f}. Why: {n['why']}."]
@@ -76,12 +91,12 @@ def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_t
         text += [""]
     if fresh and engine.get("options"):
         o = engine["options"]
-        text += ["## Options: a second try to double", f"* **${o['value']:,.0f} of ${o['goal']:,.0f}.** Pretend money. Prices are estimates."]
+        text += ["## Side test: options", f"* **${o['value']:,.0f} of ${o['goal']:,.0f}.** Pretend money. Prices are estimates."]
         text += [f"* **Owns:** {h['name']}, {_pct(h['gain_pct'])}. **Exit:** when SPY nears ${h['doubles_at']} and the money doubles, or on its last day. **Stop loss:** when the pair is worth ${h.get('stop_price') or 0:,.2f} a share or less. Under ${h['zero_at']} at the end, it is worth almost nothing." for h in o["holding"]]
         if o["next"]:
             text += [f"* **Next open:** {o['next']['side'].lower()} {o['next']['ticker']}, about ${o['next']['price']:,.2f} a share. Why: {o['next']['why']}."]
         text += [""]
-    text += ["## Buys and exits"]
+    text += ["## Side test: stock and fund picks"]
     if not fresh:
         text += ["Tonight's scan of all stocks did not finish, so there are no new buys or exits. It tries again overnight.", ""]
     else:
@@ -150,7 +165,7 @@ def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_t
         good = [s["name"] for s in engine["sources"].values() if s["status"] == "proven"]
         lead = (engine["value"] / engine["spy_value"] - 1) * 100
         text += ["## Is the bot working?",
-                 f"Its $10,000 of pretend money is now ${engine['value']:,.0f}, {_pct(lead)} against the S&P 500 since {nice(engine['since'])}. "
+                 f"Its 3x fund test started with $10,000 of pretend money and is now ${engine['value']:,.0f}, {_pct(lead)} against the S&P 500 since {nice(engine['since'])}. "
                  f"{', '.join(good) + ' passed the test' if good else 'None'} of its {len(engine['sources'])} sources {'' if good else 'has passed the test '}so far.", ""]
     text += [f"[Today]({site}) · [What the bot owns]({site}bot.html) · [Every trade]({site}trades.html) · [Engine]({site}engine.html) · [Shmita]({site}shmita.html) · [Signs]({site}signs.html)", "",
              "Automatic message from fixed rules, not financial advice. To stop these, unsubscribe at the bottom of this email or tell Claude."]

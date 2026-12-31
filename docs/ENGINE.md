@@ -27,6 +27,32 @@ Eight price signals were checked across all stocks; most had no reliable link wi
 
 Files: `engine/state.json`, `days.csv` and `latest.json` on the `paper-data` branch; the last one is document `engine` in Supabase.
 
+## The lead plan: 10% swings (from 2026-12-30)
+
+`engine/swing.py`, $100,000 of pretend money. The idea came from the owner's uncle: buy, sell at +10%, wait for a 10% drop, repeat.
+
+1. **Watch 100 stocks:** the S&P 500 members that moved most from day to day over the last 60 days, plus ARM. New list every 21 trading days.
+2. **Buy point:** 10% under the highest price of the last 20 days, or since the bot last sold it. Orders go to the stocks closest to that price, one per free spot, 20 spots at most.
+3. **Sell** at 10% above the price paid. **Stop loss:** after a close 20% under the price paid, sell at the next open. Also sells all when the shmita plan says sell.
+
+Orders are set in the evening and checked against the next day's real open, high and low. A stock is never sold on the day it was bought, because daily prices don't show which came first.
+
+**Tests:** the bot's own code on past S&P 500 members, June 2007 to December 2026, 0.1% cost each way.
+
+| | Per year | Worst fall | Sales that won |
+|---|---|---|---|
+| These rules (4 start dates) | 10.9% to 13.7% | 66% | 73% |
+| Without the stop loss | 6.5% | 49% | 100% |
+| Only stocks in an uptrend (4 start dates) | 9.1% to 11.1% | 50% | |
+| S&P 500 fund | 10.3% | 55% | |
+
+* Without a stop, money gets stuck in stocks that never gain 10%: 18 sales a year instead of 178.
+* One-year periods: 27% lost money, 3% doubled, 58% beat the S&P 500.
+* An average win was 11%, an average loss 23%. With twice the trading cost it made 11.7% a year.
+* **Reasons to doubt it:** prices are missing for about a quarter of the 2007 members and a few of today's, and some of those failed. That flatters a plan that buys falling stocks. Holding back order slots until cash is free
+  matters too: a looser test without that showed 19%. The lead over the S&P 500 is small enough to vanish.
+* Four wins a year from one stock is rare: of the stock-years with a win, 63% had one and 7% had four or more. Watching 100 stocks is what keeps the money busy.
+
 ## Buying "big movers" (tested 2026-12-28, not used)
 
 Seventeen setups on about 5,000 US stocks since 2005, held up to six months with a 25% trailing exit, bought the next morning. Yardstick: 9% of all entries gained
@@ -49,7 +75,9 @@ Big movers are easy to spot early, but the usual one loses money. The last two r
 The evening scan saves the main money's trades (`main`), each pick's dollar value and the last 200 trades of each list (`history`). Each list of picks starts with
 $10,000 of pretend money. Day trades come live from Supabase, without the coin-flip yardstick.
 
-## The main money aims to double in a year (from 2026-12-29)
+## Side test: the 3x fund that aims to double in a year (from 2026-12-29)
+
+This was the "main money" until 2026-12-30. The code still calls it `main`.
 
 The owner asked for a pretend-money bot that tries to double in a year. `engine/boost.py` does that with the main $10,000:
 

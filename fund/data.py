@@ -33,6 +33,8 @@ class Series:
     volume: list[float] = field(default_factory=list)
     divs: dict[str, float] = field(default_factory=dict)
     splits: dict[str, float] = field(default_factory=dict)
+    high: list[float] = field(default_factory=list)
+    low: list[float] = field(default_factory=list)
 
     def upto(self, day: str) -> int:
         """Number of bars on or before `day`."""
@@ -64,6 +66,9 @@ def parse_chart(x: dict, last_day: str) -> Series:
         s.close.append(float(c))
         s.adj.append(float(a))
         s.volume.append(float(q["volume"][i] or 0))
+        h, lo = ((q.get(k) or [None] * (i + 1))[i] for k in ("high", "low"))
+        s.high.append(float(max(o, c, h or 0)))
+        s.low.append(float(min(o, c, lo or o)))
     ev = x.get("events") or {}
     s.divs = {day(e["date"]): float(e["amount"]) for e in (ev.get("dividends") or {}).values()}
     s.splits = {day(e["date"]): float(e["numerator"]) / float(e["denominator"])
