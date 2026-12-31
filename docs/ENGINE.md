@@ -27,12 +27,12 @@ Eight price signals were checked across all stocks; most had no reliable link wi
 
 Files: `engine/state.json`, `days.csv` and `latest.json` on the `paper-data` branch; the last one is document `engine` in Supabase.
 
-## The lead plan: 10% swings (from 2026-12-30)
+## The lead plan: 10% gains (from 2026-12-30, buy rule changed 2026-12-31)
 
-`engine/swing.py`, $100,000 of pretend money. The idea came from the owner's uncle: buy, sell at +10%, wait for a 10% drop, repeat.
+`engine/swing.py`, $100,000 of pretend money. The idea came from the owner's uncle: buy, sell at +10%, wait, repeat.
 
 1. **Watch 100 stocks:** the S&P 500 members that moved most from day to day over the last 60 days, plus ARM. New list every 21 trading days.
-2. **Buy point:** 10% under the highest price of the last 20 days, or since the bot last sold it. Orders go to the stocks closest to that price, one per free spot, 20 spots at most.
+2. **Buy point:** at or under the stock's average closing price of the last 20 days. The stocks furthest under their average come first, one order per free spot, 20 spots at most.
 3. **Sell** at 10% above the price paid. **Stop loss:** after a close 20% under the price paid, sell at the next open. Also sells all when the shmita plan says sell.
 
 Orders are set in the evening and checked against the next day's real open, high and low. A stock is never sold on the day it was bought, because daily prices don't show which came first.
@@ -41,17 +41,29 @@ Orders are set in the evening and checked against the next day's real open, high
 
 | | Per year | Worst fall | Sales that won |
 |---|---|---|---|
-| These rules (4 start dates) | 10.9% to 13.7% | 66% | 73% |
-| Without the stop loss | 6.5% | 49% | 100% |
-| Only stocks in an uptrend (4 start dates) | 9.1% to 11.1% | 50% | |
+| These rules (5 start dates) | 12.8% to 18.8% | 61% to 66% | 73% |
+| Without the stop loss | 4.2% | 61% | 100% |
 | S&P 500 fund | 10.3% | 55% | |
 
-* Without a stop, money gets stuck in stocks that never gain 10%: 18 sales a year instead of 178.
-* One-year periods: 27% lost money, 3% doubled, 58% beat the S&P 500.
-* An average win was 11%, an average loss 23%. With twice the trading cost it made 11.7% a year.
-* **Reasons to doubt it:** prices are missing for about a quarter of the 2007 members and a few of today's, and some of those failed. That flatters a plan that buys falling stocks. Holding back order slots until cash is free
-  matters too: a looser test without that showed 19%. The lead over the S&P 500 is small enough to vanish.
-* Four wins a year from one stock is rare: of the stock-years with a win, 63% had one and 7% had four or more. Watching 100 stocks is what keeps the money busy.
+**Which buy point?** Average of 3 start dates, everything else the same. The first buys were never made with the old rule.
+
+| Buy when the price is | Per year | Worst fall | Years that lost |
+|---|---|---|---|
+| At or under the 20-day average (used) | 13.8% | 61% | 27% |
+| 10% under the 20-day high (before) | 12.8% | 66% | 27% |
+| At or under the 50-day average | 12.2% | 71% | 27% |
+| At the bottom of the 20-day range (2 standard deviations under) | 9.3% | 55% | 31% |
+| At or under the 200-day average | 8.5% | 71% | 28% |
+| Oversold (RSI under 30) | 8.4% | 53% | 34% |
+| 10% down and turning up again | 8.0% | 34% | 30% |
+| At or under the 20-day average, only stocks in a long uptrend | 7.7% | 48% | 31% |
+
+* Averages of 10, 15, 30 and 40 days gave 14.8%, 13.8%, 12.8% and 11.7% on 4 other start dates, and 20 days gave 15.6%. So shorter averages are a little better, and the exact number does not matter much.
+* The step up from the old rule (about 1 point a year) is smaller than the difference between start dates, so it could be luck. 15 rules were compared, which flatters the best one.
+* One-year periods: 22% to 30% lost money, 2% doubled, 49% to 63% beat the S&P 500.
+* An average win was 11%, an average loss 23%. With twice the trading cost it made 11.5% a year.
+* **Reasons to doubt it:** prices are missing for about a quarter of the 2007 members and a few of today's, and some of those failed. That flatters a plan that buys falling stocks. The lead over the S&P 500 is small enough to vanish.
+* Four wins a year from one stock is rare: of the stock-years with a win, 65% had one and 7% had four or more. Watching 100 stocks is what keeps the money busy.
 
 ## Buying "big movers" (tested 2026-12-28, not used)
 
@@ -72,14 +84,14 @@ Big movers are easy to spot early, but the usual one loses money. The last two r
 ## The Bot page
 
 `site/bot.html` puts every part of the bot in one place: what it owns, the orders waiting for the next open, and every past buy and sale with its result.
-The evening scan saves the main money's trades (`main`), each pick's dollar value and the last 200 trades of each list (`history`). Each list of picks starts with
-$10,000 of pretend money. Day trades come live from Supabase, without the coin-flip yardstick.
+The evening scan saves the main money's trades (`main`), each pick's dollar value and the last 200 trades of each list (`history`). Every account starts with
+$100,000 of pretend money (from 2026-12-31; the earlier record, from $10,000 accounts, was multiplied by 10, so results in percent did not change). Day trades use $2,500 each, so 40 fit at once; the busiest moment so far had 30. They come live from Supabase, without the coin-flip yardstick.
 
 ## Side test: the 3x fund that aims to double in a year (from 2026-12-29)
 
 This was the "main money" until 2026-12-30. The code still calls it `main`.
 
-The owner asked for a pretend-money bot that tries to double in a year. `engine/boost.py` does that with the main $10,000:
+The owner asked for a pretend-money bot that tries to double in a year. `engine/boost.py` does that with its $100,000:
 
 1. On the first evening of each month, pick the market with the best past 3 months: S&P 500 (UPRO), Nasdaq (TQQQ) or computer chips (SOXL). Each fund moves 3 times as much a day.
 2. Hold T-bills instead on any day after that market closes under its 200-day average, or while the shmita plan says sell.
@@ -104,9 +116,9 @@ funds 99.7%+ since 2010) and orders fill a day late:
 
 ## The options account: a second try to double (from 2026-12-30)
 
-`engine/spread.py`, with its own $10,000. It buys an S&P 500 fund (SPY) call option near today's price that lasts about a year, and sells one further up. The higher
-price is the lowest one that turns $10,000 into $20,000 with whole contracts. It sells when the money has doubled, when 70% of it is gone (a stop loss, from 2026-12-30), when the options end, or when the shmita plan says
-sell. Then a new try starts with a fresh $10,000, and the result of each try is kept.
+`engine/spread.py`, with its own $100,000. It buys an S&P 500 fund (SPY) call option near today's price that lasts about a year, and sells one further up. The higher
+price is the lowest one that doubles the money with whole contracts. It sells when the money has doubled, when 70% of it is gone (a stop loss, from 2026-12-30), when the options end, or when the shmita plan says
+sell. Then a new try starts with a fresh $100,000, and the result of each try is kept.
 
 The bot's own code, replayed on real SPY prices, 198 starts from 1993 to 2025 (every second month): **doubled 50%, lost money 31%, lost half or more 25%, lost 90%
 or more 21%**, average result +35%. Before 2007 it doubled 44% of the time, since then 54%.
@@ -127,7 +139,7 @@ After costs of 0.04% for a round trip, 1999 or later to December 2026:
   first-hour weakness had no edge large enough to tell from luck.
 * **Buying dips in an uptrend and holding a few days**, with 3x funds since 1995: 4% to 17% a year depending on small changes to the rule, with falls of 62% to 84%. Too fragile, and it doubled in only 8% of years.
 
-The four day-trade ideas keep running at $1,000 a trade to build a record.
+The four day-trade ideas keep running at $2,500 a trade ($1,000 until 2026-12-30) to build a record.
 
 ## Every trade
 

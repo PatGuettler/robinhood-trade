@@ -5,7 +5,7 @@ from __future__ import annotations
 from fund.data import Series
 
 COST = 0.001                                 # each buy and each sale of a stock or fund
-MONEY = 10_000                               # each book starts with this much pretend money; books count in shares of it
+MONEY = 100_000                              # each book starts with this much pretend money; books count in shares of it
 EXIT = 0.20                                  # sell a pick this far under its highest close. Tested: docs/ENGINE.md
 SWINGS, TARGET_DAYS = 1.5, 60                # take profit this many normal 3-month swings above the buy price
 

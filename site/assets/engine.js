@@ -30,7 +30,7 @@ async function main() {
     (old > 5 ? `<div class="notice err">Not updated for ${Math.floor(old)} days. Check the repo's Actions tab.</div>` : "");
   const lead = (e.value / e.spy_value - 1) * 100;
   $("kpis").innerHTML = kpi("Looked at", e.looked_at.toLocaleString("en-US"), "stocks and funds tonight") + kpi("In the market", `${Math.round(e.stock_share * 100)}%`, "the rest is in T-bills") +
-    kpi("Have a say", `${proven.length} of ${all.length}`, "sources that proved themselves") + kpi("$10,000 is now", usd(e.value), e.days.length ? `${pct(lead)} against the S&P 500` : "starts tomorrow", e.days.length ? tone(lead) : "");
+    kpi("Have a say", `${proven.length} of ${all.length}`, "sources that proved themselves") + kpi(`${usd(e.base || 10000).replace(".00", "")} is now`, usd(e.value), e.days.length ? `${pct(lead)} against the S&P 500` : "starts tomorrow", e.days.length ? tone(lead) : "");
   $("steps").innerHTML = table([{ label: "Question", cls: () => "wrap", html: r => `<b>${r[0]}</b>` }, { label: "Answer", cls: () => "wrap", html: r => r[1] }], [
     ["1. In stocks, or out?", `The <a href="shmita.html">shmita plan</a> decides, because timing the market with it has beaten staying in. It says <b>${esc(e.shmita)}</b>. (The trend alarm says ${esc(e.trend)}, for information.)`],
     ["2. Which market?", e.boost ? `The strongest of three over 3 months, through a fund that moves 3 times as much. The <a href="bot.html">goal is to double in a year</a>, so this is risky on purpose. Now: ${esc(e.boost.why)}.` : "The S&P 500 fund."],

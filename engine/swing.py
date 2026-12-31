@@ -1,5 +1,5 @@
 """
-The lead plan: the 10% swing. Watch 100 stocks that move a lot, buy one after it drops 10%, sell it 10% higher, then wait for the next drop.
+The lead plan: 10% gains. Watch 100 stocks that move a lot, buy one at or under its average price of the last 20 days, sell it 10% higher, then wait for the next chance.
 Tested: docs/ENGINE.md
 
 Orders are set after each close and stay fixed for the next day, so the day's real high and low show which ones filled. Nothing is decided with later prices.
@@ -14,8 +14,8 @@ from fund.data import Series
 
 START = 100_000.0
 WATCH, SLOTS = 100, 20                       # stocks watched, stocks owned at most (each gets an equal share of the money)
-DROP, GAIN, STOP = 0.10, 0.10, 0.20
-HIGH_DAYS, SWING_DAYS, HISTORY = 20, 60, 252
+GAIN, STOP = 0.10, 0.20
+AVERAGE_DAYS, SWING_DAYS, HISTORY = 20, 60, 252
 REFRESH = 21                                 # trading days between new watch lists
 COST = 0.001                                 # each way
 MIN_PRICE, GONE_AFTER, WAIT_DAYS = 5.0, 15, 6
@@ -23,7 +23,7 @@ ALWAYS = ("ARM",)                            # watched whatever its rank
 
 
 def new() -> dict:
-    return {"cash": START, "pos": {}, "last": {}, "watch": [], "since": REFRESH, "orders": [], "trades": [], "last_day": None, "started": None, "spy": START}
+    return {"cash": START, "pos": {}, "watch": [], "since": REFRESH, "orders": [], "trades": [], "last_day": None, "started": None, "spy": START}
 
 
 def _high(s: Series, i: int) -> float:
@@ -51,14 +51,9 @@ def choose(prices: dict[str, Series], members, day: str) -> list[str]:
     return first + [t for t in sorted(moves, key=lambda t: (-moves[t], t)) if t not in first][:WATCH - len(first)]
 
 
-def buy_point(b: dict, t: str, s: Series, i: int) -> tuple[float, float]:
-    """(buy price, the high it is measured from): 10% under the highest price of the last 20 days, or since the bot last sold it if that is more recent."""
-    start, sold = max(0, i + 1 - HIGH_DAYS), b["last"].get(t)
-    top = 0.0
-    if sold and (k := s.upto(sold["day"])) > start:
-        start, top = k - 1, sold["price"]
-    top = max([top, *(_high(s, k) for k in range(start, i + 1))])
-    return top * (1 - DROP), top
+def average(s: Series, i: int) -> float:
+    """The stock's average closing price over the last 20 days: the most the bot pays."""
+    return sum(s.close[i + 1 - AVERAGE_DAYS:i + 1]) / AVERAGE_DAYS
 
 
 def value(b: dict) -> float:
@@ -68,7 +63,6 @@ def value(b: dict) -> float:
 def _sell(b: dict, t: str, day: str, price: float, why: str) -> None:
     p = b["pos"].pop(t)
     b["cash"] += p["shares"] * price * (1 - COST)
-    b["last"][t] = {"price": price, "day": day}
     b["trades"].append({"day": day, "side": "SELL", "ticker": t, "price": round(price, 2), "amount": round(p["shares"] * price, 2), "gain_pct": round((price / p["paid"] - 1) * 100, 2), "why": why})
 
 
@@ -126,24 +120,21 @@ def decide(b: dict, prices: dict[str, Series], members, day: str, shmita_cash: b
     for t in b["watch"]:
         s = prices.get(t)
         i = s.at(day) if s else None
-        if t not in b["pos"] and i is not None and i >= HIGH_DAYS:
-            limit, top = buy_point(b, t, s, i)
-            b["points"][t] = {"limit": limit, "top": top, "price": s.close[i]}
+        if t not in b["pos"] and i is not None and i >= AVERAGE_DAYS:
+            b["points"][t] = {"limit": average(s, i), "price": s.close[i]}
     free = 0 if shmita_cash else SLOTS - len(b["pos"]) + leaving
     for t in sorted(b["points"], key=lambda t: (b["points"][t]["price"] / b["points"][t]["limit"], t))[:free]:
         x = b["points"][t]
-        b["orders"].append({"side": "BUY", "ticker": t, "limit": x["limit"], "why": f"dropped at least {DROP:.0%} from its recent high of ${x['top']:,.2f}"})
+        b["orders"].append({"side": "BUY", "ticker": t, "limit": x["limit"], "why": f"at or under its {AVERAGE_DAYS}-day average price of ${x['limit']:,.2f}"})
 
 
 def _splits(b: dict, prices: dict[str, Series], after: str, today: str) -> None:
     """Downloaded prices are already restated for splits, so what was saved before one is restated here."""
-    for t in {*b["pos"], *b["last"], *(o["ticker"] for o in b["orders"])}:
+    for t in {*b["pos"], *(o["ticker"] for o in b["orders"])}:
         for d, ratio in (prices[t].splits.items() if t in prices else ()):
             if after < d <= today:
                 if p := b["pos"].get(t):
                     p.update(shares=p["shares"] * ratio, paid=p["paid"] / ratio, price=p["price"] / ratio)
-                if t in b["last"]:
-                    b["last"][t]["price"] /= ratio
                 for o in b["orders"]:
                     if o["ticker"] == t and o["limit"]:
                         o["limit"] /= ratio
@@ -166,7 +157,6 @@ def run(b: dict | None, prices: dict[str, Series], cal: list[str], members, name
     b["started"] = b["started"] or today
     decide(b, prices, members, today, shmita_cash)
     b["trades"] = b["trades"][-400:]
-    b["last"] = {t: x for t, x in b["last"].items() if t in b["watch"] or t in b["pos"]}
     b["show"] = show(b, names, today)
     return b
 
@@ -178,7 +168,7 @@ def show(b: dict, names: dict[str, str], day: str) -> dict:
     holding = [{"ticker": t, "name": label(t), "bought": p["bought"], "paid": r2(p["paid"]), "price": r2(p["price"]), "value": r2(p["shares"] * p["price"]), "gain_pct": round((p["price"] / p["paid"] - 1) * 100, 2),
                 "take_profit": r2(p["paid"] * (1 + GAIN)), "sell_below": r2(p["paid"] * (1 - STOP)), "selling": selling.get(t),
                 "exit": f"reaches ${p['paid'] * (1 + GAIN):,.2f} for a {GAIN:.0%} gain, or closes under ${p['paid'] * (1 - STOP):,.2f}"} for t, p in sorted(b["pos"].items(), key=lambda x: x[1]["paid"] / x[1]["price"])]
-    watch = [{"ticker": t, "name": label(t), "price": r2(x["price"]), "high": r2(x["top"]), "buy_at": r2(x["limit"]), "away_pct": round(max(x["price"] / x["limit"] - 1, 0) * 100, 1), "order": t in buying,
+    watch = [{"ticker": t, "name": label(t), "price": r2(x["price"]), "buy_at": r2(x["limit"]), "vs_average_pct": round((x["price"] / x["limit"] - 1) * 100, 1), "away_pct": round(max(x["price"] / x["limit"] - 1, 0) * 100, 1), "order": t in buying,
               "take_profit": r2(min(x["limit"], x["price"]) * (1 + GAIN)), "sell_below": r2(min(x["limit"], x["price"]) * (1 - STOP))} for t, x in sorted(b["points"].items(), key=lambda x: (x[1]["price"] / x[1]["limit"], x[0]))]
     sold = [t for t in b["trades"] if t["side"] == "SELL"]
     return {"as_of": day, "since": b["started"], "from": START, "value": r2(value(b)), "spy_value": r2(b["spy"]), "cash": r2(b["cash"]), "slots": SLOTS, "each": r2(value(b) / SLOTS), "holding": holding, "watch": watch, "next_list_in": REFRESH - b["since"],

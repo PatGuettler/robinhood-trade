@@ -17,8 +17,8 @@ from signals import cloud
 from signals.movers import mix_out
 from signals.study import SWITCH_COST
 
-START_MONEY = 10_000.0
-FORMAT = 6                                   # raise when latest.json gains fields: the next run then rewrites it
+START_MONEY = 100_000.0
+FORMAT = 7                                   # raise when latest.json gains fields: the next run then rewrites it
 SLOTS = {"stocks": 20, "funds": 5}
 REVIEW_DAYS = 20                             # trading days between changes of the picks
 NAMES = {"stocks": "Best stocks", "funds": "Best world funds", "mix": "Calendar mix",
@@ -31,8 +31,36 @@ DAY_COLS = ["day", "engine_value", "spy_value", *NAMES, "spy", "stock_share", "b
 
 
 def new_state() -> dict:
-    return {"last_day": None, "since_review": 0, "value": START_MONEY, "spy_value": START_MONEY, "weights": {brain.CORE: 1.0},
+    return {"last_day": None, "since_review": 0, "base": START_MONEY, "value": START_MONEY, "spy_value": START_MONEY, "weights": {brain.CORE: 1.0},
             "books": {k: {"held": {}, "cash": 1.0, "want": None, "slots": n, "trades": []} for k, n in SLOTS.items()}}
+
+
+def rebase(st: dict, log: list[dict]) -> float:
+    """Every account started with $10,000 until 2026-12-30. Restates the record as if it had been START_MONEY; results in percent stay the same."""
+    k = START_MONEY / st.get("base", 10_000.0)
+    if k == 1:
+        return k
+    st["base"] = START_MONEY
+    st["value"], st["spy_value"] = st["value"] * k, st["spy_value"] * k
+    for r in log:
+        r.update({c: round(float(r[c]) * k, 2) for c in ("engine_value", "spy_value")})
+    boosted, options = st.get("boost"), st.get("spread")
+    lists = [st.get("main", []), *(b["trades"] for b in st["books"].values()), boosted["book"]["trades"] if boosted else [], options["trades"] if options else []]
+    for t in (t for x in lists for t in x):
+        t["amount"] = round(t["amount"] * k, 2)
+    if boosted:
+        for g in [boosted["goal"], *boosted["goals"]]:
+            g.update({c: round(g[c] * k, 2) for c in ("from", "target", "value") if c in g})
+    if options:
+        options["cash"] *= k
+        if options["pos"]:
+            options["pos"]["n"] = round(options["pos"]["n"] * k)
+        for t in options["tries"]:
+            t["value"] = round(t["value"] * k, 2)
+        for t in options["trades"]:
+            if "contracts" in t:
+                t["contracts"] = round(t["contracts"] * k)
+    return k
 
 
 def outside(fund_dir: Path, rows=cloud.rows) -> dict[str, dict[str, float]]:
@@ -86,11 +114,12 @@ def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, row
         raise RuntimeError(f"only {len(prices)} of {len(wanted)} prices arrived; nothing changed")
 
     log, other = store.read_csv("days.csv"), outside(fund_dir, rows)
+    scale = rebase(st, log)
     other["crowd"] = {cal[cal.index(d) + 1]: v for d, v in other["crowd"].items() if d in cal[:-1]}      # a call pays off the next day
     if st["last_day"] is None:
         st["last_day"] = today
         st["since_review"] = REVIEW_DAYS                               # choose the first picks tonight
-    # What the main $10,000 is in, and every change to it. It trades at the evening's closing prices.
+    # What the main money is in, and every change to it. It trades at the evening's closing prices.
     main = st.setdefault("main", [{"day": log[0]["day"] if log else st["last_day"], "side": "BUY", "ticker": k, "share": w, "amount": round(START_MONEY * w, 2),
                                    "price": round(book.quote(prices[k], log[0]["day"] if log else st["last_day"]), 2), "why": "the shmita plan says to be in stocks"}
                                   for k, w in st["weights"].items() if w and k in prices])
@@ -186,6 +215,9 @@ def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, row
     boosted = boost.show(st["boost"], prices, today, st["value"], weights["boost"], seen)
     options = st["spread"].get("show")
     rows_, spy = store.read_csv("trades.csv"), prices[brain.CORE]
+    for r in rows_ if scale != 1 else ():
+        if r["account"] != "swing":                               # it always had $100,000
+            r.update({c: round(float(r[c]) * scale, 4 if c == "quantity" else 2) for c in ("quantity", "amount_usd", "profit_usd") if r[c] not in ("", None)})
     for k, p in picks.items():
         held = {r["ticker"]: {**r, "exit": (f"reaches ${r['take_profit']:,.2f} for a profit, or " if r["take_profit"] else "") + f"closes under ${r['sell_below']:,.2f}"} for r in [*p["rows"], *p["exits"]] if r["gain_pct"] is not None}
         events = [{**t, "why": t.get("why") or "among the strongest and steadiest of the past year when the list was made"} if t["side"] == "BUY" else t for t in p["history"]]
@@ -195,7 +227,7 @@ def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, row
     rows_ = ledger.update(rows_, "main", "Double it: strongest market, 3x fund", "fund", boosted["history"], {h["ticker"]: {**h, "exit": exit_at} for h in boosted["holding"]}, spy, today)
     lead = st["swing"].get("show")
     if lead:
-        rows_ = ledger.update(rows_, "swing", "10% swings", "stock", lead["history"], {h["ticker"]: h for h in lead["holding"]}, spy, today, cost=swing.COST)
+        rows_ = ledger.update(rows_, "swing", "10% plan", "stock", lead["history"], {h["ticker"]: h for h in lead["holding"]}, spy, today, cost=swing.COST)
     if options:                                                   # their prices already include the cost of trading
         rows_ = ledger.update(rows_, "options", "Double it: S&P 500 options", "option", options["history"], {h["ticker"]: h for h in options["holding"]}, spy, today, cost=0)
     store.write_csv("trades.csv", rows_, ledger.COLS)
@@ -204,7 +236,7 @@ def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, row
     store.write_csv("days.csv", log, DAY_COLS)
     store.write_json("state.json", st)
     store.write_json("latest.json", {
-        "format": FORMAT, "as_of": today, "updated_at": datetime.now(data.ET).isoformat(timespec="seconds"), "looked_at": len(prices), "weights": weights,
+        "format": FORMAT, "base": START_MONEY, "as_of": today, "updated_at": datetime.now(data.ET).isoformat(timespec="seconds"), "looked_at": len(prices), "weights": weights,
         "changed": moved > 0.001, "stock_share": st["in_stocks"], "swing": lead, "boost": boosted, "options": options, "trend": sig["signals"]["trend"]["state"], "shmita": sig["signals"]["calendar"]["state"],
         "sources": judged, "picks": picks, "strongest": moves[:4], "weakest": moves[-3:][::-1], "value": round(st["value"], 2), "spy_value": round(st["spy_value"], 2),
         "main": st["main"], "main_price": {k: round(book.quote(prices[k], today), 2) for k, w in weights.items() if w and k in prices},
