@@ -1,11 +1,11 @@
 {
  "hash": "07353ba28a9dabcdc7f001af3371be6a864910b126ed7f86b32cf1db815576a8",
- "last_day": "2026-12-29",
- "last_plan_day": "2026-12-29",
+ "last_day": "2026-12-30",
+ "last_plan_day": "2026-12-30",
  "last_rebalance": "2026-12",
  "marks": {
-  "SPY": 736.27001953125,
-  "SVXY": 57.40999984741211
+  "SPY": 729.6099853515625,
+  "SVXY": 56.65999984741211
  },
  "missing": {},
  "pending": null,
@@ -14,7 +14,10 @@
   "benchmark": {
    "cash": 0.0,
    "days": {
-    "SPY": 5
+    "SPY": 6
+   },
+   "entry": {
+    "SPY": 729.2645
    },
    "pos": {
     "SPY": 137.124459
@@ -23,27 +26,48 @@
   "bitcoin": {
    "cash": 20000.0,
    "days": {},
-   "pos": {}
+   "entry": {},
+   "exits": {},
+   "pos": {},
+   "wait": false
   },
   "breakouts": {
    "cash": 20000.0,
    "days": {},
+   "entry": {},
+   "exits": {},
    "pos": {}
   },
   "options": {
    "cash": 20000.0,
    "days": {},
-   "pos": {}
+   "entry": {},
+   "exits": {},
+   "pos": {},
+   "wait": false
   },
   "turbo": {
    "cash": 20000.0,
    "days": {},
-   "pos": {}
+   "entry": {},
+   "exits": {},
+   "pos": {},
+   "wait": false
   },
   "volatility": {
    "cash": 0.0,
    "days": {
-    "SVXY": 5
+    "SVXY": 6
+   },
+   "entry": {
+    "SVXY": 55.3176
+   },
+   "exits": {
+    "SVXY": {
+     "price": 56.66,
+     "profit": null,
+     "stop": 44.2541
+    }
    },
    "pos": {
     "SVXY": 361.548585

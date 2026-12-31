@@ -1,34 +1,34 @@
 {
-  "last_day": "2026-12-29",
-  "since_review": 1,
-  "value": 9958.755077207099,
-  "spy_value": 9968.723801008107,
+  "last_day": "2026-12-30",
+  "since_review": 2,
+  "value": 9675.385737332652,
+  "spy_value": 9878.550305576571,
   "weights": {
     "boost": 1.0
   },
   "books": {
     "stocks": {
       "held": {
-        "RPRX": 0.050245869636884655,
-        "DGX": 0.05033305248341381,
-        "WKC": 0.05088976598225404,
-        "MSI": 0.05036699621804713,
-        "APLE": 0.05032177378966254,
-        "KO": 0.05001866197345017,
-        "DRH": 0.0507310244190788,
-        "CON": 0.04986307175647013,
-        "RLJ": 0.05079589247399179,
-        "CBC": 0.04981832139126727,
+        "RPRX": 0.049683717891128215,
+        "DGX": 0.05039198536398481,
+        "WKC": 0.050633465675120906,
+        "MSI": 0.05035997698174931,
+        "APLE": 0.05002966689742105,
+        "KO": 0.049707037598143655,
+        "DRH": 0.050269510143516126,
+        "CON": 0.049808743676747355,
+        "RLJ": 0.05028835698959672,
+        "CBC": 0.04942328556506908,
         "PAGP": 0.05017869294655028,
-        "XHR": 0.050748002207115596,
-        "GSAT": 0.05007563234046829,
-        "HG": 0.05041914384706731,
+        "XHR": 0.050349001103557806,
+        "GSAT": 0.0499557117491453,
+        "HG": 0.04983961073544305,
         "TAK": 0.05048810196390796,
-        "SIRI": 0.04996488129142275,
-        "DAC": 0.050883402969088554,
-        "PEB": 0.05104452324500415,
-        "BDX": 0.050358715151084615,
-        "TRV": 0.0501230066589973
+        "SIRI": 0.049429063956761624,
+        "DAC": 0.050811096999335656,
+        "PEB": 0.05072113911268203,
+        "BDX": 0.050206036119524435,
+        "TRV": 0.04976408157299307
       },
       "cash": 0.0,
       "want": null,
@@ -177,135 +177,155 @@
       ],
       "pos": {
         "RPRX": {
-          "now": 1.0059233160537469,
+          "now": 0.9946690268494138,
           "top": 1.0059233160537469,
           "bought": "2026-12-29",
-          "paid": 67.53
+          "paid": 67.53,
+          "target": 1.1632
         },
         "DGX": {
-          "now": 1.0076687183866628,
-          "top": 1.0076687183866628,
+          "now": 1.0088485558355316,
+          "top": 1.0088485558355316,
           "bought": "2026-12-29",
-          "paid": 271.23
+          "paid": 271.23,
+          "target": 1.1354
         },
         "WKC": {
-          "now": 1.0188141337788597,
+          "now": 1.0136829964989171,
           "top": 1.0188141337788597,
           "bought": "2026-12-29",
-          "paid": 35.08
+          "paid": 35.08,
+          "target": 1.1491
         },
         "MSI": {
-          "now": 1.0083482726335762,
+          "now": 1.0082077473823685,
           "top": 1.0083482726335762,
           "bought": "2026-12-29",
-          "paid": 568.98
+          "paid": 568.98,
+          "target": 1.1309
         },
         "APLE": {
-          "now": 1.0074429187119627,
+          "now": 1.0015949328813023,
           "top": 1.0074429187119627,
           "bought": "2026-12-29",
-          "paid": 18.81
+          "paid": 18.81,
+          "target": 1.192
         },
         "KO": {
-          "now": 1.0013746140830864,
+          "now": 0.9951358878507238,
           "top": 1.0013746140830864,
           "bought": "2026-12-29",
-          "paid": 94.57
+          "paid": 94.57,
+          "target": 1.1266
         },
         "DRH": {
-          "now": 1.015636124506082,
+          "now": 1.0063965994697923,
           "top": 1.015636124506082,
           "bought": "2026-12-29",
-          "paid": 14.07
+          "paid": 14.07,
+          "target": 1.1779
         },
         "CON": {
-          "now": 0.9982596948242268,
+          "now": 0.9971720455805276,
           "top": 1.0,
           "bought": "2026-12-29",
-          "paid": 45.97
+          "paid": 45.97,
+          "target": 1.2142
         },
         "RLJ": {
-          "now": 1.0169347842641,
+          "now": 1.00677391370564,
           "top": 1.0169347842641,
           "bought": "2026-12-29",
-          "paid": 11.81
+          "paid": 11.81,
+          "target": 1.1999
         },
         "CBC": {
-          "now": 0.9973637916169623,
+          "now": 0.9894551664678495,
           "top": 1.0,
           "bought": "2026-12-29",
-          "paid": 34.14
+          "paid": 34.14,
+          "target": 1.1779
         },
         "PAGP": {
           "now": 1.004578437368374,
           "top": 1.004578437368374,
           "bought": "2026-12-29",
-          "paid": 26.21
+          "paid": 26.21,
+          "target": 1.1399
         },
         "XHR": {
-          "now": 1.0159760201624743,
+          "now": 1.0079880100812373,
           "top": 1.0159760201624743,
           "bought": "2026-12-29",
-          "paid": 20.03
+          "paid": 20.03,
+          "target": 1.1713
         },
         "GSAT": {
-          "now": 1.002515161971337,
+          "now": 1.0001143493322382,
           "top": 1.002515161971337,
           "bought": "2026-12-29",
-          "paid": 87.47
+          "paid": 87.47,
+          "target": 1.0721
         },
         "HG": {
-          "now": 1.0093922692105568,
+          "now": 0.9977900047135747,
           "top": 1.0093922692105568,
           "bought": "2026-12-29",
-          "paid": 36.2
+          "paid": 36.2,
+          "target": 1.164
         },
         "TAK": {
           "now": 1.0107728120902495,
           "top": 1.0107728120902495,
           "bought": "2026-12-29",
-          "paid": 21.35
+          "paid": 21.35,
+          "target": 1.1608
         },
         "SIRI": {
-          "now": 1.0002979237522072,
+          "now": 0.9895708499852177,
           "top": 1.0002979237522072,
           "bought": "2026-12-29",
-          "paid": 33.56
+          "paid": 33.56,
+          "target": 1.2067
         },
         "DAC": {
-          "now": 1.018686746127899,
+          "now": 1.017239179165879,
           "top": 1.018686746127899,
           "bought": "2026-12-29",
-          "paid": 151.98
+          "paid": 151.98,
+          "target": 1.1843
         },
         "PEB": {
-          "now": 1.0219123772773604,
+          "now": 1.0154382204741148,
           "top": 1.0219123772773604,
           "bought": "2026-12-29",
-          "paid": 20.08
+          "paid": 20.08,
+          "target": 1.2243
         },
         "BDX": {
-          "now": 1.0081824855071995,
+          "now": 1.0051258482387273,
           "top": 1.0081824855071995,
           "bought": "2026-12-29",
-          "paid": 212.65
+          "paid": 212.65,
+          "target": 1.1651
         },
         "TRV": {
-          "now": 1.0034635967767227,
+          "now": 0.9962779093692307,
           "top": 1.0034635967767227,
           "bought": "2026-12-29",
-          "paid": 386.88
+          "paid": 386.88,
+          "target": 1.1482
         }
       },
       "sell": {}
     },
     "funds": {
       "held": {
-        "UUP": 0.20073928399619886,
-        "XLP": 0.1999792602157383,
-        "VNQ": 0.19871912060034622,
-        "XLV": 0.20037341383209759,
-        "EWL": 0.1993219406069452
+        "UUP": 0.2010076453679194,
+        "XLP": 0.19742461835059272,
+        "VNQ": 0.19598631678971407,
+        "XLV": 0.19925966611725257,
+        "EWL": 0.198365809662971
       },
       "cash": 0.0,
       "want": null,
@@ -349,34 +369,39 @@
       ],
       "pos": {
         "UUP": {
-          "now": 1.0047011211020964,
-          "top": 1.0047011211020964,
+          "now": 1.0060442711107076,
+          "top": 1.0060442711107076,
           "bought": "2026-12-29",
-          "paid": 29.78
+          "paid": 29.78,
+          "target": 1.0573
         },
         "XLP": {
-          "now": 1.0008971982769685,
+          "now": 0.9881112029559196,
           "top": 1.0008971982769685,
           "bought": "2026-12-29",
-          "paid": 89.16
+          "paid": 89.16,
+          "target": 1.1324
         },
         "VNQ": {
-          "now": 0.994590193194926,
+          "now": 0.9809124964450153,
           "top": 1.0,
           "bought": "2026-12-29",
-          "paid": 97.97
+          "paid": 97.97,
+          "target": 1.116
         },
         "XLV": {
-          "now": 1.0028699390995874,
+          "now": 0.9972956262124754,
           "top": 1.0028699390995874,
           "bought": "2026-12-29",
-          "paid": 181.19
+          "paid": 181.19,
+          "target": 1.1414
         },
         "EWL": {
-          "now": 0.997607310345071,
+          "now": 0.9928218701850399,
           "top": 1.0,
           "bought": "2026-12-29",
-          "paid": 62.69
+          "paid": 62.69,
+          "target": 1.1226
         }
       },
       "sell": {}
@@ -406,18 +431,39 @@
   "mix_away": false,
   "boost": {
     "book": {
-      "held": {},
-      "cash": 0.9958755077207099,
+      "held": {
+        "UPRO": 0.9675385737332652
+      },
+      "cash": 0.0,
       "want": [
-        "UPRO"
+        "BIL"
       ],
       "slots": 1,
-      "trades": [],
-      "sell": {}
+      "trades": [
+        {
+          "day": "2026-12-30",
+          "side": "BUY",
+          "ticker": "UPRO",
+          "price": 124.81,
+          "amount": 9948.8,
+          "why": "S&P 500 was the strongest market of the past 3 months and is above its 200-day average"
+        }
+      ],
+      "sell": {
+        "UPRO": "S&P 500 fell under its 200-day average"
+      },
+      "pos": {
+        "UPRO": {
+          "now": 0.97251822472342,
+          "top": 1.0,
+          "bought": "2026-12-30",
+          "paid": 124.81
+        }
+      }
     },
     "month": "2026-12",
     "pick": "SPY",
-    "why": "S&P 500 was the strongest market of the past 3 months and is above its 200-day average",
+    "why": "S&P 500 fell under its 200-day average",
     "goal": {
       "start": "2026-12-29",
       "from": 9958.76,
@@ -427,5 +473,1894 @@
     },
     "goals": []
   },
-  "in_stocks": 1.0
+  "in_stocks": 0.0,
+  "spread": {
+    "last_day": "2026-12-30",
+    "cash": 10000.0,
+    "pos": null,
+    "order": {
+      "side": "BUY",
+      "expiry": "2027-12-17",
+      "low": 750,
+      "high": 815,
+      "why": "stocks rise in most years. The money doubles if the S&P 500 fund gains 12% to $815. If it ends under $750, which is above today, almost all of it is lost"
+    },
+    "why": "stocks rise in most years. The money doubles if the S&P 500 fund gains 12% to $815. If it ends under $750, which is above today, almost all of it is lost",
+    "tries": [],
+    "trades": [],
+    "show": {
+      "as_of": "2026-12-30",
+      "value": 10000.0,
+      "goal": 20000.0,
+      "from": 10000.0,
+      "spot": 729.61,
+      "why": "stocks rise in most years. The money doubles if the S&P 500 fund gains 12% to $815. If it ends under $750, which is above today, almost all of it is lost",
+      "holding": [],
+      "tries": [],
+      "history": [],
+      "next": {
+        "side": "BUY",
+        "ticker": "SPY 2027-12-17 C750/C815",
+        "name": "S&P 500 options: gains from $750 up to $815, until 2027-12-17",
+        "price": 31.16,
+        "why": "stocks rise in most years. The money doubles if the S&P 500 fund gains 12% to $815. If it ends under $750, which is above today, almost all of it is lost",
+        "doubles_at": 815,
+        "zero_at": 750,
+        "expiry": "2027-12-17"
+      }
+    }
+  },
+  "swing": {
+    "cash": 100000.0,
+    "pos": {},
+    "last": {},
+    "watch": [
+      "ARM",
+      "SNDK",
+      "BE",
+      "LITE",
+      "COHR",
+      "CIEN",
+      "INTC",
+      "MRVL",
+      "DELL",
+      "MU",
+      "AMD",
+      "STX",
+      "FLEX",
+      "WDC",
+      "TER",
+      "MPWR",
+      "VRT",
+      "RDDT",
+      "P",
+      "MRNA",
+      "LRCX",
+      "SMCI",
+      "APP",
+      "NVDA",
+      "HPE",
+      "SKYD",
+      "FIX",
+      "AMAT",
+      "KLAC",
+      "GLW",
+      "DDOG",
+      "OKTA",
+      "NOW",
+      "FTNT",
+      "COIN",
+      "ORCL",
+      "ANET",
+      "FFIV",
+      "ADI",
+      "PWR",
+      "MCHP",
+      "VST",
+      "FIS",
+      "ON",
+      "HOOD",
+      "JBL",
+      "CRWD",
+      "AXON",
+      "TWLO",
+      "GEV",
+      "ILMN",
+      "GNRC",
+      "PANW",
+      "AVGO",
+      "NRG",
+      "CSGP",
+      "NTAP",
+      "Q",
+      "AKAM",
+      "TXN",
+      "CHTR",
+      "QCOM",
+      "CEG",
+      "KEYS",
+      "APH",
+      "CVNA",
+      "PLTR",
+      "ETN",
+      "TSLA",
+      "NXPI",
+      "NCLH",
+      "CDNS",
+      "SNPS",
+      "EXPE",
+      "ECHO",
+      "FICO",
+      "UAL",
+      "DXCM",
+      "GPN",
+      "CAT",
+      "HPQ",
+      "RKT",
+      "CDW",
+      "FCX",
+      "DASH",
+      "TRMB",
+      "EME",
+      "CRL",
+      "URI",
+      "TTWO",
+      "IT",
+      "WSM",
+      "IDXX",
+      "HUM",
+      "DLTR",
+      "XYZ",
+      "NEM",
+      "FSLR",
+      "SWKS",
+      "LEN"
+    ],
+    "since": 0,
+    "orders": [
+      {
+        "side": "BUY",
+        "ticker": "LEN",
+        "limit": 73.82699890136719,
+        "why": "dropped at least 10% from its recent high of $82.03"
+      },
+      {
+        "side": "BUY",
+        "ticker": "MU",
+        "limit": 789.3000000000001,
+        "why": "dropped at least 10% from its recent high of $877.00"
+      },
+      {
+        "side": "BUY",
+        "ticker": "SNDK",
+        "limit": 95.82839813232422,
+        "why": "dropped at least 10% from its recent high of $106.48"
+      },
+      {
+        "side": "BUY",
+        "ticker": "LRCX",
+        "limit": 192.9509994506836,
+        "why": "dropped at least 10% from its recent high of $214.39"
+      },
+      {
+        "side": "BUY",
+        "ticker": "CDNS",
+        "limit": 296.67601318359374,
+        "why": "dropped at least 10% from its recent high of $329.64"
+      },
+      {
+        "side": "BUY",
+        "ticker": "COHR",
+        "limit": 265.67100219726564,
+        "why": "dropped at least 10% from its recent high of $295.19"
+      },
+      {
+        "side": "BUY",
+        "ticker": "AMAT",
+        "limit": 315.1079956054688,
+        "why": "dropped at least 10% from its recent high of $350.12"
+      },
+      {
+        "side": "BUY",
+        "ticker": "TER",
+        "limit": 234.45000000000002,
+        "why": "dropped at least 10% from its recent high of $260.50"
+      },
+      {
+        "side": "BUY",
+        "ticker": "COIN",
+        "limit": 100.54800109863281,
+        "why": "dropped at least 10% from its recent high of $111.72"
+      },
+      {
+        "side": "BUY",
+        "ticker": "TTWO",
+        "limit": 220.3289978027344,
+        "why": "dropped at least 10% from its recent high of $244.81"
+      },
+      {
+        "side": "BUY",
+        "ticker": "SNPS",
+        "limit": 436.61700439453125,
+        "why": "dropped at least 10% from its recent high of $485.13"
+      },
+      {
+        "side": "BUY",
+        "ticker": "VRT",
+        "limit": 190.77750549316406,
+        "why": "dropped at least 10% from its recent high of $211.98"
+      },
+      {
+        "side": "BUY",
+        "ticker": "GLW",
+        "limit": 109.97999725341798,
+        "why": "dropped at least 10% from its recent high of $122.20"
+      },
+      {
+        "side": "BUY",
+        "ticker": "FICO",
+        "limit": 632.718017578125,
+        "why": "dropped at least 10% from its recent high of $703.02"
+      },
+      {
+        "side": "BUY",
+        "ticker": "CIEN",
+        "limit": 272.925,
+        "why": "dropped at least 10% from its recent high of $303.25"
+      },
+      {
+        "side": "BUY",
+        "ticker": "WSM",
+        "limit": 180.0,
+        "why": "dropped at least 10% from its recent high of $200.00"
+      },
+      {
+        "side": "BUY",
+        "ticker": "EXPE",
+        "limit": 238.45501098632812,
+        "why": "dropped at least 10% from its recent high of $264.95"
+      },
+      {
+        "side": "BUY",
+        "ticker": "Q",
+        "limit": 110.42100219726562,
+        "why": "dropped at least 10% from its recent high of $122.69"
+      },
+      {
+        "side": "BUY",
+        "ticker": "FIS",
+        "limit": 24.650999450683596,
+        "why": "dropped at least 10% from its recent high of $27.39"
+      },
+      {
+        "side": "BUY",
+        "ticker": "KLAC",
+        "limit": 141.20999450683595,
+        "why": "dropped at least 10% from its recent high of $156.90"
+      }
+    ],
+    "trades": [],
+    "last_day": "2026-12-30",
+    "started": "2026-12-30",
+    "spy": 100000.0,
+    "points": {
+      "ARM": {
+        "limit": 179.72100219726562,
+        "top": 199.69000244140625,
+        "price": 175.39999389648438
+      },
+      "SNDK": {
+        "limit": 95.82839813232422,
+        "top": 106.47599792480469,
+        "price": 85.55000305175781
+      },
+      "BE": {
+        "limit": 210.73499450683593,
+        "top": 234.14999389648438,
+        "price": 210.36000061035156
+      },
+      "LITE": {
+        "limit": 634.7699890136719,
+        "top": 705.2999877929688,
+        "price": 620.4099731445312
+      },
+      "COHR": {
+        "limit": 265.67100219726564,
+        "top": 295.19000244140625,
+        "price": 244.52000427246094
+      },
+      "CIEN": {
+        "limit": 272.925,
+        "top": 303.25,
+        "price": 261.1099853515625
+      },
+      "INTC": {
+        "limit": 57.52799835205078,
+        "top": 63.91999816894531,
+        "price": 56.56999969482422
+      },
+      "MRVL": {
+        "limit": 159.22799835205078,
+        "top": 176.9199981689453,
+        "price": 157.9600067138672
+      },
+      "DELL": {
+        "limit": 348.7409912109375,
+        "top": 387.489990234375,
+        "price": 359.3599853515625
+      },
+      "MU": {
+        "limit": 789.3000000000001,
+        "top": 877.0,
+        "price": 698.219970703125
+      },
+      "AMD": {
+        "limit": 464.0760131835938,
+        "top": 515.6400146484375,
+        "price": 473.04998779296875
+      },
+      "STX": {
+        "limit": 571.3380065917969,
+        "top": 634.8200073242188,
+        "price": 606.5800170898438
+      },
+      "FLEX": {
+        "limit": 81.19800109863282,
+        "top": 90.22000122070312,
+        "price": 85.98999786376953
+      },
+      "WDC": {
+        "limit": 345.1949890136719,
+        "top": 383.54998779296875,
+        "price": 352.82000732421875
+      },
+      "TER": {
+        "limit": 234.45000000000002,
+        "top": 260.5,
+        "price": 217.17999267578125
+      },
+      "MPWR": {
+        "limit": 1391.3370483398437,
+        "top": 1545.9300537109375,
+        "price": 1405.97998046875
+      },
+      "VRT": {
+        "limit": 190.77750549316406,
+        "top": 211.97500610351562,
+        "price": 180.5800018310547
+      },
+      "RDDT": {
+        "limit": 105.6644989013672,
+        "top": 117.40499877929688,
+        "price": 107.58999633789062
+      },
+      "P": {
+        "limit": 128.33099670410158,
+        "top": 142.58999633789062,
+        "price": 139.1699981689453
+      },
+      "MRNA": {
+        "limit": 254.25,
+        "top": 282.5,
+        "price": 259.8800048828125
+      },
+      "LRCX": {
+        "limit": 192.9509994506836,
+        "top": 214.38999938964844,
+        "price": 175.83999633789062
+      },
+      "SMCI": {
+        "limit": 25.469999313354492,
+        "top": 28.299999237060547,
+        "price": 26.06999969482422
+      },
+      "APP": {
+        "limit": 458.7119934082031,
+        "top": 509.67999267578125,
+        "price": 495.1400146484375
+      },
+      "NVDA": {
+        "limit": 138.08699340820314,
+        "top": 153.42999267578125,
+        "price": 136.6699981689453
+      },
+      "HPE": {
+        "limit": 46.206000137329106,
+        "top": 51.34000015258789,
+        "price": 49.439998626708984
+      },
+      "SKYD": {
+        "limit": 8.109000205993652,
+        "top": 9.010000228881836,
+        "price": 8.130000114440918
+      },
+      "FIX": {
+        "limit": 1149.3629516601563,
+        "top": 1277.0699462890625,
+        "price": 1174.530029296875
+      },
+      "AMAT": {
+        "limit": 315.1079956054688,
+        "top": 350.1199951171875,
+        "price": 291.1300048828125
+      },
+      "KLAC": {
+        "limit": 141.20999450683595,
+        "top": 156.89999389648438,
+        "price": 137.2899932861328
+      },
+      "GLW": {
+        "limit": 109.97999725341798,
+        "top": 122.19999694824219,
+        "price": 104.44000244140625
+      },
+      "DDOG": {
+        "limit": 188.72999725341796,
+        "top": 209.6999969482422,
+        "price": 202.44000244140625
+      },
+      "OKTA": {
+        "limit": 237.59991760253908,
+        "top": 263.9999084472656,
+        "price": 254.0500030517578
+      },
+      "NOW": {
+        "limit": 82.20599670410157,
+        "top": 91.33999633789062,
+        "price": 81.0199966430664
+      },
+      "FTNT": {
+        "limit": 197.1,
+        "top": 219.0,
+        "price": 214.82000732421875
+      },
+      "COIN": {
+        "limit": 100.54800109863281,
+        "top": 111.72000122070312,
+        "price": 93.30000305175781
+      },
+      "ORCL": {
+        "limit": 113.4,
+        "top": 126.0,
+        "price": 113.41999816894531
+      },
+      "ANET": {
+        "limit": 214.45191650390626,
+        "top": 238.2799072265625,
+        "price": 233.24000549316406
+      },
+      "FFIV": {
+        "limit": 432.1260131835938,
+        "top": 480.1400146484375,
+        "price": 465.82000732421875
+      },
+      "ADI": {
+        "limit": 332.5320098876953,
+        "top": 369.4800109863281,
+        "price": 354.55999755859375
+      },
+      "PWR": {
+        "limit": 631.1970153808594,
+        "top": 701.3300170898438,
+        "price": 669.239990234375
+      },
+      "MCHP": {
+        "limit": 61.51499862670899,
+        "top": 68.3499984741211,
+        "price": 65.9000015258789
+      },
+      "VST": {
+        "limit": 136.55699615478517,
+        "top": 151.72999572753906,
+        "price": 142.47999572753906
+      },
+      "FIS": {
+        "limit": 24.650999450683596,
+        "top": 27.389999389648438,
+        "price": 23.959999084472656
+      },
+      "ON": {
+        "limit": 64.77300109863282,
+        "top": 71.97000122070312,
+        "price": 66.5199966430664
+      },
+      "HOOD": {
+        "limit": 71.33400192260743,
+        "top": 79.26000213623047,
+        "price": 70.27999877929688
+      },
+      "JBL": {
+        "limit": 285.18299560546876,
+        "top": 316.8699951171875,
+        "price": 293.8900146484375
+      },
+      "CRWD": {
+        "limit": 252.59400329589843,
+        "top": 280.6600036621094,
+        "price": 272.1000061035156
+      },
+      "AXON": {
+        "limit": 412.8030120849609,
+        "top": 458.6700134277344,
+        "price": 433.05999755859375
+      },
+      "TWLO": {
+        "limit": 176.22899780273437,
+        "top": 195.80999755859375,
+        "price": 177.0399932861328
+      },
+      "GEV": {
+        "limit": 782.9369934082032,
+        "top": 869.9299926757812,
+        "price": 807.0499877929688
+      },
+      "ILMN": {
+        "limit": 217.0259994506836,
+        "top": 241.13999938964844,
+        "price": 233.25999450683594
+      },
+      "GNRC": {
+        "limit": 219.82500000000002,
+        "top": 244.25,
+        "price": 238.77000427246094
+      },
+      "PANW": {
+        "limit": 482.2649780273438,
+        "top": 535.8499755859375,
+        "price": 522.9199829101562
+      },
+      "AVGO": {
+        "limit": 365.0849945068359,
+        "top": 405.6499938964844,
+        "price": 393.69000244140625
+      },
+      "NRG": {
+        "limit": 101.13543319702148,
+        "top": 112.3727035522461,
+        "price": 106.73999786376953
+      },
+      "CSGP": {
+        "limit": 31.589998626708987,
+        "top": 35.099998474121094,
+        "price": 30.959999084472656
+      },
+      "NTAP": {
+        "limit": 187.20000000000002,
+        "top": 208.0,
+        "price": 206.0500030517578
+      },
+      "Q": {
+        "limit": 110.42100219726562,
+        "top": 122.69000244140625,
+        "price": 107.19999694824219
+      },
+      "AKAM": {
+        "limit": 117.19800109863282,
+        "top": 130.22000122070312,
+        "price": 125.31999969482422
+      },
+      "TXN": {
+        "limit": 270.3059967041016,
+        "top": 300.3399963378906,
+        "price": 287.0799865722656
+      },
+      "CHTR": {
+        "limit": 168.33599395751955,
+        "top": 187.0399932861328,
+        "price": 179.1999969482422
+      },
+      "QCOM": {
+        "limit": 153.64800109863282,
+        "top": 170.72000122070312,
+        "price": 160.3800048828125
+      },
+      "CEG": {
+        "limit": 255.1769989013672,
+        "top": 283.5299987792969,
+        "price": 270.989990234375
+      },
+      "KEYS": {
+        "limit": 301.83299560546874,
+        "top": 335.3699951171875,
+        "price": 299.6300048828125
+      },
+      "APH": {
+        "limit": 76.32000274658203,
+        "top": 84.80000305175781,
+        "price": 77.75
+      },
+      "CVNA": {
+        "limit": 73.88999862670899,
+        "top": 82.0999984741211,
+        "price": 78.0199966430664
+      },
+      "PLTR": {
+        "limit": 194.56199340820314,
+        "top": 216.17999267578125,
+        "price": 212.9199981689453
+      },
+      "ETN": {
+        "limit": 326.65501098632814,
+        "top": 362.95001220703125,
+        "price": 331.1400146484375
+      },
+      "TSLA": {
+        "limit": 387.45,
+        "top": 430.5,
+        "price": 387.5400085449219
+      },
+      "NXPI": {
+        "limit": 258.42601318359374,
+        "top": 287.1400146484375,
+        "price": 266.29998779296875
+      },
+      "NCLH": {
+        "limit": 17.684999656677245,
+        "top": 19.649999618530273,
+        "price": 17.969999313354492
+      },
+      "CDNS": {
+        "limit": 296.67601318359374,
+        "top": 329.6400146484375,
+        "price": 272.1499938964844
+      },
+      "SNPS": {
+        "limit": 436.61700439453125,
+        "top": 485.1300048828125,
+        "price": 411.4100036621094
+      },
+      "EXPE": {
+        "limit": 238.45501098632812,
+        "top": 264.95001220703125,
+        "price": 229.9499969482422
+      },
+      "ECHO": {
+        "limit": 93.44700164794922,
+        "top": 103.83000183105469,
+        "price": 99.5199966430664
+      },
+      "FICO": {
+        "limit": 632.718017578125,
+        "top": 703.02001953125,
+        "price": 604.72998046875
+      },
+      "UAL": {
+        "limit": 102.60000000000001,
+        "top": 114.0,
+        "price": 109.94000244140625
+      },
+      "DXCM": {
+        "limit": 77.57100219726563,
+        "top": 86.19000244140625,
+        "price": 82.01000213623047
+      },
+      "GPN": {
+        "limit": 87.94800109863282,
+        "top": 97.72000122070312,
+        "price": 87.2300033569336
+      },
+      "CAT": {
+        "limit": 544.2029846191407,
+        "top": 604.6699829101562,
+        "price": 574.1199951171875
+      },
+      "HPQ": {
+        "limit": 30.014998626708984,
+        "top": 33.349998474121094,
+        "price": 32.0099983215332
+      },
+      "RKT": {
+        "limit": 14.481000137329103,
+        "top": 16.09000015258789,
+        "price": 14.609999656677246
+      },
+      "CDW": {
+        "limit": 172.21500549316406,
+        "top": 191.35000610351562,
+        "price": 189.61000061035156
+      },
+      "FCX": {
+        "limit": 49.275,
+        "top": 54.75,
+        "price": 50.029998779296875
+      },
+      "DASH": {
+        "limit": 163.59300384521484,
+        "top": 181.77000427246094,
+        "price": 172.3699951171875
+      },
+      "TRMB": {
+        "limit": 52.49700164794922,
+        "top": 58.33000183105469,
+        "price": 57.08000183105469
+      },
+      "EME": {
+        "limit": 635.3369934082032,
+        "top": 705.9299926757812,
+        "price": 684.75
+      },
+      "CRL": {
+        "limit": 331.93800659179686,
+        "top": 368.82000732421875,
+        "price": 360.5299987792969
+      },
+      "URI": {
+        "limit": 1054.6020263671876,
+        "top": 1171.780029296875,
+        "price": 1120.0999755859375
+      },
+      "TTWO": {
+        "limit": 220.3289978027344,
+        "top": 244.80999755859375,
+        "price": 205.77999877929688
+      },
+      "IT": {
+        "limit": 176.4,
+        "top": 196.0,
+        "price": 177.74000549316406
+      },
+      "WSM": {
+        "limit": 180.0,
+        "top": 200.0,
+        "price": 173.22000122070312
+      },
+      "IDXX": {
+        "limit": 661.5,
+        "top": 735.0,
+        "price": 726.2999877929688
+      },
+      "HUM": {
+        "limit": 403.1008209228516,
+        "top": 447.8898010253906,
+        "price": 442.2300109863281
+      },
+      "DLTR": {
+        "limit": 140.28299560546876,
+        "top": 155.8699951171875,
+        "price": 149.3800048828125
+      },
+      "XYZ": {
+        "limit": 74.00700302124024,
+        "top": 82.2300033569336,
+        "price": 72.48999786376953
+      },
+      "NEM": {
+        "limit": 103.70700302124024,
+        "top": 115.2300033569336,
+        "price": 104.7699966430664
+      },
+      "FSLR": {
+        "limit": 140.19300384521486,
+        "top": 155.77000427246094,
+        "price": 146.5399932861328
+      },
+      "SWKS": {
+        "limit": 76.58099670410157,
+        "top": 85.08999633789062,
+        "price": 77.55999755859375
+      },
+      "LEN": {
+        "limit": 73.82699890136719,
+        "top": 82.02999877929688,
+        "price": 60.630001068115234
+      }
+    },
+    "show": {
+      "as_of": "2026-12-30",
+      "since": "2026-12-30",
+      "from": 100000.0,
+      "value": 100000.0,
+      "spy_value": 100000.0,
+      "cash": 100000.0,
+      "slots": 20,
+      "each": 5000.0,
+      "holding": [],
+      "watch": [
+        {
+          "ticker": "LEN",
+          "name": "Lennar",
+          "price": 60.63,
+          "high": 82.03,
+          "buy_at": 73.83,
+          "away_pct": 0,
+          "order": true,
+          "take_profit": 66.69,
+          "sell_below": 48.5
+        },
+        {
+          "ticker": "MU",
+          "name": "Micron Technology",
+          "price": 698.22,
+          "high": 877.0,
+          "buy_at": 789.3,
+          "away_pct": 0,
+          "order": true,
+          "take_profit": 768.04,
+          "sell_below": 558.58
+        },
+        {
+          "ticker": "SNDK",
+          "name": "Sandisk",
+          "price": 85.55,
+          "high": 106.48,
+          "buy_at": 95.83,
+          "away_pct": 0,
+          "order": true,
+          "take_profit": 94.11,
+          "sell_below": 68.44
+        },
+        {
+          "ticker": "LRCX",
+          "name": "Lam Research",
+          "price": 175.84,
+          "high": 214.39,
+          "buy_at": 192.95,
+          "away_pct": 0,
+          "order": true,
+          "take_profit": 193.42,
+          "sell_below": 140.67
+        },
+        {
+          "ticker": "CDNS",
+          "name": "Cadence Design Systems",
+          "price": 272.15,
+          "high": 329.64,
+          "buy_at": 296.68,
+          "away_pct": 0,
+          "order": true,
+          "take_profit": 299.36,
+          "sell_below": 217.72
+        },
+        {
+          "ticker": "COHR",
+          "name": "Coherent Corp.",
+          "price": 244.52,
+          "high": 295.19,
+          "buy_at": 265.67,
+          "away_pct": 0,
+          "order": true,
+          "take_profit": 268.97,
+          "sell_below": 195.62
+        },
+        {
+          "ticker": "AMAT",
+          "name": "Applied Materials",
+          "price": 291.13,
+          "high": 350.12,
+          "buy_at": 315.11,
+          "away_pct": 0,
+          "order": true,
+          "take_profit": 320.24,
+          "sell_below": 232.9
+        },
+        {
+          "ticker": "TER",
+          "name": "Teradyne",
+          "price": 217.18,
+          "high": 260.5,
+          "buy_at": 234.45,
+          "away_pct": 0,
+          "order": true,
+          "take_profit": 238.9,
+          "sell_below": 173.74
+        },
+        {
+          "ticker": "COIN",
+          "name": "Coinbase",
+          "price": 93.3,
+          "high": 111.72,
+          "buy_at": 100.55,
+          "away_pct": 0,
+          "order": true,
+          "take_profit": 102.63,
+          "sell_below": 74.64
+        },
+        {
+          "ticker": "TTWO",
+          "name": "Take-Two Interactive",
+          "price": 205.78,
+          "high": 244.81,
+          "buy_at": 220.33,
+          "away_pct": 0,
+          "order": true,
+          "take_profit": 226.36,
+          "sell_below": 164.62
+        },
+        {
+          "ticker": "SNPS",
+          "name": "Synopsys",
+          "price": 411.41,
+          "high": 485.13,
+          "buy_at": 436.62,
+          "away_pct": 0,
+          "order": true,
+          "take_profit": 452.55,
+          "sell_below": 329.13
+        },
+        {
+          "ticker": "VRT",
+          "name": "Vertiv",
+          "price": 180.58,
+          "high": 211.98,
+          "buy_at": 190.78,
+          "away_pct": 0,
+          "order": true,
+          "take_profit": 198.64,
+          "sell_below": 144.46
+        },
+        {
+          "ticker": "GLW",
+          "name": "Corning Inc.",
+          "price": 104.44,
+          "high": 122.2,
+          "buy_at": 109.98,
+          "away_pct": 0,
+          "order": true,
+          "take_profit": 114.88,
+          "sell_below": 83.55
+        },
+        {
+          "ticker": "FICO",
+          "name": "Fair Isaac",
+          "price": 604.73,
+          "high": 703.02,
+          "buy_at": 632.72,
+          "away_pct": 0,
+          "order": true,
+          "take_profit": 665.2,
+          "sell_below": 483.78
+        },
+        {
+          "ticker": "CIEN",
+          "name": "Ciena",
+          "price": 261.11,
+          "high": 303.25,
+          "buy_at": 272.93,
+          "away_pct": 0,
+          "order": true,
+          "take_profit": 287.22,
+          "sell_below": 208.89
+        },
+        {
+          "ticker": "WSM",
+          "name": "Williams-Sonoma, Inc.",
+          "price": 173.22,
+          "high": 200.0,
+          "buy_at": 180.0,
+          "away_pct": 0,
+          "order": true,
+          "take_profit": 190.54,
+          "sell_below": 138.58
+        },
+        {
+          "ticker": "EXPE",
+          "name": "Expedia Group",
+          "price": 229.95,
+          "high": 264.95,
+          "buy_at": 238.46,
+          "away_pct": 0,
+          "order": true,
+          "take_profit": 252.94,
+          "sell_below": 183.96
+        },
+        {
+          "ticker": "Q",
+          "name": "Qnity Electronics",
+          "price": 107.2,
+          "high": 122.69,
+          "buy_at": 110.42,
+          "away_pct": 0,
+          "order": true,
+          "take_profit": 117.92,
+          "sell_below": 85.76
+        },
+        {
+          "ticker": "FIS",
+          "name": "Fidelity National Information Services",
+          "price": 23.96,
+          "high": 27.39,
+          "buy_at": 24.65,
+          "away_pct": 0,
+          "order": true,
+          "take_profit": 26.36,
+          "sell_below": 19.17
+        },
+        {
+          "ticker": "KLAC",
+          "name": "KLA Corporation",
+          "price": 137.29,
+          "high": 156.9,
+          "buy_at": 141.21,
+          "away_pct": 0,
+          "order": true,
+          "take_profit": 151.02,
+          "sell_below": 109.83
+        },
+        {
+          "ticker": "ARM",
+          "name": "Arm Holdings plc",
+          "price": 175.4,
+          "high": 199.69,
+          "buy_at": 179.72,
+          "away_pct": 0,
+          "order": false,
+          "take_profit": 192.94,
+          "sell_below": 140.32
+        },
+        {
+          "ticker": "LITE",
+          "name": "Lumentum",
+          "price": 620.41,
+          "high": 705.3,
+          "buy_at": 634.77,
+          "away_pct": 0,
+          "order": false,
+          "take_profit": 682.45,
+          "sell_below": 496.33
+        },
+        {
+          "ticker": "XYZ",
+          "name": "Block, Inc.",
+          "price": 72.49,
+          "high": 82.23,
+          "buy_at": 74.01,
+          "away_pct": 0,
+          "order": false,
+          "take_profit": 79.74,
+          "sell_below": 57.99
+        },
+        {
+          "ticker": "CSGP",
+          "name": "CoStar Group",
+          "price": 30.96,
+          "high": 35.1,
+          "buy_at": 31.59,
+          "away_pct": 0,
+          "order": false,
+          "take_profit": 34.06,
+          "sell_below": 24.77
+        },
+        {
+          "ticker": "INTC",
+          "name": "Intel",
+          "price": 56.57,
+          "high": 63.92,
+          "buy_at": 57.53,
+          "away_pct": 0,
+          "order": false,
+          "take_profit": 62.23,
+          "sell_below": 45.26
+        },
+        {
+          "ticker": "HOOD",
+          "name": "Robinhood Markets",
+          "price": 70.28,
+          "high": 79.26,
+          "buy_at": 71.33,
+          "away_pct": 0,
+          "order": false,
+          "take_profit": 77.31,
+          "sell_below": 56.22
+        },
+        {
+          "ticker": "NOW",
+          "name": "ServiceNow",
+          "price": 81.02,
+          "high": 91.34,
+          "buy_at": 82.21,
+          "away_pct": 0,
+          "order": false,
+          "take_profit": 89.12,
+          "sell_below": 64.82
+        },
+        {
+          "ticker": "NVDA",
+          "name": "Nvidia",
+          "price": 136.67,
+          "high": 153.43,
+          "buy_at": 138.09,
+          "away_pct": 0,
+          "order": false,
+          "take_profit": 150.34,
+          "sell_below": 109.34
+        },
+        {
+          "ticker": "GPN",
+          "name": "Global Payments",
+          "price": 87.23,
+          "high": 97.72,
+          "buy_at": 87.95,
+          "away_pct": 0,
+          "order": false,
+          "take_profit": 95.95,
+          "sell_below": 69.78
+        },
+        {
+          "ticker": "MRVL",
+          "name": "Marvell Technology",
+          "price": 157.96,
+          "high": 176.92,
+          "buy_at": 159.23,
+          "away_pct": 0,
+          "order": false,
+          "take_profit": 173.76,
+          "sell_below": 126.37
+        },
+        {
+          "ticker": "KEYS",
+          "name": "Keysight Technologies",
+          "price": 299.63,
+          "high": 335.37,
+          "buy_at": 301.83,
+          "away_pct": 0,
+          "order": false,
+          "take_profit": 329.59,
+          "sell_below": 239.7
+        },
+        {
+          "ticker": "BE",
+          "name": "Bloom Energy",
+          "price": 210.36,
+          "high": 234.15,
+          "buy_at": 210.73,
+          "away_pct": 0,
+          "order": false,
+          "take_profit": 231.4,
+          "sell_below": 168.29
+        },
+        {
+          "ticker": "ORCL",
+          "name": "Oracle Corporation",
+          "price": 113.42,
+          "high": 126.0,
+          "buy_at": 113.4,
+          "away_pct": 0.0,
+          "order": false,
+          "take_profit": 124.74,
+          "sell_below": 90.72
+        },
+        {
+          "ticker": "TSLA",
+          "name": "Tesla, Inc.",
+          "price": 387.54,
+          "high": 430.5,
+          "buy_at": 387.45,
+          "away_pct": 0.0,
+          "order": false,
+          "take_profit": 426.2,
+          "sell_below": 309.96
+        },
+        {
+          "ticker": "SKYD",
+          "name": "Skydance",
+          "price": 8.13,
+          "high": 9.01,
+          "buy_at": 8.11,
+          "away_pct": 0.3,
+          "order": false,
+          "take_profit": 8.92,
+          "sell_below": 6.49
+        },
+        {
+          "ticker": "TWLO",
+          "name": "Twilio",
+          "price": 177.04,
+          "high": 195.81,
+          "buy_at": 176.23,
+          "away_pct": 0.5,
+          "order": false,
+          "take_profit": 193.85,
+          "sell_below": 140.98
+        },
+        {
+          "ticker": "IT",
+          "name": "Gartner",
+          "price": 177.74,
+          "high": 196.0,
+          "buy_at": 176.4,
+          "away_pct": 0.8,
+          "order": false,
+          "take_profit": 194.04,
+          "sell_below": 141.12
+        },
+        {
+          "ticker": "RKT",
+          "name": "Rocket Companies",
+          "price": 14.61,
+          "high": 16.09,
+          "buy_at": 14.48,
+          "away_pct": 0.9,
+          "order": false,
+          "take_profit": 15.93,
+          "sell_below": 11.58
+        },
+        {
+          "ticker": "NEM",
+          "name": "Newmont",
+          "price": 104.77,
+          "high": 115.23,
+          "buy_at": 103.71,
+          "away_pct": 1.0,
+          "order": false,
+          "take_profit": 114.08,
+          "sell_below": 82.97
+        },
+        {
+          "ticker": "MPWR",
+          "name": "Monolithic Power Systems",
+          "price": 1405.98,
+          "high": 1545.93,
+          "buy_at": 1391.34,
+          "away_pct": 1.1,
+          "order": false,
+          "take_profit": 1530.47,
+          "sell_below": 1113.07
+        },
+        {
+          "ticker": "SWKS",
+          "name": "Skyworks Solutions",
+          "price": 77.56,
+          "high": 85.09,
+          "buy_at": 76.58,
+          "away_pct": 1.3,
+          "order": false,
+          "take_profit": 84.24,
+          "sell_below": 61.26
+        },
+        {
+          "ticker": "ETN",
+          "name": "Eaton Corporation",
+          "price": 331.14,
+          "high": 362.95,
+          "buy_at": 326.66,
+          "away_pct": 1.4,
+          "order": false,
+          "take_profit": 359.32,
+          "sell_below": 261.32
+        },
+        {
+          "ticker": "FCX",
+          "name": "Freeport-McMoRan",
+          "price": 50.03,
+          "high": 54.75,
+          "buy_at": 49.27,
+          "away_pct": 1.5,
+          "order": false,
+          "take_profit": 54.2,
+          "sell_below": 39.42
+        },
+        {
+          "ticker": "NCLH",
+          "name": "Norwegian Cruise Line Holdings",
+          "price": 17.97,
+          "high": 19.65,
+          "buy_at": 17.68,
+          "away_pct": 1.6,
+          "order": false,
+          "take_profit": 19.45,
+          "sell_below": 14.15
+        },
+        {
+          "ticker": "RDDT",
+          "name": "Reddit",
+          "price": 107.59,
+          "high": 117.4,
+          "buy_at": 105.66,
+          "away_pct": 1.8,
+          "order": false,
+          "take_profit": 116.23,
+          "sell_below": 84.53
+        },
+        {
+          "ticker": "APH",
+          "name": "Amphenol",
+          "price": 77.75,
+          "high": 84.8,
+          "buy_at": 76.32,
+          "away_pct": 1.9,
+          "order": false,
+          "take_profit": 83.95,
+          "sell_below": 61.06
+        },
+        {
+          "ticker": "AMD",
+          "name": "Advanced Micro Devices",
+          "price": 473.05,
+          "high": 515.64,
+          "buy_at": 464.08,
+          "away_pct": 1.9,
+          "order": false,
+          "take_profit": 510.48,
+          "sell_below": 371.26
+        },
+        {
+          "ticker": "FIX",
+          "name": "Comfort Systems USA",
+          "price": 1174.53,
+          "high": 1277.07,
+          "buy_at": 1149.36,
+          "away_pct": 2.2,
+          "order": false,
+          "take_profit": 1264.3,
+          "sell_below": 919.49
+        },
+        {
+          "ticker": "WDC",
+          "name": "Western Digital",
+          "price": 352.82,
+          "high": 383.55,
+          "buy_at": 345.19,
+          "away_pct": 2.2,
+          "order": false,
+          "take_profit": 379.71,
+          "sell_below": 276.16
+        },
+        {
+          "ticker": "MRNA",
+          "name": "Moderna",
+          "price": 259.88,
+          "high": 282.5,
+          "buy_at": 254.25,
+          "away_pct": 2.2,
+          "order": false,
+          "take_profit": 279.68,
+          "sell_below": 203.4
+        },
+        {
+          "ticker": "SMCI",
+          "name": "Supermicro",
+          "price": 26.07,
+          "high": 28.3,
+          "buy_at": 25.47,
+          "away_pct": 2.4,
+          "order": false,
+          "take_profit": 28.02,
+          "sell_below": 20.38
+        },
+        {
+          "ticker": "ON",
+          "name": "ON Semiconductor",
+          "price": 66.52,
+          "high": 71.97,
+          "buy_at": 64.77,
+          "away_pct": 2.7,
+          "order": false,
+          "take_profit": 71.25,
+          "sell_below": 51.82
+        },
+        {
+          "ticker": "DELL",
+          "name": "Dell Technologies",
+          "price": 359.36,
+          "high": 387.49,
+          "buy_at": 348.74,
+          "away_pct": 3.0,
+          "order": false,
+          "take_profit": 383.62,
+          "sell_below": 278.99
+        },
+        {
+          "ticker": "NXPI",
+          "name": "NXP Semiconductors",
+          "price": 266.3,
+          "high": 287.14,
+          "buy_at": 258.43,
+          "away_pct": 3.0,
+          "order": false,
+          "take_profit": 284.27,
+          "sell_below": 206.74
+        },
+        {
+          "ticker": "JBL",
+          "name": "Jabil",
+          "price": 293.89,
+          "high": 316.87,
+          "buy_at": 285.18,
+          "away_pct": 3.1,
+          "order": false,
+          "take_profit": 313.7,
+          "sell_below": 228.15
+        },
+        {
+          "ticker": "GEV",
+          "name": "GE Vernova",
+          "price": 807.05,
+          "high": 869.93,
+          "buy_at": 782.94,
+          "away_pct": 3.1,
+          "order": false,
+          "take_profit": 861.23,
+          "sell_below": 626.35
+        },
+        {
+          "ticker": "VST",
+          "name": "Vistra Corp.",
+          "price": 142.48,
+          "high": 151.73,
+          "buy_at": 136.56,
+          "away_pct": 4.3,
+          "order": false,
+          "take_profit": 150.21,
+          "sell_below": 109.25
+        },
+        {
+          "ticker": "QCOM",
+          "name": "Qualcomm",
+          "price": 160.38,
+          "high": 170.72,
+          "buy_at": 153.65,
+          "away_pct": 4.4,
+          "order": false,
+          "take_profit": 169.01,
+          "sell_below": 122.92
+        },
+        {
+          "ticker": "FSLR",
+          "name": "First Solar",
+          "price": 146.54,
+          "high": 155.77,
+          "buy_at": 140.19,
+          "away_pct": 4.5,
+          "order": false,
+          "take_profit": 154.21,
+          "sell_below": 112.15
+        },
+        {
+          "ticker": "AXON",
+          "name": "Axon Enterprise",
+          "price": 433.06,
+          "high": 458.67,
+          "buy_at": 412.8,
+          "away_pct": 4.9,
+          "order": false,
+          "take_profit": 454.08,
+          "sell_below": 330.24
+        },
+        {
+          "ticker": "DASH",
+          "name": "DoorDash",
+          "price": 172.37,
+          "high": 181.77,
+          "buy_at": 163.59,
+          "away_pct": 5.4,
+          "order": false,
+          "take_profit": 179.95,
+          "sell_below": 130.87
+        },
+        {
+          "ticker": "CAT",
+          "name": "Caterpillar Inc.",
+          "price": 574.12,
+          "high": 604.67,
+          "buy_at": 544.2,
+          "away_pct": 5.5,
+          "order": false,
+          "take_profit": 598.62,
+          "sell_below": 435.36
+        },
+        {
+          "ticker": "NRG",
+          "name": "NRG Energy",
+          "price": 106.74,
+          "high": 112.37,
+          "buy_at": 101.14,
+          "away_pct": 5.5,
+          "order": false,
+          "take_profit": 111.25,
+          "sell_below": 80.91
+        },
+        {
+          "ticker": "CVNA",
+          "name": "Carvana",
+          "price": 78.02,
+          "high": 82.1,
+          "buy_at": 73.89,
+          "away_pct": 5.6,
+          "order": false,
+          "take_profit": 81.28,
+          "sell_below": 59.11
+        },
+        {
+          "ticker": "DXCM",
+          "name": "Dexcom",
+          "price": 82.01,
+          "high": 86.19,
+          "buy_at": 77.57,
+          "away_pct": 5.7,
+          "order": false,
+          "take_profit": 85.33,
+          "sell_below": 62.06
+        },
+        {
+          "ticker": "FLEX",
+          "name": "Flex Ltd.",
+          "price": 85.99,
+          "high": 90.22,
+          "buy_at": 81.2,
+          "away_pct": 5.9,
+          "order": false,
+          "take_profit": 89.32,
+          "sell_below": 64.96
+        },
+        {
+          "ticker": "PWR",
+          "name": "Quanta Services",
+          "price": 669.24,
+          "high": 701.33,
+          "buy_at": 631.2,
+          "away_pct": 6.0,
+          "order": false,
+          "take_profit": 694.32,
+          "sell_below": 504.96
+        },
+        {
+          "ticker": "STX",
+          "name": "Seagate Technology",
+          "price": 606.58,
+          "high": 634.82,
+          "buy_at": 571.34,
+          "away_pct": 6.2,
+          "order": false,
+          "take_profit": 628.47,
+          "sell_below": 457.07
+        },
+        {
+          "ticker": "CEG",
+          "name": "Constellation Energy",
+          "price": 270.99,
+          "high": 283.53,
+          "buy_at": 255.18,
+          "away_pct": 6.2,
+          "order": false,
+          "take_profit": 280.69,
+          "sell_below": 204.14
+        },
+        {
+          "ticker": "TXN",
+          "name": "Texas Instruments",
+          "price": 287.08,
+          "high": 300.34,
+          "buy_at": 270.31,
+          "away_pct": 6.2,
+          "order": false,
+          "take_profit": 297.34,
+          "sell_below": 216.24
+        },
+        {
+          "ticker": "URI",
+          "name": "United Rentals",
+          "price": 1120.1,
+          "high": 1171.78,
+          "buy_at": 1054.6,
+          "away_pct": 6.2,
+          "order": false,
+          "take_profit": 1160.06,
+          "sell_below": 843.68
+        },
+        {
+          "ticker": "CHTR",
+          "name": "Charter Communications",
+          "price": 179.2,
+          "high": 187.04,
+          "buy_at": 168.34,
+          "away_pct": 6.5,
+          "order": false,
+          "take_profit": 185.17,
+          "sell_below": 134.67
+        },
+        {
+          "ticker": "DLTR",
+          "name": "Dollar Tree",
+          "price": 149.38,
+          "high": 155.87,
+          "buy_at": 140.28,
+          "away_pct": 6.5,
+          "order": false,
+          "take_profit": 154.31,
+          "sell_below": 112.23
+        },
+        {
+          "ticker": "ECHO",
+          "name": "EchoStar",
+          "price": 99.52,
+          "high": 103.83,
+          "buy_at": 93.45,
+          "away_pct": 6.5,
+          "order": false,
+          "take_profit": 102.79,
+          "sell_below": 74.76
+        },
+        {
+          "ticker": "ADI",
+          "name": "Analog Devices",
+          "price": 354.56,
+          "high": 369.48,
+          "buy_at": 332.53,
+          "away_pct": 6.6,
+          "order": false,
+          "take_profit": 365.79,
+          "sell_below": 266.03
+        },
+        {
+          "ticker": "HPQ",
+          "name": "HP Inc.",
+          "price": 32.01,
+          "high": 33.35,
+          "buy_at": 30.01,
+          "away_pct": 6.6,
+          "order": false,
+          "take_profit": 33.02,
+          "sell_below": 24.01
+        },
+        {
+          "ticker": "OKTA",
+          "name": "Okta, Inc.",
+          "price": 254.05,
+          "high": 264.0,
+          "buy_at": 237.6,
+          "away_pct": 6.9,
+          "order": false,
+          "take_profit": 261.36,
+          "sell_below": 190.08
+        },
+        {
+          "ticker": "AKAM",
+          "name": "Akamai Technologies",
+          "price": 125.32,
+          "high": 130.22,
+          "buy_at": 117.2,
+          "away_pct": 6.9,
+          "order": false,
+          "take_profit": 128.92,
+          "sell_below": 93.76
+        },
+        {
+          "ticker": "HPE",
+          "name": "Hewlett Packard Enterprise",
+          "price": 49.44,
+          "high": 51.34,
+          "buy_at": 46.21,
+          "away_pct": 7.0,
+          "order": false,
+          "take_profit": 50.83,
+          "sell_below": 36.96
+        },
+        {
+          "ticker": "MCHP",
+          "name": "Microchip Technology",
+          "price": 65.9,
+          "high": 68.35,
+          "buy_at": 61.51,
+          "away_pct": 7.1,
+          "order": false,
+          "take_profit": 67.67,
+          "sell_below": 49.21
+        },
+        {
+          "ticker": "UAL",
+          "name": "United Airlines Holdings",
+          "price": 109.94,
+          "high": 114.0,
+          "buy_at": 102.6,
+          "away_pct": 7.2,
+          "order": false,
+          "take_profit": 112.86,
+          "sell_below": 82.08
+        },
+        {
+          "ticker": "DDOG",
+          "name": "Datadog",
+          "price": 202.44,
+          "high": 209.7,
+          "buy_at": 188.73,
+          "away_pct": 7.3,
+          "order": false,
+          "take_profit": 207.6,
+          "sell_below": 150.98
+        },
+        {
+          "ticker": "ILMN",
+          "name": "Illumina, Inc.",
+          "price": 233.26,
+          "high": 241.14,
+          "buy_at": 217.03,
+          "away_pct": 7.5,
+          "order": false,
+          "take_profit": 238.73,
+          "sell_below": 173.62
+        },
+        {
+          "ticker": "CRWD",
+          "name": "CrowdStrike",
+          "price": 272.1,
+          "high": 280.66,
+          "buy_at": 252.59,
+          "away_pct": 7.7,
+          "order": false,
+          "take_profit": 277.85,
+          "sell_below": 202.08
+        },
+        {
+          "ticker": "EME",
+          "name": "Emcor",
+          "price": 684.75,
+          "high": 705.93,
+          "buy_at": 635.34,
+          "away_pct": 7.8,
+          "order": false,
+          "take_profit": 698.87,
+          "sell_below": 508.27
+        },
+        {
+          "ticker": "FFIV",
+          "name": "F5, Inc.",
+          "price": 465.82,
+          "high": 480.14,
+          "buy_at": 432.13,
+          "away_pct": 7.8,
+          "order": false,
+          "take_profit": 475.34,
+          "sell_below": 345.7
+        },
+        {
+          "ticker": "AVGO",
+          "name": "Broadcom",
+          "price": 393.69,
+          "high": 405.65,
+          "buy_at": 365.08,
+          "away_pct": 7.8,
+          "order": false,
+          "take_profit": 401.59,
+          "sell_below": 292.07
+        },
+        {
+          "ticker": "APP",
+          "name": "AppLovin",
+          "price": 495.14,
+          "high": 509.68,
+          "buy_at": 458.71,
+          "away_pct": 7.9,
+          "order": false,
+          "take_profit": 504.58,
+          "sell_below": 366.97
+        },
+        {
+          "ticker": "PANW",
+          "name": "Palo Alto Networks",
+          "price": 522.92,
+          "high": 535.85,
+          "buy_at": 482.26,
+          "away_pct": 8.4,
+          "order": false,
+          "take_profit": 530.49,
+          "sell_below": 385.81
+        },
+        {
+          "ticker": "P",
+          "name": "Everpure",
+          "price": 139.17,
+          "high": 142.59,
+          "buy_at": 128.33,
+          "away_pct": 8.4,
+          "order": false,
+          "take_profit": 141.16,
+          "sell_below": 102.66
+        },
+        {
+          "ticker": "CRL",
+          "name": "Charles River Laboratories",
+          "price": 360.53,
+          "high": 368.82,
+          "buy_at": 331.94,
+          "away_pct": 8.6,
+          "order": false,
+          "take_profit": 365.13,
+          "sell_below": 265.55
+        },
+        {
+          "ticker": "GNRC",
+          "name": "Generac",
+          "price": 238.77,
+          "high": 244.25,
+          "buy_at": 219.83,
+          "away_pct": 8.6,
+          "order": false,
+          "take_profit": 241.81,
+          "sell_below": 175.86
+        },
+        {
+          "ticker": "TRMB",
+          "name": "Trimble Inc.",
+          "price": 57.08,
+          "high": 58.33,
+          "buy_at": 52.5,
+          "away_pct": 8.7,
+          "order": false,
+          "take_profit": 57.75,
+          "sell_below": 42.0
+        },
+        {
+          "ticker": "ANET",
+          "name": "Arista Networks",
+          "price": 233.24,
+          "high": 238.28,
+          "buy_at": 214.45,
+          "away_pct": 8.8,
+          "order": false,
+          "take_profit": 235.9,
+          "sell_below": 171.56
+        },
+        {
+          "ticker": "FTNT",
+          "name": "Fortinet",
+          "price": 214.82,
+          "high": 219.0,
+          "buy_at": 197.1,
+          "away_pct": 9.0,
+          "order": false,
+          "take_profit": 216.81,
+          "sell_below": 157.68
+        },
+        {
+          "ticker": "PLTR",
+          "name": "Palantir Technologies",
+          "price": 212.92,
+          "high": 216.18,
+          "buy_at": 194.56,
+          "away_pct": 9.4,
+          "order": false,
+          "take_profit": 214.02,
+          "sell_below": 155.65
+        },
+        {
+          "ticker": "HUM",
+          "name": "Humana",
+          "price": 442.23,
+          "high": 447.89,
+          "buy_at": 403.1,
+          "away_pct": 9.7,
+          "order": false,
+          "take_profit": 443.41,
+          "sell_below": 322.48
+        },
+        {
+          "ticker": "IDXX",
+          "name": "Idexx Laboratories",
+          "price": 726.3,
+          "high": 735.0,
+          "buy_at": 661.5,
+          "away_pct": 9.8,
+          "order": false,
+          "take_profit": 727.65,
+          "sell_below": 529.2
+        },
+        {
+          "ticker": "NTAP",
+          "name": "NetApp",
+          "price": 206.05,
+          "high": 208.0,
+          "buy_at": 187.2,
+          "away_pct": 10.1,
+          "order": false,
+          "take_profit": 205.92,
+          "sell_below": 149.76
+        },
+        {
+          "ticker": "CDW",
+          "name": "CDW Corporation",
+          "price": 189.61,
+          "high": 191.35,
+          "buy_at": 172.22,
+          "away_pct": 10.1,
+          "order": false,
+          "take_profit": 189.44,
+          "sell_below": 137.77
+        }
+      ],
+      "next_list_in": 21,
+      "sales": 0,
+      "wins": 0,
+      "history": []
+    }
+  }
 }

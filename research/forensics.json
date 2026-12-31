@@ -1,17 +1,35 @@
 {
- "as_of": "2026-12-29",
+ "as_of": "2026-12-30",
  "summary": {
-  "tickers_audited": 36,
-  "bad_data_traps_flagged": 3,
-  "pro_backed_accumulations": 12,
-  "crowd_calls_audited": 3,
+  "tickers_audited": 34,
+  "bad_data_traps_flagged": 4,
+  "pro_backed_accumulations": 3,
+  "crowd_calls_audited": 4,
   "settled_trap_calls_avg_vs_spy_1d": -12.81,
   "settled_pro_calls_avg_vs_spy_1d": 0.21,
   "settled_trap_calls": 2,
   "settled_pro_calls": 1,
-  "sp500_cftc_retail_minus_pro_z": 6.21
+  "sp500_cftc_retail_minus_pro_z": -0.02
  },
  "audited_crowd_calls": [
+  {
+   "day": "2026-12-30",
+   "ticker": "BB",
+   "crowd_direction": "up",
+   "crowd_reason": "tip",
+   "buzz_x": 4.98,
+   "mentions": 18,
+   "call_price": 14.181,
+   "retail_bad_data_score": 47.9,
+   "pro_conviction_score": 44.5,
+   "forensic_regime": "BALANCED_PARTICIPATION",
+   "bot_action": "HOLD_CORE_RULES",
+   "trf_off_exchange_pct": 51.1,
+   "short_exempt_pct": 0.14,
+   "verdict_timing": "same_evening",
+   "beat_spy_1d": null,
+   "beat_spy_5d": null
+  },
   {
    "day": "2026-12-28",
    "ticker": "GPRO",
@@ -73,137 +91,20 @@
    "name": "Xerox",
    "theme": "Other",
    "sector_etf": "IWM",
-   "price": 1.53,
-   "ret_1d_pct": -13.56,
-   "ret_5d_pct": 42.99,
-   "sector_ret_5d_pct": -0.38,
-   "median_dollar_vol_m": 9.3,
-   "retail_bad_data_score": 75.5,
+   "price": 1.37,
+   "ret_1d_pct": -10.46,
+   "ret_5d_pct": 9.6,
+   "sector_ret_5d_pct": -1.18,
+   "median_dollar_vol_m": 9.4,
+   "retail_bad_data_score": 62.0,
    "pro_conviction_score": 0.0,
-   "participant_dominance": 75.5,
-   "pro_direction": "distributing",
-   "forensic_regime": "BAD_DATA_RETAIL_TRAP",
-   "bot_action": "AVOID_LONG_FADE_ONLY_BELOW_5D_VWAP",
-   "social": {
-    "reddit_mentions": 63,
-    "reddit_buzz_x": 1.73,
-    "stocktwits_msgs": 30,
-    "mood": "up",
-    "bull_pct": 81.2,
-    "tip_pct": 20.0,
-    "fear_pct": 10.0,
-    "vibe_pct": 6.7,
-    "z_attn": 0.0,
-    "stale_news_chase": false
-   },
-   "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 56.9,
-    "lit_exchange_pct": 43.1,
-    "dealer_short_ratio_pct": 68.8,
-    "short_exempt_pct": 7.43,
-    "z_finra_short": 1.54
-   },
-   "session_clock": {
-    "ext_hours_vol_pct": 0.0,
-    "open_30m_vol_pct": 33.0,
-    "close_30m_vol_pct": 5.2,
-    "open_to_close_ratio": 6.4,
-    "vwap_diff_pct": -8.7,
-    "below_5d_vwap": false,
-    "gap_and_fade": true,
-    "closing_bell_bid": false
-   },
-   "mandate_flags": {
-    "sub_5_penny": true,
-    "thin_liquidity": true,
-    "leveraged_retail_etf": false,
-    "name_confusion_trap": false
-   },
-   "evidence": [
-    "Reddit buzz 1.7x usual (63 posts); StockTwits mood 'up' (tips 20%, vibe 7%, fear 10%)",
-    "Heavy retail wholesaler routing: 56.9% off-exchange TRF, 68.8% dealer short internalization, 7.43% RegSHO short-exempt",
-    "Front-loaded retail clock: Open-30m volume (33.0%) is 6.4x Close-30m MOC (5.2%)",
-    "Intraday gap-and-fade: popped +12.7% early then faded -8.70% below session VWAP"
-   ]
-  },
-  {
-   "ticker": "GPRO",
-   "name": "GoPro",
-   "theme": "Other",
-   "sector_etf": "IWM",
-   "price": 0.78,
-   "ret_1d_pct": -13.06,
-   "ret_5d_pct": 61.28,
-   "sector_ret_5d_pct": -0.38,
-   "median_dollar_vol_m": 4.4,
-   "retail_bad_data_score": 52.4,
-   "pro_conviction_score": 0.0,
-   "participant_dominance": 52.4,
+   "participant_dominance": 62.0,
    "pro_direction": "distributing",
    "forensic_regime": "BAD_DATA_RETAIL_TRAP",
    "bot_action": "AVOID_OR_FADE_CONFIRMED",
    "social": {
-    "reddit_mentions": 4,
-    "reddit_buzz_x": 0.19,
-    "stocktwits_msgs": 30,
-    "mood": "split",
-    "bull_pct": 66.7,
-    "tip_pct": 3.3,
-    "fear_pct": 6.7,
-    "vibe_pct": 10.0,
-    "z_attn": 0.0,
-    "stale_news_chase": false
-   },
-   "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 70.3,
-    "lit_exchange_pct": 29.7,
-    "dealer_short_ratio_pct": 57.7,
-    "short_exempt_pct": 7.26,
-    "z_finra_short": 1.07
-   },
-   "session_clock": {
-    "ext_hours_vol_pct": 0.0,
-    "open_30m_vol_pct": 13.1,
-    "close_30m_vol_pct": 9.6,
-    "open_to_close_ratio": 1.36,
-    "vwap_diff_pct": -4.58,
-    "below_5d_vwap": true,
-    "gap_and_fade": true,
-    "closing_bell_bid": false
-   },
-   "mandate_flags": {
-    "sub_5_penny": true,
-    "thin_liquidity": true,
-    "leveraged_retail_etf": false,
-    "name_confusion_trap": false
-   },
-   "evidence": [
-    "Heavy retail wholesaler routing: 70.3% off-exchange TRF, 57.7% dealer short internalization, 7.26% RegSHO short-exempt",
-    "Intraday gap-and-fade: popped +4.3% early then faded -4.58% below session VWAP",
-    "Sub-$5 share price ($0.78) falls outside standard institutional fund & prime-broker mandates"
-   ]
-  },
-  {
-   "ticker": "CD",
-   "name": "Chindata",
-   "theme": "Other",
-   "sector_etf": "SPY",
-   "price": 2.58,
-   "ret_1d_pct": -6.52,
-   "ret_5d_pct": -17.57,
-   "sector_ret_5d_pct": 0.65,
-   "median_dollar_vol_m": 2.9,
-   "retail_bad_data_score": 48.8,
-   "pro_conviction_score": 16.2,
-   "participant_dominance": 32.6,
-   "pro_direction": "distributing",
-   "forensic_regime": "PRO_EXIT_LIQUIDITY",
-   "bot_action": "SELL_INTO_STRENGTH_DO_NOT_CHASE",
-   "social": {
-    "reddit_mentions": 28,
-    "reddit_buzz_x": 4.29,
+    "reddit_mentions": 17,
+    "reddit_buzz_x": 0.27,
     "stocktwits_msgs": 0,
     "mood": "quiet",
     "bull_pct": 50.0,
@@ -214,19 +115,19 @@
     "stale_news_chase": false
    },
    "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 17.0,
-    "lit_exchange_pct": 83.0,
-    "dealer_short_ratio_pct": 74.2,
-    "short_exempt_pct": 0.65,
-    "z_finra_short": 1.01
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 66.3,
+    "lit_exchange_pct": 33.7,
+    "dealer_short_ratio_pct": 64.1,
+    "short_exempt_pct": 8.56,
+    "z_finra_short": 0.4
    },
    "session_clock": {
-    "ext_hours_vol_pct": 0.0,
-    "open_30m_vol_pct": 4.3,
-    "close_30m_vol_pct": 16.0,
-    "open_to_close_ratio": 0.27,
-    "vwap_diff_pct": -4.26,
+    "ext_hours_vol_pct": 0.1,
+    "open_30m_vol_pct": 31.6,
+    "close_30m_vol_pct": 5.3,
+    "open_to_close_ratio": 6.02,
+    "vwap_diff_pct": -1.95,
     "below_5d_vwap": true,
     "gap_and_fade": true,
     "closing_bell_bid": false
@@ -238,10 +139,128 @@
     "name_confusion_trap": false
    },
    "evidence": [
-    "Reddit buzz 4.3x usual (28 posts); StockTwits mood 'quiet' (tips 0%, vibe 0%, fear 0%)",
-    "Heavy retail wholesaler routing: 17.0% off-exchange TRF, 74.2% dealer short internalization, 0.65% RegSHO short-exempt",
-    "Strong institutional closing auction: 16.0% of volume in final 30m (Open/Close ratio 0.27x)",
-    "Intraday gap-and-fade: popped +3.7% early then faded -4.26% below session VWAP"
+    "Heavy retail wholesaler routing: 66.3% off-exchange TRF, 64.1% dealer short internalization, 8.56% RegSHO short-exempt",
+    "Front-loaded retail clock: Open-30m volume (31.6%) is 6.0x Close-30m MOC (5.3%)",
+    "Intraday gap-and-fade: popped +3.1% early then faded -1.95% below session VWAP",
+    "Sub-$5 share price ($1.37) falls outside standard institutional fund & prime-broker mandates"
+   ]
+  },
+  {
+   "ticker": "DFLI",
+   "name": "Dragonfly Energy",
+   "theme": "Other",
+   "sector_etf": "SPY",
+   "price": 4.0,
+   "ret_1d_pct": 173.97,
+   "ret_5d_pct": 185.71,
+   "sector_ret_5d_pct": 0.12,
+   "median_dollar_vol_m": 0.1,
+   "retail_bad_data_score": 59.2,
+   "pro_conviction_score": 0.0,
+   "participant_dominance": 59.2,
+   "pro_direction": "sidelines",
+   "forensic_regime": "BAD_DATA_RETAIL_TRAP",
+   "bot_action": "AVOID_LONG_FADE_ONLY_BELOW_5D_VWAP",
+   "social": {
+    "reddit_mentions": 8,
+    "reddit_buzz_x": 3.67,
+    "stocktwits_msgs": 30,
+    "mood": "down",
+    "bull_pct": 31.8,
+    "tip_pct": 16.7,
+    "fear_pct": 40.0,
+    "vibe_pct": 0.0,
+    "z_attn": 0.0,
+    "stale_news_chase": false
+   },
+   "finra_trf": {
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 58.2,
+    "lit_exchange_pct": 41.8,
+    "dealer_short_ratio_pct": 57.5,
+    "short_exempt_pct": 1.38,
+    "z_finra_short": 1.22
+   },
+   "session_clock": {
+    "ext_hours_vol_pct": 7.0,
+    "open_30m_vol_pct": 23.4,
+    "close_30m_vol_pct": 0.9,
+    "open_to_close_ratio": 23.42,
+    "vwap_diff_pct": 2.09,
+    "below_5d_vwap": false,
+    "gap_and_fade": false,
+    "closing_bell_bid": false
+   },
+   "mandate_flags": {
+    "sub_5_penny": true,
+    "thin_liquidity": true,
+    "leveraged_retail_etf": false,
+    "name_confusion_trap": false
+   },
+   "evidence": [
+    "Reddit buzz 3.7x usual (8 posts); StockTwits mood 'down' (tips 17%, vibe 0%, fear 40%)",
+    "Heavy retail wholesaler routing: 58.2% off-exchange TRF, 57.5% dealer short internalization, 1.38% RegSHO short-exempt",
+    "Front-loaded retail clock: Open-30m volume (23.4%) is 23.4x Close-30m MOC (0.9%)",
+    "Sub-$5 share price ($4.00) falls outside standard institutional fund & prime-broker mandates"
+   ]
+  },
+  {
+   "ticker": "BB",
+   "name": "BlackBerry",
+   "theme": "Meme stocks",
+   "sector_etf": "IWM",
+   "price": 14.46,
+   "ret_1d_pct": 11.66,
+   "ret_5d_pct": 10.47,
+   "sector_ret_5d_pct": -1.18,
+   "median_dollar_vol_m": 208.2,
+   "retail_bad_data_score": 47.9,
+   "pro_conviction_score": 44.5,
+   "participant_dominance": 3.4,
+   "pro_direction": "sidelines",
+   "forensic_regime": "BALANCED_PARTICIPATION",
+   "bot_action": "HOLD_CORE_RULES",
+   "social": {
+    "reddit_mentions": 19,
+    "reddit_buzz_x": 5.23,
+    "stocktwits_msgs": 30,
+    "mood": "up",
+    "bull_pct": 94.4,
+    "tip_pct": 6.7,
+    "fear_pct": 13.3,
+    "vibe_pct": 13.3,
+    "z_attn": 0.0,
+    "stale_news_chase": false
+   },
+   "finra_trf": {
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 51.1,
+    "lit_exchange_pct": 48.9,
+    "dealer_short_ratio_pct": 57.7,
+    "short_exempt_pct": 0.14,
+    "z_finra_short": 2.14
+   },
+   "session_clock": {
+    "ext_hours_vol_pct": 0.7,
+    "open_30m_vol_pct": 18.7,
+    "close_30m_vol_pct": 9.1,
+    "open_to_close_ratio": 2.05,
+    "vwap_diff_pct": 0.63,
+    "below_5d_vwap": false,
+    "gap_and_fade": false,
+    "closing_bell_bid": false
+   },
+   "mandate_flags": {
+    "sub_5_penny": false,
+    "thin_liquidity": false,
+    "leveraged_retail_etf": false,
+    "name_confusion_trap": false
+   },
+   "evidence": [
+    "Reddit buzz 5.2x usual (19 posts); StockTwits mood 'up' (tips 7%, vibe 13%, fear 13%)",
+    "Contradictory crowd signal: tagged bullish while post text is dominated by fear/bagholder keywords",
+    "Heavy retail wholesaler routing: 51.1% off-exchange TRF, 57.7% dealer short internalization, 0.14% RegSHO short-exempt",
+    "Isolated ticker move (+10.5% 5d) unconfirmed by sector ETF IWM (-1.2% 5d)"
    ]
   },
   {
@@ -249,44 +268,44 @@
    "name": "Sable Offshore",
    "theme": "Other",
    "sector_etf": "SPY",
-   "price": 0.69,
-   "ret_1d_pct": 6.83,
-   "ret_5d_pct": 48.92,
-   "sector_ret_5d_pct": 0.65,
-   "median_dollar_vol_m": 8.6,
-   "retail_bad_data_score": 48.6,
+   "price": 0.76,
+   "ret_1d_pct": 9.87,
+   "ret_5d_pct": 18.11,
+   "sector_ret_5d_pct": 0.12,
+   "median_dollar_vol_m": 9.8,
+   "retail_bad_data_score": 43.3,
    "pro_conviction_score": 0.0,
-   "participant_dominance": 48.6,
+   "participant_dominance": 43.3,
    "pro_direction": "sidelines",
    "forensic_regime": "BALANCED_PARTICIPATION",
    "bot_action": "HOLD_CORE_RULES",
    "social": {
-    "reddit_mentions": 7,
-    "reddit_buzz_x": 3.33,
-    "stocktwits_msgs": 0,
-    "mood": "quiet",
-    "bull_pct": 50.0,
-    "tip_pct": 0.0,
-    "fear_pct": 0.0,
-    "vibe_pct": 0.0,
+    "reddit_mentions": 8,
+    "reddit_buzz_x": 2.65,
+    "stocktwits_msgs": 30,
+    "mood": "up",
+    "bull_pct": 100.0,
+    "tip_pct": 20.0,
+    "fear_pct": 13.3,
+    "vibe_pct": 16.7,
     "z_attn": 0.0,
     "stale_news_chase": false
    },
    "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 67.8,
-    "lit_exchange_pct": 32.2,
-    "dealer_short_ratio_pct": 50.6,
-    "short_exempt_pct": 7.5,
-    "z_finra_short": -1.54
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 61.7,
+    "lit_exchange_pct": 38.3,
+    "dealer_short_ratio_pct": 41.8,
+    "short_exempt_pct": 0.07,
+    "z_finra_short": -2.05
    },
    "session_clock": {
-    "ext_hours_vol_pct": 0.0,
-    "open_30m_vol_pct": 13.3,
-    "close_30m_vol_pct": 8.3,
-    "open_to_close_ratio": 1.6,
-    "vwap_diff_pct": 2.53,
-    "below_5d_vwap": true,
+    "ext_hours_vol_pct": 0.2,
+    "open_30m_vol_pct": 12.7,
+    "close_30m_vol_pct": 8.2,
+    "open_to_close_ratio": 1.54,
+    "vwap_diff_pct": 2.5,
+    "below_5d_vwap": false,
     "gap_and_fade": false,
     "closing_bell_bid": false
    },
@@ -297,53 +316,404 @@
     "name_confusion_trap": false
    },
    "evidence": [
-    "Reddit buzz 3.3x usual (7 posts); StockTwits mood 'quiet' (tips 0%, vibe 0%, fear 0%)",
-    "Heavy retail wholesaler routing: 67.8% off-exchange TRF, 50.6% dealer short internalization, 7.50% RegSHO short-exempt",
-    "Sub-$5 share price ($0.69) falls outside standard institutional fund & prime-broker mandates"
+    "Reddit buzz 2.6x usual (8 posts); StockTwits mood 'up' (tips 20%, vibe 17%, fear 13%)",
+    "Heavy retail wholesaler routing: 61.7% off-exchange TRF, 41.8% dealer short internalization, 0.07% RegSHO short-exempt",
+    "Sub-$5 share price ($0.76) falls outside standard institutional fund & prime-broker mandates"
    ]
   },
   {
-   "ticker": "IONQ",
-   "name": "IonQ",
-   "theme": "Quantum",
-   "sector_etf": "IWM",
-   "price": 32.05,
-   "ret_1d_pct": 8.39,
-   "ret_5d_pct": -11.54,
-   "sector_ret_5d_pct": -0.38,
-   "median_dollar_vol_m": 882.3,
-   "retail_bad_data_score": 39.7,
-   "pro_conviction_score": 14.6,
-   "participant_dominance": 25.1,
+   "ticker": "SOXL",
+   "name": "Direxion Shares ETF Trust - Direxion Daily Semiconductor Bul",
+   "theme": "Other",
+   "sector_etf": "SMH",
+   "price": 35.42,
+   "ret_1d_pct": -4.78,
+   "ret_5d_pct": -7.16,
+   "sector_ret_5d_pct": -1.51,
+   "median_dollar_vol_m": 9177.7,
+   "retail_bad_data_score": 43.1,
+   "pro_conviction_score": 0.0,
+   "participant_dominance": 43.1,
    "pro_direction": "distributing",
-   "forensic_regime": "BALANCED_PARTICIPATION",
-   "bot_action": "HOLD_CORE_RULES",
+   "forensic_regime": "PRO_EXIT_LIQUIDITY",
+   "bot_action": "SELL_INTO_STRENGTH_DO_NOT_CHASE",
    "social": {
-    "reddit_mentions": 10,
-    "reddit_buzz_x": 2.95,
+    "reddit_mentions": 15,
+    "reddit_buzz_x": 1.47,
     "stocktwits_msgs": 30,
     "mood": "split",
-    "bull_pct": 50.0,
-    "tip_pct": 36.7,
+    "bull_pct": 69.2,
+    "tip_pct": 30.0,
+    "fear_pct": 20.0,
+    "vibe_pct": 0.0,
+    "z_attn": 0.87,
+    "stale_news_chase": false
+   },
+   "finra_trf": {
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 48.1,
+    "lit_exchange_pct": 51.9,
+    "dealer_short_ratio_pct": 53.9,
+    "short_exempt_pct": 0.41,
+    "z_finra_short": 0.77
+   },
+   "session_clock": {
+    "ext_hours_vol_pct": 0.0,
+    "open_30m_vol_pct": 26.7,
+    "close_30m_vol_pct": 6.5,
+    "open_to_close_ratio": 4.12,
+    "vwap_diff_pct": -1.65,
+    "below_5d_vwap": true,
+    "gap_and_fade": true,
+    "closing_bell_bid": false
+   },
+   "mandate_flags": {
+    "sub_5_penny": false,
+    "thin_liquidity": false,
+    "leveraged_retail_etf": true,
+    "name_confusion_trap": false
+   },
+   "evidence": [
+    "Front-loaded retail clock: Open-30m volume (26.7%) is 4.1x Close-30m MOC (6.5%)",
+    "Intraday gap-and-fade: popped +2.7% early then faded -1.65% below session VWAP",
+    "3x daily-reset leveraged product heavily used by short-horizon retail traders"
+   ]
+  },
+  {
+   "ticker": "GPRO",
+   "name": "GPRO",
+   "theme": "Other",
+   "sector_etf": "IWM",
+   "price": 0.75,
+   "ret_1d_pct": -3.29,
+   "ret_5d_pct": 60.98,
+   "sector_ret_5d_pct": -1.18,
+   "median_dollar_vol_m": 4.9,
+   "retail_bad_data_score": 42.9,
+   "pro_conviction_score": 0.0,
+   "participant_dominance": 42.9,
+   "pro_direction": "distributing",
+   "forensic_regime": "PRO_EXIT_LIQUIDITY",
+   "bot_action": "SELL_INTO_STRENGTH_DO_NOT_CHASE",
+   "social": {
+    "reddit_mentions": 0,
+    "reddit_buzz_x": 0.0,
+    "stocktwits_msgs": 30,
+    "mood": "up",
+    "bull_pct": 87.0,
+    "tip_pct": 6.7,
     "fear_pct": 13.3,
     "vibe_pct": 3.3,
     "z_attn": 0.0,
     "stale_news_chase": false
    },
    "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 50.2,
-    "lit_exchange_pct": 49.8,
-    "dealer_short_ratio_pct": 56.0,
-    "short_exempt_pct": 0.19,
-    "z_finra_short": 0.59
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 69.1,
+    "lit_exchange_pct": 30.9,
+    "dealer_short_ratio_pct": 46.4,
+    "short_exempt_pct": 7.5,
+    "z_finra_short": -0.29
    },
    "session_clock": {
     "ext_hours_vol_pct": 0.0,
-    "open_30m_vol_pct": 32.0,
-    "close_30m_vol_pct": 8.9,
-    "open_to_close_ratio": 3.6,
-    "vwap_diff_pct": -2.39,
+    "open_30m_vol_pct": 13.9,
+    "close_30m_vol_pct": 9.3,
+    "open_to_close_ratio": 1.49,
+    "vwap_diff_pct": -0.52,
+    "below_5d_vwap": true,
+    "gap_and_fade": true,
+    "closing_bell_bid": false
+   },
+   "mandate_flags": {
+    "sub_5_penny": true,
+    "thin_liquidity": true,
+    "leveraged_retail_etf": false,
+    "name_confusion_trap": false
+   },
+   "evidence": [
+    "Contradictory crowd signal: tagged bullish while post text is dominated by fear/bagholder keywords",
+    "Heavy retail wholesaler routing: 69.1% off-exchange TRF, 46.4% dealer short internalization, 7.50% RegSHO short-exempt",
+    "Intraday gap-and-fade: popped +1.0% early then faded -0.52% below session VWAP",
+    "Sub-$5 share price ($0.75) falls outside standard institutional fund & prime-broker mandates"
+   ]
+  },
+  {
+   "ticker": "GLP",
+   "name": "Global Partners LP",
+   "theme": "Other",
+   "sector_etf": "SPY",
+   "price": 45.76,
+   "ret_1d_pct": 0.18,
+   "ret_5d_pct": 4.5,
+   "sector_ret_5d_pct": 0.12,
+   "median_dollar_vol_m": 5.0,
+   "retail_bad_data_score": 34.8,
+   "pro_conviction_score": 94.7,
+   "participant_dominance": -59.9,
+   "pro_direction": "accumulating",
+   "forensic_regime": "PRO_CONFIRMED_CATALYST",
+   "bot_action": "VALID_CATALYST_REGULAR_HOURS_LIMIT",
+   "social": {
+    "reddit_mentions": 18,
+    "reddit_buzz_x": 4.99,
+    "stocktwits_msgs": 0,
+    "mood": "quiet",
+    "bull_pct": 50.0,
+    "tip_pct": 0.0,
+    "fear_pct": 0.0,
+    "vibe_pct": 0.0,
+    "z_attn": 0.0,
+    "stale_news_chase": false
+   },
+   "finra_trf": {
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 16.5,
+    "lit_exchange_pct": 83.5,
+    "dealer_short_ratio_pct": 69.6,
+    "short_exempt_pct": 0.0,
+    "z_finra_short": 0.83
+   },
+   "session_clock": {
+    "ext_hours_vol_pct": 18.1,
+    "open_30m_vol_pct": 4.6,
+    "close_30m_vol_pct": 30.6,
+    "open_to_close_ratio": 0.15,
+    "vwap_diff_pct": 0.25,
+    "below_5d_vwap": false,
+    "gap_and_fade": false,
+    "closing_bell_bid": true
+   },
+   "mandate_flags": {
+    "sub_5_penny": false,
+    "thin_liquidity": true,
+    "leveraged_retail_etf": false,
+    "name_confusion_trap": false
+   },
+   "evidence": [
+    "Reddit buzz 5.0x usual (18 posts); StockTwits mood 'quiet' (tips 0%, vibe 0%, fear 0%)",
+    "Heavy retail wholesaler routing: 16.5% off-exchange TRF, 69.6% dealer short internalization, 0.00% RegSHO short-exempt",
+    "Strong institutional closing auction: 30.6% of volume in final 30m (Open/Close ratio 0.15x)",
+    "Institutional closing bid: ramped into 4:00 PM bell and held +0.25% vs. session VWAP"
+   ]
+  },
+  {
+   "ticker": "CRWD",
+   "name": "CrowdStrike",
+   "theme": "Other",
+   "sector_etf": "SPY",
+   "price": 272.1,
+   "ret_1d_pct": 3.41,
+   "ret_5d_pct": 7.35,
+   "sector_ret_5d_pct": 0.12,
+   "median_dollar_vol_m": 2315.8,
+   "retail_bad_data_score": 33.3,
+   "pro_conviction_score": 42.3,
+   "participant_dominance": -9.0,
+   "pro_direction": "sidelines",
+   "forensic_regime": "BALANCED_PARTICIPATION",
+   "bot_action": "HOLD_CORE_RULES",
+   "social": {
+    "reddit_mentions": 23,
+    "reddit_buzz_x": 3.32,
+    "stocktwits_msgs": 30,
+    "mood": "up",
+    "bull_pct": 83.3,
+    "tip_pct": 30.0,
+    "fear_pct": 33.3,
+    "vibe_pct": 0.0,
+    "z_attn": 0.0,
+    "stale_news_chase": false
+   },
+   "finra_trf": {
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 50.6,
+    "lit_exchange_pct": 49.4,
+    "dealer_short_ratio_pct": 44.4,
+    "short_exempt_pct": 0.11,
+    "z_finra_short": -0.07
+   },
+   "session_clock": {
+    "ext_hours_vol_pct": 4.9,
+    "open_30m_vol_pct": 25.2,
+    "close_30m_vol_pct": 10.3,
+    "open_to_close_ratio": 2.44,
+    "vwap_diff_pct": -1.46,
+    "below_5d_vwap": false,
+    "gap_and_fade": false,
+    "closing_bell_bid": false
+   },
+   "mandate_flags": {
+    "sub_5_penny": false,
+    "thin_liquidity": false,
+    "leveraged_retail_etf": false,
+    "name_confusion_trap": false
+   },
+   "evidence": [
+    "Reddit buzz 3.3x usual (23 posts); StockTwits mood 'up' (tips 30%, vibe 0%, fear 33%)",
+    "Contradictory crowd signal: tagged bullish while post text is dominated by fear/bagholder keywords",
+    "Front-loaded retail clock: Open-30m volume (25.2%) is 2.4x Close-30m MOC (10.3%)"
+   ]
+  },
+  {
+   "ticker": "CPA",
+   "name": "Copa Holdings",
+   "theme": "Other",
+   "sector_etf": "SPY",
+   "price": 158.99,
+   "ret_1d_pct": 0.13,
+   "ret_5d_pct": 1.27,
+   "sector_ret_5d_pct": 0.12,
+   "median_dollar_vol_m": 33.3,
+   "retail_bad_data_score": 31.7,
+   "pro_conviction_score": 70.7,
+   "participant_dominance": -39.0,
+   "pro_direction": "distributing",
+   "forensic_regime": "BALANCED_PARTICIPATION",
+   "bot_action": "HOLD_CORE_RULES",
+   "social": {
+    "reddit_mentions": 13,
+    "reddit_buzz_x": 3.8,
+    "stocktwits_msgs": 1,
+    "mood": "quiet",
+    "bull_pct": 50.0,
+    "tip_pct": 100.0,
+    "fear_pct": 0.0,
+    "vibe_pct": 0.0,
+    "z_attn": 0.0,
+    "stale_news_chase": false
+   },
+   "finra_trf": {
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 37.9,
+    "lit_exchange_pct": 62.1,
+    "dealer_short_ratio_pct": 41.7,
+    "short_exempt_pct": 0.0,
+    "z_finra_short": -0.65
+   },
+   "session_clock": {
+    "ext_hours_vol_pct": 9.0,
+    "open_30m_vol_pct": 9.6,
+    "close_30m_vol_pct": 28.4,
+    "open_to_close_ratio": 0.34,
+    "vwap_diff_pct": -0.76,
+    "below_5d_vwap": false,
+    "gap_and_fade": true,
+    "closing_bell_bid": false
+   },
+   "mandate_flags": {
+    "sub_5_penny": false,
+    "thin_liquidity": false,
+    "leveraged_retail_etf": false,
+    "name_confusion_trap": false
+   },
+   "evidence": [
+    "Reddit buzz 3.8x usual (13 posts); StockTwits mood 'quiet' (tips 100%, vibe 0%, fear 0%)",
+    "High lit-exchange institutional execution (62.1% lit vs. 37.9% off-exchange TRF)",
+    "Strong institutional closing auction: 28.4% of volume in final 30m (Open/Close ratio 0.34x)",
+    "Intraday gap-and-fade: popped +2.0% early then faded -0.76% below session VWAP"
+   ]
+  },
+  {
+   "ticker": "TQQQ",
+   "name": "ProShares Trust - ProShares UltraPro QQQ",
+   "theme": "Other",
+   "sector_etf": "QQQ",
+   "price": 51.82,
+   "ret_1d_pct": -2.24,
+   "ret_5d_pct": -0.5,
+   "sector_ret_5d_pct": 0.07,
+   "median_dollar_vol_m": 4207.7,
+   "retail_bad_data_score": 29.1,
+   "pro_conviction_score": 0.0,
+   "participant_dominance": 29.1,
+   "pro_direction": "distributing",
+   "forensic_regime": "BALANCED_PARTICIPATION",
+   "bot_action": "HOLD_CORE_RULES",
+   "social": {
+    "reddit_mentions": 3,
+    "reddit_buzz_x": 1.13,
+    "stocktwits_msgs": 0,
+    "mood": "quiet",
+    "bull_pct": 50.0,
+    "tip_pct": 0.0,
+    "fear_pct": 0.0,
+    "vibe_pct": 0.0,
+    "z_attn": 1.23,
+    "stale_news_chase": false
+   },
+   "finra_trf": {
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 53.7,
+    "lit_exchange_pct": 46.3,
+    "dealer_short_ratio_pct": 28.7,
+    "short_exempt_pct": 0.61,
+    "z_finra_short": -1.18
+   },
+   "session_clock": {
+    "ext_hours_vol_pct": 0.1,
+    "open_30m_vol_pct": 21.7,
+    "close_30m_vol_pct": 7.4,
+    "open_to_close_ratio": 2.92,
+    "vwap_diff_pct": -0.53,
+    "below_5d_vwap": true,
+    "gap_and_fade": true,
+    "closing_bell_bid": false
+   },
+   "mandate_flags": {
+    "sub_5_penny": false,
+    "thin_liquidity": false,
+    "leveraged_retail_etf": true,
+    "name_confusion_trap": false
+   },
+   "evidence": [
+    "Front-loaded retail clock: Open-30m volume (21.7%) is 2.9x Close-30m MOC (7.4%)",
+    "Intraday gap-and-fade: popped +1.4% early then faded -0.53% below session VWAP",
+    "3x daily-reset leveraged product heavily used by short-horizon retail traders"
+   ]
+  },
+  {
+   "ticker": "CVNA",
+   "name": "Carvana",
+   "theme": "Other",
+   "sector_etf": "SPY",
+   "price": 78.02,
+   "ret_1d_pct": -2.18,
+   "ret_5d_pct": -3.7,
+   "sector_ret_5d_pct": 0.12,
+   "median_dollar_vol_m": 575.0,
+   "retail_bad_data_score": 28.7,
+   "pro_conviction_score": 78.1,
+   "participant_dominance": -49.4,
+   "pro_direction": "sidelines",
+   "forensic_regime": "CONFIRMED_RISK_OFF",
+   "bot_action": "STAY_IN_SGOV_TBILLS",
+   "social": {
+    "reddit_mentions": 15,
+    "reddit_buzz_x": 4.28,
+    "stocktwits_msgs": 12,
+    "mood": "down",
+    "bull_pct": 33.3,
+    "tip_pct": 25.0,
+    "fear_pct": 33.3,
+    "vibe_pct": 0.0,
+    "z_attn": 0.0,
+    "stale_news_chase": false
+   },
+   "finra_trf": {
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 38.3,
+    "lit_exchange_pct": 61.7,
+    "dealer_short_ratio_pct": 61.0,
+    "short_exempt_pct": 0.01,
+    "z_finra_short": 0.08
+   },
+   "session_clock": {
+    "ext_hours_vol_pct": 8.5,
+    "open_30m_vol_pct": 10.3,
+    "close_30m_vol_pct": 28.2,
+    "open_to_close_ratio": 0.37,
+    "vwap_diff_pct": -0.24,
     "below_5d_vwap": true,
     "gap_and_fade": false,
     "closing_bell_bid": false
@@ -355,225 +725,54 @@
     "name_confusion_trap": false
    },
    "evidence": [
-    "Reddit buzz 3.0x usual (10 posts); StockTwits mood 'split' (tips 37%, vibe 3%, fear 13%)",
-    "Heavy retail wholesaler routing: 50.2% off-exchange TRF, 56.0% dealer short internalization, 0.19% RegSHO short-exempt",
-    "Front-loaded retail clock: Open-30m volume (32.0%) is 3.6x Close-30m MOC (8.9%)"
+    "Reddit buzz 4.3x usual (15 posts); StockTwits mood 'down' (tips 25%, vibe 0%, fear 33%)",
+    "Heavy retail wholesaler routing: 38.3% off-exchange TRF, 61.0% dealer short internalization, 0.01% RegSHO short-exempt",
+    "Strong institutional closing auction: 28.2% of volume in final 30m (Open/Close ratio 0.37x)"
    ]
   },
   {
-   "ticker": "VTI",
-   "name": "Vanguard Total Stock Market ETF",
-   "theme": "Other",
-   "sector_etf": "SPY",
-   "price": 362.76,
-   "ret_1d_pct": -0.34,
-   "ret_5d_pct": 0.23,
-   "sector_ret_5d_pct": 0.65,
-   "median_dollar_vol_m": 1446.6,
-   "retail_bad_data_score": 34.7,
-   "pro_conviction_score": 34.0,
-   "participant_dominance": 0.7,
-   "pro_direction": "accumulating",
+   "ticker": "SPCX",
+   "name": "SpaceX",
+   "theme": "Space",
+   "sector_etf": "XLI",
+   "price": 151.0,
+   "ret_1d_pct": -2.27,
+   "ret_5d_pct": 0.43,
+   "sector_ret_5d_pct": 0.87,
+   "median_dollar_vol_m": 14213.2,
+   "retail_bad_data_score": 26.3,
+   "pro_conviction_score": 20.8,
+   "participant_dominance": 5.5,
+   "pro_direction": "distributing",
    "forensic_regime": "BALANCED_PARTICIPATION",
    "bot_action": "HOLD_CORE_RULES",
    "social": {
-    "reddit_mentions": 12,
-    "reddit_buzz_x": 3.27,
-    "stocktwits_msgs": 0,
-    "mood": "quiet",
-    "bull_pct": 50.0,
-    "tip_pct": 0.0,
-    "fear_pct": 0.0,
-    "vibe_pct": 0.0,
-    "z_attn": 0.0,
-    "stale_news_chase": false
-   },
-   "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 76.3,
-    "lit_exchange_pct": 23.7,
-    "dealer_short_ratio_pct": 61.8,
-    "short_exempt_pct": 0.34,
-    "z_finra_short": 0.03
-   },
-   "session_clock": {
-    "ext_hours_vol_pct": 0.4,
-    "open_30m_vol_pct": 15.4,
-    "close_30m_vol_pct": 7.7,
-    "open_to_close_ratio": 2.0,
-    "vwap_diff_pct": -0.03,
-    "below_5d_vwap": false,
-    "gap_and_fade": false,
-    "closing_bell_bid": false
-   },
-   "mandate_flags": {
-    "sub_5_penny": false,
-    "thin_liquidity": false,
-    "leveraged_retail_etf": false,
-    "name_confusion_trap": false
-   },
-   "evidence": [
-    "Reddit buzz 3.3x usual (12 posts); StockTwits mood 'quiet' (tips 0%, vibe 0%, fear 0%)",
-    "Heavy retail wholesaler routing: 76.3% off-exchange TRF, 61.8% dealer short internalization, 0.34% RegSHO short-exempt"
-   ]
-  },
-  {
-   "ticker": "VXUS",
-   "name": "Vanguard Group, Inc. - Vanguard Total International Stock ET",
-   "theme": "Other",
-   "sector_etf": "SPY",
-   "price": 77.97,
-   "ret_1d_pct": -0.18,
-   "ret_5d_pct": 0.49,
-   "sector_ret_5d_pct": 0.65,
-   "median_dollar_vol_m": 616.7,
-   "retail_bad_data_score": 31.8,
-   "pro_conviction_score": 34.0,
-   "participant_dominance": -2.2,
-   "pro_direction": "accumulating",
-   "forensic_regime": "BALANCED_PARTICIPATION",
-   "bot_action": "HOLD_CORE_RULES",
-   "social": {
-    "reddit_mentions": 8,
-    "reddit_buzz_x": 3.67,
-    "stocktwits_msgs": 0,
-    "mood": "quiet",
-    "bull_pct": 50.0,
-    "tip_pct": 0.0,
-    "fear_pct": 0.0,
-    "vibe_pct": 0.0,
-    "z_attn": 0.0,
-    "stale_news_chase": false
-   },
-   "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 73.8,
-    "lit_exchange_pct": 26.2,
-    "dealer_short_ratio_pct": 52.4,
-    "short_exempt_pct": 0.46,
-    "z_finra_short": -0.3
-   },
-   "session_clock": {
-    "ext_hours_vol_pct": 0.0,
-    "open_30m_vol_pct": 14.5,
-    "close_30m_vol_pct": 7.5,
-    "open_to_close_ratio": 1.94,
-    "vwap_diff_pct": -0.06,
-    "below_5d_vwap": false,
-    "gap_and_fade": false,
-    "closing_bell_bid": false
-   },
-   "mandate_flags": {
-    "sub_5_penny": false,
-    "thin_liquidity": false,
-    "leveraged_retail_etf": false,
-    "name_confusion_trap": false
-   },
-   "evidence": [
-    "Reddit buzz 3.7x usual (8 posts); StockTwits mood 'quiet' (tips 0%, vibe 0%, fear 0%)",
-    "Heavy retail wholesaler routing: 73.8% off-exchange TRF, 52.4% dealer short internalization, 0.46% RegSHO short-exempt"
-   ]
-  },
-  {
-   "ticker": "VUG",
-   "name": "Vanguard Group, Inc. - Vanguard Growth ETF",
-   "theme": "Other",
-   "sector_etf": "SPY",
-   "price": 82.82,
-   "ret_1d_pct": -0.55,
-   "ret_5d_pct": -0.29,
-   "sector_ret_5d_pct": 0.65,
-   "median_dollar_vol_m": 682.9,
-   "retail_bad_data_score": 30.9,
-   "pro_conviction_score": 40.2,
-   "participant_dominance": -9.3,
-   "pro_direction": "accumulating",
-   "forensic_regime": "BALANCED_PARTICIPATION",
-   "bot_action": "HOLD_CORE_RULES",
-   "social": {
-    "reddit_mentions": 7,
-    "reddit_buzz_x": 3.33,
-    "stocktwits_msgs": 0,
-    "mood": "quiet",
-    "bull_pct": 50.0,
-    "tip_pct": 0.0,
-    "fear_pct": 0.0,
-    "vibe_pct": 0.0,
-    "z_attn": 0.0,
-    "stale_news_chase": false
-   },
-   "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 74.3,
-    "lit_exchange_pct": 25.7,
-    "dealer_short_ratio_pct": 59.4,
-    "short_exempt_pct": 0.16,
-    "z_finra_short": -0.17
-   },
-   "session_clock": {
-    "ext_hours_vol_pct": 0.0,
-    "open_30m_vol_pct": 13.9,
-    "close_30m_vol_pct": 10.6,
-    "open_to_close_ratio": 1.31,
-    "vwap_diff_pct": -0.13,
-    "below_5d_vwap": false,
-    "gap_and_fade": false,
-    "closing_bell_bid": false
-   },
-   "mandate_flags": {
-    "sub_5_penny": false,
-    "thin_liquidity": false,
-    "leveraged_retail_etf": false,
-    "name_confusion_trap": false
-   },
-   "evidence": [
-    "Reddit buzz 3.3x usual (7 posts); StockTwits mood 'quiet' (tips 0%, vibe 0%, fear 0%)",
-    "Heavy retail wholesaler routing: 74.3% off-exchange TRF, 59.4% dealer short internalization, 0.16% RegSHO short-exempt"
-   ]
-  },
-  {
-   "ticker": "PLTR",
-   "name": "Palantir",
-   "theme": "Meme stocks",
-   "sector_etf": "IWM",
-   "price": 208.53,
-   "ret_1d_pct": 0.83,
-   "ret_5d_pct": 0.72,
-   "sector_ret_5d_pct": -0.38,
-   "median_dollar_vol_m": 3231.2,
-   "retail_bad_data_score": 30.4,
-   "pro_conviction_score": 62.6,
-   "participant_dominance": -32.2,
-   "pro_direction": "accumulating",
-   "forensic_regime": "PRO_CONFIRMED_CATALYST",
-   "bot_action": "VALID_CATALYST_REGULAR_HOURS_LIMIT",
-   "social": {
-    "reddit_mentions": 24,
-    "reddit_buzz_x": 3.12,
+    "reddit_mentions": 52,
+    "reddit_buzz_x": 1.18,
     "stocktwits_msgs": 30,
-    "mood": "split",
-    "bull_pct": 50.0,
-    "tip_pct": 20.0,
-    "fear_pct": 20.0,
-    "vibe_pct": 3.3,
+    "mood": "up",
+    "bull_pct": 100.0,
+    "tip_pct": 10.0,
+    "fear_pct": 3.3,
+    "vibe_pct": 0.0,
     "z_attn": 0.0,
     "stale_news_chase": false
    },
    "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 46.5,
-    "lit_exchange_pct": 53.5,
-    "dealer_short_ratio_pct": 61.0,
-    "short_exempt_pct": 0.22,
-    "z_finra_short": 0.36
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 45.6,
+    "lit_exchange_pct": 54.4,
+    "dealer_short_ratio_pct": 67.6,
+    "short_exempt_pct": 0.34,
+    "z_finra_short": 1.41
    },
    "session_clock": {
-    "ext_hours_vol_pct": 0.0,
-    "open_30m_vol_pct": 19.9,
-    "close_30m_vol_pct": 8.8,
-    "open_to_close_ratio": 2.26,
-    "vwap_diff_pct": 0.23,
-    "below_5d_vwap": false,
+    "ext_hours_vol_pct": 1.4,
+    "open_30m_vol_pct": 19.6,
+    "close_30m_vol_pct": 6.9,
+    "open_to_close_ratio": 2.83,
+    "vwap_diff_pct": 0.37,
+    "below_5d_vwap": true,
     "gap_and_fade": false,
     "closing_bell_bid": false
    },
@@ -584,9 +783,9 @@
     "name_confusion_trap": false
    },
    "evidence": [
-    "Reddit buzz 3.1x usual (24 posts); StockTwits mood 'split' (tips 20%, vibe 3%, fear 20%)",
-    "Heavy retail wholesaler routing: 46.5% off-exchange TRF, 61.0% dealer short internalization, 0.22% RegSHO short-exempt",
-    "Front-loaded retail clock: Open-30m volume (19.9%) is 2.3x Close-30m MOC (8.8%)"
+    "Reddit buzz 1.2x usual (52 posts); StockTwits mood 'up' (tips 10%, vibe 0%, fear 3%)",
+    "Heavy retail wholesaler routing: 45.6% off-exchange TRF, 67.6% dealer short internalization, 0.34% RegSHO short-exempt",
+    "Front-loaded retail clock: Open-30m volume (19.6%) is 2.8x Close-30m MOC (6.9%)"
    ]
   },
   {
@@ -594,14 +793,14 @@
    "name": "Herzfeld Fund (formerly CUBA \u2014 name-match trap)",
    "theme": "Other",
    "sector_etf": "SPY",
-   "price": 13.73,
-   "ret_1d_pct": -0.15,
-   "ret_5d_pct": -0.51,
-   "sector_ret_5d_pct": 0.65,
+   "price": 13.72,
+   "ret_1d_pct": -0.07,
+   "ret_5d_pct": 0.51,
+   "sector_ret_5d_pct": 0.12,
    "median_dollar_vol_m": 0.2,
-   "retail_bad_data_score": 29.4,
-   "pro_conviction_score": 6.6,
-   "participant_dominance": 22.8,
+   "retail_bad_data_score": 26.1,
+   "pro_conviction_score": 9.5,
+   "participant_dominance": 16.6,
    "pro_direction": "sidelines",
    "forensic_regime": "BALANCED_PARTICIPATION",
    "bot_action": "HOLD_CORE_RULES",
@@ -614,24 +813,24 @@
     "tip_pct": 0.0,
     "fear_pct": 0.0,
     "vibe_pct": 0.0,
-    "z_attn": 1.93,
+    "z_attn": 1.48,
     "stale_news_chase": false
    },
    "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 67.6,
-    "lit_exchange_pct": 32.4,
-    "dealer_short_ratio_pct": 44.9,
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 75.5,
+    "lit_exchange_pct": 24.5,
+    "dealer_short_ratio_pct": 13.2,
     "short_exempt_pct": 0.0,
-    "z_finra_short": 1.0
+    "z_finra_short": -1.11
    },
    "session_clock": {
     "ext_hours_vol_pct": 0.0,
-    "open_30m_vol_pct": 2.4,
-    "close_30m_vol_pct": 8.5,
+    "open_30m_vol_pct": 1.9,
+    "close_30m_vol_pct": 6.7,
     "open_to_close_ratio": 0.28,
-    "vwap_diff_pct": -0.66,
-    "below_5d_vwap": false,
+    "vwap_diff_pct": -0.03,
+    "below_5d_vwap": true,
     "gap_and_fade": false,
     "closing_bell_bid": false
    },
@@ -642,300 +841,8 @@
     "name_confusion_trap": true
    },
    "evidence": [
-    "Heavy retail wholesaler routing: 67.6% off-exchange TRF, 44.9% dealer short internalization, 0.00% RegSHO short-exempt",
+    "Heavy retail wholesaler routing: 75.5% off-exchange TRF, 13.2% dealer short internalization, 0.00% RegSHO short-exempt",
     "Closed-end ticker-confusion vehicle prone to retail headline misattribution"
-   ]
-  },
-  {
-   "ticker": "CRWD",
-   "name": "CrowdStrike",
-   "theme": "Other",
-   "sector_etf": "SPY",
-   "price": 263.13,
-   "ret_1d_pct": 1.48,
-   "ret_5d_pct": 2.74,
-   "sector_ret_5d_pct": 0.65,
-   "median_dollar_vol_m": 2315.8,
-   "retail_bad_data_score": 29.3,
-   "pro_conviction_score": 63.9,
-   "participant_dominance": -34.6,
-   "pro_direction": "accumulating",
-   "forensic_regime": "PRO_CONFIRMED_CATALYST",
-   "bot_action": "VALID_CATALYST_REGULAR_HOURS_LIMIT",
-   "social": {
-    "reddit_mentions": 12,
-    "reddit_buzz_x": 3.27,
-    "stocktwits_msgs": 30,
-    "mood": "up",
-    "bull_pct": 75.0,
-    "tip_pct": 30.0,
-    "fear_pct": 20.0,
-    "vibe_pct": 0.0,
-    "z_attn": 0.0,
-    "stale_news_chase": false
-   },
-   "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 44.8,
-    "lit_exchange_pct": 55.2,
-    "dealer_short_ratio_pct": 47.6,
-    "short_exempt_pct": 0.66,
-    "z_finra_short": 0.47
-   },
-   "session_clock": {
-    "ext_hours_vol_pct": 4.5,
-    "open_30m_vol_pct": 24.4,
-    "close_30m_vol_pct": 10.9,
-    "open_to_close_ratio": 2.24,
-    "vwap_diff_pct": -0.1,
-    "below_5d_vwap": false,
-    "gap_and_fade": false,
-    "closing_bell_bid": false
-   },
-   "mandate_flags": {
-    "sub_5_penny": false,
-    "thin_liquidity": false,
-    "leveraged_retail_etf": false,
-    "name_confusion_trap": false
-   },
-   "evidence": [
-    "Reddit buzz 3.3x usual (12 posts); StockTwits mood 'up' (tips 30%, vibe 0%, fear 20%)",
-    "High lit-exchange institutional execution (55.2% lit vs. 44.8% off-exchange TRF)",
-    "Front-loaded retail clock: Open-30m volume (24.4%) is 2.2x Close-30m MOC (10.9%)",
-    "Confirmed by broad sector ETF SPY (+0.7% 5d)"
-   ]
-  },
-  {
-   "ticker": "SOXL",
-   "name": "Direxion Shares ETF Trust - Direxion Daily Semiconductor Bul",
-   "theme": "Other",
-   "sector_etf": "SMH",
-   "price": 37.2,
-   "ret_1d_pct": -6.16,
-   "ret_5d_pct": -15.91,
-   "sector_ret_5d_pct": -4.7,
-   "median_dollar_vol_m": 9782.3,
-   "retail_bad_data_score": 29.2,
-   "pro_conviction_score": 3.2,
-   "participant_dominance": 26.0,
-   "pro_direction": "sidelines",
-   "forensic_regime": "BALANCED_PARTICIPATION",
-   "bot_action": "HOLD_CORE_RULES",
-   "social": {
-    "reddit_mentions": 12,
-    "reddit_buzz_x": 1.06,
-    "stocktwits_msgs": 0,
-    "mood": "quiet",
-    "bull_pct": 50.0,
-    "tip_pct": 0.0,
-    "fear_pct": 0.0,
-    "vibe_pct": 0.0,
-    "z_attn": 0.83,
-    "stale_news_chase": false
-   },
-   "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 42.8,
-    "lit_exchange_pct": 57.2,
-    "dealer_short_ratio_pct": 52.1,
-    "short_exempt_pct": 0.51,
-    "z_finra_short": 0.45
-   },
-   "session_clock": {
-    "ext_hours_vol_pct": 0.0,
-    "open_30m_vol_pct": 43.7,
-    "close_30m_vol_pct": 9.5,
-    "open_to_close_ratio": 4.6,
-    "vwap_diff_pct": -1.91,
-    "below_5d_vwap": true,
-    "gap_and_fade": false,
-    "closing_bell_bid": false
-   },
-   "mandate_flags": {
-    "sub_5_penny": false,
-    "thin_liquidity": false,
-    "leveraged_retail_etf": true,
-    "name_confusion_trap": false
-   },
-   "evidence": [
-    "High lit-exchange institutional execution (57.2% lit vs. 42.8% off-exchange TRF)",
-    "Front-loaded retail clock: Open-30m volume (43.7%) is 4.6x Close-30m MOC (9.5%)",
-    "3x daily-reset leveraged product heavily used by short-horizon retail traders"
-   ]
-  },
-  {
-   "ticker": "NVDA",
-   "name": "NVIDIA",
-   "theme": "AI and chips",
-   "sector_etf": "SMH",
-   "price": 140.11,
-   "ret_1d_pct": -1.23,
-   "ret_5d_pct": -0.94,
-   "sector_ret_5d_pct": -4.7,
-   "median_dollar_vol_m": 34893.5,
-   "retail_bad_data_score": 29.1,
-   "pro_conviction_score": 14.4,
-   "participant_dominance": 14.7,
-   "pro_direction": "distributing",
-   "forensic_regime": "BALANCED_PARTICIPATION",
-   "bot_action": "HOLD_CORE_RULES",
-   "social": {
-    "reddit_mentions": 133,
-    "reddit_buzz_x": 0.52,
-    "stocktwits_msgs": 30,
-    "mood": "up",
-    "bull_pct": 92.3,
-    "tip_pct": 6.7,
-    "fear_pct": 20.0,
-    "vibe_pct": 0.0,
-    "z_attn": -0.45,
-    "stale_news_chase": false
-   },
-   "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 47.8,
-    "lit_exchange_pct": 52.2,
-    "dealer_short_ratio_pct": 25.5,
-    "short_exempt_pct": 0.37,
-    "z_finra_short": -1.75
-   },
-   "session_clock": {
-    "ext_hours_vol_pct": 0.0,
-    "open_30m_vol_pct": 24.5,
-    "close_30m_vol_pct": 7.8,
-    "open_to_close_ratio": 3.12,
-    "vwap_diff_pct": -0.56,
-    "below_5d_vwap": false,
-    "gap_and_fade": true,
-    "closing_bell_bid": false
-   },
-   "mandate_flags": {
-    "sub_5_penny": false,
-    "thin_liquidity": false,
-    "leveraged_retail_etf": false,
-    "name_confusion_trap": false
-   },
-   "evidence": [
-    "Reddit buzz 0.5x usual (133 posts); StockTwits mood 'up' (tips 7%, vibe 0%, fear 20%)",
-    "Contradictory crowd signal: tagged bullish while post text is dominated by fear/bagholder keywords",
-    "Front-loaded retail clock: Open-30m volume (24.5%) is 3.1x Close-30m MOC (7.8%)",
-    "Intraday gap-and-fade: popped +0.9% early then faded -0.56% below session VWAP"
-   ]
-  },
-  {
-   "ticker": "SGOV",
-   "name": "iShares Trust - iShares 0-3 Month Treasury Bond ETF",
-   "theme": "Other",
-   "sector_etf": "SGOV",
-   "price": 100.39,
-   "ret_1d_pct": 0.02,
-   "ret_5d_pct": 0.09,
-   "sector_ret_5d_pct": 0.09,
-   "median_dollar_vol_m": 2583.5,
-   "retail_bad_data_score": 29.0,
-   "pro_conviction_score": 49.2,
-   "participant_dominance": -20.2,
-   "pro_direction": "accumulating",
-   "forensic_regime": "BALANCED_PARTICIPATION",
-   "bot_action": "HOLD_CORE_RULES",
-   "social": {
-    "reddit_mentions": 11,
-    "reddit_buzz_x": 2.27,
-    "stocktwits_msgs": 0,
-    "mood": "quiet",
-    "bull_pct": 50.0,
-    "tip_pct": 0.0,
-    "fear_pct": 0.0,
-    "vibe_pct": 0.0,
-    "z_attn": 0.64,
-    "stale_news_chase": false
-   },
-   "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 73.3,
-    "lit_exchange_pct": 26.7,
-    "dealer_short_ratio_pct": 60.9,
-    "short_exempt_pct": 0.03,
-    "z_finra_short": 0.66
-   },
-   "session_clock": {
-    "ext_hours_vol_pct": 1.5,
-    "open_30m_vol_pct": 18.0,
-    "close_30m_vol_pct": 13.0,
-    "open_to_close_ratio": 1.38,
-    "vwap_diff_pct": 0.04,
-    "below_5d_vwap": false,
-    "gap_and_fade": false,
-    "closing_bell_bid": false
-   },
-   "mandate_flags": {
-    "sub_5_penny": false,
-    "thin_liquidity": false,
-    "leveraged_retail_etf": false,
-    "name_confusion_trap": false
-   },
-   "evidence": [
-    "Reddit buzz 2.3x usual (11 posts); StockTwits mood 'quiet' (tips 0%, vibe 0%, fear 0%)",
-    "Heavy retail wholesaler routing: 73.3% off-exchange TRF, 60.9% dealer short internalization, 0.03% RegSHO short-exempt",
-    "Strong institutional closing auction: 13.0% of volume in final 30m (Open/Close ratio 1.38x)"
-   ]
-  },
-  {
-   "ticker": "CVNA",
-   "name": "Carvana",
-   "theme": "Other",
-   "sector_etf": "SPY",
-   "price": 79.76,
-   "ret_1d_pct": -0.2,
-   "ret_5d_pct": -1.59,
-   "sector_ret_5d_pct": 0.65,
-   "median_dollar_vol_m": 575.0,
-   "retail_bad_data_score": 27.0,
-   "pro_conviction_score": 83.7,
-   "participant_dominance": -56.7,
-   "pro_direction": "sidelines",
-   "forensic_regime": "CONFIRMED_RISK_OFF",
-   "bot_action": "STAY_IN_SGOV_TBILLS",
-   "social": {
-    "reddit_mentions": 11,
-    "reddit_buzz_x": 3.05,
-    "stocktwits_msgs": 19,
-    "mood": "down",
-    "bull_pct": 30.0,
-    "tip_pct": 31.6,
-    "fear_pct": 26.3,
-    "vibe_pct": 0.0,
-    "z_attn": 0.0,
-    "stale_news_chase": false
-   },
-   "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 15.8,
-    "lit_exchange_pct": 84.2,
-    "dealer_short_ratio_pct": 62.0,
-    "short_exempt_pct": 0.0,
-    "z_finra_short": 0.34
-   },
-   "session_clock": {
-    "ext_hours_vol_pct": 9.4,
-    "open_30m_vol_pct": 11.8,
-    "close_30m_vol_pct": 26.2,
-    "open_to_close_ratio": 0.45,
-    "vwap_diff_pct": 0.16,
-    "below_5d_vwap": true,
-    "gap_and_fade": false,
-    "closing_bell_bid": false
-   },
-   "mandate_flags": {
-    "sub_5_penny": false,
-    "thin_liquidity": false,
-    "leveraged_retail_etf": false,
-    "name_confusion_trap": false
-   },
-   "evidence": [
-    "Reddit buzz 3.0x usual (11 posts); StockTwits mood 'down' (tips 32%, vibe 0%, fear 26%)",
-    "Heavy retail wholesaler routing: 15.8% off-exchange TRF, 62.0% dealer short internalization, 0.00% RegSHO short-exempt",
-    "Strong institutional closing auction: 26.2% of volume in final 30m (Open/Close ratio 0.45x)"
    ]
   },
   {
@@ -943,160 +850,44 @@
    "name": "Palo Alto Networks",
    "theme": "Other",
    "sector_etf": "SPY",
-   "price": 507.71,
-   "ret_1d_pct": 1.52,
-   "ret_5d_pct": 2.93,
-   "sector_ret_5d_pct": 0.65,
-   "median_dollar_vol_m": 3076.2,
-   "retail_bad_data_score": 25.2,
-   "pro_conviction_score": 70.4,
+   "price": 522.92,
+   "ret_1d_pct": 3.0,
+   "ret_5d_pct": 6.09,
+   "sector_ret_5d_pct": 0.12,
+   "median_dollar_vol_m": 3403.2,
+   "retail_bad_data_score": 25.6,
+   "pro_conviction_score": 70.8,
    "participant_dominance": -45.2,
-   "pro_direction": "accumulating",
-   "forensic_regime": "PRO_CONFIRMED_CATALYST",
-   "bot_action": "VALID_CATALYST_REGULAR_HOURS_LIMIT",
-   "social": {
-    "reddit_mentions": 17,
-    "reddit_buzz_x": 4.36,
-    "stocktwits_msgs": 0,
-    "mood": "quiet",
-    "bull_pct": 50.0,
-    "tip_pct": 0.0,
-    "fear_pct": 0.0,
-    "vibe_pct": 0.0,
-    "z_attn": 0.0,
-    "stale_news_chase": false
-   },
-   "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 47.2,
-    "lit_exchange_pct": 52.8,
-    "dealer_short_ratio_pct": 52.4,
-    "short_exempt_pct": 0.27,
-    "z_finra_short": -0.36
-   },
-   "session_clock": {
-    "ext_hours_vol_pct": 0.0,
-    "open_30m_vol_pct": 23.7,
-    "close_30m_vol_pct": 11.3,
-    "open_to_close_ratio": 2.1,
-    "vwap_diff_pct": 0.1,
-    "below_5d_vwap": false,
-    "gap_and_fade": false,
-    "closing_bell_bid": false
-   },
-   "mandate_flags": {
-    "sub_5_penny": false,
-    "thin_liquidity": false,
-    "leveraged_retail_etf": false,
-    "name_confusion_trap": false
-   },
-   "evidence": [
-    "Reddit buzz 4.4x usual (17 posts); StockTwits mood 'quiet' (tips 0%, vibe 0%, fear 0%)",
-    "Confirmed by broad sector ETF SPY (+0.7% 5d)"
-   ]
-  },
-  {
-   "ticker": "HR",
-   "name": "Healthcare Realty",
-   "theme": "Other",
-   "sector_etf": "SPY",
-   "price": 20.9,
-   "ret_1d_pct": -0.48,
-   "ret_5d_pct": 3.41,
-   "sector_ret_5d_pct": 0.65,
-   "median_dollar_vol_m": 93.8,
-   "retail_bad_data_score": 25.1,
-   "pro_conviction_score": 100.0,
-   "participant_dominance": -74.9,
-   "pro_direction": "accumulating",
-   "forensic_regime": "PRO_CONFIRMED_CATALYST",
-   "bot_action": "VALID_CATALYST_REGULAR_HOURS_LIMIT",
-   "social": {
-    "reddit_mentions": 9,
-    "reddit_buzz_x": 2.62,
-    "stocktwits_msgs": 0,
-    "mood": "quiet",
-    "bull_pct": 50.0,
-    "tip_pct": 0.0,
-    "fear_pct": 0.0,
-    "vibe_pct": 0.0,
-    "z_attn": 0.0,
-    "stale_news_chase": false
-   },
-   "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 23.5,
-    "lit_exchange_pct": 76.5,
-    "dealer_short_ratio_pct": 71.1,
-    "short_exempt_pct": 0.28,
-    "z_finra_short": 1.53
-   },
-   "session_clock": {
-    "ext_hours_vol_pct": 23.4,
-    "open_30m_vol_pct": 5.4,
-    "close_30m_vol_pct": 31.3,
-    "open_to_close_ratio": 0.17,
-    "vwap_diff_pct": 0.11,
-    "below_5d_vwap": false,
-    "gap_and_fade": false,
-    "closing_bell_bid": false
-   },
-   "mandate_flags": {
-    "sub_5_penny": false,
-    "thin_liquidity": false,
-    "leveraged_retail_etf": false,
-    "name_confusion_trap": false
-   },
-   "evidence": [
-    "Reddit buzz 2.6x usual (9 posts); StockTwits mood 'quiet' (tips 0%, vibe 0%, fear 0%)",
-    "Heavy retail wholesaler routing: 23.5% off-exchange TRF, 71.1% dealer short internalization, 0.28% RegSHO short-exempt",
-    "Strong institutional closing auction: 31.3% of volume in final 30m (Open/Close ratio 0.17x)",
-    "Confirmed by broad sector ETF SPY (+0.7% 5d)"
-   ]
-  },
-  {
-   "ticker": "MU",
-   "name": "Micron Technology",
-   "theme": "AI and chips",
-   "sector_etf": "SMH",
-   "price": 712.35,
-   "ret_1d_pct": -4.54,
-   "ret_5d_pct": -10.96,
-   "sector_ret_5d_pct": -4.7,
-   "median_dollar_vol_m": 26601.7,
-   "retail_bad_data_score": 23.1,
-   "pro_conviction_score": 34.5,
-   "participant_dominance": -11.4,
    "pro_direction": "sidelines",
-   "forensic_regime": "BALANCED_PARTICIPATION",
-   "bot_action": "HOLD_CORE_RULES",
+   "forensic_regime": "CONFIRMED_RISK_OFF",
+   "bot_action": "STAY_IN_SGOV_TBILLS",
    "social": {
-    "reddit_mentions": 178,
-    "reddit_buzz_x": 1.44,
+    "reddit_mentions": 40,
+    "reddit_buzz_x": 4.75,
     "stocktwits_msgs": 30,
-    "mood": "quiet",
-    "bull_pct": 80.0,
-    "tip_pct": 13.3,
-    "fear_pct": 6.7,
-    "vibe_pct": 0.0,
+    "mood": "down",
+    "bull_pct": 41.2,
+    "tip_pct": 20.0,
+    "fear_pct": 26.7,
+    "vibe_pct": 3.3,
     "z_attn": 0.0,
     "stale_news_chase": false
    },
    "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 54.9,
-    "lit_exchange_pct": 45.1,
-    "dealer_short_ratio_pct": 41.0,
-    "short_exempt_pct": 0.4,
-    "z_finra_short": 0.59
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 44.9,
+    "lit_exchange_pct": 55.1,
+    "dealer_short_ratio_pct": 53.2,
+    "short_exempt_pct": 0.05,
+    "z_finra_short": -0.16
    },
    "session_clock": {
-    "ext_hours_vol_pct": 0.0,
-    "open_30m_vol_pct": 24.5,
-    "close_30m_vol_pct": 10.5,
-    "open_to_close_ratio": 2.34,
-    "vwap_diff_pct": -1.47,
-    "below_5d_vwap": true,
+    "ext_hours_vol_pct": 2.1,
+    "open_30m_vol_pct": 19.1,
+    "close_30m_vol_pct": 32.5,
+    "open_to_close_ratio": 0.59,
+    "vwap_diff_pct": -0.52,
+    "below_5d_vwap": false,
     "gap_and_fade": false,
     "closing_bell_bid": false
    },
@@ -1107,227 +898,52 @@
     "name_confusion_trap": false
    },
    "evidence": [
-    "Reddit buzz 1.4x usual (178 posts); StockTwits mood 'quiet' (tips 13%, vibe 0%, fear 7%)",
-    "Front-loaded retail clock: Open-30m volume (24.5%) is 2.3x Close-30m MOC (10.5%)"
+    "Reddit buzz 4.8x usual (40 posts); StockTwits mood 'down' (tips 20%, vibe 3%, fear 27%)",
+    "High lit-exchange institutional execution (55.1% lit vs. 44.9% off-exchange TRF)",
+    "Strong institutional closing auction: 32.5% of volume in final 30m (Open/Close ratio 0.59x)"
    ]
   },
   {
-   "ticker": "NYT",
-   "name": "New York Times",
-   "theme": "Other",
-   "sector_etf": "SPY",
-   "price": 78.98,
-   "ret_1d_pct": -0.9,
-   "ret_5d_pct": 2.5,
-   "sector_ret_5d_pct": 0.65,
-   "median_dollar_vol_m": 145.0,
-   "retail_bad_data_score": 22.3,
-   "pro_conviction_score": 100.0,
-   "participant_dominance": -77.7,
-   "pro_direction": "accumulating",
-   "forensic_regime": "PRO_CONFIRMED_CATALYST",
-   "bot_action": "VALID_CATALYST_REGULAR_HOURS_LIMIT",
-   "social": {
-    "reddit_mentions": 15,
-    "reddit_buzz_x": 3.93,
-    "stocktwits_msgs": 6,
-    "mood": "quiet",
-    "bull_pct": 50.0,
-    "tip_pct": 16.7,
-    "fear_pct": 0.0,
-    "vibe_pct": 0.0,
-    "z_attn": 0.0,
-    "stale_news_chase": false
-   },
-   "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 35.5,
-    "lit_exchange_pct": 64.5,
-    "dealer_short_ratio_pct": 39.1,
-    "short_exempt_pct": 0.01,
-    "z_finra_short": -1.87
-   },
-   "session_clock": {
-    "ext_hours_vol_pct": 11.7,
-    "open_30m_vol_pct": 2.3,
-    "close_30m_vol_pct": 24.6,
-    "open_to_close_ratio": 0.09,
-    "vwap_diff_pct": 0.28,
-    "below_5d_vwap": false,
-    "gap_and_fade": false,
-    "closing_bell_bid": true
-   },
-   "mandate_flags": {
-    "sub_5_penny": false,
-    "thin_liquidity": false,
-    "leveraged_retail_etf": false,
-    "name_confusion_trap": false
-   },
-   "evidence": [
-    "Reddit buzz 3.9x usual (15 posts); StockTwits mood 'quiet' (tips 17%, vibe 0%, fear 0%)",
-    "High lit-exchange institutional execution (64.5% lit vs. 35.5% off-exchange TRF)",
-    "Strong institutional closing auction: 24.6% of volume in final 30m (Open/Close ratio 0.09x)",
-    "Institutional closing bid: ramped into 4:00 PM bell and held +0.28% vs. session VWAP"
-   ]
-  },
-  {
-   "ticker": "CPA",
-   "name": "Copa Holdings",
-   "theme": "Other",
-   "sector_etf": "SPY",
-   "price": 158.79,
-   "ret_1d_pct": -0.23,
-   "ret_5d_pct": 1.51,
-   "sector_ret_5d_pct": 0.65,
-   "median_dollar_vol_m": 34.0,
-   "retail_bad_data_score": 22.1,
-   "pro_conviction_score": 100.0,
-   "participant_dominance": -77.9,
-   "pro_direction": "accumulating",
-   "forensic_regime": "PRO_CONFIRMED_CATALYST",
-   "bot_action": "VALID_CATALYST_REGULAR_HOURS_LIMIT",
-   "social": {
-    "reddit_mentions": 12,
-    "reddit_buzz_x": 3.27,
-    "stocktwits_msgs": 0,
-    "mood": "quiet",
-    "bull_pct": 50.0,
-    "tip_pct": 0.0,
-    "fear_pct": 0.0,
-    "vibe_pct": 0.0,
-    "z_attn": 0.0,
-    "stale_news_chase": false
-   },
-   "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 43.5,
-    "lit_exchange_pct": 56.5,
-    "dealer_short_ratio_pct": 54.3,
-    "short_exempt_pct": 0.0,
-    "z_finra_short": 0.74
-   },
-   "session_clock": {
-    "ext_hours_vol_pct": 7.9,
-    "open_30m_vol_pct": 9.6,
-    "close_30m_vol_pct": 28.0,
-    "open_to_close_ratio": 0.34,
-    "vwap_diff_pct": 0.38,
-    "below_5d_vwap": false,
-    "gap_and_fade": false,
-    "closing_bell_bid": true
-   },
-   "mandate_flags": {
-    "sub_5_penny": false,
-    "thin_liquidity": false,
-    "leveraged_retail_etf": false,
-    "name_confusion_trap": false
-   },
-   "evidence": [
-    "Reddit buzz 3.3x usual (12 posts); StockTwits mood 'quiet' (tips 0%, vibe 0%, fear 0%)",
-    "High lit-exchange institutional execution (56.5% lit vs. 43.5% off-exchange TRF)",
-    "Strong institutional closing auction: 28.0% of volume in final 30m (Open/Close ratio 0.34x)",
-    "Institutional closing bid: ramped into 4:00 PM bell and held +0.38% vs. session VWAP"
-   ]
-  },
-  {
-   "ticker": "TQQQ",
-   "name": "ProShares Trust - ProShares UltraPro QQQ",
-   "theme": "Other",
-   "sector_etf": "QQQ",
-   "price": 53.01,
-   "ret_1d_pct": -1.85,
-   "ret_5d_pct": -2.18,
-   "sector_ret_5d_pct": -0.48,
-   "median_dollar_vol_m": 4209.2,
-   "retail_bad_data_score": 21.2,
-   "pro_conviction_score": 3.0,
-   "participant_dominance": 18.2,
-   "pro_direction": "sidelines",
-   "forensic_regime": "BALANCED_PARTICIPATION",
-   "bot_action": "HOLD_CORE_RULES",
-   "social": {
-    "reddit_mentions": 2,
-    "reddit_buzz_x": 1.09,
-    "stocktwits_msgs": 0,
-    "mood": "quiet",
-    "bull_pct": 50.0,
-    "tip_pct": 0.0,
-    "fear_pct": 0.0,
-    "vibe_pct": 0.0,
-    "z_attn": 1.2,
-    "stale_news_chase": false
-   },
-   "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 46.5,
-    "lit_exchange_pct": 53.5,
-    "dealer_short_ratio_pct": 28.5,
-    "short_exempt_pct": 0.42,
-    "z_finra_short": -1.4
-   },
-   "session_clock": {
-    "ext_hours_vol_pct": 0.0,
-    "open_30m_vol_pct": 34.3,
-    "close_30m_vol_pct": 10.9,
-    "open_to_close_ratio": 3.16,
-    "vwap_diff_pct": -0.76,
-    "below_5d_vwap": true,
-    "gap_and_fade": false,
-    "closing_bell_bid": false
-   },
-   "mandate_flags": {
-    "sub_5_penny": false,
-    "thin_liquidity": false,
-    "leveraged_retail_etf": true,
-    "name_confusion_trap": false
-   },
-   "evidence": [
-    "High lit-exchange institutional execution (53.5% lit vs. 46.5% off-exchange TRF)",
-    "Front-loaded retail clock: Open-30m volume (34.3%) is 3.2x Close-30m MOC (10.9%)",
-    "3x daily-reset leveraged product heavily used by short-horizon retail traders"
-   ]
-  },
-  {
-   "ticker": "LMT",
-   "name": "Lockheed Martin",
-   "theme": "Other",
-   "sector_etf": "XLI",
-   "price": 627.32,
-   "ret_1d_pct": 0.59,
-   "ret_5d_pct": 2.87,
-   "sector_ret_5d_pct": 1.43,
-   "median_dollar_vol_m": 522.3,
-   "retail_bad_data_score": 18.8,
-   "pro_conviction_score": 95.5,
-   "participant_dominance": -76.7,
+   "ticker": "PLTR",
+   "name": "Palantir",
+   "theme": "Meme stocks",
+   "sector_etf": "IWM",
+   "price": 212.92,
+   "ret_1d_pct": 2.11,
+   "ret_5d_pct": 3.48,
+   "sector_ret_5d_pct": -1.18,
+   "median_dollar_vol_m": 3231.2,
+   "retail_bad_data_score": 24.2,
+   "pro_conviction_score": 63.2,
+   "participant_dominance": -39.0,
    "pro_direction": "accumulating",
    "forensic_regime": "QUIET_BROKER_ACCUMULATION",
    "bot_action": "FOLLOW_INSTITUTIONAL_TREND",
    "social": {
-    "reddit_mentions": 1,
-    "reddit_buzz_x": 0.87,
+    "reddit_mentions": 41,
+    "reddit_buzz_x": 1.37,
     "stocktwits_msgs": 30,
     "mood": "up",
-    "bull_pct": 100.0,
-    "tip_pct": 30.0,
-    "fear_pct": 10.0,
-    "vibe_pct": 3.3,
-    "z_attn": 0.92,
+    "bull_pct": 94.1,
+    "tip_pct": 6.7,
+    "fear_pct": 6.7,
+    "vibe_pct": 13.3,
+    "z_attn": 0.0,
     "stale_news_chase": false
    },
    "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 41.0,
-    "lit_exchange_pct": 59.0,
-    "dealer_short_ratio_pct": 46.8,
-    "short_exempt_pct": 0.05,
-    "z_finra_short": -0.85
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 44.9,
+    "lit_exchange_pct": 55.1,
+    "dealer_short_ratio_pct": 61.2,
+    "short_exempt_pct": 0.43,
+    "z_finra_short": 0.29
    },
    "session_clock": {
-    "ext_hours_vol_pct": 17.5,
+    "ext_hours_vol_pct": 2.5,
     "open_30m_vol_pct": 18.8,
-    "close_30m_vol_pct": 18.0,
-    "open_to_close_ratio": 1.05,
+    "close_30m_vol_pct": 9.0,
+    "open_to_close_ratio": 2.08,
     "vwap_diff_pct": 0.09,
     "below_5d_vwap": false,
     "gap_and_fade": false,
@@ -1340,168 +956,514 @@
     "name_confusion_trap": false
    },
    "evidence": [
-    "High lit-exchange institutional execution (59.0% lit vs. 41.0% off-exchange TRF)",
-    "Strong institutional closing auction: 18.0% of volume in final 30m (Open/Close ratio 1.05x)",
-    "Confirmed by broad sector ETF XLI (+1.4% 5d)"
+    "Reddit buzz 1.4x usual (41 posts); StockTwits mood 'up' (tips 7%, vibe 13%, fear 7%)",
+    "Heavy retail wholesaler routing: 44.9% off-exchange TRF, 61.2% dealer short internalization, 0.43% RegSHO short-exempt"
    ]
   },
   {
-   "ticker": "SPY",
-   "name": "SPDR S&P 500 ETF Trust",
-   "theme": "Whole market",
-   "sector_etf": "SPY",
-   "price": 736.27,
-   "ret_1d_pct": -0.31,
-   "ret_5d_pct": 0.65,
-   "sector_ret_5d_pct": 0.65,
-   "median_dollar_vol_m": 33758.0,
-   "retail_bad_data_score": 18.6,
-   "pro_conviction_score": 100.0,
-   "participant_dominance": -81.4,
-   "pro_direction": "accumulating",
-   "forensic_regime": "RETAIL_PANIC_PRO_ABSORPTION",
-   "bot_action": "WATCH_CONTRARIAN_PRO_BID",
-   "social": {
-    "reddit_mentions": 291,
-    "reddit_buzz_x": 1.01,
-    "stocktwits_msgs": 30,
-    "mood": "down",
-    "bull_pct": 44.4,
-    "tip_pct": 16.7,
-    "fear_pct": 26.7,
-    "vibe_pct": 0.0,
-    "z_attn": 1.15,
-    "stale_news_chase": false
-   },
-   "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 32.6,
-    "lit_exchange_pct": 67.4,
-    "dealer_short_ratio_pct": 63.4,
-    "short_exempt_pct": 0.16,
-    "z_finra_short": 1.57
-   },
-   "session_clock": {
-    "ext_hours_vol_pct": 0.0,
-    "open_30m_vol_pct": 15.9,
-    "close_30m_vol_pct": 19.1,
-    "open_to_close_ratio": 0.83,
-    "vwap_diff_pct": 0.0,
-    "below_5d_vwap": false,
-    "gap_and_fade": false,
-    "closing_bell_bid": false
-   },
-   "mandate_flags": {
-    "sub_5_penny": false,
-    "thin_liquidity": false,
-    "leveraged_retail_etf": false,
-    "name_confusion_trap": false
-   },
-   "evidence": [
-    "Reddit buzz 1.0x usual (291 posts); StockTwits mood 'down' (tips 17%, vibe 0%, fear 27%)",
-    "Heavy retail wholesaler routing: 32.6% off-exchange TRF, 63.4% dealer short internalization, 0.16% RegSHO short-exempt",
-    "Strong institutional closing auction: 19.1% of volume in final 30m (Open/Close ratio 0.83x)",
-    "Confirmed by broad sector ETF SPY (+0.7% 5d)"
-   ]
-  },
-  {
-   "ticker": "QQQ",
-   "name": "Invesco QQQ ETF",
-   "theme": "Whole market",
-   "sector_etf": "QQQ",
-   "price": 674.72,
-   "ret_1d_pct": -0.58,
-   "ret_5d_pct": -0.48,
-   "sector_ret_5d_pct": -0.48,
-   "median_dollar_vol_m": 26888.8,
-   "retail_bad_data_score": 16.4,
-   "pro_conviction_score": 72.3,
-   "participant_dominance": -55.9,
-   "pro_direction": "accumulating",
-   "forensic_regime": "QUIET_BROKER_ACCUMULATION",
-   "bot_action": "FOLLOW_INSTITUTIONAL_TREND",
-   "social": {
-    "reddit_mentions": 61,
-    "reddit_buzz_x": 0.94,
-    "stocktwits_msgs": 30,
-    "mood": "quiet",
-    "bull_pct": 28.6,
-    "tip_pct": 13.3,
-    "fear_pct": 20.0,
-    "vibe_pct": 0.0,
-    "z_attn": 1.75,
-    "stale_news_chase": false
-   },
-   "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 34.2,
-    "lit_exchange_pct": 65.8,
-    "dealer_short_ratio_pct": 57.2,
-    "short_exempt_pct": 0.21,
-    "z_finra_short": 0.3
-   },
-   "session_clock": {
-    "ext_hours_vol_pct": 0.0,
-    "open_30m_vol_pct": 17.0,
-    "close_30m_vol_pct": 12.0,
-    "open_to_close_ratio": 1.42,
-    "vwap_diff_pct": -0.19,
-    "below_5d_vwap": false,
-    "gap_and_fade": false,
-    "closing_bell_bid": false
-   },
-   "mandate_flags": {
-    "sub_5_penny": false,
-    "thin_liquidity": false,
-    "leveraged_retail_etf": false,
-    "name_confusion_trap": false
-   },
-   "evidence": [
-    "Reddit buzz 0.9x usual (61 posts); StockTwits mood 'quiet' (tips 13%, vibe 0%, fear 20%)",
-    "Heavy retail wholesaler routing: 34.2% off-exchange TRF, 57.2% dealer short internalization, 0.21% RegSHO short-exempt"
-   ]
-  },
-  {
-   "ticker": "AMZN",
-   "name": "Amazon",
+   "ticker": "NYT",
+   "name": "New York Times",
    "theme": "Other",
-   "sector_etf": "XLY",
-   "price": 273.99,
-   "ret_1d_pct": -0.02,
-   "ret_5d_pct": 1.62,
-   "sector_ret_5d_pct": 0.75,
-   "median_dollar_vol_m": 9390.1,
-   "retail_bad_data_score": 15.3,
-   "pro_conviction_score": 100.0,
-   "participant_dominance": -84.7,
-   "pro_direction": "accumulating",
-   "forensic_regime": "QUIET_BROKER_ACCUMULATION",
-   "bot_action": "FOLLOW_INSTITUTIONAL_TREND",
+   "sector_etf": "SPY",
+   "price": 78.73,
+   "ret_1d_pct": -0.32,
+   "ret_5d_pct": 1.25,
+   "sector_ret_5d_pct": 0.12,
+   "median_dollar_vol_m": 144.0,
+   "retail_bad_data_score": 23.8,
+   "pro_conviction_score": 95.7,
+   "participant_dominance": -71.9,
+   "pro_direction": "sidelines",
+   "forensic_regime": "BALANCED_PARTICIPATION",
+   "bot_action": "HOLD_CORE_RULES",
    "social": {
-    "reddit_mentions": 11,
-    "reddit_buzz_x": 0.28,
-    "stocktwits_msgs": 30,
-    "mood": "up",
-    "bull_pct": 83.3,
-    "tip_pct": 30.0,
-    "fear_pct": 16.7,
+    "reddit_mentions": 23,
+    "reddit_buzz_x": 6.18,
+    "stocktwits_msgs": 4,
+    "mood": "quiet",
+    "bull_pct": 50.0,
+    "tip_pct": 0.0,
+    "fear_pct": 25.0,
     "vibe_pct": 0.0,
     "z_attn": 0.0,
     "stale_news_chase": false
    },
    "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 41.6,
-    "lit_exchange_pct": 58.4,
-    "dealer_short_ratio_pct": 45.1,
-    "short_exempt_pct": 0.34,
-    "z_finra_short": 0.66
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 32.4,
+    "lit_exchange_pct": 67.6,
+    "dealer_short_ratio_pct": 56.0,
+    "short_exempt_pct": 0.0,
+    "z_finra_short": -0.55
+   },
+   "session_clock": {
+    "ext_hours_vol_pct": 8.4,
+    "open_30m_vol_pct": 2.2,
+    "close_30m_vol_pct": 24.7,
+    "open_to_close_ratio": 0.09,
+    "vwap_diff_pct": 0.12,
+    "below_5d_vwap": true,
+    "gap_and_fade": false,
+    "closing_bell_bid": true
+   },
+   "mandate_flags": {
+    "sub_5_penny": false,
+    "thin_liquidity": false,
+    "leveraged_retail_etf": false,
+    "name_confusion_trap": false
+   },
+   "evidence": [
+    "Reddit buzz 6.2x usual (23 posts); StockTwits mood 'quiet' (tips 0%, vibe 0%, fear 25%)",
+    "Heavy retail wholesaler routing: 32.4% off-exchange TRF, 56.0% dealer short internalization, 0.00% RegSHO short-exempt",
+    "Strong institutional closing auction: 24.7% of volume in final 30m (Open/Close ratio 0.09x)",
+    "Institutional closing bid: ramped into 4:00 PM bell and held +0.12% vs. session VWAP"
+   ]
+  },
+  {
+   "ticker": "SGOV",
+   "name": "iShares Trust - iShares 0-3 Month Treasury Bond ETF",
+   "theme": "Other",
+   "sector_etf": "SGOV",
+   "price": 100.4,
+   "ret_1d_pct": 0.01,
+   "ret_5d_pct": 0.1,
+   "sector_ret_5d_pct": 0.1,
+   "median_dollar_vol_m": 2564.1,
+   "retail_bad_data_score": 23.6,
+   "pro_conviction_score": 49.2,
+   "participant_dominance": -25.6,
+   "pro_direction": "accumulating",
+   "forensic_regime": "BALANCED_PARTICIPATION",
+   "bot_action": "HOLD_CORE_RULES",
+   "social": {
+    "reddit_mentions": 5,
+    "reddit_buzz_x": 0.55,
+    "stocktwits_msgs": 0,
+    "mood": "quiet",
+    "bull_pct": 50.0,
+    "tip_pct": 0.0,
+    "fear_pct": 0.0,
+    "vibe_pct": 0.0,
+    "z_attn": 0.67,
+    "stale_news_chase": false
+   },
+   "finra_trf": {
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 82.8,
+    "lit_exchange_pct": 17.2,
+    "dealer_short_ratio_pct": 68.9,
+    "short_exempt_pct": 0.03,
+    "z_finra_short": 1.28
+   },
+   "session_clock": {
+    "ext_hours_vol_pct": 1.5,
+    "open_30m_vol_pct": 18.0,
+    "close_30m_vol_pct": 13.0,
+    "open_to_close_ratio": 1.38,
+    "vwap_diff_pct": 0.03,
+    "below_5d_vwap": false,
+    "gap_and_fade": false,
+    "closing_bell_bid": false
+   },
+   "mandate_flags": {
+    "sub_5_penny": false,
+    "thin_liquidity": false,
+    "leveraged_retail_etf": false,
+    "name_confusion_trap": false
+   },
+   "evidence": [
+    "Heavy retail wholesaler routing: 82.8% off-exchange TRF, 68.9% dealer short internalization, 0.03% RegSHO short-exempt",
+    "Strong institutional closing auction: 13.0% of volume in final 30m (Open/Close ratio 1.38x)"
+   ]
+  },
+  {
+   "ticker": "DTE",
+   "name": "DTE Energy",
+   "theme": "Other",
+   "sector_etf": "SPY",
+   "price": 135.0,
+   "ret_1d_pct": -1.59,
+   "ret_5d_pct": 0.2,
+   "sector_ret_5d_pct": 0.12,
+   "median_dollar_vol_m": 176.1,
+   "retail_bad_data_score": 22.5,
+   "pro_conviction_score": 82.5,
+   "participant_dominance": -60.0,
+   "pro_direction": "sidelines",
+   "forensic_regime": "BALANCED_PARTICIPATION",
+   "bot_action": "HOLD_CORE_RULES",
+   "social": {
+    "reddit_mentions": 42,
+    "reddit_buzz_x": 1.02,
+    "stocktwits_msgs": 1,
+    "mood": "quiet",
+    "bull_pct": 50.0,
+    "tip_pct": 100.0,
+    "fear_pct": 0.0,
+    "vibe_pct": 0.0,
+    "z_attn": 0.0,
+    "stale_news_chase": false
+   },
+   "finra_trf": {
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 38.6,
+    "lit_exchange_pct": 61.4,
+    "dealer_short_ratio_pct": 58.7,
+    "short_exempt_pct": 0.12,
+    "z_finra_short": 0.28
+   },
+   "session_clock": {
+    "ext_hours_vol_pct": 25.8,
+    "open_30m_vol_pct": 4.9,
+    "close_30m_vol_pct": 27.6,
+    "open_to_close_ratio": 0.18,
+    "vwap_diff_pct": -0.3,
+    "below_5d_vwap": true,
+    "gap_and_fade": false,
+    "closing_bell_bid": false
+   },
+   "mandate_flags": {
+    "sub_5_penny": false,
+    "thin_liquidity": false,
+    "leveraged_retail_etf": false,
+    "name_confusion_trap": false
+   },
+   "evidence": [
+    "Reddit buzz 1.0x usual (42 posts); StockTwits mood 'quiet' (tips 100%, vibe 0%, fear 0%)",
+    "Heavy retail wholesaler routing: 38.6% off-exchange TRF, 58.7% dealer short internalization, 0.12% RegSHO short-exempt",
+    "Strong institutional closing auction: 27.6% of volume in final 30m (Open/Close ratio 0.18x)"
+   ]
+  },
+  {
+   "ticker": "MU",
+   "name": "Micron Technology",
+   "theme": "AI and chips",
+   "sector_etf": "SMH",
+   "price": 698.22,
+   "ret_1d_pct": -1.98,
+   "ret_5d_pct": -9.78,
+   "sector_ret_5d_pct": -1.51,
+   "median_dollar_vol_m": 26491.9,
+   "retail_bad_data_score": 21.8,
+   "pro_conviction_score": 11.8,
+   "participant_dominance": 10.0,
+   "pro_direction": "distributing",
+   "forensic_regime": "BALANCED_PARTICIPATION",
+   "bot_action": "HOLD_CORE_RULES",
+   "social": {
+    "reddit_mentions": 177,
+    "reddit_buzz_x": 0.9,
+    "stocktwits_msgs": 30,
+    "mood": "quiet",
+    "bull_pct": 50.0,
+    "tip_pct": 10.0,
+    "fear_pct": 23.3,
+    "vibe_pct": 0.0,
+    "z_attn": 0.0,
+    "stale_news_chase": false
+   },
+   "finra_trf": {
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 53.1,
+    "lit_exchange_pct": 46.9,
+    "dealer_short_ratio_pct": 38.5,
+    "short_exempt_pct": 0.31,
+    "z_finra_short": -0.11
+   },
+   "session_clock": {
+    "ext_hours_vol_pct": 0.8,
+    "open_30m_vol_pct": 19.3,
+    "close_30m_vol_pct": 8.8,
+    "open_to_close_ratio": 2.2,
+    "vwap_diff_pct": -0.43,
+    "below_5d_vwap": true,
+    "gap_and_fade": true,
+    "closing_bell_bid": false
+   },
+   "mandate_flags": {
+    "sub_5_penny": false,
+    "thin_liquidity": false,
+    "leveraged_retail_etf": false,
+    "name_confusion_trap": false
+   },
+   "evidence": [
+    "Reddit buzz 0.9x usual (177 posts); StockTwits mood 'quiet' (tips 10%, vibe 0%, fear 23%)",
+    "Front-loaded retail clock: Open-30m volume (19.3%) is 2.2x Close-30m MOC (8.8%)",
+    "Intraday gap-and-fade: popped +1.1% early then faded -0.43% below session VWAP"
+   ]
+  },
+  {
+   "ticker": "NVDA",
+   "name": "NVIDIA",
+   "theme": "AI and chips",
+   "sector_etf": "SMH",
+   "price": 136.67,
+   "ret_1d_pct": -2.46,
+   "ret_5d_pct": 1.29,
+   "sector_ret_5d_pct": -1.51,
+   "median_dollar_vol_m": 33895.8,
+   "retail_bad_data_score": 21.0,
+   "pro_conviction_score": 27.8,
+   "participant_dominance": -6.8,
+   "pro_direction": "sidelines",
+   "forensic_regime": "CONFIRMED_RISK_OFF",
+   "bot_action": "STAY_IN_SGOV_TBILLS",
+   "social": {
+    "reddit_mentions": 152,
+    "reddit_buzz_x": 0.93,
+    "stocktwits_msgs": 30,
+    "mood": "quiet",
+    "bull_pct": 100.0,
+    "tip_pct": 6.7,
+    "fear_pct": 30.0,
+    "vibe_pct": 6.7,
+    "z_attn": 0.24,
+    "stale_news_chase": false
+   },
+   "finra_trf": {
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 48.0,
+    "lit_exchange_pct": 52.0,
+    "dealer_short_ratio_pct": 27.0,
+    "short_exempt_pct": 0.31,
+    "z_finra_short": -1.13
+   },
+   "session_clock": {
+    "ext_hours_vol_pct": 1.3,
+    "open_30m_vol_pct": 20.9,
+    "close_30m_vol_pct": 6.7,
+    "open_to_close_ratio": 3.12,
+    "vwap_diff_pct": -0.16,
+    "below_5d_vwap": true,
+    "gap_and_fade": false,
+    "closing_bell_bid": false
+   },
+   "mandate_flags": {
+    "sub_5_penny": false,
+    "thin_liquidity": false,
+    "leveraged_retail_etf": false,
+    "name_confusion_trap": false
+   },
+   "evidence": [
+    "Reddit buzz 0.9x usual (152 posts); StockTwits mood 'quiet' (tips 7%, vibe 7%, fear 30%)",
+    "Front-loaded retail clock: Open-30m volume (20.9%) is 3.1x Close-30m MOC (6.7%)"
+   ]
+  },
+  {
+   "ticker": "IBIT",
+   "name": "iShares Bitcoin Trust",
+   "theme": "Other",
+   "sector_etf": "IBIT",
+   "price": 27.3,
+   "ret_1d_pct": 0.7,
+   "ret_5d_pct": 2.67,
+   "sector_ret_5d_pct": 2.67,
+   "median_dollar_vol_m": 1703.1,
+   "retail_bad_data_score": 20.8,
+   "pro_conviction_score": 34.7,
+   "participant_dominance": -13.9,
+   "pro_direction": "distributing",
+   "forensic_regime": "BALANCED_PARTICIPATION",
+   "bot_action": "HOLD_CORE_RULES",
+   "social": {
+    "reddit_mentions": 0,
+    "reddit_buzz_x": 0.0,
+    "stocktwits_msgs": 30,
+    "mood": "up",
+    "bull_pct": 78.6,
+    "tip_pct": 20.0,
+    "fear_pct": 20.0,
+    "vibe_pct": 3.3,
+    "z_attn": 0.15,
+    "stale_news_chase": false
+   },
+   "finra_trf": {
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 38.6,
+    "lit_exchange_pct": 61.4,
+    "dealer_short_ratio_pct": 34.7,
+    "short_exempt_pct": 0.08,
+    "z_finra_short": -0.67
    },
    "session_clock": {
     "ext_hours_vol_pct": 0.0,
-    "open_30m_vol_pct": 20.4,
-    "close_30m_vol_pct": 12.5,
-    "open_to_close_ratio": 1.63,
+    "open_30m_vol_pct": 31.9,
+    "close_30m_vol_pct": 6.2,
+    "open_to_close_ratio": 5.16,
+    "vwap_diff_pct": -0.85,
+    "below_5d_vwap": true,
+    "gap_and_fade": true,
+    "closing_bell_bid": false
+   },
+   "mandate_flags": {
+    "sub_5_penny": false,
+    "thin_liquidity": false,
+    "leveraged_retail_etf": false,
+    "name_confusion_trap": false
+   },
+   "evidence": [
+    "High lit-exchange institutional execution (61.4% lit vs. 38.6% off-exchange TRF)",
+    "Front-loaded retail clock: Open-30m volume (31.9%) is 5.2x Close-30m MOC (6.2%)",
+    "Intraday gap-and-fade: popped +2.7% early then faded -0.85% below session VWAP",
+    "Confirmed by broad sector ETF IBIT (+2.7% 5d)"
+   ]
+  },
+  {
+   "ticker": "DOW",
+   "name": "Dow",
+   "theme": "Other",
+   "sector_etf": "SPY",
+   "price": 26.21,
+   "ret_1d_pct": -2.64,
+   "ret_5d_pct": 0.89,
+   "sector_ret_5d_pct": 0.12,
+   "median_dollar_vol_m": 220.2,
+   "retail_bad_data_score": 19.3,
+   "pro_conviction_score": 72.5,
+   "participant_dominance": -53.2,
+   "pro_direction": "sidelines",
+   "forensic_regime": "CONFIRMED_RISK_OFF",
+   "bot_action": "STAY_IN_SGOV_TBILLS",
+   "social": {
+    "reddit_mentions": 9,
+    "reddit_buzz_x": 2.89,
+    "stocktwits_msgs": 4,
+    "mood": "quiet",
+    "bull_pct": 100.0,
+    "tip_pct": 25.0,
+    "fear_pct": 50.0,
+    "vibe_pct": 0.0,
+    "z_attn": 0.0,
+    "stale_news_chase": false
+   },
+   "finra_trf": {
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 43.6,
+    "lit_exchange_pct": 56.4,
+    "dealer_short_ratio_pct": 42.2,
+    "short_exempt_pct": 0.49,
+    "z_finra_short": -0.2
+   },
+   "session_clock": {
+    "ext_hours_vol_pct": 8.0,
+    "open_30m_vol_pct": 9.0,
+    "close_30m_vol_pct": 22.2,
+    "open_to_close_ratio": 0.41,
+    "vwap_diff_pct": -0.76,
+    "below_5d_vwap": true,
+    "gap_and_fade": false,
+    "closing_bell_bid": false
+   },
+   "mandate_flags": {
+    "sub_5_penny": false,
+    "thin_liquidity": false,
+    "leveraged_retail_etf": false,
+    "name_confusion_trap": false
+   },
+   "evidence": [
+    "Reddit buzz 2.9x usual (9 posts); StockTwits mood 'quiet' (tips 25%, vibe 0%, fear 50%)",
+    "High lit-exchange institutional execution (56.4% lit vs. 43.6% off-exchange TRF)",
+    "Strong institutional closing auction: 22.2% of volume in final 30m (Open/Close ratio 0.41x)"
+   ]
+  },
+  {
+   "ticker": "META",
+   "name": "Meta Platforms (Facebook)",
+   "theme": "Big tech",
+   "sector_etf": "XLK",
+   "price": 705.19,
+   "ret_1d_pct": -2.34,
+   "ret_5d_pct": -3.67,
+   "sector_ret_5d_pct": 0.31,
+   "median_dollar_vol_m": 8783.2,
+   "retail_bad_data_score": 18.9,
+   "pro_conviction_score": 58.0,
+   "participant_dominance": -39.1,
+   "pro_direction": "sidelines",
+   "forensic_regime": "BALANCED_PARTICIPATION",
+   "bot_action": "HOLD_CORE_RULES",
+   "social": {
+    "reddit_mentions": 28,
+    "reddit_buzz_x": 3.02,
+    "stocktwits_msgs": 30,
+    "mood": "split",
+    "bull_pct": 50.0,
+    "tip_pct": 10.0,
+    "fear_pct": 10.0,
+    "vibe_pct": 0.0,
+    "z_attn": 0.0,
+    "stale_news_chase": false
+   },
+   "finra_trf": {
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 38.0,
+    "lit_exchange_pct": 62.0,
+    "dealer_short_ratio_pct": 44.1,
+    "short_exempt_pct": 0.14,
+    "z_finra_short": -1.54
+   },
+   "session_clock": {
+    "ext_hours_vol_pct": 4.4,
+    "open_30m_vol_pct": 20.1,
+    "close_30m_vol_pct": 10.4,
+    "open_to_close_ratio": 1.94,
+    "vwap_diff_pct": -0.17,
+    "below_5d_vwap": true,
+    "gap_and_fade": false,
+    "closing_bell_bid": false
+   },
+   "mandate_flags": {
+    "sub_5_penny": false,
+    "thin_liquidity": false,
+    "leveraged_retail_etf": false,
+    "name_confusion_trap": false
+   },
+   "evidence": [
+    "Reddit buzz 3.0x usual (28 posts); StockTwits mood 'split' (tips 10%, vibe 0%, fear 10%)",
+    "High lit-exchange institutional execution (62.0% lit vs. 38.0% off-exchange TRF)"
+   ]
+  },
+  {
+   "ticker": "LMT",
+   "name": "Lockheed Martin",
+   "theme": "Other",
+   "sector_etf": "XLI",
+   "price": 634.31,
+   "ret_1d_pct": 1.11,
+   "ret_5d_pct": 3.18,
+   "sector_ret_5d_pct": 0.87,
+   "median_dollar_vol_m": 522.3,
+   "retail_bad_data_score": 17.5,
+   "pro_conviction_score": 100.0,
+   "participant_dominance": -82.5,
+   "pro_direction": "accumulating",
+   "forensic_regime": "QUIET_BROKER_ACCUMULATION",
+   "bot_action": "FOLLOW_INSTITUTIONAL_TREND",
+   "social": {
+    "reddit_mentions": 1,
+    "reddit_buzz_x": 0.96,
+    "stocktwits_msgs": 30,
+    "mood": "up",
+    "bull_pct": 100.0,
+    "tip_pct": 33.3,
+    "fear_pct": 10.0,
+    "vibe_pct": 0.0,
+    "z_attn": 0.48,
+    "stale_news_chase": false
+   },
+   "finra_trf": {
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 32.2,
+    "lit_exchange_pct": 67.8,
+    "dealer_short_ratio_pct": 55.5,
+    "short_exempt_pct": 0.03,
+    "z_finra_short": 0.2
+   },
+   "session_clock": {
+    "ext_hours_vol_pct": 19.3,
+    "open_30m_vol_pct": 16.8,
+    "close_30m_vol_pct": 19.1,
+    "open_to_close_ratio": 0.88,
     "vwap_diff_pct": 0.23,
     "below_5d_vwap": false,
     "gap_and_fade": false,
@@ -1514,340 +1476,54 @@
     "name_confusion_trap": false
    },
    "evidence": [
-    "High lit-exchange institutional execution (58.4% lit vs. 41.6% off-exchange TRF)",
+    "Heavy retail wholesaler routing: 32.2% off-exchange TRF, 55.5% dealer short internalization, 0.03% RegSHO short-exempt",
+    "Strong institutional closing auction: 19.1% of volume in final 30m (Open/Close ratio 0.88x)",
     "Institutional closing bid: ramped into 4:00 PM bell and held +0.23% vs. session VWAP",
-    "Confirmed by broad sector ETF XLY (+0.7% 5d)"
-   ]
-  },
-  {
-   "ticker": "KO",
-   "name": "Coca-Cola",
-   "theme": "Other",
-   "sector_etf": "SPY",
-   "price": 94.7,
-   "ret_1d_pct": -0.17,
-   "ret_5d_pct": 2.07,
-   "sector_ret_5d_pct": 0.65,
-   "median_dollar_vol_m": 1626.6,
-   "retail_bad_data_score": 15.2,
-   "pro_conviction_score": 100.0,
-   "participant_dominance": -84.8,
-   "pro_direction": "accumulating",
-   "forensic_regime": "PRO_CONFIRMED_CATALYST",
-   "bot_action": "VALID_CATALYST_REGULAR_HOURS_LIMIT",
-   "social": {
-    "reddit_mentions": 17,
-    "reddit_buzz_x": 3.44,
-    "stocktwits_msgs": 4,
-    "mood": "quiet",
-    "bull_pct": 50.0,
-    "tip_pct": 0.0,
-    "fear_pct": 0.0,
-    "vibe_pct": 0.0,
-    "z_attn": 0.0,
-    "stale_news_chase": false
-   },
-   "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 24.5,
-    "lit_exchange_pct": 75.5,
-    "dealer_short_ratio_pct": 42.9,
-    "short_exempt_pct": 0.6,
-    "z_finra_short": -0.37
-   },
-   "session_clock": {
-    "ext_hours_vol_pct": 0.0,
-    "open_30m_vol_pct": 17.9,
-    "close_30m_vol_pct": 18.4,
-    "open_to_close_ratio": 0.97,
-    "vwap_diff_pct": 0.21,
-    "below_5d_vwap": false,
-    "gap_and_fade": false,
-    "closing_bell_bid": false
-   },
-   "mandate_flags": {
-    "sub_5_penny": false,
-    "thin_liquidity": false,
-    "leveraged_retail_etf": false,
-    "name_confusion_trap": false
-   },
-   "evidence": [
-    "Reddit buzz 3.4x usual (17 posts); StockTwits mood 'quiet' (tips 0%, vibe 0%, fear 0%)",
-    "High lit-exchange institutional execution (75.5% lit vs. 24.5% off-exchange TRF)",
-    "Strong institutional closing auction: 18.4% of volume in final 30m (Open/Close ratio 0.97x)",
-    "Confirmed by broad sector ETF SPY (+0.7% 5d)"
-   ]
-  },
-  {
-   "ticker": "RCL",
-   "name": "Royal Caribbean",
-   "theme": "Other",
-   "sector_etf": "XLY",
-   "price": 303.38,
-   "ret_1d_pct": 0.35,
-   "ret_5d_pct": -4.63,
-   "sector_ret_5d_pct": 0.75,
-   "median_dollar_vol_m": 466.5,
-   "retail_bad_data_score": 14.6,
-   "pro_conviction_score": 64.8,
-   "participant_dominance": -50.2,
-   "pro_direction": "sidelines",
-   "forensic_regime": "BALANCED_PARTICIPATION",
-   "bot_action": "HOLD_CORE_RULES",
-   "social": {
-    "reddit_mentions": 1,
-    "reddit_buzz_x": 0.87,
-    "stocktwits_msgs": 0,
-    "mood": "quiet",
-    "bull_pct": 50.0,
-    "tip_pct": 0.0,
-    "fear_pct": 0.0,
-    "vibe_pct": 0.0,
-    "z_attn": 1.6,
-    "stale_news_chase": false
-   },
-   "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 35.8,
-    "lit_exchange_pct": 64.2,
-    "dealer_short_ratio_pct": 67.0,
-    "short_exempt_pct": 0.0,
-    "z_finra_short": 0.84
-   },
-   "session_clock": {
-    "ext_hours_vol_pct": 1.5,
-    "open_30m_vol_pct": 18.0,
-    "close_30m_vol_pct": 13.0,
-    "open_to_close_ratio": 1.38,
-    "vwap_diff_pct": -0.86,
-    "below_5d_vwap": true,
-    "gap_and_fade": false,
-    "closing_bell_bid": false
-   },
-   "mandate_flags": {
-    "sub_5_penny": false,
-    "thin_liquidity": false,
-    "leveraged_retail_etf": false,
-    "name_confusion_trap": false
-   },
-   "evidence": [
-    "Heavy retail wholesaler routing: 35.8% off-exchange TRF, 67.0% dealer short internalization, 0.00% RegSHO short-exempt",
-    "Strong institutional closing auction: 13.0% of volume in final 30m (Open/Close ratio 1.38x)"
-   ]
-  },
-  {
-   "ticker": "IBIT",
-   "name": "iShares Bitcoin Trust",
-   "theme": "Other",
-   "sector_etf": "IBIT",
-   "price": 27.11,
-   "ret_1d_pct": -1.49,
-   "ret_5d_pct": 7.28,
-   "sector_ret_5d_pct": 7.28,
-   "median_dollar_vol_m": 1728.5,
-   "retail_bad_data_score": 13.8,
-   "pro_conviction_score": 48.6,
-   "participant_dominance": -34.8,
-   "pro_direction": "accumulating",
-   "forensic_regime": "BALANCED_PARTICIPATION",
-   "bot_action": "HOLD_CORE_RULES",
-   "social": {
-    "reddit_mentions": 0,
-    "reddit_buzz_x": 0.0,
-    "stocktwits_msgs": 30,
-    "mood": "split",
-    "bull_pct": 58.3,
-    "tip_pct": 6.7,
-    "fear_pct": 23.3,
-    "vibe_pct": 0.0,
-    "z_attn": 0.11,
-    "stale_news_chase": false
-   },
-   "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 43.9,
-    "lit_exchange_pct": 56.1,
-    "dealer_short_ratio_pct": 31.0,
-    "short_exempt_pct": 1.11,
-    "z_finra_short": -1.1
-   },
-   "session_clock": {
-    "ext_hours_vol_pct": 0.0,
-    "open_30m_vol_pct": 32.3,
-    "close_30m_vol_pct": 5.9,
-    "open_to_close_ratio": 5.46,
-    "vwap_diff_pct": -0.37,
-    "below_5d_vwap": false,
-    "gap_and_fade": false,
-    "closing_bell_bid": false
-   },
-   "mandate_flags": {
-    "sub_5_penny": false,
-    "thin_liquidity": false,
-    "leveraged_retail_etf": false,
-    "name_confusion_trap": false
-   },
-   "evidence": [
-    "High lit-exchange institutional execution (56.1% lit vs. 43.9% off-exchange TRF)",
-    "Front-loaded retail clock: Open-30m volume (32.3%) is 5.5x Close-30m MOC (5.9%)",
-    "Confirmed by broad sector ETF IBIT (+7.3% 5d)"
+    "Confirmed by broad sector ETF XLI (+0.9% 5d)"
    ]
   },
   {
    "ticker": "SMH",
    "name": "VanEck Vectors ETF Trust - VanEck Vectors Semiconductor ETF",
-   "theme": "AI and chips",
-   "sector_etf": "SMH",
-   "price": 444.03,
-   "ret_1d_pct": -1.74,
-   "ret_5d_pct": -4.7,
-   "sector_ret_5d_pct": -4.7,
-   "median_dollar_vol_m": 3987.7,
-   "retail_bad_data_score": 12.9,
-   "pro_conviction_score": 64.3,
-   "participant_dominance": -51.4,
-   "pro_direction": "sidelines",
-   "forensic_regime": "CONFIRMED_RISK_OFF",
-   "bot_action": "STAY_IN_SGOV_TBILLS",
-   "social": {
-    "reddit_mentions": 2,
-    "reddit_buzz_x": 0.44,
-    "stocktwits_msgs": 30,
-    "mood": "quiet",
-    "bull_pct": 50.0,
-    "tip_pct": 20.0,
-    "fear_pct": 40.0,
-    "vibe_pct": 6.7,
-    "z_attn": -0.28,
-    "stale_news_chase": false
-   },
-   "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 42.9,
-    "lit_exchange_pct": 57.1,
-    "dealer_short_ratio_pct": 59.1,
-    "short_exempt_pct": 0.39,
-    "z_finra_short": -0.13
-   },
-   "session_clock": {
-    "ext_hours_vol_pct": 1.5,
-    "open_30m_vol_pct": 18.0,
-    "close_30m_vol_pct": 13.0,
-    "open_to_close_ratio": 1.38,
-    "vwap_diff_pct": -0.48,
-    "below_5d_vwap": true,
-    "gap_and_fade": false,
-    "closing_bell_bid": false
-   },
-   "mandate_flags": {
-    "sub_5_penny": false,
-    "thin_liquidity": false,
-    "leveraged_retail_etf": false,
-    "name_confusion_trap": false
-   },
-   "evidence": [
-    "Heavy retail wholesaler routing: 42.9% off-exchange TRF, 59.1% dealer short internalization, 0.39% RegSHO short-exempt",
-    "Strong institutional closing auction: 13.0% of volume in final 30m (Open/Close ratio 1.38x)"
-   ]
-  },
-  {
-   "ticker": "GLD",
-   "name": "SSgA SPDR Gold Shares",
    "theme": "Other",
-   "sector_etf": "GLD",
-   "price": 324.24,
-   "ret_1d_pct": -1.45,
-   "ret_5d_pct": -2.13,
-   "sector_ret_5d_pct": -2.13,
-   "median_dollar_vol_m": 2634.3,
-   "retail_bad_data_score": 11.8,
-   "pro_conviction_score": 57.5,
-   "participant_dominance": -45.7,
+   "sector_etf": "SPY",
+   "price": 437.14,
+   "ret_1d_pct": -1.55,
+   "ret_5d_pct": -1.51,
+   "sector_ret_5d_pct": 0.12,
+   "median_dollar_vol_m": 3916.5,
+   "retail_bad_data_score": 17.1,
+   "pro_conviction_score": 67.0,
+   "participant_dominance": -49.9,
    "pro_direction": "sidelines",
    "forensic_regime": "BALANCED_PARTICIPATION",
    "bot_action": "HOLD_CORE_RULES",
    "social": {
-    "reddit_mentions": 7,
-    "reddit_buzz_x": 1.29,
-    "stocktwits_msgs": 30,
-    "mood": "split",
-    "bull_pct": 71.4,
-    "tip_pct": 30.0,
-    "fear_pct": 10.0,
-    "vibe_pct": 0.0,
-    "z_attn": 0.76,
-    "stale_news_chase": false
-   },
-   "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 37.6,
-    "lit_exchange_pct": 62.4,
-    "dealer_short_ratio_pct": 38.7,
-    "short_exempt_pct": 0.37,
-    "z_finra_short": -0.89
-   },
-   "session_clock": {
-    "ext_hours_vol_pct": 0.0,
-    "open_30m_vol_pct": 17.9,
-    "close_30m_vol_pct": 10.0,
-    "open_to_close_ratio": 1.8,
-    "vwap_diff_pct": -0.46,
-    "below_5d_vwap": true,
-    "gap_and_fade": false,
-    "closing_bell_bid": false
-   },
-   "mandate_flags": {
-    "sub_5_penny": false,
-    "thin_liquidity": false,
-    "leveraged_retail_etf": false,
-    "name_confusion_trap": false
-   },
-   "evidence": [
-    "High lit-exchange institutional execution (62.4% lit vs. 37.6% off-exchange TRF)"
-   ]
-  },
-  {
-   "ticker": "TLT",
-   "name": "BlackRock Institutional Trust Company N.A. - BTC iShares 20+",
-   "theme": "Other",
-   "sector_etf": "TLT",
-   "price": 79.45,
-   "ret_1d_pct": -0.28,
-   "ret_5d_pct": -0.66,
-   "sector_ret_5d_pct": -0.66,
-   "median_dollar_vol_m": 2524.3,
-   "retail_bad_data_score": 10.1,
-   "pro_conviction_score": 63.6,
-   "participant_dominance": -53.5,
-   "pro_direction": "sidelines",
-   "forensic_regime": "BALANCED_PARTICIPATION",
-   "bot_action": "HOLD_CORE_RULES",
-   "social": {
-    "reddit_mentions": 5,
-    "reddit_buzz_x": 1.74,
+    "reddit_mentions": 6,
+    "reddit_buzz_x": 1.7,
     "stocktwits_msgs": 0,
     "mood": "quiet",
     "bull_pct": 50.0,
     "tip_pct": 0.0,
     "fear_pct": 0.0,
     "vibe_pct": 0.0,
-    "z_attn": 0.48,
+    "z_attn": 0.42,
     "stale_news_chase": false
    },
    "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 37.5,
-    "lit_exchange_pct": 62.5,
-    "dealer_short_ratio_pct": 49.8,
-    "short_exempt_pct": 0.31,
-    "z_finra_short": -0.68
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 34.6,
+    "lit_exchange_pct": 65.4,
+    "dealer_short_ratio_pct": 59.3,
+    "short_exempt_pct": 0.1,
+    "z_finra_short": -0.05
    },
    "session_clock": {
     "ext_hours_vol_pct": 1.5,
     "open_30m_vol_pct": 18.0,
     "close_30m_vol_pct": 13.0,
     "open_to_close_ratio": 1.38,
-    "vwap_diff_pct": -0.33,
+    "vwap_diff_pct": -2.0,
     "below_5d_vwap": true,
     "gap_and_fade": false,
     "closing_bell_bid": false
@@ -1859,8 +1535,65 @@
     "name_confusion_trap": false
    },
    "evidence": [
-    "High lit-exchange institutional execution (62.5% lit vs. 37.5% off-exchange TRF)",
+    "Heavy retail wholesaler routing: 34.6% off-exchange TRF, 59.3% dealer short internalization, 0.10% RegSHO short-exempt",
     "Strong institutional closing auction: 13.0% of volume in final 30m (Open/Close ratio 1.38x)"
+   ]
+  },
+  {
+   "ticker": "SPY",
+   "name": "SPDR S&P 500 ETF Trust",
+   "theme": "Whole market",
+   "sector_etf": "SPY",
+   "price": 729.61,
+   "ret_1d_pct": -0.9,
+   "ret_5d_pct": 0.12,
+   "sector_ret_5d_pct": 0.12,
+   "median_dollar_vol_m": 36118.2,
+   "retail_bad_data_score": 15.5,
+   "pro_conviction_score": 71.6,
+   "participant_dominance": -56.1,
+   "pro_direction": "sidelines",
+   "forensic_regime": "BALANCED_PARTICIPATION",
+   "bot_action": "HOLD_CORE_RULES",
+   "social": {
+    "reddit_mentions": 289,
+    "reddit_buzz_x": 0.82,
+    "stocktwits_msgs": 30,
+    "mood": "split",
+    "bull_pct": 50.0,
+    "tip_pct": 10.0,
+    "fear_pct": 10.0,
+    "vibe_pct": 3.3,
+    "z_attn": 1.18,
+    "stale_news_chase": false
+   },
+   "finra_trf": {
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 30.5,
+    "lit_exchange_pct": 69.5,
+    "dealer_short_ratio_pct": 56.7,
+    "short_exempt_pct": 0.13,
+    "z_finra_short": 0.74
+   },
+   "session_clock": {
+    "ext_hours_vol_pct": 1.2,
+    "open_30m_vol_pct": 7.9,
+    "close_30m_vol_pct": 11.5,
+    "open_to_close_ratio": 0.68,
+    "vwap_diff_pct": -0.19,
+    "below_5d_vwap": true,
+    "gap_and_fade": false,
+    "closing_bell_bid": false
+   },
+   "mandate_flags": {
+    "sub_5_penny": false,
+    "thin_liquidity": false,
+    "leveraged_retail_etf": false,
+    "name_confusion_trap": false
+   },
+   "evidence": [
+    "Reddit buzz 0.8x usual (289 posts); StockTwits mood 'split' (tips 10%, vibe 3%, fear 10%)",
+    "Heavy retail wholesaler routing: 30.5% off-exchange TRF, 56.7% dealer short internalization, 0.13% RegSHO short-exempt"
    ]
   },
   {
@@ -1868,20 +1601,20 @@
    "name": "BlackRock Institutional Trust Company N.A. - BTC iShares Rus",
    "theme": "Other",
    "sector_etf": "SPY",
-   "price": 266.58,
-   "ret_1d_pct": -0.24,
-   "ret_5d_pct": -0.38,
-   "sector_ret_5d_pct": 0.65,
-   "median_dollar_vol_m": 5916.3,
-   "retail_bad_data_score": 9.0,
-   "pro_conviction_score": 68.3,
-   "participant_dominance": -59.3,
+   "price": 262.45,
+   "ret_1d_pct": -1.55,
+   "ret_5d_pct": -1.18,
+   "sector_ret_5d_pct": 0.12,
+   "median_dollar_vol_m": 5913.7,
+   "retail_bad_data_score": 13.9,
+   "pro_conviction_score": 67.0,
+   "participant_dominance": -53.1,
    "pro_direction": "sidelines",
    "forensic_regime": "BALANCED_PARTICIPATION",
    "bot_action": "HOLD_CORE_RULES",
    "social": {
-    "reddit_mentions": 2,
-    "reddit_buzz_x": 1.09,
+    "reddit_mentions": 5,
+    "reddit_buzz_x": 1.51,
     "stocktwits_msgs": 0,
     "mood": "quiet",
     "bull_pct": 50.0,
@@ -1892,19 +1625,19 @@
     "stale_news_chase": false
    },
    "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 31.9,
-    "lit_exchange_pct": 68.1,
-    "dealer_short_ratio_pct": 58.7,
-    "short_exempt_pct": 0.12,
-    "z_finra_short": 0.48
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 37.3,
+    "lit_exchange_pct": 62.7,
+    "dealer_short_ratio_pct": 57.8,
+    "short_exempt_pct": 0.06,
+    "z_finra_short": 0.43
    },
    "session_clock": {
     "ext_hours_vol_pct": 1.5,
     "open_30m_vol_pct": 18.0,
     "close_30m_vol_pct": 13.0,
     "open_to_close_ratio": 1.38,
-    "vwap_diff_pct": -0.02,
+    "vwap_diff_pct": -1.34,
     "below_5d_vwap": true,
     "gap_and_fade": false,
     "closing_bell_bid": false
@@ -1916,7 +1649,291 @@
     "name_confusion_trap": false
    },
    "evidence": [
-    "Heavy retail wholesaler routing: 31.9% off-exchange TRF, 58.7% dealer short internalization, 0.12% RegSHO short-exempt",
+    "Heavy retail wholesaler routing: 37.3% off-exchange TRF, 57.8% dealer short internalization, 0.06% RegSHO short-exempt",
+    "Strong institutional closing auction: 13.0% of volume in final 30m (Open/Close ratio 1.38x)"
+   ]
+  },
+  {
+   "ticker": "QQQ",
+   "name": "Invesco QQQ ETF",
+   "theme": "Whole market",
+   "sector_etf": "QQQ",
+   "price": 669.63,
+   "ret_1d_pct": -0.75,
+   "ret_5d_pct": 0.07,
+   "sector_ret_5d_pct": 0.07,
+   "median_dollar_vol_m": 26666.8,
+   "retail_bad_data_score": 13.6,
+   "pro_conviction_score": 63.4,
+   "participant_dominance": -49.8,
+   "pro_direction": "sidelines",
+   "forensic_regime": "CONFIRMED_RISK_OFF",
+   "bot_action": "STAY_IN_SGOV_TBILLS",
+   "social": {
+    "reddit_mentions": 95,
+    "reddit_buzz_x": 1.24,
+    "stocktwits_msgs": 30,
+    "mood": "down",
+    "bull_pct": 36.4,
+    "tip_pct": 16.7,
+    "fear_pct": 16.7,
+    "vibe_pct": 0.0,
+    "z_attn": 1.79,
+    "stale_news_chase": false
+   },
+   "finra_trf": {
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 38.9,
+    "lit_exchange_pct": 61.1,
+    "dealer_short_ratio_pct": 48.8,
+    "short_exempt_pct": 0.35,
+    "z_finra_short": -0.43
+   },
+   "session_clock": {
+    "ext_hours_vol_pct": 0.3,
+    "open_30m_vol_pct": 13.3,
+    "close_30m_vol_pct": 10.7,
+    "open_to_close_ratio": 1.25,
+    "vwap_diff_pct": -0.03,
+    "below_5d_vwap": true,
+    "gap_and_fade": false,
+    "closing_bell_bid": false
+   },
+   "mandate_flags": {
+    "sub_5_penny": false,
+    "thin_liquidity": false,
+    "leveraged_retail_etf": false,
+    "name_confusion_trap": false
+   },
+   "evidence": [
+    "Reddit buzz 1.2x usual (95 posts); StockTwits mood 'down' (tips 17%, vibe 0%, fear 17%)",
+    "High lit-exchange institutional execution (61.1% lit vs. 38.9% off-exchange TRF)"
+   ]
+  },
+  {
+   "ticker": "TSM",
+   "name": "TSMC",
+   "theme": "Other",
+   "sector_etf": "SMH",
+   "price": 341.38,
+   "ret_1d_pct": -0.35,
+   "ret_5d_pct": -1.65,
+   "sector_ret_5d_pct": -1.51,
+   "median_dollar_vol_m": 3821.8,
+   "retail_bad_data_score": 12.9,
+   "pro_conviction_score": 42.1,
+   "participant_dominance": -29.2,
+   "pro_direction": "distributing",
+   "forensic_regime": "BALANCED_PARTICIPATION",
+   "bot_action": "HOLD_CORE_RULES",
+   "social": {
+    "reddit_mentions": 2,
+    "reddit_buzz_x": 1.2,
+    "stocktwits_msgs": 0,
+    "mood": "quiet",
+    "bull_pct": 50.0,
+    "tip_pct": 0.0,
+    "fear_pct": 0.0,
+    "vibe_pct": 0.0,
+    "z_attn": 1.08,
+    "stale_news_chase": false
+   },
+   "finra_trf": {
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 42.5,
+    "lit_exchange_pct": 57.5,
+    "dealer_short_ratio_pct": 20.9,
+    "short_exempt_pct": 0.31,
+    "z_finra_short": -0.55
+   },
+   "session_clock": {
+    "ext_hours_vol_pct": 1.5,
+    "open_30m_vol_pct": 18.0,
+    "close_30m_vol_pct": 13.0,
+    "open_to_close_ratio": 1.38,
+    "vwap_diff_pct": -1.21,
+    "below_5d_vwap": true,
+    "gap_and_fade": true,
+    "closing_bell_bid": false
+   },
+   "mandate_flags": {
+    "sub_5_penny": false,
+    "thin_liquidity": false,
+    "leveraged_retail_etf": false,
+    "name_confusion_trap": false
+   },
+   "evidence": [
+    "High lit-exchange institutional execution (57.5% lit vs. 42.5% off-exchange TRF)",
+    "Strong institutional closing auction: 13.0% of volume in final 30m (Open/Close ratio 1.38x)",
+    "Intraday gap-and-fade: popped +1.0% early then faded -1.21% below session VWAP"
+   ]
+  },
+  {
+   "ticker": "GLD",
+   "name": "SSgA SPDR Gold Shares",
+   "theme": "Other",
+   "sector_etf": "GLD",
+   "price": 322.23,
+   "ret_1d_pct": -0.62,
+   "ret_5d_pct": -2.26,
+   "sector_ret_5d_pct": -2.26,
+   "median_dollar_vol_m": 2481.7,
+   "retail_bad_data_score": 11.9,
+   "pro_conviction_score": 52.7,
+   "participant_dominance": -40.8,
+   "pro_direction": "sidelines",
+   "forensic_regime": "BALANCED_PARTICIPATION",
+   "bot_action": "HOLD_CORE_RULES",
+   "social": {
+    "reddit_mentions": 9,
+    "reddit_buzz_x": 1.58,
+    "stocktwits_msgs": 30,
+    "mood": "split",
+    "bull_pct": 54.5,
+    "tip_pct": 20.0,
+    "fear_pct": 20.0,
+    "vibe_pct": 0.0,
+    "z_attn": 0.8,
+    "stale_news_chase": false
+   },
+   "finra_trf": {
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 39.7,
+    "lit_exchange_pct": 60.3,
+    "dealer_short_ratio_pct": 38.0,
+    "short_exempt_pct": 0.26,
+    "z_finra_short": -0.85
+   },
+   "session_clock": {
+    "ext_hours_vol_pct": 0.6,
+    "open_30m_vol_pct": 17.2,
+    "close_30m_vol_pct": 10.0,
+    "open_to_close_ratio": 1.72,
+    "vwap_diff_pct": -0.34,
+    "below_5d_vwap": true,
+    "gap_and_fade": false,
+    "closing_bell_bid": false
+   },
+   "mandate_flags": {
+    "sub_5_penny": false,
+    "thin_liquidity": false,
+    "leveraged_retail_etf": false,
+    "name_confusion_trap": false
+   },
+   "evidence": [
+    "High lit-exchange institutional execution (60.3% lit vs. 39.7% off-exchange TRF)"
+   ]
+  },
+  {
+   "ticker": "AMZN",
+   "name": "Amazon",
+   "theme": "Other",
+   "sector_etf": "XLY",
+   "price": 271.84,
+   "ret_1d_pct": -0.78,
+   "ret_5d_pct": -0.36,
+   "sector_ret_5d_pct": -0.34,
+   "median_dollar_vol_m": 9143.9,
+   "retail_bad_data_score": 11.8,
+   "pro_conviction_score": 67.7,
+   "participant_dominance": -55.9,
+   "pro_direction": "sidelines",
+   "forensic_regime": "BALANCED_PARTICIPATION",
+   "bot_action": "HOLD_CORE_RULES",
+   "social": {
+    "reddit_mentions": 13,
+    "reddit_buzz_x": 1.83,
+    "stocktwits_msgs": 30,
+    "mood": "quiet",
+    "bull_pct": 80.0,
+    "tip_pct": 13.3,
+    "fear_pct": 13.3,
+    "vibe_pct": 3.3,
+    "z_attn": 0.0,
+    "stale_news_chase": false
+   },
+   "finra_trf": {
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 37.8,
+    "lit_exchange_pct": 62.2,
+    "dealer_short_ratio_pct": 37.0,
+    "short_exempt_pct": 0.3,
+    "z_finra_short": -0.5
+   },
+   "session_clock": {
+    "ext_hours_vol_pct": 3.9,
+    "open_30m_vol_pct": 17.6,
+    "close_30m_vol_pct": 11.1,
+    "open_to_close_ratio": 1.58,
+    "vwap_diff_pct": -0.21,
+    "below_5d_vwap": true,
+    "gap_and_fade": false,
+    "closing_bell_bid": false
+   },
+   "mandate_flags": {
+    "sub_5_penny": false,
+    "thin_liquidity": false,
+    "leveraged_retail_etf": false,
+    "name_confusion_trap": false
+   },
+   "evidence": [
+    "High lit-exchange institutional execution (62.2% lit vs. 37.8% off-exchange TRF)"
+   ]
+  },
+  {
+   "ticker": "TLT",
+   "name": "BlackRock Institutional Trust Company N.A. - BTC iShares 20+",
+   "theme": "Other",
+   "sector_etf": "TLT",
+   "price": 79.17,
+   "ret_1d_pct": -0.35,
+   "ret_5d_pct": -0.89,
+   "sector_ret_5d_pct": -0.89,
+   "median_dollar_vol_m": 2417.3,
+   "retail_bad_data_score": 11.0,
+   "pro_conviction_score": 53.4,
+   "participant_dominance": -42.4,
+   "pro_direction": "sidelines",
+   "forensic_regime": "BALANCED_PARTICIPATION",
+   "bot_action": "HOLD_CORE_RULES",
+   "social": {
+    "reddit_mentions": 11,
+    "reddit_buzz_x": 1.41,
+    "stocktwits_msgs": 0,
+    "mood": "quiet",
+    "bull_pct": 50.0,
+    "tip_pct": 0.0,
+    "fear_pct": 0.0,
+    "vibe_pct": 0.0,
+    "z_attn": 0.65,
+    "stale_news_chase": false
+   },
+   "finra_trf": {
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 43.3,
+    "lit_exchange_pct": 56.7,
+    "dealer_short_ratio_pct": 50.9,
+    "short_exempt_pct": 0.32,
+    "z_finra_short": -0.42
+   },
+   "session_clock": {
+    "ext_hours_vol_pct": 1.5,
+    "open_30m_vol_pct": 18.0,
+    "close_30m_vol_pct": 13.0,
+    "open_to_close_ratio": 1.38,
+    "vwap_diff_pct": -0.5,
+    "below_5d_vwap": true,
+    "gap_and_fade": false,
+    "closing_bell_bid": false
+   },
+   "mandate_flags": {
+    "sub_5_penny": false,
+    "thin_liquidity": false,
+    "leveraged_retail_etf": false,
+    "name_confusion_trap": false
+   },
+   "evidence": [
+    "High lit-exchange institutional execution (56.7% lit vs. 43.3% off-exchange TRF)",
     "Strong institutional closing auction: 13.0% of volume in final 30m (Open/Close ratio 1.38x)"
    ]
   },
@@ -1925,17 +1942,17 @@
    "name": "ProShares Short VIX Short-Term",
    "theme": "Other",
    "sector_etf": "SPY",
-   "price": 57.41,
-   "ret_1d_pct": -0.28,
-   "ret_5d_pct": 3.22,
-   "sector_ret_5d_pct": 0.65,
-   "median_dollar_vol_m": 41.5,
-   "retail_bad_data_score": 7.7,
-   "pro_conviction_score": 82.9,
-   "participant_dominance": -75.2,
-   "pro_direction": "accumulating",
-   "forensic_regime": "QUIET_BROKER_ACCUMULATION",
-   "bot_action": "FOLLOW_INSTITUTIONAL_TREND",
+   "price": 56.66,
+   "ret_1d_pct": -1.31,
+   "ret_5d_pct": 2.31,
+   "sector_ret_5d_pct": 0.12,
+   "median_dollar_vol_m": 41.1,
+   "retail_bad_data_score": 8.7,
+   "pro_conviction_score": 59.1,
+   "participant_dominance": -50.4,
+   "pro_direction": "sidelines",
+   "forensic_regime": "BALANCED_PARTICIPATION",
+   "bot_action": "HOLD_CORE_RULES",
    "social": {
     "reddit_mentions": 0,
     "reddit_buzz_x": 0.0,
@@ -1945,80 +1962,23 @@
     "tip_pct": 0.0,
     "fear_pct": 0.0,
     "vibe_pct": 0.0,
-    "z_attn": 2.14,
+    "z_attn": 2.17,
     "stale_news_chase": false
    },
    "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 25.9,
-    "lit_exchange_pct": 74.1,
-    "dealer_short_ratio_pct": 44.0,
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 45.7,
+    "lit_exchange_pct": 54.3,
+    "dealer_short_ratio_pct": 37.1,
     "short_exempt_pct": 0.0,
-    "z_finra_short": 0.41
+    "z_finra_short": -0.1
    },
    "session_clock": {
-    "ext_hours_vol_pct": 0.5,
-    "open_30m_vol_pct": 24.7,
-    "close_30m_vol_pct": 12.7,
-    "open_to_close_ratio": 1.95,
-    "vwap_diff_pct": -0.15,
-    "below_5d_vwap": false,
-    "gap_and_fade": false,
-    "closing_bell_bid": false
-   },
-   "mandate_flags": {
-    "sub_5_penny": false,
-    "thin_liquidity": false,
-    "leveraged_retail_etf": false,
-    "name_confusion_trap": false
-   },
-   "evidence": [
-    "High lit-exchange institutional execution (74.1% lit vs. 25.9% off-exchange TRF)",
-    "Confirmed by broad sector ETF SPY (+0.7% 5d)"
-   ]
-  },
-  {
-   "ticker": "RTX",
-   "name": "Raytheon Technologies",
-   "theme": "Other",
-   "sector_etf": "XLI",
-   "price": 208.96,
-   "ret_1d_pct": -0.61,
-   "ret_5d_pct": 1.73,
-   "sector_ret_5d_pct": 1.43,
-   "median_dollar_vol_m": 760.3,
-   "retail_bad_data_score": 5.6,
-   "pro_conviction_score": 70.7,
-   "participant_dominance": -65.1,
-   "pro_direction": "sidelines",
-   "forensic_regime": "BALANCED_PARTICIPATION",
-   "bot_action": "HOLD_CORE_RULES",
-   "social": {
-    "reddit_mentions": 2,
-    "reddit_buzz_x": 1.09,
-    "stocktwits_msgs": 0,
-    "mood": "quiet",
-    "bull_pct": 50.0,
-    "tip_pct": 0.0,
-    "fear_pct": 0.0,
-    "vibe_pct": 0.0,
-    "z_attn": 1.54,
-    "stale_news_chase": false
-   },
-   "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 42.2,
-    "lit_exchange_pct": 57.8,
-    "dealer_short_ratio_pct": 35.9,
-    "short_exempt_pct": 0.07,
-    "z_finra_short": -0.55
-   },
-   "session_clock": {
-    "ext_hours_vol_pct": 1.5,
-    "open_30m_vol_pct": 18.0,
-    "close_30m_vol_pct": 13.0,
-    "open_to_close_ratio": 1.38,
-    "vwap_diff_pct": -0.07,
+    "ext_hours_vol_pct": 0.4,
+    "open_30m_vol_pct": 22.0,
+    "close_30m_vol_pct": 13.5,
+    "open_to_close_ratio": 1.62,
+    "vwap_diff_pct": -0.65,
     "below_5d_vwap": true,
     "gap_and_fade": false,
     "closing_bell_bid": false
@@ -2030,9 +1990,8 @@
     "name_confusion_trap": false
    },
    "evidence": [
-    "High lit-exchange institutional execution (57.8% lit vs. 42.2% off-exchange TRF)",
-    "Strong institutional closing auction: 13.0% of volume in final 30m (Open/Close ratio 1.38x)",
-    "Confirmed by broad sector ETF XLI (+1.4% 5d)"
+    "High lit-exchange institutional execution (54.3% lit vs. 45.7% off-exchange TRF)",
+    "Strong institutional closing auction: 13.5% of volume in final 30m (Open/Close ratio 1.62x)"
    ]
   },
   {
@@ -2040,101 +1999,43 @@
    "name": "Broadcom",
    "theme": "Other",
    "sector_etf": "SMH",
-   "price": 397.98,
-   "ret_1d_pct": -1.52,
-   "ret_5d_pct": -0.45,
-   "sector_ret_5d_pct": -4.7,
+   "price": 393.69,
+   "ret_1d_pct": -1.08,
+   "ret_5d_pct": 1.22,
+   "sector_ret_5d_pct": -1.51,
    "median_dollar_vol_m": 10041.5,
-   "retail_bad_data_score": 4.3,
-   "pro_conviction_score": 91.9,
-   "participant_dominance": -87.6,
-   "pro_direction": "accumulating",
-   "forensic_regime": "QUIET_BROKER_ACCUMULATION",
-   "bot_action": "FOLLOW_INSTITUTIONAL_TREND",
-   "social": {
-    "reddit_mentions": 3,
-    "reddit_buzz_x": 0.38,
-    "stocktwits_msgs": 0,
-    "mood": "quiet",
-    "bull_pct": 50.0,
-    "tip_pct": 0.0,
-    "fear_pct": 0.0,
-    "vibe_pct": 0.0,
-    "z_attn": -0.17,
-    "stale_news_chase": false
-   },
-   "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 40.5,
-    "lit_exchange_pct": 59.5,
-    "dealer_short_ratio_pct": 47.2,
-    "short_exempt_pct": 0.14,
-    "z_finra_short": 0.66
-   },
-   "session_clock": {
-    "ext_hours_vol_pct": 1.5,
-    "open_30m_vol_pct": 18.0,
-    "close_30m_vol_pct": 13.0,
-    "open_to_close_ratio": 1.38,
-    "vwap_diff_pct": 0.89,
-    "below_5d_vwap": false,
-    "gap_and_fade": false,
-    "closing_bell_bid": true
-   },
-   "mandate_flags": {
-    "sub_5_penny": false,
-    "thin_liquidity": false,
-    "leveraged_retail_etf": false,
-    "name_confusion_trap": false
-   },
-   "evidence": [
-    "High lit-exchange institutional execution (59.5% lit vs. 40.5% off-exchange TRF)",
-    "Strong institutional closing auction: 13.0% of volume in final 30m (Open/Close ratio 1.38x)",
-    "Institutional closing bid: ramped into 4:00 PM bell and held +0.89% vs. session VWAP"
-   ]
-  },
-  {
-   "ticker": "TSM",
-   "name": "TSMC",
-   "theme": "Other",
-   "sector_etf": "SMH",
-   "price": 342.59,
-   "ret_1d_pct": -1.56,
-   "ret_5d_pct": -4.32,
-   "sector_ret_5d_pct": -4.7,
-   "median_dollar_vol_m": 4441.2,
-   "retail_bad_data_score": 4.2,
-   "pro_conviction_score": 71.5,
-   "participant_dominance": -67.3,
+   "retail_bad_data_score": 5.8,
+   "pro_conviction_score": 68.1,
+   "participant_dominance": -62.3,
    "pro_direction": "sidelines",
    "forensic_regime": "BALANCED_PARTICIPATION",
    "bot_action": "HOLD_CORE_RULES",
    "social": {
-    "reddit_mentions": 1,
-    "reddit_buzz_x": 0.52,
+    "reddit_mentions": 2,
+    "reddit_buzz_x": 0.5,
     "stocktwits_msgs": 0,
     "mood": "quiet",
     "bull_pct": 50.0,
     "tip_pct": 0.0,
     "fear_pct": 0.0,
     "vibe_pct": 0.0,
-    "z_attn": 0.38,
+    "z_attn": 0.53,
     "stale_news_chase": false
    },
    "finra_trf": {
-    "as_of": "2026-12-29",
-    "trf_off_exchange_pct": 34.8,
-    "lit_exchange_pct": 65.2,
-    "dealer_short_ratio_pct": 14.7,
-    "short_exempt_pct": 0.08,
-    "z_finra_short": -1.47
+    "as_of": "2026-12-30",
+    "trf_off_exchange_pct": 33.0,
+    "lit_exchange_pct": 67.0,
+    "dealer_short_ratio_pct": 45.4,
+    "short_exempt_pct": 0.09,
+    "z_finra_short": 0.35
    },
    "session_clock": {
     "ext_hours_vol_pct": 1.5,
     "open_30m_vol_pct": 18.0,
     "close_30m_vol_pct": 13.0,
     "open_to_close_ratio": 1.38,
-    "vwap_diff_pct": -0.95,
+    "vwap_diff_pct": -1.02,
     "below_5d_vwap": true,
     "gap_and_fade": false,
     "closing_bell_bid": false
@@ -2146,7 +2047,7 @@
     "name_confusion_trap": false
    },
    "evidence": [
-    "High lit-exchange institutional execution (65.2% lit vs. 34.8% off-exchange TRF)",
+    "High lit-exchange institutional execution (67.0% lit vs. 33.0% off-exchange TRF)",
     "Strong institutional closing auction: 13.0% of volume in final 30m (Open/Close ratio 1.38x)"
    ]
   }
