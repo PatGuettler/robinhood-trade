@@ -157,6 +157,8 @@ class Fund:
             total, cash = self.value(name, opens), self.st["sleeves"][name]["cash"]
             if R.is_option(t):
                 cost = round(opens[t] * (1 + R.slippage(t)), 4)
+                if cost <= 0:                         # markets were shut for weeks and it expired or became worthless
+                    continue
                 n = int(total * R.OPTION_SPEND / cost) or int(cost <= min(total * R.OPTION_MAX_SPEND, cash))
                 self._buy(day, name, t, n * cost, opens, plan["id"], qty=n)
             else:

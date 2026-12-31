@@ -114,34 +114,12 @@ against 5.0% in the rest. With every date moved one year later it is 6.1% agains
 
 ### Invented events, 2026-12-31
 
-14 made-up futures from December 31, 2026 to June 22, 2027, 40 versions each, traded by the real bot code from the bots' real saved holdings. Every size is an assumption borrowed from a real event
-(1940, 9/11, the 2011 debt fight, 2020 and others), so this shows how the bots react, not how likely anything is. Middle result, percent, with the worst drop on the way in brackets:
+The bots were run through 14 made-up events, from war to a quantum breakthrough. The tool and all results: docs/WHATIF.md. For the shmita plan:
 
-| Event | S&P 500 | 10% plan | Autopilot | Shmita |
-|---|---|---|---|---|
-| Nothing special | +4 (-6) | +6 (-13) | -3 (-13) | +4 (-6) |
-| Unexpected election | +2 (-13) | 0 (-19) | -4 (-13) | +2 (-13) |
-| President refuses to leave | -22 (-31) | -36 (-48) | -7 (-12) | -22 (-31) |
-| Congress stops, a debt payment is missed | -2 (-20) | -6 (-29) | -6 (-14) | -2 (-20) |
-| World war, markets open | -28 (-40) | -49 (-61) | -7 (-16) | -28 (-40) |
-| World war, markets shut 3 months | -28 (-39) | -39 (-52) | -22 (-26) | -28 (-39) |
-| Cyber attack, markets shut a week | +1 (-17) | +3 (-24) | -14 (-21) | +1 (-17) |
-| Quantum solved: codes broken, then a boom | +21 (-10) | +12 (-22) | +22 (-15) | +21 (-10) |
-| Quantum boom, then a bust | -8 (-31) | -22 (-42) | +10 (-39) | -8 (-31) |
-| New pandemic | 0 (-36) | -19 (-53) | +11 (-19) | 0 (-36) |
-| AI spending collapses | -34 (-35) | -55 (-57) | -12 (-14) | -34 (-35) |
-| Chip supply from Taiwan cut off | -14 (-28) | -37 (-50) | -9 (-13) | -14 (-28) |
-| One-day flash crash | +3 (-7) | +3 (-15) | -7 (-14) | +3 (-7) |
-| Runaway good news | +30 (-4) | +31 (-8) | +62 (-10) | +30 (-4) |
-
-* **Crowd bot:** nobody can guess the crowd's mood, so three were tried (chases what rose, buys the dip, always hopeful). World war with markets open: -22 to -35. AI collapse: -46 to -55. Good news: +35 to +40.
-* **Is the simulator believable?** The 10% plan on real prices (today's index members, so a little flattering): 2020 worst drop -50% (invented pandemic -53%), 2011 debt fight -31% (invented -29%), 2008 -53%, 2022 -39%.
-* **The 20% stop is not a floor.** It acts at the open after a close, so a stock that falls overnight sells lower. The worst single sale was -76%, after a three-month shutdown.
 * **The same events inside the shmita's sell season** (60 versions each, a calm market afterwards): the plan sold in nearly every one. Against holding, in the middle case: AI collapse +41%, world war +28%, a president who
   stays +20%, but cyber attack -11%, quantum boom -12%, pandemic -7%. It helps in long falls and costs money when stocks bounce back fast.
-* **Before July 2028 the plan does not sell**, whatever the event. That is the rule the history supports (docs above), and it means the Shmita bot takes the full fall in every case in the table.
+* **Before July 2028 the plan does not sell**, whatever the event. That is the rule the history supports (docs above), and it means the Shmita bot takes the full fall in every one of them.
 * The election-cycle signs assume a normal four-year schedule. They only appear in the email and on the page; no bot trades on them.
-* A stock halted for 15 trading days is sold on paper at its last price. If it was halted because it collapsed, the real loss would be bigger.
 
 Fixed because of these tests: one wrong S&P 500 price can no longer look like a crash (its two versions must agree), and if the shmita check fails one evening the engine waits for the next run instead of
 trading on yesterday's answer.
