@@ -49,6 +49,34 @@ export function buzz(r: Reddit, all: Reddit[]): number {
   return Number(((r.mentions + 3) / (usual + 3)).toFixed(2)); // +3 so a few stray posts don't look like a trend
 }
 
+const clean = (t: unknown) => String(t ?? "").replace(/https?:\S+/g, "").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&gt;/g, ">").replace(/&lt;/g, "<").replace(/&amp;/g, "&").replace(/\p{Cs}/gu, "").replace(/[\u0000-\u001f\u007f\s]+/g, " ").trim(); // the database refuses control characters and halves of emoji
+const kindOf = (t: string) => FEAR.test(t) ? "fear" : TIP.test(t) ? "tip" : VIBE.test(t) ? "vibe" : null;
+
+export type Post = { ticker: string; source: "StockTwits" | "Bluesky" | "News"; posted_at: string; text: string; link: string; tag: string | null; kind: string | null };
+
+// A few recent posts and headlines per stock, each with a link to the original. A name appears only inside a link, where StockTwits needs it.
+// deno-lint-ignore no-explicit-any
+export function readPosts(ticker: string, st: any, sky: any, news: any, now: number): Post[] {
+  const out: Post[] = [], seen = new Set<string>();
+  const add = (source: Post["source"], at: number, raw: unknown, link: string, tag: string | null, days: number) => {
+    const text = clean(raw), key = text.toLowerCase().slice(0, 80);
+    if (!(at <= now + 600e3 && now - at < days * 864e5) || text.replace(/\$[A-Z.]+/g, "").trim().length < 8 || seen.has(key) || !link.startsWith("https://")) return false;
+    seen.add(key);
+    out.push({ ticker, source, posted_at: new Date(at).toISOString(), text: [...text].length > 280 ? `${[...text].slice(0, 279).join("")}…` : text, link, tag, kind: source === "News" ? null : kindOf(text) });
+    return true;
+  };
+  let n = 0;
+  for (const x of st?.messages ?? []) if (n < 10 && /^\d+$/.test(String(x.id)) && /^\w+$/.test(String(x.user?.username)) && add("StockTwits", Date.parse(x.created_at), x.body, `https://stocktwits.com/${x.user.username}/message/${x.id}`, x.entities?.sentiment?.basic ?? null, 1)) n++;
+  n = 0;
+  for (const x of sky?.posts ?? []) {
+    const [, did, id] = String(x.uri).match(/^at:\/\/(did:[\w:.%-]+)\/app\.bsky\.feed\.post\/(\w+)$/) ?? [], r = x.record ?? {};
+    if (n < 5 && id && (r.langs ?? ["en"]).includes("en") && new RegExp(`\\$${ticker}\\b`).test(r.text ?? "") && add("Bluesky", Date.parse(r.createdAt), r.text, `https://bsky.app/profile/${did}/post/${id}`, null, 4)) n++;
+  }
+  n = 0;
+  for (const x of news?.news ?? []) if (n < 5 && (x.relatedTickers ?? []).includes(ticker) && add("News", Number(x.providerPublishTime) * 1000, x.title, String(x.link), String(x.publisher ?? "").slice(0, 40) || null, 5)) n++;
+  return out;
+}
+
 export type Mood = { messages: number; bull: number; bear: number; tip: number; fear: number; vibe: number };
 
 // deno-lint-ignore no-explicit-any
@@ -71,6 +99,22 @@ export function says(m: Mood): { mood: "up" | "down" | "split" | "quiet"; reason
   const tags = m.bull + m.bear, share = m.bull / tags;
   const top = [...KINDS].sort((a, b) => m[b] - m[a])[0];
   return { mood: tags < MIN_TAGS ? "quiet" : share >= UP ? "up" : share <= DOWN ? "down" : "split", reason: m[top] >= 3 ? top : null };
+}
+
+// Reddit's mood comes from Tradestie, which reads WallStreetBets comments and scores them from -1 (gloomy) to 1 (hopeful).
+export const MIN_COMMENTS = 5, CLEAR = 0.05;
+export type Wsb = { comments: number; score: number };
+// deno-lint-ignore no-explicit-any
+export function parseWsb(json: any): Map<string, Wsb> {
+  return new Map((Array.isArray(json) ? json : []).filter((r) => isTicker(r?.ticker) && Number.isFinite(r.sentiment_score)).map((r) => [r.ticker, { comments: Number(r.no_of_comments) || 0, score: r.sentiment_score }]));
+}
+export const redditSays = (w?: Wsb): "up" | "down" | null => !w || w.comments < MIN_COMMENTS || Math.abs(w.score) < CLEAR ? null : w.score > 0 ? "up" : "down";
+
+// Two votes, StockTwits and Reddit. One alone is enough; if they disagree the crowd is split.
+export function together(stocktwits: string, reddit: "up" | "down" | null): { mood: string; basis: string | null } {
+  if (!reddit || stocktwits === "split") return { mood: stocktwits, basis: stocktwits === "up" || stocktwits === "down" ? "StockTwits" : null };
+  if (stocktwits === "quiet") return { mood: reddit, basis: "Reddit" };
+  return stocktwits === reddit ? { mood: reddit, basis: "both" } : { mood: "split", basis: null };
 }
 
 // A "call" is a sudden surge of talk that agrees on a direction. These are what gets scored.

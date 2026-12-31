@@ -25,8 +25,30 @@ const when = (iso) => new Date(iso).toLocaleString("en-US", { timeZone: "America
 
 const moodOf = (bull, bear) => bull + bear < 8 ? "quiet" : bull / (bull + bear) >= 0.75 ? "up" : bull / (bull + bear) <= 0.45 ? "down" : "split";
 
+const SAYS = { up: "up", down: "down", split: "split", quiet: "unclear" };
+const wsbMood = (comments, score) => comments < 5 || score == null || Math.abs(score) < 0.05 ? null : score > 0 ? "up" : "down";      // as in the crowd function
+const both = (st, rd) => !rd || st === "split" ? st : st === "quiet" ? rd : st === rd ? rd : "split";
+const votes = (st, rd, comments) => `<div class="small muted">StockTwits: ${SAYS[st]}<br>Reddit: ${rd ? SAYS[rd] : num(comments) ? "unclear" : "no data"}</div>`;
+
 // Tips, fear and vibes as three labelled bars, so it never relies on color alone.
 const mix = (r) => num(r.messages) ? `<div class="mix">${Object.keys(REASON).map(k => { const p = Math.round(num(r[k]) / num(r.messages) * 100); return `<span>${REASON[k]}</span><i><b class="${k}" style="width:${p}%"></b></i><em>${p}%</em>`; }).join("")}</div>` : "—";
+
+const ago = (iso) => { const m = Math.max(0, Math.round((Date.now() - new Date(iso)) / 6e4)); return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} hr ago` : `${Math.round(m / 1440)} day${m < 2160 ? "" : "s"} ago`; };
+const safe = (u) => /^https:\/\//.test(u) ? esc(u) : "#";
+const TAG = { Bullish: ["green", "▲ Says up"], Bearish: ["red", "▼ Says down"] };
+
+// What people wrote about one stock. Reddit does not let programs read its posts, so those open on Reddit.
+function drawPosts(now, posts) {
+  const t = $("post-stock").value, from = $("post-source").value, r = now.find(x => x.ticker === t), q = encodeURIComponent(t);
+  if (!r) return;
+  const list = posts.map(p => ({ ...p, text: p.text.replace(/@\w+/g, "").trim() })).filter(p => p.text.replace(/\$[A-Z.]+/g, "").trim().length >= 8 && p.ticker === t && (!from || p.source === from)).sort((a, b) => a.posted_at < b.posted_at ? 1 : -1);
+  const go = (u, l) => `<a class="btn" href="${u}" target="_blank" rel="noopener noreferrer">${l}</a>`;
+  $("reddit").innerHTML = `<p><b>Reddit: ${num(r.mentions) ? `${r.mentions} posts and comments` : "no posts counted"} in the last day.</b> ${num(r.reddit_comments) ? `On WallStreetBets the mood is <b>${r.reddit_mood === "up" ? "hopeful" : r.reddit_mood === "down" ? "gloomy" : "unclear"}</b>, from ${r.reddit_comments} comments today. ` : ""}Reddit doesn't let other sites show its posts, so these open Reddit:</p>
+    <div class="btn-row">${go(`https://www.reddit.com/r/wallstreetbets/search/?q=${q}&restrict_sr=1&sort=new`, "WallStreetBets")}${go(`https://www.reddit.com/r/stocks/search/?q=${q}&restrict_sr=1&sort=new`, "r/stocks")}${go(`https://www.reddit.com/search/?q=${q}%20stock&sort=new`, "All of Reddit")}</div>`;
+  const item = (p) => `<a class="post" href="${safe(p.link)}" target="_blank" rel="noopener noreferrer"><div class="small muted">${esc(p.source === "News" ? p.tag || "News" : p.source)} · ${ago(p.posted_at)} ${TAG[p.tag] ? badge(TAG[p.tag]) : ""}${REASON[p.kind] ? ` ${badge(["gray", p.kind === "tip" ? "Tip" : REASON[p.kind]])}` : ""}</div><div>${esc(p.text)}</div></a>`;
+  $("posts").innerHTML = list.length ? list.slice(0, 6).map(item).join("") + (list.length > 6 ? `<details class="rest"><summary class="muted">Show ${list.length - 6} more</summary>${list.slice(6).map(item).join("")}</details>` : "")
+    : `<p class="empty">${posts.length ? "Nothing from here in the last check." : "Posts arrive with the next check."}</p>`;
+}
 
 let FMAP = new Map();
 let CALLMAP = new Map();
@@ -74,8 +96,8 @@ function draw(now) {
     list = v === "buzz" || v === "mentions" ? by(v) : by("mentions").filter(r => v === "up" || v === "down" ? r.mood === v : r.reason === v);
   }
   $("stocks").innerHTML = shortTable([
-    { label: "Stock", cls: () => "wrap", html: r => `${stock(r)}<div class="small muted">${r.mentions} posts${num(r.buzz) ? `, <span class="${num(r.buzz) >= 3 ? "pos" : ""}">${num(r.buzz).toFixed(1)}x usual</span>` : ""}</div>` },
-    { label: "Crowd says", html: r => badge(MOOD[r.mood]) },
+    { label: "Stock", cls: () => "wrap", html: r => `${stock(r)}<div class="small muted">${r.mentions} posts${num(r.buzz) ? `, <span class="${num(r.buzz) >= 3 ? "pos" : ""}">${num(r.buzz).toFixed(1)}x usual</span>` : ""}</div><button class="link" data-posts="${esc(r.ticker)}">Read posts</button>` },
+    { label: "Crowd says", html: r => badge(MOOD[r.mood]) + votes(moodOf(num(r.bull) || 0, num(r.bear) || 0), r.reddit_mood, r.reddit_comments) },
     { label: "Based on", html: mix },
     { label: "Brokers vs. Crowd", cls: () => "wrap", html: r => forensicCell(r.ticker) },
     { label: "Price today", num: 1, html: r => colored(r.change_pct) },
@@ -102,11 +124,12 @@ function renderForensicsCard(forensics) {
 }
 
 async function main() {
-  const [now, score, calls, forensics] = await Promise.all([
+  const [now, score, calls, forensics, posts] = await Promise.all([
     rows("crowd_now", "", "ticker"),
     rows("crowd_score", "", "topic,bucket.desc"),
     rows("crowd_calls", `day=gte.${new Date(Date.now() - 21 * 864e5).toISOString().slice(0, 10)}`, "day.desc,buzz.desc,ticker"),
     loadForensics(),
+    rows("crowd_posts", "", "posted_at.desc").catch(() => []),
   ]);
   if (forensics?.tickers) {
     FMAP = new Map(forensics.tickers.map(t => [t.ticker, t]));
@@ -129,11 +152,12 @@ async function main() {
 
   const groups = Object.values(now.reduce((a, r) => { (a[r.theme] ||= { theme: r.theme, list: [] }).list.push(r); return a; }, {})).map(g => {
     const t = Object.fromEntries(["mentions", "messages", "bull", "bear", "tip", "fear", "vibe"].map(k => [k, sum(g.list, k)]));
-    return { ...g, ...t, mood: moodOf(t.bull, t.bear), change: sum(g.list, "change_pct") / g.list.length };
+    const said = g.list.filter(r => num(r.reddit_comments)), comments = sum(said, "reddit_comments"), rd = wsbMood(comments, comments ? said.reduce((a, r) => a + num(r.reddit_score) * num(r.reddit_comments), 0) / comments : null), st = moodOf(t.bull, t.bear);
+    return { ...g, ...t, comments, rd, st, mood: both(st, rd), change: sum(g.list, "change_pct") / g.list.length };
   }).filter(g => g.theme !== "Other").sort((a, b) => b.mentions - a.mentions || b.messages - a.messages);
   $("themes").innerHTML = shortTable([
     { label: "Group", cls: () => "wrap", html: g => `<b>${esc(g.theme)}</b><div class="small muted">${g.list.slice(0, 5).map(r => esc(r.ticker)).join(", ")}${g.list.length > 5 ? "…" : ""}<br>${g.mentions} posts</div>` },
-    { label: "Crowd says", html: g => badge(MOOD[g.mood]) },
+    { label: "Crowd says", html: g => badge(MOOD[g.mood]) + votes(g.st, g.rd, g.comments) },
     { label: "Based on", html: mix },
     { label: "Price today", num: 1, html: g => colored(g.change) },
   ], groups, 6);
@@ -141,7 +165,20 @@ async function main() {
   draw(now);
   $("show").addEventListener("change", () => draw(now));
 
-  const names = { up: "Crowd said up", down: "Crowd said down", tip: "Mostly tips", fear: "Mostly fear", vibe: "Mostly a vibe", unclear: "No clear reason" };
+  const order = [...now].sort((a, b) => b.mentions - a.mentions || (a.ticker < b.ticker ? -1 : 1));
+  $("post-stock").innerHTML = order.map(r => `<option value="${esc(r.ticker)}">${esc(r.ticker)}${r.name ? `, ${esc(r.name)}` : ""}</option>`).join("");
+  $("post-stock").value = order[0].ticker;
+  for (const id of ["post-stock", "post-source"]) $(id).addEventListener("change", () => drawPosts(now, posts));
+  $("stocks").addEventListener("click", (e) => {
+    const t = e.target.closest?.("[data-posts]")?.dataset.posts;
+    if (!t) return;
+    $("post-stock").value = t; $("post-source").value = "";
+    drawPosts(now, posts);
+    $("posts-card").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  drawPosts(now, posts);
+
+  const names = { up: "Crowd said up", down: "Crowd said down", tip: "Mostly tips", fear: "Mostly fear", vibe: "Mostly a vibe", unclear: "No clear reason", both: "StockTwits and Reddit agreed", StockTwits: "StockTwits alone", Reddit: "Reddit alone" };
   $("score").innerHTML = table([
     { label: "", get: s => names[s.bucket] }, { label: "Verdict", html: s => badge(STATUS[s.status]) }, { label: "Evidence", get: s => `${s.days} of 60 days` }, { label: "Calls", num: 1, get: s => s.calls },
     { label: "Right", num: 1, get: s => `${Math.round(num(s.right_pct))}%` }, { label: "Next day vs S&P 500", num: 1, html: s => colored(s.beat_spy_1d) }, { label: "5 days vs S&P 500", num: 1, html: s => colored(s.beat_spy_5d) },
@@ -150,6 +187,7 @@ async function main() {
     { label: "Day", get: c => new Date(c.day + "T12:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) },
     { label: "Stock", html: stock },
     { label: "Crowd said", html: c => badge(MOOD[c.direction]) },
+    { label: "Who said so", get: c => c.basis === "both" ? "Both" : c.basis || "StockTwits" },
     { label: "Mostly", get: c => REASON[c.reason] || "—" },
     { label: "Surge", num: 1, get: c => `${num(c.buzz).toFixed(1)}x` },
     { label: "Broker check", cls: () => "wrap", html: callCell },

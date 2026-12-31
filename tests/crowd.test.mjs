@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buzz, isCall, isTicker, parseReddit, readMood, says, settle } from "../supabase/functions/crowd/rules.ts";
+import { buzz, isCall, isTicker, parseReddit, parseWsb, readMood, readPosts, redditSays, says, settle, together } from "../supabase/functions/crowd/rules.ts";
 
 const now = Date.UTC(2026, 11, 28, 20), post = (body, tag, hours = 1) => ({ body, created_at: new Date(now - hours * 3600e3).toISOString(), entities: { sentiment: tag ? { basic: tag } : null } });
 
@@ -35,4 +35,26 @@ test("scores calls after costs, and a falling stock is a win for a 'down' call",
   assert.equal(up.ret_5d, undefined);
   assert.equal(settle({ ...c, direction: "down" }, days([100, 90]), days([100, 101])).beat_spy_1d, 10.9);
   assert.equal(settle(c, days([100]), days([100])), null);
+});
+
+test("posts to read: recent, about the stock, no repeats, no usernames, safe links", () => {
+  const st = { messages: [{ id: 1, user: { username: "secret_name" }, ...post("$GME loading up https://x.co/a &amp; holding", "Bullish") }, { id: 2, user: { username: "b" }, ...post("$GME loading up & holding") }, { id: 3, user: { username: "b" }, ...post("$GME") }, { id: 4, user: { username: "b" }, ...post("this will crash hard", "Bearish", 30) }] };
+  const sky = (text, uri = "at://did:plc:abc/app.bsky.feed.post/3kx") => ({ uri, author: { handle: "secret_name" }, record: { text, langs: ["en"], createdAt: new Date(now - 7200e3).toISOString() } });
+  const news = [["GME", "https://ok.com/a"], ["AMC", "https://ok.com/b"], ["GME", "javascript:alert(1)"]].map(([t, link], i) => ({ title: `Headline number ${i}`, publisher: "Paper", link, providerPublishTime: now / 1000 - 60, relatedTickers: [t] }));
+  const got = readPosts("GME", st, { posts: [sky("a feeling about $GME"), sky("$GMEX is another stock"), sky("bad link $GME here", "at://x/<b>")] }, { news }, now);
+  assert.deepEqual(got.map(p => [p.source, p.text, p.link, p.tag, p.kind]), [["StockTwits", "$GME loading up & holding", "https://stocktwits.com/secret_name/message/1", "Bullish", "tip"],
+    ["Bluesky", "a feeling about $GME", "https://bsky.app/profile/did:plc:abc/post/3kx", null, "vibe"], ["News", "Headline number 0", "https://ok.com/a", "Paper", null]]);
+  assert.doesNotMatch(got.map(p => p.text).join(), /secret_name/);
+  assert.equal(readPosts("GME", { messages: [{ id: 9, user: { username: "b" }, ...post("long ".repeat(100)) }] }, null, null, now)[0].text.length, 280);
+  const emoji = readPosts("GME", { messages: [{ id: 9, user: { username: "b" }, ...post("\u0000cut \ud83d here " + "\u{1F680}".repeat(400)) }] }, null, null, now)[0].text;
+  assert.ok(emoji.isWellFormed() && [...emoji].length === 280 && emoji.startsWith("cut here"));
+  assert.deepEqual(readPosts("GME", null, null, null, now), []);
+});
+
+test("Reddit is a second vote: it can confirm, decide alone, or split the crowd", () => {
+  const w = parseWsb([{ ticker: "GME", no_of_comments: 9, sentiment_score: 0.2, sentiment: "Bullish" }, { ticker: "AMC", no_of_comments: 9, sentiment_score: -0.3 }, { ticker: "BB", no_of_comments: 2, sentiment_score: 0.9 }, { ticker: "TSLA", no_of_comments: 50, sentiment_score: 0.01 }, { ticker: "<b>", sentiment_score: 1 }]);
+  assert.deepEqual(["GME", "AMC", "BB", "TSLA", "NONE", "<b>"].map(t => redditSays(w.get(t))), ["up", "down", null, null, null, null]);
+  assert.deepEqual([together("up", "up"), together("up", null), together("quiet", "down"), together("up", "down"), together("split", "up"), together("quiet", null)].map(x => [x.mood, x.basis]),
+    [["up", "both"], ["up", "StockTwits"], ["down", "Reddit"], ["split", null], ["split", null], ["quiet", null]]);
+  assert.equal(parseWsb({ error: "limit" }).size, 0);
 });
