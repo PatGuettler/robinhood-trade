@@ -1,8 +1,8 @@
-import { nav, getSettings, parseCSV, num, pct, esc, table, LOCAL_DATA } from "./core.js";
+import { getSettings, parseCSV, num, pct, esc, table, LOCAL_DATA } from "./core.js";
 import { rows, loadSignals, liveSignals as live, localFile as local } from "./db.js";
 
-nav("signals.html");
-const $ = (id) => document.getElementById(id);
+// Part of the Shmita page: its ids start with "alert-"
+const $ = (id) => document.getElementById(`alert-${id}`);
 const NAMES = { trend: "Trend alarm", calendar: "Shmita plan" };
 const day = (d) => d ? new Date(d.slice(0, 10) + "T12:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—";
 const kpi = (k, v, s, cls = "") => `<div class="kpi"><div class="k">${esc(k)}</div><div class="v ${cls}">${esc(v)}</div><div class="s">${esc(s)}</div></div>`;

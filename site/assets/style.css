@@ -284,3 +284,10 @@ input[type=range] { accent-color: var(--green); cursor: pointer; width: 100%; }
 .fold > summary { cursor: pointer; font-size: 15px; font-weight: 600; }
 .fold[open] > summary { margin-bottom: 12px; }
 main.narrow { max-width: 760px; }
+
+/* Sections of one page. Closed ones keep their width, so the charts inside are drawn at the right size. */
+.subtabs { display: flex; gap: 4px; margin: 0 0 16px; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.subtabs button { flex: 1 1 0; min-width: 0; min-height: 42px; padding: 0 4px; border: 0; border-radius: 6px; background: transparent; color: var(--text-2); font: 500 14px var(--font); cursor: pointer; }
+.subtabs button[aria-selected=true] { background: var(--green); color: #000; font-weight: 600; }
+.part[role=tabpanel]:not(.on) { position: relative; height: 0; overflow: hidden; visibility: hidden; }
+h2.part { font-size: 20px; margin: 26px 0 4px; }

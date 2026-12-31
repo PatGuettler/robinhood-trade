@@ -43,3 +43,13 @@ test("window passed: later signs are called weaker", async () => {
   const h = await open((s) => { s.phase = "watching"; }, "2029-09-01T15:00:00Z");
   assert.match(h.forecast, /That stretch is over/);
 });
+
+test("every part the three scripts fill is on the page exactly once, and old links lead to it", async () => {
+  const read = (f) => readFile(new URL(f, site), "utf8"), html = await read("shmita.html"), ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const [file, prefix] of [["shmita.js", ""], ["signs.js", "other-"], ["signals.js", "alert-"]])
+    for (const [, id] of (await read(`assets/${file}`)).matchAll(/\$\("([\w-]+)"\)/g)) assert.ok(ids.includes(prefix + id), `${file}: ${id}`);
+  for (const t of ["now", "signs", "history", "odds", "alerts"]) assert.ok(ids.includes(`tab-${t}`) && ids.includes(`part-${t}`), t);
+  assert.match(await read("signs.html"), /url=shmita\.html#signs/);
+  assert.match(await read("signals.html"), /url=shmita\.html#alerts/);
+});

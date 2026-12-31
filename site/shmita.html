@@ -15,19 +15,69 @@
     <p class="subtitle" id="sub">Always watching. Worked out again from live prices each time you open this page.</p>
     <div id="verdict"></div>
     <div id="notice"></div>
+    <div class="subtabs" role="tablist" aria-label="Shmita sections">
+      <button role="tab" id="tab-now" aria-controls="part-now" aria-selected="true">Now</button>
+      <button role="tab" id="tab-signs" aria-controls="part-signs" aria-selected="false">Signs</button>
+      <button role="tab" id="tab-history" aria-controls="part-history" aria-selected="false">History</button>
+      <button role="tab" id="tab-odds" aria-controls="part-odds" aria-selected="false">Odds</button>
+      <button role="tab" id="tab-alerts" aria-controls="part-alerts" aria-selected="false">Alerts</button>
+    </div>
+    <div class="part on" role="tabpanel" id="part-now" aria-labelledby="tab-now">
     <section class="kpis" id="kpis"></section>
     <div class="card">
       <div class="card-head"><h2>When is the sell-off?</h2><div class="spacer"></div><span class="muted" id="live-at"></span></div>
       <div id="forecast"></div>
     </div>
     <div class="card">
-      <div class="card-head"><h2>Does it line up with all of history?</h2></div>
-      <p><b>Before the shmita: yes, stocks usually climb.</b> From this point in the cycle (18 months before sell season) to July, stocks rose in <b>18 of 22</b> shmita cycles since 1874, by 22% in the middle case. Other years: 8%. <span id="so-far"></span></p>
-      <p><b>The sell-off: yes since 1930, not before.</b> The rules were made from the years since 1930, so the older years are the fairest test.</p>
-      <div id="history"></div>
-      <p><b>Crashes can come early.</b> The 1929 crash (−45%) and the 2020 one (−34%) hit before July, when these signs are only a warning.</p>
-      <p class="muted">Stock prices also look expensive: about 38 times ten-year earnings. Only the 2000 shmita started higher, and stocks then fell 41%. Checked December 29, 2026, with monthly prices back to 1871.</p>
+      <div class="card-head"><h2>What the signs mean, and when</h2></div>
+      <div id="timeline"></div>
     </div>
+    </div>
+    <div class="part" role="tabpanel" id="part-signs" aria-labelledby="tab-signs">
+    <div class="card">
+      <div class="card-head"><h2>Shmita warning signs today</h2><div class="spacer"></div><span id="signs-count"></span></div>
+      <p id="signs-note"></p>
+      <div id="signs"></div>
+    </div>
+    <h2 class="part">Other signs in the market</h2>
+    <p class="subtitle" id="other-sub">Well-known signs, each tested the same way as the shmita.</p>
+    <div id="other-verdict"></div>
+    <section class="kpis" id="other-kpis"></section>
+    <div class="card">
+      <div class="card-head"><h2>Signs that held up</h2></div>
+      <p class="muted">Selling on these beat staying in over the whole history, in both halves of it, and since 1990, and random dates rarely did as well. "Money" compares with staying in: 2x means twice as much.</p>
+      <div id="other-held"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>The election cycle</h2></div>
+      <p id="other-cycle-note"></p>
+      <h3>Average gain in each quarter of a president's term</h3>
+      <div class="chart-host" id="other-cycle"></div>
+      <div id="other-cycle-table"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Adding them to the shmita plan</h2></div>
+      <p>The "calendar mix" is the shmita plan, plus out every September and every midterm election summer. Money made, compared with never selling:</p>
+      <div id="other-compare"></div>
+      <p id="other-compare-note"></p>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>When is it good to buy?</h2></div>
+      <p class="muted">What stocks did in the 12 months after each sign.</p>
+      <div id="other-buys"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Famous signs that did not hold up</h2></div>
+      <p class="muted">Most are real warnings, but by the time they show, stocks have often already fallen, and you miss the rebound.</p>
+      <div id="other-failed"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>How far to trust this</h2></div>
+      <p id="other-trust"></p>
+      <div id="other-extra"></div>
+    </div>
+    </div>
+    <div class="part" role="tabpanel" id="part-history" aria-labelledby="tab-history">
     <div class="card">
       <div class="card-head"><h2>Selling around the shmita, against staying in</h2></div>
       <p id="growth-note"></p>
@@ -37,20 +87,31 @@
       <div id="cycles"></div>
       <div id="trades"></div>
     </div>
+    <div class="card">
+      <div class="card-head"><h2>Does it line up with all of history?</h2></div>
+      <p><b>Before the shmita: yes, stocks usually climb.</b> From this point in the cycle (18 months before sell season) to July, stocks rose in <b>18 of 22</b> shmita cycles since 1874, by 22% in the middle case. Other years: 8%. <span id="so-far"></span></p>
+      <p><b>The sell-off: yes since 1930, not before.</b> The rules were made from the years since 1930, so the older years are the fairest test.</p>
+      <div id="history"></div>
+      <p><b>Crashes can come early.</b> The 1929 crash (−45%) and the 2020 one (−34%) hit before July, when these signs are only a warning.</p>
+      <p class="muted">Stock prices also look expensive: about 38 times ten-year earnings. Only the 2000 shmita started higher, and stocks then fell 41%. Checked December 29, 2026, with monthly prices back to 1871.</p>
+    </div>
     <div class="card" id="world-card" hidden>
       <div class="card-head"><h2>Does it work in other countries?</h2></div>
       <p id="world-note"></p>
       <div id="world"></div>
     </div>
     <div class="card">
-      <div class="card-head"><h2>Warning signs today</h2><div class="spacer"></div><span id="signs-count"></span></div>
-      <p id="signs-note"></p>
-      <div id="signs"></div>
+      <div class="card-head"><h2 id="year-title">Which year is the shmita?</h2></div>
+      <p id="year-note"></p>
+      <div id="years"></div>
     </div>
     <div class="card">
-      <div class="card-head"><h2>What the signs mean, and when</h2></div>
-      <div id="timeline"></div>
+      <div class="card-head"><h2>Average S&amp;P 500 through a shmita cycle</h2></div>
+      <p class="muted">July 1 of the year the shmita starts = 100.</p>
+      <div class="chart-host" id="avg-path"></div>
     </div>
+    </div>
+    <div class="part" role="tabpanel" id="part-odds" aria-labelledby="tab-odds">
     <div class="card">
       <div class="card-head"><h2>When is a crash likely?</h2></div>
       <p id="when-note"></p>
@@ -63,17 +124,39 @@
       <p id="works-note"></p>
       <div id="works"></div>
     </div>
+    </div>
+    <div class="part" role="tabpanel" id="part-alerts" aria-labelledby="tab-alerts">
+    <h2 class="part">Should I be in stocks or cash?</h2>
+    <p class="subtitle" id="alert-sub">Two fixed rules, checked every weekday. You get an email when one changes.</p>
+    <div id="alert-verdict"></div>
+    <section class="kpis" id="alert-kpis"></section>
     <div class="card">
-      <div class="card-head"><h2 id="year-title">Which year is the shmita?</h2></div>
-      <p id="year-note"></p>
-      <div id="years"></div>
+      <div class="card-head"><h2>Can I trust these signals?</h2></div>
+      <p class="muted" id="alert-trust-note"></p>
+      <div id="alert-trust"></div>
     </div>
     <div class="card">
-      <div class="card-head"><h2>Average S&amp;P 500 through a shmita cycle</h2></div>
-      <p class="muted">July 1 of the year the shmita starts = 100.</p>
-      <div class="chart-host" id="avg-path"></div>
+      <div class="card-head"><h2>What the other data says, in plain words</h2><div class="spacer"></div><span class="muted" id="alert-read-date"></span></div>
+      <p class="muted">Background only. None of this triggers an email. Details are on the <a href="research.html">Regime &amp; Crowd Data</a> page.</p>
+      <div id="alert-readings"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Emails sent</h2></div>
+      <div id="alert-alerts"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Every past sell signal, right or wrong</h2></div>
+      <div id="alert-rounds"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Download the data</h2></div>
+      <div id="alert-files"></div>
+    </div>
     </div>
   </main>
+  <script type="module" src="assets/subtabs.js"></script>
   <script type="module" src="assets/shmita.js"></script>
+  <script type="module" src="assets/signs.js"></script>
+  <script type="module" src="assets/signals.js"></script>
 </body>
 </html>
