@@ -275,8 +275,8 @@ export function roundtrips(fills) {
 // ── UI helpers ──────────────────────────────────────────────────────────────
 
 export function nav(active) {
-  const main = [["index.html", "Today"], ["bot.html", "Bot"], ["trades.html", "Trades"], ["shmita.html", "Shmita"], ["signs.html", "Signs"]];
-  const more = [["engine.html", "Engine"], ["crowd.html", "Crowd buzz"], ["fund.html", "Autopilot bot"], ["signals.html", "Buy/Sell Signals"], ["report.html", "Bot Report Card"], ["research.html", "Regime & Crowd Data"], ["daytrader.html", "Old day-trading bot"], ["setup.html", "Old bot setup"], ["verify.html", "Old bot checks"]];
+  const main = [["index.html", "Today"], ["bot.html", "Bot"], ["trades.html", "Trades"], ["shmita.html", "Shmita"]];
+  const more = [["engine.html", "Engine"], ["crowd.html", "Crowd buzz"], ["fund.html", "Autopilot bot"], ["report.html", "Bot Report Card"], ["research.html", "Regime & Crowd Data"], ["daytrader.html", "Old day-trading bot"], ["setup.html", "Old bot setup"], ["verify.html", "Old bot checks"]];
   const qs = esc(DEV_QS), link = ([h, l]) => `<a class="nav-link${active === h ? " active" : ""}" href="${h}${qs}">${l}</a>`;
   document.getElementById("nav").innerHTML = `
     <a class="brand" href="index.html${qs}">Trade<span>Bot</span> <em>paper</em></a>

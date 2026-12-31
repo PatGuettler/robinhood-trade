@@ -1,8 +1,8 @@
-import { nav, pct, tone, esc, table, shortTable } from "./core.js";
+import { pct, tone, esc, table, shortTable } from "./core.js";
 import { doc } from "./db.js";
 
-nav("signs.html");
-const $ = (id) => document.getElementById(id);
+// Part of the Shmita page: its ids start with "other-"
+const $ = (id) => document.getElementById(`other-${id}`);
 const day = (d) => new Date(d + "T12:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 const kpi = (k, v, s, cls = "") => `<div class="kpi"><div class="k">${esc(k)}</div><div class="v ${cls}">${esc(v)}</div><div class="s">${esc(s)}</div></div>`;
 const times = (x) => `<span class="${x > 1 ? "pos" : x < 1 ? "neg" : ""}">${x.toFixed(x < 10 ? 2 : 1)}x</span>`;

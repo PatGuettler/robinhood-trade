@@ -18,7 +18,7 @@ const FRESH_MIN = 15;     // after this long the price has moved on, so don't co
 
 function savings(v) {
   const { trend: t, calendar: c } = v.signals, out = [t, c].filter(s => s.state === "cash").length;
-  return action("signals.html", "Long-term money", ["Stay in stocks", "Signals disagree", "Move to T-bills or cash"][out],
+  return action("shmita.html#alerts", "Long-term money", ["Stay in stocks", "Signals disagree", "Move to T-bills or cash"][out],
     `Trend alarm: ${t.state}. Shmita plan: ${c.state}. You get an email if this changes.`,
     `<span class="badge ${["green", "yellow", "red"][out]}">${["Both say stocks", "One says cash", "Both say cash"][out]}</span>`);
 }
@@ -39,7 +39,7 @@ function bot(e) {
 
 function signsRow(v) {
   const on = v.signs.filter(s => s.verdict === "held up" && s.now), now = v.quarters.findIndex(q => q.now), q = v.quarters[(now + 1) % 16], buy = v.buys.find(b => b.active && b.luck_pct < 5);
-  return action("signs.html", "Other market signs", on.length ? `Careful: ${on.map(s => s.name).join(", ")}` : buy ? "Good season for stocks" : "Nothing special",
+  return action("shmita.html#signs", "Other market signs", on.length ? `Careful: ${on.map(s => s.name).join(", ")}` : buy ? "Good season for stocks" : "Nothing special",
     `${on.length ? "" : "None of the sell signs that held up is on. "}Next quarter has gone up ${q.up} of ${q.times} times in this part of the election cycle.`, `<span class="badge ${on.length ? "red" : "green"}">${on.length} of ${v.signs.filter(s => s.verdict === "held up").length} on</span>`);
 }
 

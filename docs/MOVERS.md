@@ -1,6 +1,6 @@
 # Other market signs
 
-`signals/movers.py`, every weekday evening (`python -m signals movers`), shown on `site/signs.html`. Document `movers` in Supabase.
+`signals/movers.py`, every weekday evening (`python -m signals movers`), shown on `site/shmita.html#signs`. Document `movers` in Supabase.
 
 * **28 sell signs** are tested on daily S&P 500 history with dividends, against T-bills, from 1929 or from when their data starts: nine
   calendar patterns, and money signs such as interest rates, jobs, inflation, oil, company debt and price trends.
