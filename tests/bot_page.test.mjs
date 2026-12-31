@@ -15,8 +15,8 @@ const JOURNAL = [{ seq: 7, day: "2026-12-22", sleeve: "volatility", type: "BUY",
 const BETS = [{ source: "live", status: "open", bet: "volatility", ticker: "SVXY", bought_on: "2026-12-22", sold_on: null, return_pct: 4.07, cost_usd: 20000, why_bought: "Market is calm", why_sold: null }];
 const trade = (t, k = {}) => ({ strategy: "rebound", ticker: t, day: "2027-01-04", status: "open", bought_at: "2027-01-04T15:00:00Z", buy_price: 10, stop_price: 9.8, target_price: 10.4, last_price: 10.1, why_bought: "Down 3% but climbing", ...k });
 
-async function open(now, { e = engine(), fund = FUND, trades = [], days = [], crowd = [] } = {}) {
-  const tables = { fund_journal: JOURNAL, bot_trades: BETS, day_trades: trades, day_trade_days: days, crowd_trades: crowd }, asked = [];
+async function open(now, { e = engine(), fund = FUND, trades = [], days = [], crowd = [], crowd_days = [], fund_days = [], acct = "" } = {}) {
+  const tables = { fund_journal: JOURNAL, bot_trades: BETS, day_trades: trades, day_trade_days: days, crowd_trades: crowd, crowd_days, fund_days }, asked = [];
   const p = await run("bot.js", now, async (url) => {
     url = String(url); asked.push(url);
     const reply = (x) => ({ ok: true, status: 200, json: async () => x });
@@ -25,24 +25,25 @@ async function open(now, { e = engine(), fund = FUND, trades = [], days = [], cr
     if (url.includes("documents?name=eq.fund_state")) return reply([{ data: fund }]);
     return reply(tables[url.match(/v1\/(\w+)/)[1]]);
   });
+  if (acct) { p.nodes.acct.value = acct; p.nodes.acct.onchange(); }
   const html = p.all();
   for (const [k, h] of Object.entries(html)) assert.doesNotMatch(h, /undefined|NaN|Invalid Date|Infinity|null/, k);
   assert.ok(asked.some(u => u.includes("strategy=neq.coin_flip")));
-  return { ...html, unit: (u) => { p.nodes[`unit-${u}`].onclick(); return p.html("owns") + p.html("next"); }, pick: (k) => { p.nodes.acct.value = k; p.nodes.acct.onchange(); return Object.fromEntries(["port", "owns", "next"].map(x => [x, p.html(x)])); }, show: (who) => { p.nodes.who.value = who; p.nodes.who.onchange(); return [p.html("done-note"), p.html("done")]; }, done: p.done, list: html.done };
+  return { ...html, unit: (u) => { p.nodes[`unit-${u}`].onclick(); return p.html("owns") + p.html("next"); }, pick: (k) => { p.nodes.acct.value = k; p.nodes.acct.onchange(); return Object.fromEntries(["port", "owns", "next"].map(x => [x, p.html(x)])); }, show: (who) => { p.nodes.acct.value = who; p.nodes.acct.onchange(); return [p.html("done-note"), p.html("done")]; }, done: p.done, list: html.done };
 }
 
 test("before the open: orders are listed with the right day, skipping the holiday and the weekend", async () => {
-  const p = await open("2027-01-01T15:00:00Z", { e: engine({ picks: { stocks: book([pick("RPRX"), pick("KO")], { changing: true }), funds: book([], { of: 5 }) } }) });
+  const p = await open("2027-01-01T15:00:00Z", { e: engine({ picks: { stocks: book([pick("RPRX"), pick("KO")], { changing: true }), funds: book([], { of: 5 }) } }), acct: "stocks" });
   assert.match(p["next-note"], /Monday, January 4, from 9:30 AM.*2 buys/s);
   assert.match(p.next, /Buy<\/span>.*RPRX.*\$500\.00.*Now.*\$50\.00.*Buy at.*At open.*Stop loss.*\$40\.00/s);
   assert.doesNotMatch(p.owns, /RPRX/);                              // not owned until bought
-  assert.match(p.owns, /SPY.*\+0\.87%.*Bought.*\$738\.58.*By signal/s);
-  assert.match(p.owns, /SVXY.*\+4\.07%.*\$55\.32/s);
+  assert.match(p.pick("main").owns, /SPY.*\+0\.87%.*Bought.*\$738\.58.*By signal/s);
+  assert.match(p.pick("autopilot").owns, /SVXY.*\+4\.07%.*\$55\.32/s);
   p.done();
 });
 test("after the open, before the evening update: says the orders are being filled", async () => {
   const e = engine({ picks: { stocks: book([pick("RPRX")], { changing: true }), funds: book([]) } });
-  const p = await open("2027-01-04T15:30:00Z", { e });
+  const p = await open("2027-01-04T15:30:00Z", { e, acct: "stocks" });
   assert.match(p["next-note"], /These orders were for Jan 4/);
   assert.match(p["next-note"], /after this evening's update/);
   p.done();
@@ -50,7 +51,7 @@ test("after the open, before the evening update: says the orders are being fille
 test("holding, selling and past trades each land in their own list", async () => {
   const own = pick("RPRX", { new: false, bought: "2026-12-29", paid: 45, gain_pct: 11.1, value: 555 }), out = pick("KO", { new: false, bought: "2026-12-29", paid: 60, gain_pct: -16.7, value: 416, why: "fell 20% from its high" });
   const history = [{ day: "2026-12-29", side: "BUY", ticker: "DGX", name: "Quest", price: 270, amount: 500 }, { day: "2026-12-31", side: "SELL", ticker: "DGX", name: "Quest", price: 216, amount: 400, gain_pct: -20, why: "fell 20% from its high" }];
-  const p = await open("2027-01-04T16:00:00Z", { e: engine({ as_of: "2027-01-04", picks: { stocks: book([own], { exits: [out], selling: ["KO"], history }), funds: book([]) } }),
+  const p = await open("2027-01-04T16:00:00Z", { acct: "stocks", e: engine({ as_of: "2027-01-04", picks: { stocks: book([own], { exits: [out], selling: ["KO"], history }), funds: book([]) } }),
     trades: [trade("COIN"), trade("PATH", { status: "closed", sold_at: "2027-01-04T15:40:00Z", sell_price: 10.4, return_pct: 3.95, why_sold: "Hit its target" })], days: [{ day: "2027-01-04", strategy: "rebound", trades: 1, avg_pct: 3.95 }, { day: "2027-01-04", strategy: "coin_flip", trades: 9, avg_pct: 50 }] });
   assert.match(p["next-note"], /Tuesday, January 5.*1 sale/s);
   assert.match(p.next, /Sell<\/span>.*KO.*Fell 20% from its high/s);
@@ -61,8 +62,7 @@ test("holding, selling and past trades each land in their own list", async () =>
   assert.match(day.owns, /COIN.*Sell at.*\$10\.40.*Stop loss.*\$9\.80.*3:55 PM/s);
   assert.doesNotMatch(day.owns, /PATH|RPRX/);
   assert.match(day.port, /\$100,123\.75.*In the market.*\$2,525\.00.*Cash.*\$97,598\.75/s);
-  assert.match(p["done-note"], /2 sales:<\/b> 1 made money, 1 did not/);
-  assert.ok(p.list.indexOf("PATH") < p.list.indexOf("DGX"));       // newest first
+  assert.match(p.show("day")[0], /1 sale:<\/b> 1 made money/);
   const [note, list] = p.show("stocks");
   assert.match(note, /1 sale:<\/b> 0 made money, 1 did not/);
   assert.match(list, /Sold<\/span>.*DGX.*−20\.00%/s);
@@ -71,37 +71,38 @@ test("holding, selling and past trades each land in their own list", async () =>
 });
 test("main money: about to buy, holding, selling and doubled", async () => {
   const picks = { stocks: book([]), funds: book([]) }, buy = { buy: { ticker: "UPRO", name: "3x S&P 500 fund", price: 100 }, sell: [], why: "S&P 500 was the strongest" };
-  let p = await open("2027-01-01T15:00:00Z", { e: engine({ value: 10000, picks, boost: boost({ next: buy }) }) });
-  assert.match(p.next, /UPRO.*3x fund test.*\$10,000\.00/s);
+  let p = await open("2027-01-01T15:00:00Z", { acct: "main", e: engine({ value: 10000, picks, boost: boost({ next: buy }) }) });
+  assert.match(p.next, /UPRO.*3x S&amp;P 500 fund.*\$10,000\.00/s);
   assert.match(p.goal, /\$10,000\.00 of \$20,000\.00.*362 days left.*Picked/s);
   p.done();
-  p = await open("2027-01-01T15:00:00Z", { e: engine({ value: 11000, picks, boost: boost({ holding: [UPRO], history: [{ day: "2026-12-30", side: "BUY", ticker: "UPRO", name: "3x S&P 500 fund", price: 100, amount: 10000, why: "strongest" }] }) }) });
+  p = await open("2027-01-01T15:00:00Z", { acct: "main", e: engine({ value: 11000, picks, boost: boost({ holding: [UPRO], history: [{ day: "2026-12-30", side: "BUY", ticker: "UPRO", name: "3x S&P 500 fund", price: 100, amount: 10000, why: "strongest" }] }) }) });
   assert.match(p.owns, /UPRO.*\+10\.00%.*S&amp;P 500 fund \(SPY, now \$738\.58\) closes under \$733\.25/s);
   assert.match(p.goal, /width:10%/);
   assert.match(p.list, /SPY.*738\.58/s);                             // what the old plan did stays in the record
   p.done();
-  p = await open("2027-01-01T15:00:00Z", { e: engine({ value: 11000, picks, boost: boost({ holding: [UPRO], next: { buy: { ticker: "BIL", name: "T-bills", price: 91 }, sell: ["UPRO"], why: "S&P 500 fell under its 200-day average" } }) }) });
+  p = await open("2027-01-01T15:00:00Z", { acct: "main", e: engine({ value: 11000, picks, boost: boost({ holding: [UPRO], next: { buy: { ticker: "BIL", name: "T-bills", price: 91 }, sell: ["UPRO"], why: "S&P 500 fell under its 200-day average" } }) }) });
   assert.match(p.next, /Sell<\/span>.*UPRO.*fell under.*Buy<\/span>.*BIL/s);
   p.done();
-  p = await open("2027-07-01T15:00:00Z", { e: engine({ value: 20500, picks, boost: boost({ goal: { ...boost().goal, reached: "2027-06-20" }, holding: [{ ...UPRO, ticker: "BIL", name: "T-bills" }] }) }) });
+  p = await open("2027-07-01T15:00:00Z", { acct: "main", e: engine({ value: 20500, picks, boost: boost({ goal: { ...boost().goal, reached: "2027-06-20" }, holding: [{ ...UPRO, ticker: "BIL", name: "T-bills" }] }) }) });
   assert.match(p.goal, /reached Jun 20.*safe in T-bills/s);
   p.done();
 });
 test("options: waiting, holding, and past tries", async () => {
   const picks = { stocks: book([]), funds: book([]) }, o = { as_of: "2026-12-31", value: 10000, goal: 20000, from: 10000, spot: 736.27, why: "stocks rise in most years", holding: [], tries: [], history: [], next: { side: "BUY", ticker: "SPY 2027-12-17 C755/C820", name: "S&P 500 options", price: 31.55, why: "w", doubles_at: 820, zero_at: 755 } };
-  let p = await open("2027-01-01T15:00:00Z", { e: engine({ picks, options: o }) });
+  let p = await open("2027-01-01T15:00:00Z", { acct: "options", e: engine({ picks, options: o }) });
   assert.match(p.options, /\$10,000\.00 of \$20,000\.00.*\$820\.00 or more.*About double.*Not bought yet/s);
   assert.match(p.next, /SPY 2027-12-17 C755\/C820.*\$10,000\.00.*When doubled.*70% loss/s);
   p.done();
-  p = await open("2027-01-05T15:00:00Z", { e: engine({ picks, options: { ...o, value: 11500, next: null, holding: [{ ticker: "SPY 2027-12-17 C755/C820", name: "S&P 500 options", contracts: 3, bought: "2027-01-04", paid: 31, price: 36, value: 10800, gain_pct: 16.1, doubles_at: 820, even_at: 786, zero_at: 755 }], tries: [{ start: "a", ended: "b", value: 1, doubled: true }] } }) });
+  p = await open("2027-01-05T15:00:00Z", { acct: "options", e: engine({ picks, options: { ...o, value: 11500, next: null, holding: [{ ticker: "SPY 2027-12-17 C755/C820", name: "S&P 500 options", contracts: 3, bought: "2027-01-04", paid: 31, price: 36, value: 10800, gain_pct: 16.1, doubles_at: 820, even_at: 786, zero_at: 755 }], tries: [{ start: "a", ended: "b", value: 1, doubled: true }] } }) });
   assert.match(p.owns, /C755\/C820.*\$10,800\.00.*\+16\.10%.*Sell at.*\$64\.33.*None/s);
   assert.match(p.options, /width:15%.*Bought Jan 4.*1 past try:<\/b> 1 doubled/s);
   p.done();
 });
 test("each holding shows where it takes profit and where it stops a loss", async () => {
   const held = pick("KO", { new: false, bought: "2026-12-29", paid: 48, gain_pct: 4, value: 520, take_profit: 57.5 });
-  const p = await open("2027-01-05T15:00:00Z", { e: engine({ picks: { stocks: book([held]), funds: book([]) }, boost: boost({ holding: [{ ...UPRO, take_profit: 200 }] }) }), trades: [trade("DAY", { day: "2027-01-05", bought_at: "2027-01-05T14:50:00Z" })] });
-  assert.match(p.owns, /UPRO.*Sell at.*\$200\.00.*SPY.*KO.*Bought.*\$48\.00.*Sell at.*\$57\.50.*Stop loss.*\$40\.00/s);
+  const p = await open("2027-01-05T15:00:00Z", { acct: "main", e: engine({ picks: { stocks: book([held]), funds: book([]) }, boost: boost({ holding: [{ ...UPRO, take_profit: 200 }] }) }), trades: [trade("DAY", { day: "2027-01-05", bought_at: "2027-01-05T14:50:00Z" })] });
+  assert.match(p.owns, /UPRO.*Sell at.*\$200\.00.*SPY/s);
+  assert.match(p.pick("stocks").owns, /KO.*Bought.*\$48\.00.*Sell at.*\$57\.50.*Stop loss.*\$40\.00/s);
   p.done();
 });
 test("the Autopilot shows its stop loss, and a profit price only when it has one", async () => {
@@ -140,12 +141,13 @@ test("the yardstick's own purchase is never shown, and a missing engine record d
   assert.match(p.owns, /SVXY/);
   p.done();
 });
-test("all accounts add up: stocks plus cash is the total, and the yardstick is left out", async () => {
+test("the total is the four bots only: stocks plus cash, without the other tests or the yardstick", async () => {
   const held = pick("KO", { new: false, bought: "2026-12-29", paid: 48, gain_pct: 4, value: 520 }), sl = (cash, pos = {}) => ({ cash, pos });
   const fund = { marks: { SVXY: 50, SPY: 745 }, pending: null, sleeves: { benchmark: sl(0, { SPY: 137 }), volatility: sl(0, { SVXY: 400 }), turbo: sl(80000) } };
   const p = await open("2027-01-05T15:00:00Z", { e: engine({ value: 11000, picks: { stocks: book([held]), funds: book([]) }, boost: boost({ holding: [{ ...UPRO, ticker: "BIL", name: "T-bills" }] }) }), fund });
-  assert.match(p.port, /\$331,000\.00.*\+\$1,000\.00.*\$20,520\.00.*6%.*\$310,480\.00.*94%/s);           // T-bills count as cash
-  assert.doesNotMatch(p.owns, /BIL|SPY/);
+  assert.match(p.port, /\$200,000\.00.*\$0\.00.*\$20,000\.00.*10%.*\$180,000\.00.*90%/s);
+  assert.match(p.pick("main").port, /\$11,000\.00.*\$0\.00.*0%.*\$11,000\.00.*100%/s);           // T-bills count as cash
+  assert.doesNotMatch(p.owns, /BIL|SPY|KO/);
   p.done();
 });
 
@@ -158,5 +160,28 @@ test("the crowd account: what it owns, what it sold and why, and its money", asy
   assert.doesNotMatch(a.owns, /GME|SVXY/);
   assert.match(a.next, /every 30 minutes/);
   assert.match(p.show("crowd")[1], /Sold.*GME.*stop loss.*21\.16%/s);
+  p.done();
+});
+test("the trial ranks the four bots, counts the days and marks what was filled in afterwards", async () => {
+  const days = ["2026-12-22", "2026-12-23", "2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30"], line = (k, end) => days.map((day, i) => ({ day, [k]: 100000 + (end - 100000) * (i + 1) / 6 }));
+  const plan = { from: 100000, value: 98000, next: null, days: line("value", 98000), holding: [{ ticker: "SPY", name: "S&P 500 fund", bought: "2026-12-22", paid: 728.9, price: 729.59, value: 98000, gain_pct: 0.09, exit: "The shmita plan's warning signs come on" }],
+    history: [{ day: "2026-12-22", side: "BUY", ticker: "SPY", name: "S&P 500 fund", price: 728.9, amount: 100000, why: "the shmita plan says to be in stocks" }] };
+  const swing = { since: "2026-12-21", from: 100000, value: 101000, spy_value: 100500, cash: 101000, slots: 20, each: 5050, next_list_in: 20, sales: 0, wins: 0, holding: [], watch: [], history: [{ day: "2026-12-31", side: "BUY", ticker: "WIN", name: "Win", price: 50, amount: 5000, why: "at its average" }], days: line("value", 101000) };
+  const fund = { ...FUND, sleeves: { ...FUND.sleeves, volatility: { cash: 0, pos: { SVXY: 350 } }, turbo: { cash: 80000, pos: {} } } };
+  const of = (now) => open(now, { fund, e: engine({ as_of: "2026-12-30", swing, plan, picks: { stocks: book([]), funds: book([]) } }), crowd_days: line("total", 100000), fund_days: line("total", 100485).map(r => ({ ...r, benchmark: 100047 })) });
+  let p = await of("2026-12-31T04:00:00Z");
+  assert.match(p.trial, /day 6 of 124/);
+  assert.match(p.trial, /10% plan.*101,000.*\+1\.00%.*Autopilot.*Just holding the S&amp;P 500.*100,047.*Crowd.*Shmita plan.*98,000.*−2\.00%/s);
+  assert.equal(p.trial.match(/<path/g).length, 4);
+  assert.match(p.trial, /Dec 22<div class="small muted">Filled in/);
+  assert.match(p.show("shmita")[1], /Bought.*SPY.*The shmita plan says to be in stocks.*Filled in/s);
+  assert.doesNotMatch(p.show("swing")[1], /Filled in/);            // bought live on Dec 31
+  assert.match(p.pick("shmita").owns, /SPY.*warning signs come on/s);
+  p.done();
+  p = await of("2026-12-31T15:00:00Z");
+  assert.match(p.trial, /day 7 of 124/);
+  p.done();
+  p = await of("2027-01-01T16:00:00Z");
+  assert.match(p.trial, /day 6 of 124/);                             // a holiday is not a trading day
   p.done();
 });

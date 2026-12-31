@@ -41,9 +41,9 @@ test("the download has every trade and column, and text can't run as a formula",
   p.nodes["csv-all"].onclick(); p.nodes["json-all"].onclick();
   const lines = (await p.saved[0].text()).split("\r\n");
   assert.equal(lines.length, 7);
-  assert.equal(lines[0], Object.keys(ROWS[0]).join(","));
+  assert.equal(lines[0], [...Object.keys(ROWS[0]), "filled_in"].join(","));
   assert.ok(lines[5].includes(",'=cmd(),") && lines[5].includes('"Stop loss, ""hit"""') && lines[2].includes(",-50,-10,"));
-  assert.deepEqual(JSON.parse(await p.saved[1].text()), ROWS);
+  assert.deepEqual(JSON.parse(await p.saved[1].text()), ROWS.map(r => ({ ...r, filled_in: false })));
   p.done();
 });
 

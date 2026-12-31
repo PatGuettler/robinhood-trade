@@ -32,7 +32,22 @@ $100,000 of pretend money that only follows the crowd (`follow()` in `supabase/f
 * **Sells** at a 10% gain, at a 20% loss, or when the crowd says down. It does not buy a stock back on the day it sold it.
 * **Saved:** `crowd_trades` (every trade with its reasons; a finished one never changes) and `crowd_days` (the account's value each day). Both are in `all_trades` and on the Bot, Trades and Crowd pages, and in the evening email.
 
-<!--RESULTS-->
+### Past test
+
+Reddit only (Tradestie's daily WallStreetBets lists), bought at the next day's open, 0.1% cost each way. The live rule of "at least 2 places" could not be tested, because the other places have no history.
+
+| Period | Crowd rules | S&P 500 | Worst fall | Sales | Won |
+|---|---|---|---|---|---|
+| 2021-04-15 to 2023-04-28 (not seen when the rules were chosen) | -22.5% | +2.6% | -66% | 687 | 53% |
+| 2025-10-16 to 2025-12-31 (not seen) | -12.3% | +3.7% | -19% | 45 | 42% |
+| 2025-12 to 2026-12 (the rules were chosen here, best of 15) | +27.3% | +7.5% | -16% | 307 | 58% |
+
+All 15 versions lost money in the first period (-12% to -76%). There is no evidence that following the crowd beats the market. The account runs to see how it does live.
+
+### First days, filled in
+
+The account went live on 2026-12-31. `supabase/functions/crowd/replay.mjs` filled in 2026-12-22 to 2026-12-30 once, for the trial (see docs/ENGINE.md), with the live rules and Yahoo's prices at each minute.
+Dec 22 to 28 use the WallStreetBets list of the weekday before, and the saved checks after that. Only Reddit and StockTwits were recorded then, so one place was enough to buy, not two.
 
 ## Retail "bad data" vs. brokers
 

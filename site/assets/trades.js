@@ -3,7 +3,7 @@ import { rows } from "./db.js";
 
 nav("trades.html");
 const $ = (id) => document.getElementById(id);
-const PARTS = { swing: "10% plan", crowd: "Crowd", main: "3x fund test", options: "Options", stocks: "Stock picks", funds: "World fund picks", autopilot: "Autopilot", day: "Day trades", random: "Random comparison trades" };
+const PARTS = { swing: "10% plan", crowd: "Crowd", autopilot: "Autopilot", shmita: "Shmita plan", main: "3x fund test", options: "Options", stocks: "Stock picks", funds: "World fund picks", day: "Day trades", random: "Random comparison trades" };
 const IDEAS = { momentum: "Chase strength", rebound: "Buy the rebound", breakout: "Morning breakout", last_half_hour: "Last half hour", coin_flip: "Random pick",
   crowd: "Follow the crowd", turbo: "Turbo Nasdaq", volatility: "Short volatility", bitcoin: "Bitcoin trend", breakouts: "Stock breakouts", options: "Nasdaq options" };
 const RESULTS = { all: "All", good: "Made money", bad: "Lost money", open: "Still open" };
@@ -37,7 +37,7 @@ function save(name, text, type) {
 function card(t) {
   const [color, word] = BADGE[t.result], name = t.kind === "option" ? `<b>${esc(t.ticker)}</b>` : `<a class="ticker" href="${chartUrl(t.ticker)}" target="_blank" rel="noopener noreferrer">${esc(t.ticker)}</a>`;
   const price = (p) => p == null ? "" : ` at ${usd(p)}`;
-  return `<article class="trade"><div class="top"><div>${name} <span class="badge ${color}">${word}</span><div class="small muted">${esc(PARTS[partOf(t)])}${idea(t) ? `: ${esc(idea(t))}` : ""}</div></div>
+  return `<article class="trade"><div class="top"><div>${name} <span class="badge ${color}">${word}</span>${t.filled_in ? ` <span class="badge gray">Filled in</span>` : ""}<div class="small muted">${esc(PARTS[partOf(t)])}${idea(t) ? `: ${esc(idea(t))}` : ""}</div></div>
       <div class="num ${tone(t.return_pct)}">${t.return_pct == null ? "—" : pct(t.return_pct)}<div class="small">${t.profit_usd == null ? "" : usd(t.profit_usd)}</div></div></div>
     <p><b>Bought</b> ${esc(when(t.opened_on, t.opened_at))}${price(t.buy_price)}${t.amount_usd == null ? "" : `, ${usd(t.amount_usd)} in all`}. ${say(t.why_bought)}</p>
     <p>${t.status === "closed" ? `<b>Sold</b> ${esc(when(t.closed_on, t.closed_at))}${price(t.sell_price)}. ${say(t.why_sold)}` : `<b>Sells when:</b> ${say(t.sells_when) || "Its plan says so."}${t.last_price == null ? "" : ` Now${price(t.last_price)}.`}`}</p></article>`;
@@ -68,7 +68,8 @@ function drawIdeas() {
 }
 
 async function main() {
-  all = await rows("all_trades", "", "opened_on.desc,opened_at.desc.nullslast,id");
+  // Three of the four trial bots started on 2026-12-31. Their earlier trades were filled in afterwards with the same rules.
+  all = (await rows("all_trades", "", "opened_on.desc,opened_at.desc.nullslast,id")).map(t => ({ ...t, filled_in: ["swing", "crowd", "shmita"].includes(t.account) && t.opened_on < "2026-12-31" }));
   const mine = all.filter(t => !t.random), done = mine.filter(t => t.status === "closed"), open = mine.filter(t => t.status === "open"), good = done.filter(t => t.result === "good");
   $("verdict").innerHTML = mine.length ? `<div class="notice ok"><b>${count(mine.length, "trade")} so far, ${open.length} still open.</b> Each one stays on record, good or bad.</div>` : `<div class="notice ok">No trades yet.</div>`;
   $("kpis").innerHTML = kpi("Made money", String(good.length), "finished trades") + kpi("Lost money", String(done.length - good.length), "finished trades") +

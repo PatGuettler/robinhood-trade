@@ -41,7 +41,7 @@ def sell_window(sh: dict) -> dict | None:
     return {"from": day(big[0]), "to": day(big[-1]), "in_time": count(False), "late": count(True)}
 
 
-def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_trades: list[dict] = (), crowd: list[dict] = ()) -> tuple[str, str]:
+def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_trades: list[dict] = (), crowd: list[dict] = (), auto: float | None = None) -> tuple[str, str]:
     today, sh, trend = view["as_of"], view["shmita"], view["signals"]["trend"]
     fresh = bool(engine) and engine["as_of"] == today and "strongest" in engine
     movers = movers if movers and movers["as_of"] == today else None
@@ -64,6 +64,12 @@ def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_t
         *([["Strongest this month", ", ".join(f"{r['name']} {_pct(r['month_pct'])}" for r in engine["strongest"])],
            ["Weakest this month", ", ".join(f"{r['name']} {_pct(r['month_pct'])}" for r in engine["weakest"])]] if fresh else [])])
 
+    if plan and engine.get("trial") and plan.get("days"):
+        t, worth = engine["trial"], {"10% plan": plan["value"], "Shmita plan": engine["plan"]["value"]}
+        worth |= {"Crowd": 100_000 + sum(float(x["profit_usd"]) for x in crowd)} if crowd else {}
+        worth |= {"Autopilot": auto} if auto else {}
+        text += [f"## The six-month trial: day {len(plan['days'])}", f"Four bots, ${t['money']:,.0f} of pretend money each, from {nice(t['start'])} to {nice(t['end'])}.", ""]
+        text += _table(["Bot", "Worth", "Since the start"], [[f"**{k}**", f"${v:,.0f}", _pct((v / t["money"] - 1) * 100, 2)] for k, v in sorted(worth.items(), key=lambda x: -x[1])])
     if plan:
         done = [t for t in plan["history"] if t["day"] == today]
         money = lambda x: f"${x:,.2f}"
