@@ -291,3 +291,11 @@ main.narrow { max-width: 760px; }
 .subtabs button[aria-selected=true] { background: var(--green); color: #000; font-weight: 600; }
 .part[role=tabpanel]:not(.on) { position: relative; height: 0; overflow: hidden; visibility: hidden; }
 h2.part { font-size: 20px; margin: 26px 0 4px; }
+
+/* Posts on the crowd page */
+.post-pick { display: grid; grid-template-columns: 3fr 2fr; gap: 10px; max-width: 520px; margin-bottom: 12px; } .post-pick select { width: 100%; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+a.post, a.post:hover { text-decoration: none; }
+.post { display: block; padding: 12px 0; border-top: 1px solid var(--border); color: var(--text); overflow-wrap: anywhere; } .post:hover { background: var(--surface2); } .post > div + div { margin-top: 4px; }
+button.link { padding: 8px 0 4px; border: 0; background: none; color: var(--green); font: 600 13px var(--font); cursor: pointer; }
+#posts-card { scroll-margin-top: 60px; }

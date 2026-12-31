@@ -12,7 +12,7 @@
   <nav id="nav"></nav>
   <main>
     <h1>What is the crowd excited or scared about?</h1>
-    <p class="subtitle" id="sub">Ordinary people on Reddit and StockTwits, not professionals. Checked every hour on weekdays.</p>
+    <p class="subtitle" id="sub">Ordinary people on Reddit and StockTwits, not professionals. Checked every 30 minutes on weekdays, 8 AM to 5 PM New York time.</p>
     <div id="verdict"></div>
     <section class="kpis" id="kpis"></section>
     <div class="card">
@@ -27,7 +27,15 @@
         <option value="up">Crowd thinks it goes up</option><option value="down">Crowd thinks it goes down</option>
         <option value="tip">Mostly tips</option><option value="fear">Mostly fear</option><option value="vibe">Mostly a vibe</option></select></div>
       <div id="stocks"></div>
-      <p class="muted"><b>Tip</b>: telling others what to buy. <b>Fear</b>: worry, selling or crash talk. <b>Vibe</b>: a feeling with no reason, like rockets and "to the moon". Sorted by simple word lists, so jokes and sarcasm fool it.</p>
+      <p class="muted"><b>Tip</b>: telling others what to buy. <b>Fear</b>: worry, selling or crash talk. <b>Vibe</b>: a feeling with no reason, like rockets and "to the moon". Sorted by simple word lists, so jokes and sarcasm fool it. <b>Crowd says</b> counts two votes, StockTwits and Reddit. If they disagree, the crowd is split. Reddit counts from <a href="https://apewisdom.io" target="_blank" rel="noopener noreferrer">ApeWisdom</a>, Reddit mood from <a href="https://tradestie.com" target="_blank" rel="noopener noreferrer">Tradestie</a>.</p>
+    </div>
+    <div class="card" id="posts-card">
+      <div class="card-head"><h2>Read the posts</h2></div>
+      <div class="post-pick"><div><label for="post-stock">Stock</label><select id="post-stock"></select></div>
+        <div><label for="post-source">From</label><select id="post-source"><option value="">Everywhere</option><option>StockTwits</option><option>Bluesky</option><option>News</option></select></div></div>
+      <div id="reddit"></div>
+      <div id="posts"></div>
+      <p class="muted">Copied from the last check, newest first. Strangers wrote these. Some are jokes, and some want you to buy what they own.</p>
     </div>
     <div class="card">
       <div class="card-head">
