@@ -2,7 +2,7 @@ name: Tests
 
 on:
   push:
-    paths: ["paper/**", "fund/**", "research/**", "llm_training/**", "signals/**", "engine/**", "site/**", "supabase/**", "tests/**", "requirements-paper.txt", ".github/workflows/tests.yml"]
+    paths: ["paper/**", "fund/**", "research/**", "llm_training/**", "signals/**", "engine/**", "whatif/**", "site/**", "supabase/**", "tests/**", "requirements-paper.txt", ".github/workflows/tests.yml"]
   pull_request:
 
 # Read-only: pull requests from forks run this with no secrets and no write access.

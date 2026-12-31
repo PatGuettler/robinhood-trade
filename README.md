@@ -15,6 +15,8 @@ emails you for approval, then places trades automatically via Robinhood's Agenti
 >
 > **Stocks or cash?** Buy/sell emails, the shmita test and the bot report card: [docs/SIGNALS.md](docs/SIGNALS.md).
 >
+> **What if something new happens?** War, a cyber attack, a quantum breakthrough: run the bots through made-up futures and try safer rules: [docs/WHATIF.md](docs/WHATIF.md).
+>
 > **Day-trading experiment:** pretend trades every 5 minutes while the market is open: [docs/WATCHER.md](docs/WATCHER.md).
 >
 > **Crowd buzz:** what Reddit and StockTwits are excited or scared about: [docs/CROWD.md](docs/CROWD.md). Who is behind a move, retail on bad data or brokers: [docs/FORENSICS.md](docs/FORENSICS.md) and the agent-ready LLM training suite in [llm_training/README.md](llm_training/README.md) (plus 6 modular review datasets in [llm_training/datasets/AGENT_REVIEW_GUIDE.md](llm_training/datasets/AGENT_REVIEW_GUIDE.md)).
