@@ -75,10 +75,10 @@ def test_runs_every_evening_and_catches_up(tmp_path):
     assert len(v["days"]) == 3 and v["boost"]["next"]["buy"]["ticker"] == "BIL" and v["stock_share"] == 0
     # What it holds, what it did and what the main money is in, in dollars
     assert [(t["side"], t["ticker"], t["day"]) for t in v["boost"]["history"]] == [("BUY", "UPRO", DAYS[280])]
-    assert v["boost"]["holding"][0]["value"] == pytest.approx(v["value"], abs=0.02) and v["boost"]["next"]["sell"] == ["UPRO"] and v["boost"]["goal"]["target"] == pytest.approx(20000, rel=0.002)
+    assert v["boost"]["holding"][0]["value"] == pytest.approx(v["value"], abs=0.02) and v["boost"]["next"]["sell"] == ["UPRO"] and v["boost"]["goal"]["target"] == pytest.approx(200000, rel=0.002)
     p = v["picks"]["stocks"]
-    assert [(t["side"], t["ticker"], t["name"], t["amount"]) for t in p["history"]] == [("BUY", "UP", "Up Inc", 499.95), ("BUY", "MID", "Mid", 499.95)]         # 0.1% cost
-    assert p["value"] == pytest.approx(10000, rel=0.01) and all(r["value"] == pytest.approx(500, rel=0.03) and not r["new"] for r in p["rows"])
+    assert [(t["side"], t["ticker"], t["name"], t["amount"]) for t in p["history"]] == [("BUY", "UP", "Up Inc", 4999.5), ("BUY", "MID", "Mid", 4999.5)]         # 0.1% cost
+    assert p["value"] == pytest.approx(100000, rel=0.01) and all(r["value"] == pytest.approx(5000, rel=0.03) and not r["new"] for r in p["rows"])
     assert v["sources"]["stocks"]["days"] == 3 and v["sources"]["crowd"]["days"] == 1 and v["sources"]["mix"]["days"] == 3
     assert v["value"] == pytest.approx(v["days"][-1]["engine_value"], rel=0.002)
     again = (tmp_path / "e/days.csv").read_text()
@@ -146,3 +146,17 @@ def test_takes_profit_at_the_target_and_not_before():
             break
     sale = b["trades"][-1]
     assert sale["side"] == "SELL" and "profit target" in sale["why"] and sale["gain_pct"] > 10 and sale["day"] == DAYS[i]
+
+
+def test_the_record_moves_from_ten_thousand_to_a_hundred_thousand_once():
+    st = cli.new_state() | {"value": 9675.0, "spy_value": 9878.0, "main": [{"amount": 10000.0}], "spread": {"cash": 100.0, "pos": {"n": 3}, "tries": [], "trades": [{"amount": 9900.0, "contracts": 3}]},
+                            "boost": {"book": {"trades": [{"amount": 9948.8}]}, "goal": {"from": 9958.76, "target": 19917.51, "reached": ""}, "goals": []}, "swing": {"cash": 100000.0}}
+    del st["base"]
+    st["books"]["stocks"]["trades"] = [{"amount": 499.5}]
+    log = [{"day": DAYS[0], "engine_value": "9675.0", "spy_value": "9878.0", "spy": "-0.9"}]
+    for _ in range(2):                                               # the second time changes nothing
+        cli.rebase(st, log)
+        assert (st["value"], st["spy_value"], log[0]["engine_value"], log[0]["spy"]) == (96750, 98780, 96750, "-0.9")
+        assert st["main"][0]["amount"] == 100000 and st["books"]["stocks"]["trades"][0]["amount"] == 4995 and st["boost"]["book"]["trades"][0]["amount"] == 99488
+        assert st["boost"]["goal"] == {"from": 99587.6, "target": 199175.1, "reached": ""} and st["spread"]["cash"] == 1000 and st["spread"]["pos"]["n"] == 30 and st["spread"]["trades"][0]["contracts"] == 30
+        assert st["swing"]["cash"] == 100000                         # it always had this much

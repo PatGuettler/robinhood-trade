@@ -33,23 +33,27 @@ def world(**k):
     return {"SPY": series(lambda i: 500), **{t: series(f) for t, f in k.items()}}
 
 
-def test_buys_the_drop_sells_the_gain_and_waits_for_the_next_drop():
-    b = go(world(A=path(95, 88, 92, 101, 100, 98, 90, 89, 100)), 11)
-    assert [(t["side"], t["price"]) for t in b["trades"]] == [("BUY", 90.0), ("SELL", 99.0), ("BUY", 90.9), ("SELL", 99.99)]
-    (buy, sale, again, _) = b["trades"]
-    assert (buy["day"], sale["day"]) == (DAYS[N + 1], DAYS[N + 3]) and sale["gain_pct"] == 10 and "$100.00" in buy["why"] and "10%" in sale["why"]
-    assert again["price"] == pytest.approx(101 * 0.9)                 # measured from the high since the sale
+def test_buys_at_the_average_sells_the_gain_and_waits_for_the_next_chance():
+    b = go(world(A=path(95, 100, 110, 112, 112, 100, 101)), 7)
+    assert [(t["side"], t["price"]) for t in b["trades"]] == [("BUY", 99.5), ("SELL", 109.45), ("BUY", 101.1)]       # 99.5: the average of the 20 closes before
+    (buy, sale, again) = b["trades"]
+    assert (buy["day"], sale["day"], again["day"]) == (DAYS[N], DAYS[N + 2], DAYS[N + 5]) and sale["gain_pct"] == 10 and "20-day average price of $99.50" in buy["why"] and "10%" in sale["why"]
     share = 100_000 / swing.SLOTS
-    assert buy["amount"] == share and b["cash"] == pytest.approx(100_000 + 2 * share * (0.999 * 0.999 * 1.1 - 1), rel=1e-3) and b["show"]["wins"] == 2
+    assert buy["amount"] == share and b["show"]["wins"] == 1 and b["show"]["sales"] == 1
+    b = go(world(A=path(95, 100, 110, 112)), 4)                      # in cash after the sale, and the next buy price is the average, not today's price
+    assert b["cash"] == pytest.approx(100_000 + share * (0.999 * 0.999 * 1.1 - 1), rel=1e-6)
+    w = b["show"]["watch"][0]
+    assert w["buy_at"] == pytest.approx(sum(world(A=path(95, 100, 110, 112))["A"].close[N - 17:N + 3]) / 20, abs=0.01) and w["buy_at"] < w["price"] and w["vs_average_pct"] > 9
 
 
-def test_a_loser_is_cut_at_the_next_open_and_a_small_dip_is_not_bought():
-    b = go(world(A=path(89, 80, 71, 60, 60), CALM=path(92, 93)), 4)
+def test_a_loser_is_cut_at_the_next_open_and_a_stock_over_its_average_is_not_bought():
+    px = world(A=path(89, 80, 71, 60, 60), CALM=path(101, 102, 103, 104, 105))
+    b = go(px, 4)
     sell = [o for o in b["orders"] if o["side"] == "SELL"]
-    assert [t["ticker"] for t in b["trades"]] == ["A"] and sell[0]["limit"] is None and sell[0]["why"] == "stop loss: it closed 21% under the price paid"
-    assert b["show"]["holding"][0]["selling"] and b["show"]["holding"][0]["sell_below"] == 72
-    b = go(world(A=path(89, 80, 71, 60, 60), CALM=path(92, 93)), 1, b=b, first=N + 3)
-    assert b["trades"][-1]["price"] == 71 and b["trades"][-1]["gain_pct"] == pytest.approx(-21.11, abs=0.01)
+    assert [t["ticker"] for t in b["trades"]] == ["A"] and sell[0]["limit"] is None and sell[0]["why"] == "stop loss: it closed 29% under the price paid"
+    assert b["show"]["holding"][0]["selling"] and b["show"]["holding"][0]["sell_below"] == 79.6
+    b = go(px, 1, b=b, first=N + 3)
+    assert b["trades"][-1]["price"] == 71 and b["trades"][-1]["gain_pct"] == pytest.approx(-28.64, abs=0.01)
 
 
 def test_gaps_fill_at_the_open_not_at_a_price_that_never_traded():
@@ -85,7 +89,7 @@ def test_waits_when_prices_are_missing_and_gives_up_on_a_stock_that_is_gone():
     without = {t: s for t, s in px.items() if t != "A"}
     assert "A" in b["pos"] and swing.run(b, without, DAYS[:N + 3], {"B": "B"}, {}, False)["last_day"] == DAYS[N + 1]
     b = swing.run(b, without, DAYS[:N + 30], {"B": "B"}, {}, False)
-    assert b["pos"] == {} and b["trades"][-1]["why"] == "it stopped trading"
+    assert "A" not in b["pos"] and [t for t in b["trades"] if t["ticker"] == "A"][-1]["why"] == "it stopped trading"
 
 
 def test_split_dividend_and_shmita():

@@ -2,7 +2,7 @@
 The options account: one bet per try that the S&P 500 is higher a year from now. Pays about double or little or nothing. Tested: docs/ENGINE.md
 
 It buys a call option close to today's price and sells one further up. The sale pays for part of the first option, and in return the gain stops at
-the higher price. The higher price is the lowest one that turns the $10,000 into $20,000. Each try starts with a fresh $10,000 of pretend money.
+the higher price. The higher price is the lowest one that doubles the $100,000. Each try starts with a fresh $100,000 of pretend money.
 
 Free feeds have no option quotes, so prices are ESTIMATED from the 1-year volatility index (Black-Scholes, with dearer low strikes).
 Orders are decided after the close and filled at the next open.
@@ -19,12 +19,12 @@ from fund.options import third_friday
 
 FUND, VOL, RATE = "SPY", "^VIX1Y", "^IRX"
 NEED = {FUND, VOL, RATE}
-START, GOAL = 10_000.0, 20_000.0
+START, GOAL = 100_000.0, 200_000.0
 STRIKE_STEP, SHARES = 5, 100
 VOL_CUT, SKEW, DIVIDENDS = 0.02, 0.30, 0.012  # the index averages all strikes, so the middle one is a bit cheaper; skew per unit of distance
 COST = 0.005                                 # of each option's price, each way
 NEAR = 0.03                                  # the first option starts within this much of today's price
-STOP = 0.70                                  # sell when this much of the $10,000 is gone
+STOP = 0.70                                  # sell when this much of the money is gone
 SPARE = 0.03                                 # money kept free in case the open is dearer
 _N = NormalDist().cdf
 

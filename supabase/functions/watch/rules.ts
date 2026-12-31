@@ -1,5 +1,5 @@
 // The day-trading experiment. No network or database here, so the same code can be tested and replayed.
-// Four ideas and one coin flip each buy a pretend $1,000 of a stock, at most once a day per idea and stock,
+// Four ideas and one coin flip each buy a pretend $2,500 of a stock, at most once a day per idea and stock,
 // and are always out by the close. The coin flip has the same exits: an idea that can't beat it has no skill.
 //
 // Honest fills: a rule sees only finished 5-minute bars and buys at the NEXT bar's opening price. Each side costs

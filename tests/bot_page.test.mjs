@@ -15,8 +15,8 @@ const JOURNAL = [{ seq: 7, day: "2026-12-22", sleeve: "volatility", type: "BUY",
 const BETS = [{ source: "live", status: "open", bet: "volatility", ticker: "SVXY", bought_on: "2026-12-22", sold_on: null, return_pct: 4.07, cost_usd: 20000, why_bought: "Market is calm", why_sold: null }];
 const trade = (t, k = {}) => ({ strategy: "rebound", ticker: t, day: "2027-01-04", status: "open", bought_at: "2027-01-04T15:00:00Z", buy_price: 10, stop_price: 9.8, target_price: 10.4, last_price: 10.1, why_bought: "Down 3% but climbing", ...k });
 
-async function open(now, { e = engine(), fund = FUND, trades = [] } = {}) {
-  const tables = { fund_journal: JOURNAL, bot_trades: BETS, day_trades: trades }, asked = [];
+async function open(now, { e = engine(), fund = FUND, trades = [], days = [] } = {}) {
+  const tables = { fund_journal: JOURNAL, bot_trades: BETS, day_trades: trades, day_trade_days: days }, asked = [];
   const p = await run("bot.js", now, async (url) => {
     url = String(url); asked.push(url);
     const reply = (x) => ({ ok: true, status: 200, json: async () => x });
@@ -51,16 +51,16 @@ test("holding, selling and past trades each land in their own list", async () =>
   const own = pick("RPRX", { new: false, bought: "2026-12-29", paid: 45, gain_pct: 11.1, value: 555 }), out = pick("KO", { new: false, bought: "2026-12-29", paid: 60, gain_pct: -16.7, value: 416, why: "fell 20% from its high" });
   const history = [{ day: "2026-12-29", side: "BUY", ticker: "DGX", name: "Quest", price: 270, amount: 500 }, { day: "2026-12-31", side: "SELL", ticker: "DGX", name: "Quest", price: 216, amount: 400, gain_pct: -20, why: "fell 20% from its high" }];
   const p = await open("2027-01-04T16:00:00Z", { e: engine({ as_of: "2027-01-04", picks: { stocks: book([own], { exits: [out], selling: ["KO"], history }), funds: book([]) } }),
-    trades: [trade("COIN"), trade("PATH", { status: "closed", sold_at: "2027-01-04T15:40:00Z", sell_price: 10.4, return_pct: 3.95, why_sold: "Hit its target" })] });
+    trades: [trade("COIN"), trade("PATH", { status: "closed", sold_at: "2027-01-04T15:40:00Z", sell_price: 10.4, return_pct: 3.95, why_sold: "Hit its target" })], days: [{ day: "2027-01-04", strategy: "rebound", trades: 1, avg_pct: 3.95 }, { day: "2027-01-04", strategy: "coin_flip", trades: 9, avg_pct: 50 }] });
   assert.match(p["next-note"], /Tuesday, January 5.*1 sale/s);
   assert.match(p.next, /Sell<\/span>.*KO.*Fell 20% from its high/s);
   assert.match(p.owns, /RPRX.*Stop loss.*\$40\.00/s);
   assert.match(p.owns, /KO.*Selling next open.*RPRX/s);
-  assert.doesNotMatch(p.owns, /PATH|DGX|COIN/);
+  assert.doesNotMatch(p.owns, /PATH|DGX/);
   const day = p.pick("day");
   assert.match(day.owns, /COIN.*Sell at.*\$10\.40.*Stop loss.*\$9\.80.*3:55 PM/s);
   assert.doesNotMatch(day.owns, /PATH|RPRX/);
-  assert.match(day.port, /\$1,010\.00/);
+  assert.match(day.port, /\$100,123\.75.*In the market.*\$2,525\.00.*Cash.*\$97,598\.75/s);
   assert.match(p["done-note"], /2 sales:<\/b> 1 made money, 1 did not/);
   assert.ok(p.list.indexOf("PATH") < p.list.indexOf("DGX"));       // newest first
   const [note, list] = p.show("stocks");
@@ -144,7 +144,7 @@ test("all accounts add up: stocks plus cash is the total, and the yardstick is l
   const held = pick("KO", { new: false, bought: "2026-12-29", paid: 48, gain_pct: 4, value: 520 }), sl = (cash, pos = {}) => ({ cash, pos });
   const fund = { marks: { SVXY: 50, SPY: 745 }, pending: null, sleeves: { benchmark: sl(0, { SPY: 137 }), volatility: sl(0, { SVXY: 400 }), turbo: sl(80000) } };
   const p = await open("2027-01-05T15:00:00Z", { e: engine({ value: 11000, picks: { stocks: book([held]), funds: book([]) }, boost: boost({ holding: [{ ...UPRO, ticker: "BIL", name: "T-bills" }] }) }), fund });
-  assert.match(p.port, /\$131,000\.00.*\+\$1,000\.00.*\$20,520\.00.*16%.*\$110,480\.00.*84%/s);           // T-bills count as cash
+  assert.match(p.port, /\$231,000\.00.*\+\$1,000\.00.*\$20,520\.00.*9%.*\$210,480\.00.*91%/s);           // T-bills count as cash
   assert.doesNotMatch(p.owns, /BIL|SPY/);
   p.done();
 });

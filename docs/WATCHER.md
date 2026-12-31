@@ -5,7 +5,7 @@ A day-trading experiment with pretend money. It exists to collect evidence, and 
 * **When:** a timer in Supabase wakes the `watch` edge function every 5 minutes from 9:35 AM to 4:15 PM New York time.
 * **What it watches:** 100 stocks. GitHub's evening run picks them with `python -m signals watchlist`: 20 big names always, plus the
   most active, volatile ones, using only earlier days' prices.
-* **What it does:** four ideas and a coin flip each buy a pretend $1,000 of a stock, at most once a day per stock.
+* **What it does:** four ideas and a coin flip each buy a pretend $2,500 of a stock, at most once a day per stock.
   The stop is a third of the stock's normal daily range below the price, and the target is twice that above. All are sold by the close.
 * **Honest fills:** it decides on finished 5-minute bars, buys at the next bar's opening price, pays 0.05% each way, and counts
   the stop first when a bar touches both. `minutes_late` shows when a check was missed and a trade was filled in afterwards.
