@@ -14,7 +14,8 @@
     <div class="bot-head"><h1>Portfolio</h1><select id="acct" aria-label="Account"></select></div>
     <div id="verdict"></div>
     <div class="card" id="port"></div>
-    <div class="card"><h2 id="own-title">Stocks owned</h2><div id="owns"></div></div>
+    <div class="card"><div class="own-head"><h2 id="own-title">Stocks owned</h2><div class="seg" role="group" aria-label="Show changes in"><button id="unit-pct" class="on" aria-label="Percent">%</button><button id="unit-usd" aria-label="Dollars">$</button></div></div>
+      <p class="small muted" id="unit-note">The small number is the gain or loss from the price paid.</p><div id="owns"></div></div>
     <div class="card"><h2 id="next-title">Next trades</h2><p id="next-note" class="small"></p><div id="next"></div></div>
     <details class="card fold"><summary>Past trades</summary>
       <p><a href="trades.html">Every trade with its reasons, and downloads</a></p>

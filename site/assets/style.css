@@ -277,6 +277,8 @@ input[type=range] { accent-color: var(--green); cursor: pointer; width: 100%; }
 .hold .right { text-align: right; white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
 .hold .four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
 .hold .four span { display: block; font-size: 12px; color: var(--text-2); } .hold .four b { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.hold .four em { display: block; font-style: normal; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.own-head { display: flex; justify-content: space-between; align-items: center; } .own-head .seg button { font-size: 16px; min-width: 48px; min-height: 40px; } .own-head .seg button.on { background: var(--green); color: #000; } #unit-note { margin: 6px 0 0; }
 .hold p { margin: 8px 0 0; }
 .rest > summary { padding: 14px 0; color: var(--green); cursor: pointer; font-weight: 600; }
 .fold > summary { cursor: pointer; font-size: 15px; font-weight: 600; }
