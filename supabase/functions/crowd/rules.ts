@@ -52,7 +52,7 @@ export function buzz(r: Reddit, all: Reddit[]): number {
 export const clean = (t: unknown) => String(t ?? "").replace(/https?:\S+/g, "").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&gt;/g, ">").replace(/&lt;/g, "<").replace(/&amp;/g, "&").replace(/\p{Cs}/gu, "").replace(/[\u0000-\u001f\u007f\s]+/g, " ").trim(); // the database refuses control characters and halves of emoji
 export const kindOf = (t: string) => FEAR.test(t) ? "fear" : TIP.test(t) ? "tip" : VIBE.test(t) ? "vibe" : null;
 
-export type Post = { ticker: string; source: "StockTwits" | "Bluesky" | "Mastodon" | "News" | "TradingView" | "Seeking Alpha" | "Motley Fool" | "Hacker News" | "Elite Trader"; posted_at: string; text: string; link: string; tag: string | null; kind: string | null };
+export type Post = { ticker: string; source: "StockTwits" | "Bluesky" | "Mastodon" | "News" | "TradingView" | "Seeking Alpha" | "Motley Fool" | "Hacker News"; posted_at: string; text: string; link: string; tag: string | null; kind: string | null };
 
 // A few recent posts and headlines per stock, each with a link to the original. A name appears only inside a link, where StockTwits needs it.
 // deno-lint-ignore no-explicit-any
@@ -124,7 +124,7 @@ export function together(stocktwits: string, reddit: "up" | "down" | null): { mo
 }
 
 // Where a stock is being talked about. The crowd account buys only what at least two places are talking about.
-// The small forums (Motley Fool, Hacker News, Elite Trader, Mastodon) count as one place together. Added on 2026-12-31, after the close: TradingView, Seeking Alpha and forums.
+// The small forums (Motley Fool, Hacker News, Mastodon) count as one place together. Added on 2026-12-31, after the close: TradingView, Seeking Alpha and forums.
 export const PLACES = ["Reddit", "StockTwits", "4chan", "Bluesky", "Yahoo", "TradingView", "Seeking Alpha", "forums"] as const;
 export type Seen = { mentions: number; trending: boolean; chan: number; sky: number; yahoo: boolean; ideas?: number; articles?: number; forums?: number };
 export const placesOf = (s: Seen): string[] => PLACES.filter((_, i) => [s.mentions >= 10, s.trending, s.chan >= 3, s.sky >= 10, s.yahoo, (s.ideas ?? 0) >= 2, (s.articles ?? 0) >= 3, (s.forums ?? 0) >= 3][i]);

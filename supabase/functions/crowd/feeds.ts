@@ -82,16 +82,6 @@ export function hackernews(json: any, known: Set<string>, now: number): Feed {
   return f;
 }
 
-/** Elite Trader: a forum of people who trade for themselves. */
-export function elitetrader(xml: string | null, known: Set<string>, now: number): Feed {
-  const f: Feed = { heard: [], posts: [] };
-  for (const i of items(xml)) {
-    const at = Date.parse(field(i, "pubDate")), text = `${field(i, "title")}: ${plain(field(i, "content:encoded"))}`;
-    put(f, "Elite Trader", `${field(i, "guid")}:${at}`, at, text, field(i, "link"), tickersIn(text, known), now);
-  }
-  return f;
-}
-
 /** Every StockTwits message in a stream, for each stock it names. Counted only: the posts to read come from readPosts. */
 // deno-lint-ignore no-explicit-any
 export function stocktwits(json: any, now: number): Heard[] {

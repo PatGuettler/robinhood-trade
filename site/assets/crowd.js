@@ -53,7 +53,7 @@ function drawPosts(now, posts) {
 // Every place the bot reads, what it is used for, and whether it answered lately.
 const SOURCES = [["StockTwits", "Posts about each stock, many marked up or down by their writers", "Decides the mood"], ["Reddit mood", "How hopeful WallStreetBets comments sound, from Tradestie", "Decides the mood"],
   ["Reddit", "How often each stock is named in WallStreetBets, r/stocks, r/investing and more, from ApeWisdom"], ["TradingView", "Trade ideas its members publish"], ["Seeking Alpha", "Articles by its writers"], ["Yahoo", "The stocks people look up most"],
-  ["4chan", "How often each stock is named, from ApeWisdom"], ["Bluesky", "Posts that name a stock"], ["Motley Fool", "Its public message board"], ["Hacker News", "Comments about stocks, mostly by tech workers"], ["Elite Trader", "A forum for people who trade for themselves"],
+  ["4chan", "How often each stock is named, from ApeWisdom"], ["Bluesky", "Posts that name a stock"], ["Motley Fool", "Its public message board"], ["Hacker News", "Comments about stocks, mostly by tech workers"],
   ["Mastodon", "Posts that name a stock"], ["News", "Yahoo Finance headlines, only to read"]];
 function drawSources(seen) {
   const by = new Map(seen.map(s => [s.source, s]));
