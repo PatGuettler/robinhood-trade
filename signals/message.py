@@ -19,7 +19,7 @@ def title(a: dict) -> str:
     if a["kind"] == "HEADS_UP":
         return f"Coming up: {name}, {'sell season starts' if a['side'] == 'SELL' else 'sell season ends'} on {nice(a['event_date'])}"
     if a["kind"] == "WARNING":
-        return f"Warning: both sell signs are on, {nice(a['based_on_close'])}"
+        return f"Warning: both sell signs have triggered, {nice(a['based_on_close'])}"
     return f"{a['side']} signal: {name}, {nice(a['based_on_close'])}"
 
 
@@ -63,7 +63,7 @@ def shmita_plan(view: dict) -> list[str]:
               f"{o['now']['times']} past cycles. For any random month it is {o['normal_pct']:.0f}%. "
               f"The riskiest months to be holding stocks begin around {month(o['danger_from'])} to {month(o['danger_to'])}.")
     w = s["daily"]
-    now = {"before": f"The signs are checked every day. {'Both are on: a warning.' if s['sign_on'] else 'They are not both on.'} They mean sell from {nice(s['watch_from'])}, the start of sell season.",
+    now = {"before": f"The signs are checked every day. {'Both have triggered: a warning.' if s['sign_on'] else 'They have not both triggered.'} They mean sell from {nice(s['watch_from'])}, the start of sell season.",
            "watching": f"The plan is watching. It sells if the S&P 500 closes below {s['sell_below']:,.0f}.",
            "out": f"The plan is out of stocks. It buys back if the S&P 500 closes above {s['buy_above'] or 0:,.0f}, "
                   f"and no later than {nice(s['watch_until'])}."}[s["phase"]]

@@ -54,7 +54,7 @@ def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_t
     title = f"{_short(today)}: {'be in T-bills or cash' if out else 'stay in stocks'}. " + (". ".join(([f"10% plan: {_n(sum(w['order'] for w in plan['watch']), 'buy price')}"] if plan and any(w["order"] for w in plan["watch"]) else []) + ([f"3x fund: buy {order['buy']['ticker']}"] if order else []) + ([f"Options: {bet['side'].lower()}"] if bet else []) + ([f"Practice: {', '.join(todo)}"] if todo else [])) or "No buys or exits")
 
     text = [f"## {'Be in T-bills or cash' if out else 'Stay in stocks'}",
-            "The shmita plan's warning signs are on." if out else "The shmita plan sees no reason to sell.", ""]
+            "The shmita plan's warning signs have triggered." if out else "The shmita plan sees no reason to sell.", ""]
     text += _table(["Trend", "Now"], [
         ["S&P 500", f"{view['sp500']:,.0f}, {_pct(view['sp500_day_pct'], 2)} today, {_pct(view['sp500_month_pct'])} in a month"],
         ["Trend alarm", f"Says {trend['state']}. {trend['next']}"],
@@ -144,8 +144,8 @@ def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_t
     if sh["phase"] == "out":
         text += [f"* **{'Sell at the next open' if sh['sold_on'] > today else 'Out of stocks'}.** Buy back if the S&P 500 closes above **{sh['buy_above'] or 0:,.0f}**. It is at {sh['price']:,.0f}."]
     else:
-        text += ["* **Checked again today: " + ("both sell signs are on.**" if sh["sign_on"] else "no sell-off signal.**") + (
-            f" The signs come on if the S&P 500 closes below **{sh['sell_below']:,.0f}**. It is at {sh['price']:,.0f}, {gap:.1f}% above." if not sh["sign_on"] else f" The S&P 500 is at {sh['price']:,.0f}.")]
+        text += ["* **Checked again today: " + ("both sell signs have triggered.**" if sh["sign_on"] else "no sell-off signal.**") + (
+            f" The signs trigger if the S&P 500 closes below **{sh['sell_below']:,.0f}**. It is at {sh['price']:,.0f}, {gap:.1f}% above." if not sh["sign_on"] else f" The S&P 500 is at {sh['price']:,.0f}.")]
         text += [f"* **What they would mean now:** {'sell' if sh['phase'] == 'watching' else 'a warning, not a sell. They mean sell in the shmita sell season, from ' + nice(sh['watch_from'])}."]
     (a, b), (c, d) = after_sales(sh)["first"], after_sales(sh)["later"]
     if sh["phase"] != "out":
@@ -163,7 +163,7 @@ def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_t
         ahead = sorted((s["next"]["date"], s["name"]) for s in held if (s.get("next") or {}).get("on") and not s["next"].get("watch"))
         now = next(i for i, q in enumerate(movers["quarters"]) if q["now"])
         q = movers["quarters"][(now + 1) % 16]
-        text += ["## Other signs", f"* **On now:** {', '.join(on) if on else 'none'} (of {len(held)} that held up in tests)."]
+        text += ["## Other signs", f"* **Active now:** {', '.join(on) if on else 'none'} (of {len(held)} that held up in tests)."]
         for d, name in ahead[:2]:
             left = (date.fromisoformat(d) - date.fromisoformat(today)).days
             text += [f"* **{'Coming up: ' if left <= SOON_DAYS else ''}{nice(d)}:** {name}{f', in {left} days' if left <= SOON_DAYS else ''}."]

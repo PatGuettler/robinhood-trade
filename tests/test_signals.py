@@ -284,3 +284,22 @@ def test_what_followed_a_sale_waits_for_the_whole_year():
     m = make("2024-12-31", "2020-03-10")
     i = m.on_or_after("2020-03-09")
     assert shmita.after(m, i) < -0.45 and shmita.after(m, len(m.days) - 100) is None
+
+
+def test_one_wrong_price_is_not_a_crash():
+    def series(closes):
+        s = Series([f"2028-10-{d:02d}" for d in range(2, 2 + len(closes))], closes, closes, closes)
+        return s
+    fine, crash, typo = [100.0, 101.0, 100.5], [100.0, 101.0, 80.0], [100.0, 101.0, 10.0]
+    market.check(series(fine), series(fine))
+    market.check(series(crash), series([200.0, 202.0, 160.1]))                      # a real crash shows in both
+    with pytest.raises(RuntimeError, match="do not agree"):
+        market.check(series(typo), series(fine))
+
+
+def test_a_long_market_shutdown_is_handled():
+    m = make("2029-06-15", "2029-01-15")
+    keep = [i for i, d in enumerate(m.days) if not "2028-10-10" <= d < "2029-01-15"]    # shut for three months, then half the price
+    cut = market.Market(*[[x[i] for i in keep] for x in (m.days, m.price, m.stocks, m.bills)], m.bill_rate)
+    v, _ = cli.build_view(cut, "2028-01-01")
+    assert v["shmita"]["phase"] == "out" and v["shmita"]["sold_on"] == "2029-01-16" and v["signals"]["trend"]["state"] == "cash"

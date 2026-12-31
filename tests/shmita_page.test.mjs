@@ -27,11 +27,11 @@ test("calm: keep stocks, and the window is shown", async () => {
 });
 test("both signs on before sell season: a warning, not a sell", async () => {
   const h = await open(down, "2027-05-10T15:00:00Z");
-  assert.match(h.verdict, /Warning: both sell signs are on. Not a sell yet/);
+  assert.match(h.verdict, /Warning: both sell signs have triggered. Not a sell yet/);
 });
 test("both signs on in sell season: sell", async () => {
   const h = await open((s, v) => { down(s); v.as_of = "2028-10-10"; v.updated_at = "2028-10-10T22:00:00Z"; s.phase = "out"; s.sold_on = "2028-10-11"; s.buy_above = 7920; }, "2028-10-11T02:00:00Z");
-  assert.match(h.verdict, /Sell at the open on Oct 11, 2028: both sell signs were on at the close/);
+  assert.match(h.verdict, /Sell at the open on Oct 11, 2028: both sell signs had triggered at the close/);
 });
 test("one sign on, or close: getting close", async () => {
   assert.match((await open((s) => { s.price = 7000; s.high = 7600; s.avg = 7100; }, "2028-08-10T15:00:00Z")).verdict, /Getting close/);
@@ -42,7 +42,7 @@ test("already out: says when to buy back", async () => {
 });
 test("a dip during the day is only a preview, never a sell", async () => {
   const h = await open((s, v) => { v.as_of = "2028-10-10"; s.price = 7300; s.high = 7600; s.avg = 7100; s.phase = "watching"; }, "2028-10-11T15:00:00Z", { day: "2028-10-11", at: "2028-10-11T14:55:00Z", spy_change_pct: -9 });
-  assert.match(h.verdict, /No sell-off signal at the last close.*Preview.*Both sell signs are on right now\. Nothing changes until the market closes/s);
+  assert.match(h.verdict, /No sell-off signal at the last close.*Preview.*Both sell signs would trigger at this price\. Nothing changes until the market closes/s);
   assert.doesNotMatch(h.verdict, /Sell at the open/);
   assert.match(h.forecast, /closed at <b>7,300/);
 });

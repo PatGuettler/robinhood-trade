@@ -74,8 +74,21 @@ def _tbill() -> dict[str, float]:
     raise RuntimeError(f"FRED T-bill rates: {err}")
 
 
+def check(gspc: data.Series, total: data.Series, days: int = 30) -> None:
+    """
+    One wrong price must never look like a crash. The S&P 500 comes as two separate series, with and without dividends, and their daily moves
+    have never been more than 1.9 points apart since 1988. A bigger gap is a data error: stop, keep the last good answer and try again next run.
+    """
+    other = dict(zip(total.days, total.adj))
+    for i in range(max(1, len(gspc.days) - days), len(gspc.days)):
+        d, before = gspc.days[i], gspc.days[i - 1]
+        if d in other and before in other and abs(gspc.close[i] / gspc.close[i - 1] - other[d] / other[before]) > 0.03:
+            raise RuntimeError(f"S&P 500 prices for {d} do not agree with each other; nothing changed")
+
+
 def load(last_day: str) -> Market:
     got = data.fetch(["^GSPC", "^SP500TR"], date(1927, 12, 1), last_day, strict=True)
     if len(got["^GSPC"].days) < 20000 or len(got["^SP500TR"].days) < 5000:
         raise RuntimeError("S&P 500 history came back incomplete")
+    check(got["^GSPC"], got["^SP500TR"])
     return build(got["^GSPC"], got["^SP500TR"], _tbill())

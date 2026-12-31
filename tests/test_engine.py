@@ -160,3 +160,20 @@ def test_the_record_moves_from_ten_thousand_to_a_hundred_thousand_once():
         assert st["main"][0]["amount"] == 100000 and st["books"]["stocks"]["trades"][0]["amount"] == 4995 and st["boost"]["book"]["trades"][0]["amount"] == 99488
         assert st["boost"]["goal"] == {"from": 99587.6, "target": 199175.1, "reached": ""} and st["spread"]["cash"] == 1000 and st["spread"]["pos"]["n"] == 30 and st["spread"]["trades"][0]["contracts"] == 30
         assert st["swing"]["cash"] == 100000                         # it always had this much
+
+
+def test_waits_for_a_fresh_shmita_check(tmp_path):
+    px = {"UP": series(0.002), "SPY": series(0.0005), "BIL": series(0.0001), "QQQ": series(0.001), "SMH": series(0.0015), "UPRO": series(0.001), "TQQQ": series(0.002), "SOXL": series(0.003)}
+    (tmp_path / "s").mkdir()
+
+    def go(n, checked):
+        cut = {t: Series(*(x[:n] for x in (s.days, s.open, s.close, s.adj, s.volume))) for t, s in px.items()}
+        (tmp_path / "s/latest.json").write_text(json.dumps({"as_of": DAYS[checked - 1], "signals": {"trend": {"state": "stocks"}, "calendar": {"state": "stocks"}}}))
+        cli.run(tmp_path / "e", tmp_path / "f", tmp_path / "s", DAYS[n - 1], ({"UP": "Up Inc"}, cut), lambda path: [])
+        return json.loads((tmp_path / "e/latest.json").read_text())["as_of"]
+
+    assert go(300, 300) == DAYS[299]
+    with pytest.raises(RuntimeError, match="tries again"):
+        go(301, 300)
+    assert go(301, 301) == DAYS[300]                              # the next run has the check and catches up
+    assert go(306, 301) == DAYS[305]                              # a week without one: carry on with the last answer
