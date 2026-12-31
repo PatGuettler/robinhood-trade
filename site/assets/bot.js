@@ -33,29 +33,29 @@ export function nextOpen(after) {
 
 // Everything the bot owns, from all of its parts.
 function holdings(e, fund, bets, trades, today) {
-  const out = (e?.swing?.holding || []).map(h => ({ part: "swing", ...h, gain: h.gain_pct, stop: usd(h.sell_below), leaving: h.selling }));
+  const out = (e?.swing?.holding || []).map(h => ({ part: "swing", ...h, gain: h.gain_pct, stop: num(h.sell_below), leaving: h.selling }));
   if (e?.boost) for (const h of e.boost.holding) {
     const m = e.boost.pick;
-    out.push({ part: "main", ...h, gain: h.gain_pct, stop: `${m.market} ${usd(m.sell_below)}`, leaving: e.boost.next?.why });
+    out.push({ part: "main", ...h, gain: h.gain_pct, stop: "See below", note: `No stop price of its own. It sells if the ${m.name} fund (${m.market}, now ${usd(m.price)}) closes under ${usd(m.sell_below)}, its 200-day average.`, leaving: e.boost.next?.why });
   }
   else if (e?.main) for (const [t, share] of Object.entries(e.weights).filter(([, w]) => w > 0)) {
     const buy = e.main.filter(x => x.ticker === t && x.side === "BUY").at(-1), price = e.main_price[t];
     out.push({ part: "main", ticker: t, name: NAMES[t] || e.sources[t]?.name || "", value: share * e.value, bought: buy?.day, paid: buy?.price, price, gain: buy?.price && price ? (price / buy.price - 1) * 100 : null, stop: "By signal" });
   }
-  for (const h of e?.options?.holding || []) out.push({ part: "options", ...h, gain: h.gain_pct, sell: `SPY ${usd(h.doubles_at)}`, stop: h.stop_price ? usd(h.stop_price) : "None", leaving: e.options.next?.why });
+  for (const h of e?.options?.holding || []) out.push({ part: "options", ...h, gain: h.gain_pct, take_profit: (e.options.goal - e.options.value + h.value) / (h.contracts * 100), stop: h.stop_price ? num(h.stop_price) : "None", note: "Sells when the $10,000 doubles, or when 70% of it is gone. Prices are estimates.", leaving: e.options.next?.why });
   for (const k of ["stocks", "funds"]) {
     const p = e?.picks[k], leaving = new Set(p?.selling || []);
     for (const r of [...(p?.rows || []), ...(p?.exits || [])].filter(r => r.bought))
-      out.push({ part: k, ...r, gain: r.gain_pct, stop: usd(r.sell_below), leaving: leaving.has(r.ticker) ? r.why || "no longer near the top" : null });
+      out.push({ part: k, ...r, gain: r.gain_pct, stop: num(r.sell_below), leaving: leaving.has(r.ticker) ? r.why || "no longer near the top" : null });
   }
   for (const [bet, s] of Object.entries(fund?.sleeves || {})) if (bet !== "benchmark") for (const [t, qty] of Object.entries(s.pos)) {
     const b = bets.find(x => x.source === "live" && x.status === "open" && x.bet === bet && x.ticker === t), price = num(fund.marks[t]), x = s.exits?.[t], paid = b ? num(b.cost_usd) / qty : null;
-    out.push({ part: "autopilot", ticker: t, name: NAMES[t] || "", value: qty * price, bought: b?.bought_on, paid, price, gain: b ? num(b.return_pct) : null, take_profit: x?.profit, stop: x ? usd(x.stop) : "By signal", note: `Also sells when: ${BET_EXIT[bet] || "its signal ends"}`,
+    out.push({ part: "autopilot", ticker: t, name: NAMES[t] || "", value: qty * price, bought: b?.bought_on, paid, price, gain: b ? num(b.return_pct) : null, take_profit: x?.profit, stop: x ? num(x.stop) : "By signal", note: `Also sells when: ${BET_EXIT[bet] || "its signal ends"}`,
       leaving: fund.pending?.orders?.find(o => o.side === "SELL" && o.sleeve === bet && o.ticker === t)?.why });
   }
   for (const t of trades.filter(t => t.status === "open" && t.day === today))
     out.push({ part: "day", ticker: t.ticker, name: IDEAS[t.strategy], value: 1000 * num(t.last_price) / num(t.buy_price), bought: t.day, paid: num(t.buy_price), price: num(t.last_price), gain: (num(t.last_price) / num(t.buy_price) - 1) * 100,
-      take_profit: num(t.target_price), stop: usd(t.stop_price), note: `${IDEAS[t.strategy]}. Sells by 3:55 PM` });
+      take_profit: num(t.target_price), stop: num(t.stop_price), note: `${IDEAS[t.strategy]}. Sells by 3:55 PM` });
   return out;
 }
 
@@ -66,10 +66,10 @@ function orders(e, fund) {
   for (const w of (e?.swing?.watch || []).filter(w => w.order)) out.push({ part: "swing", side: "BUY", ...w, amount: e.swing.each, buys: w.away_pct ? usd(w.buy_at) : "At open", waits: w.away_pct > 0 });
   if (n) {
     out.push(...e.boost.holding.map(h => ({ part: "main", side: "SELL", ...h, why: n.why })));
-    out.push({ part: "main", side: "BUY", ...n.buy, amount: e.value, why: n.why, ...(n.buy.ticker === "BIL" ? {} : { sell: "When doubled", stop: `${e.boost.pick.market} ${usd(e.boost.pick.sell_below)}` }) });
+    out.push({ part: "main", side: "BUY", ...n.buy, amount: e.value, why: n.why, ...(n.buy.ticker === "BIL" ? {} : { sell: "When doubled", stop: "By signal" }) });
   }
   const x = e?.options?.next;
-  if (x) out.push({ part: "options", ...x, amount: e.options.value, sell: `SPY ${usd(x.doubles_at)}`, stop: "70% loss" });
+  if (x) out.push({ part: "options", ...x, amount: e.options.value, ...(x.side === "BUY" ? { sell: "When doubled", stop: "70% loss" } : {}) });
   for (const k of ["stocks", "funds"]) {
     const p = e?.picks[k];
     if (!p) continue;
@@ -148,19 +148,25 @@ const stock = (r) => `${ticker(r)}<div class="small muted">${esc(r.name || "")}<
 const say = (x) => esc(x.charAt(0).toUpperCase() + x.slice(1));
 const cell = (label, value, cls = "") => `<div><span>${label}</span><b class="${cls}">${esc(value)}</b></div>`;
 const rowsOf = (list, one, n, empty) => list.length ? list.slice(0, n).map(one).join("") + (list.length > n ? `<details class="rest"><summary>Show ${list.length - n} more</summary>${list.slice(n).map(one).join("")}</details>` : "") : `<p class="empty">${empty}</p>`;
-const sellAt = (r) => r.sell || (r.take_profit ? usd(r.take_profit) : "By signal");
+// How far a sell price or stop is from the price paid, in percent or in dollars for the whole holding
+let unit = "pct";
+try { unit = localStorage.getItem("tradebot.unit") === "usd" ? "usd" : "pct"; } catch { /* private mode: start with percent */ }
+const change = (to, paid, shares) => unit === "pct" ? pct((to / paid - 1) * 100).replace(/\.(\d)\d%$/, ".$1%").replace(".0%", "%") : usd((to - paid) * shares, true);
+const level = (label, x, r, paid, shares, cls) => typeof x !== "number" || !isFinite(x) ? cell(label, x || "By signal", cls) :
+  `<div><span>${label}</span><b class="${cls}">${usd(x)}</b>${paid > 0 && isFinite(shares) ? `<em class="${tone(x - paid)}">${change(x, paid, shares)}</em>` : ""}</div>`;
+const both = (r, paid, shares) => level("Sell at", r.sell || r.take_profit, r, paid, shares, "") + level("Stop loss", r.stop ?? r.sell_below, r, paid, shares, "");
 
 function holdRow(r) {
   return `<article class="hold"><div class="top"><div>${ticker(r)} ${r.leaving ? `<span class="badge red">Selling next open</span>` : ""}<div class="small muted">${esc(r.name || "")}${acct() === "all" ? ` · ${PARTS[r.part]}` : ""}</div></div>
-      <div class="right"><b>${usd(r.value)}</b><div class="${tone(r.gain)}">${r.gain == null ? "" : pct(r.gain)}</div></div></div>
-    <div class="four">${cell("Bought", money(r.paid))}${cell("Now", money(r.price))}${cell("Sell at", sellAt(r), "pos")}${cell("Stop loss", r.stop, "neg")}</div>${r.leaving ? `<p class="small muted">${say(r.leaving)}</p>` : r.note ? `<p class="small muted">${esc(r.note)}</p>` : ""}</article>`;
+      <div class="right"><b>${usd(r.value)}</b><div class="${tone(r.gain)}">${r.gain == null ? "" : unit === "usd" && r.paid ? usd((r.price - r.paid) * r.value / r.price, true) : pct(r.gain)}</div></div></div>
+    <div class="four">${cell("Bought", money(r.paid))}${cell("Now", money(r.price))}${both(r, r.paid, r.value / r.price)}</div>${r.leaving ? `<p class="small neg">Selling because: ${esc(r.leaving)}</p>` : ""}${r.note ? `<p class="small muted">${esc(r.note)}</p>` : ""}</article>`;
 }
 
 function orderRow(r) {
-  const buy = r.side === "BUY";
+  const buy = r.side === "BUY", pays = r.waits ? r.buy_at : r.price;
   return `<article class="hold"><div class="top"><div>${side(r.side)} ${ticker(r)}<div class="small muted">${esc(r.name || "")}${acct() === "all" ? ` · ${PARTS[r.part]}` : ""}</div></div>
       <div class="right"><b>${r.amount == null ? "" : usd(r.amount)}</b></div></div>
-    ${buy && r.ticker !== "BIL" ? `<div class="four">${cell("Now", money(r.price))}${cell("Buy at", r.buys || "At open")}${cell("Sell at", sellAt(r), "pos")}${cell("Stop loss", r.stop || (r.sell_below ? usd(r.sell_below) : "By signal"), "neg")}</div>` : `<p class="small muted">${say(r.why || "")}</p>`}</article>`;
+    ${buy && r.ticker !== "BIL" ? `<div class="four">${cell("Now", money(r.price))}${cell("Buy at", r.buys || "At open")}${both(r, pays, r.amount / pays)}</div>` : `<p class="small muted">${say(r.why || "")}</p>`}</article>`;
 }
 
 let view = null;
@@ -178,6 +184,7 @@ function drawAccount() {
     const v = list.reduce((x, r) => x + r.value, 0);
     $("port").innerHTML = `<div class="total">${usd(v)}</div><p class="muted">${k === "day" ? "In open day trades. Each one uses $1,000 and there is no cash account." : "This arrives with the next evening update."}</p>`;
   }
+  for (const [id, u] of [["unit-pct", "pct"], ["unit-usd", "usd"]]) { $(id).className = unit === u ? "on" : ""; $(id).setAttribute("aria-pressed", String(unit === u)); }
   $("own-title").textContent = `Stocks owned (${list.length})`;
   $("owns").innerHTML = rowsOf(list, holdRow, 10, "No stocks right now.");
   $("next-title").textContent = `Next trades (${orders.length})`;
@@ -212,6 +219,11 @@ async function main() {
   if (!$("acct").options.length) {
     $("acct").innerHTML = [["all", "All accounts"], ...Object.entries(PARTS)].map(([k, n]) => `<option value="${k}">${n}</option>`).join("");
     $("acct").addEventListener("change", drawAccount);
+    for (const [id, u] of [["unit-pct", "pct"], ["unit-usd", "usd"]]) $(id).addEventListener("click", () => {
+      unit = u;
+      try { localStorage.setItem("tradebot.unit", u); } catch { /* private mode: not remembered */ }
+      drawAccount();
+    });
   }
   drawAccount();
   drawSwing(e);
