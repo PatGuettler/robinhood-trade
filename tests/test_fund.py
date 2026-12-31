@@ -93,10 +93,10 @@ def test_months_of_daily_runs_pass_the_audit(live):
     # QQQ falls on the 20th: out at the next open (23rd). Back in the day after it recovers.
     assert ("SELL", "2026-03-23") in trades("turbo") and ("BUY", "2026-04-16") in trades("turbo")
     assert ("SELL", "2026-03-23") in trades("volatility") and ("SELL", "2026-03-23") in trades("options")
-    assert {r["ticker"] for r in journal if r["sleeve"] == "breakouts" and r["ticker"]} == set(JUMPS)
+    assert {r["ticker"] for r in journal if r["sleeve"] == "breakouts" and r["ticker"]} == {*JUMPS, R.PARK}
     assert {r["ticker"] for r in journal if r["ticker"] == "SPY"} and \
         not [r for r in journal if r["ticker"] == "SPY" and r["sleeve"] != R.BENCHMARK]
-    contracts = [float(r["qty"]) for r in journal if r["sleeve"] == "options" and r["type"] == "BUY"]
+    contracts = [float(r["qty"]) for r in journal if r["sleeve"] == "options" and r["type"] == "BUY" and r["ticker"] != R.PARK]
     assert contracts and all(q == int(q) and q >= 1 for q in contracts)
 
 
@@ -204,7 +204,7 @@ def bet(sleeve, ticker, price, qty=100.0):
 def decided(f, sleeve, mark, ticker, day="2026-01-20"):
     f.st["marks"][ticker] = mark
     p = f.decide([], f"{day}T18:00:00-05:00") or {"orders": [], "signals": None, "held": None}
-    return p, [(o["side"], o["ticker"], o["why"][:9]) for o in p["orders"] if o["sleeve"] == sleeve]
+    return p, [(o["side"], o["ticker"], o["why"][:9]) for o in p["orders"] if o["sleeve"] == sleeve and o["ticker"] != R.PARK]
 
 
 def test_stop_sells_then_waits_for_the_signal_to_reset():
@@ -297,3 +297,25 @@ def test_each_plan_is_emailed_once(live, monkeypatch):
     monkeypatch.setenv("GITHUB_REPOSITORY", "Someone/repo")
     cli.cmd_notify(store.root), cli.cmd_notify(store.root)
     assert len(posted) == 1 and "@Someone" in posted[0]["body"] and "BUY TQQQ" in posted[0]["title"] and "SPY" not in posted[0]["title"]
+
+
+def test_idle_cash_waits_in_t_bills(live):
+    state, journal, _, plans = load([live(d) for d in DAYS if "2026-01-05" <= d <= "2026-05-15"][-1])
+    bills = [r for r in journal if r["ticker"] == R.PARK]
+    assert {r["sleeve"] for r in bills} >= {"breakouts", "options"} and "benchmark" not in {r["sleeve"] for r in bills}
+    assert {"BUY", "SELL"} <= {r["type"] for r in bills}
+    bought = next(r for r in journal if r["ticker"] == "SAC" and r["type"] == "BUY")      # a stock is still a tenth of its bet
+    assert 1900 < -float(bought["cash_delta"]) < 2600
+    assert all(float(r["cash_after"]) >= 0 for r in journal)
+    assert all(R.PARK not in s["days"] and R.PARK not in s.get("entry", {}) for s in state["sleeves"].values())
+    for s in ("breakouts", "bitcoin"):
+        x = state["sleeves"][s]
+        assert R.PARK not in x["pos"] or x["cash"] < 0.05 * x["pos"][R.PARK] * state["marks"][R.PARK]
+
+
+def test_the_nasdaq_trend_needs_a_clear_move_to_change(monkeypatch):
+    px, day = world("2026-01-20"), "2026-01-20"
+    for gap, was, up in ((0.01, False, False), (0.021, False, True), (-0.01, True, True), (-0.021, True, False)):
+        monkeypatch.setattr(strategy, "_above_average", lambda s, d, n, gap=gap: (gap > 0, gap))
+        sig = strategy.signals(px, [], day, was)
+        assert (sig["on"]["turbo"], bool(sig["option"]), sig["nasdaq_was_up"]) == (up, up, was)

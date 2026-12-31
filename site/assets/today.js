@@ -53,10 +53,10 @@ function shmita(s) {
 }
 
 function autopilot(card, state) {
-  const held = Object.entries(state.sleeves).filter(([k]) => k !== "benchmark").flatMap(([, s]) => Object.keys(s.pos));
+  const held = Object.entries(state.sleeves).filter(([k]) => k !== "benchmark").flatMap(([, s]) => Object.keys(s.pos)), names = [...new Set(held.map(t => t === "BIL" ? "T-bills" : t))];
   const proven = card.verdict === "Working";
   return action("fund.html", "Autopilot bot", proven ? "Worth copying small" : "Watch, don't copy yet",
-    `It holds ${held.length ? held.join(", ") : "only cash"}. ${card.explanation}`,
+    `It holds ${names.length ? names.join(", ") : "only cash"}. ${card.explanation}`,
     `<span class="badge ${proven ? "green" : card.verdict === "Not working" ? "red" : "yellow"}">${esc(card.verdict)}</span>`);
 }
 

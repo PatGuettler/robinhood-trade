@@ -10,9 +10,9 @@ const run = ({ days, prices }, mood) => {
   let held = structuredClone(start), cash = total - held.reduce((a, h) => a + Number(h.amount_usd) + Number(h.profit_usd), 0);
   days.forEach((d, i) => {
     const sold = [], week = (t) => i > 5 ? prices[t][3][i - 1] / prices[t][3][i - 6] - 1 : 0;       // the mood only knows yesterday's close
-    const rows = names.map((t, k) => ({ ticker: t, name: t, theme: "", mentions: 100 - (k * 7 + i * 3) % 50, buzz: 1, mood: mood(week(t)), basis: "Reddit", places: ["Reddit", "Yahoo"] }));
+    const rows = names.map((t, k) => ({ ticker: t, name: t, theme: "", mentions: 100 - (k * 7 + i * 3) % 50, buzz: 1, mood: mood(week(t)), mood_before: mood(week(t)), basis: "Reddit", places: ["Reddit", "Yahoo"] }));
     for (let k = 0; k < 4; k++) {                                                                     // four checks a day: open, low, high, close
-      const quotes = new Map(names.map((t) => [t, { price: prices[t][k][i], prev: null, open: true, days: [], stock: true, splits: [] }]));
+      const quotes = new Map(names.map((t) => [t, { price: prices[t][k][i], prev: prices[t][k][i], usual: 1e9, open: true, days: [], stock: true, splits: [] }]));
       const a = follow({ held, cash, sold_today: sold }, rows, quotes, prices.SPY[k][i], Date.parse(`${d}T15:00:00Z`) + k * 5.4e6);
       for (const x of a.trades) if (x.status === "closed") sold.push(x.ticker);
       held = a.trades.filter((x) => x.status === "open"); cash = a.cash;

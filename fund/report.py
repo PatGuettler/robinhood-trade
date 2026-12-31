@@ -38,7 +38,7 @@ def _mine(plan: dict, side: str) -> list[dict]:
 
 
 def worth_emailing(plan: dict) -> bool:
-    return bool(_mine(plan, "BUY") or _mine(plan, "SELL"))
+    return any(o["ticker"] != R.PARK for side in ("BUY", "SELL") for o in _mine(plan, side))      # parking idle cash is not news
 
 
 def title(plan: dict) -> str:

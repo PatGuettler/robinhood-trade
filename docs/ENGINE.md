@@ -156,6 +156,8 @@ Five bots, $100,000 each, from 2026-12-22 (the Autopilot's first trading day) to
 Filled-in days use the same rules and only what was known at each moment. But the rules themselves were written around 2026-12-30, so those six days are weaker evidence than live ones.
 The filled-in 10% plan uses the S&P 500 list as of the first run. The view `trial_trades` has every trade of the five, with `filled_in`. The other tests (3x fund, options, stock and fund picks, day trades) keep running and keep their records, but are not in the trial's totals.
 
+**Autopilot and Boomers changed** after the close on 2026-12-31, at the owner's request. Their earlier trades and days stay as they were. What and why: [AUTOPILOT.md](AUTOPILOT.md) and [CROWD.md](CROWD.md).
+
 **10% v2** (added in the evening of 2026-12-31; its first live trades are on 2027-01-04) is the same plan with two more rules for buying. Sales are unchanged.
 
 1. No buying while the S&P 500's daily moves over the last 20 days are above a yearly rate of 25% (`JUMPY`).

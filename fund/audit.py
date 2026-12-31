@@ -27,8 +27,8 @@ def _signal_problems(plan: dict, fresh: dict[str, Series]) -> list[str]:
     """Measure the market again. Readings within a hair of a threshold may flip when a vendor revises prices."""
     old, day = plan["signals"], plan["based_on_close"]
     names = [b["ticker"] for b in old["breakouts"] if b["ticker"] in fresh]
-    new, bad = strategy.signals(fresh, names, day), []
-    for key, sleeve, line in (("nasdaq_vs_200day", "turbo", 0), ("vix_vs_3month", "volatility", 1),
+    new, bad = strategy.signals(fresh, names, day, old["nasdaq_was_up"]), []
+    for key, sleeve, line in (("nasdaq_vs_200day", "turbo", -R.TREND_BUFFER if old["nasdaq_was_up"] else R.TREND_BUFFER), ("vix_vs_3month", "volatility", 1),
                               ("bitcoin_vs_50day", "bitcoin", 0)):
         if abs(new[key] - old[key]) > SCORE_TOL or \
                 (new["on"][sleeve] != old["on"][sleeve] and abs(old[key] - line) > 0.002):
@@ -103,7 +103,7 @@ def audit(state: dict, journal: list[dict], equity: list[dict], plans: list[dict
             continue                                  # made under older rules; other checks still apply
         mine_then: dict = {}
         for r in journal:
-            if r["day"] <= p["based_on_close"] and r["type"] in ("BUY", "SELL", "SPLIT") and r["sleeve"] in R.SLEEVES:
+            if r["day"] <= p["based_on_close"] and r["type"] in ("BUY", "SELL", "SPLIT") and r["sleeve"] in R.SLEEVES and r["ticker"] != R.PARK:
                 k = (r["sleeve"], r["ticker"])
                 mine_then[k] = round(mine_then.get(k, 0) + float(r["qty"]), 6)
         if {k for k, q in mine_then.items() if q > 1e-6} != {(s, t) for s, ts in p["held"].items() for t in ts}:

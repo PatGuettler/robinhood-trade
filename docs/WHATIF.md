@@ -32,6 +32,8 @@ The first run downloads prices (2 minutes) into `.cache/whatif`. Add `--fresh` t
 
 To June 22, 2027. Middle of 40 versions, percent, with the worst fall on the way in brackets.
 
+*Measured before 2026-12-31's changes to Autopilot (T-bills, 2% buffer) and Boomers (25% profit price).*
+
 | Event | S&P 500 | 10% plan | Autopilot | Shmita | Crowd that chases what rose | Crowd that buys the dip | Crowd that is always hopeful | Worst sale of the 10% plan |
 |---|---|---|---|---|---|---|---|---|
 | Nothing special | +4 (-6) | +6 (-13) | -4 (-14) | +4 (-6) | -7 (-15) | +3 (-15) | +2 (-14) | -38.5 |

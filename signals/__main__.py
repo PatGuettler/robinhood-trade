@@ -281,13 +281,14 @@ def cmd_replay(out: Path, cache: Path | None) -> int:
     f, px, plans, _ = replay(cache)
     rows = trades.trade_rows(f.journal, px, plans, "replay", f.st["last_day"])
     gained = sum(r["profit_usd"] for r in rows)
-    if abs(gained - (f.equity[-1]["total"] - FR.STARTING_CASH)) > 1 + 0.01 * len(rows):
+    interest = trades.interest(f.journal, px, f.st["last_day"])
+    if abs(gained + interest - (f.equity[-1]["total"] - FR.STARTING_CASH)) > 1 + 0.01 * len(rows):
         raise RuntimeError("the trade log does not add up to the account's profit")
     out.mkdir(parents=True, exist_ok=True)
     LocalStorage(out).write_csv("bot_trades_replay.csv", rows, trades.COLS)
     LocalStorage(out).write_json("bot_lessons.json", {
-        "rules_id": FR.rules_id(), "start": f.equity[0]["day"], "end": f.equity[-1]["day"], **trades.lessons(rows)})
-    print(f"{len(rows)} trades, profit ${gained:,.0f}, matches the account")
+        "rules_id": FR.rules_id(), "start": f.equity[0]["day"], "end": f.equity[-1]["day"], "tbill_interest_usd": round(interest, 2), **trades.lessons(rows)})
+    print(f"{len(rows)} trades, profit ${gained:,.0f} and ${interest:,.0f} of T-bill interest, matches the account")
     return 0
 
 

@@ -80,7 +80,7 @@ def trade_rows(journal: list[dict], px: dict[str, Series], plans: list[dict], so
 
     for r in journal:
         s, t, kind = r["sleeve"], r["ticker"], r["type"]
-        if s == FR.BENCHMARK or not t:
+        if s == FR.BENCHMARK or t in ("", FR.PARK):        # T-bills hold idle cash; they are not a bet
             continue
         q, cash = float(r["qty"]), float(r["cash_delta"])
         tr = live.get((s, t))
@@ -102,6 +102,12 @@ def trade_rows(journal: list[dict], px: dict[str, Series], plans: list[dict], so
     for (s, t), tr in live.items():
         finish(t, s, tr, last_day, "")
     return sorted(out, key=lambda x: (x["bought_on"], x["bet"], x["ticker"]))
+
+
+def interest(journal: list[dict], px: dict[str, Series], day: str) -> float:
+    """What the T-bills holding idle cash earned, after trading costs."""
+    rows = [r for r in journal if r["ticker"] == FR.PARK]
+    return sum(float(r["cash_delta"]) for r in rows) + sum(float(r["qty"]) for r in rows if r["type"] in ("BUY", "SELL")) * (_price(FR.PARK, px, day, "close") or 0)
 
 
 # ── What went well and badly ──────────────────────────────────────────────────

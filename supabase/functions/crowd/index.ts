@@ -116,7 +116,7 @@ async function run(ticket: string) {
     const seen = { mentions: r.mentions, trending: info.has(ticker), chan: chan.get(ticker) ?? 0, sky: sky ? skyCount(ticker, sky, now) : old?.sky ?? 0, yahoo: yahoo.has(ticker),
       ideas: said(ticker, "TradingView"), articles: said(ticker, "Seeking Alpha"), forums: said(ticker, ...FORUMS) };
     return { at: new Date(now).toISOString(), ticker, name: r.name || String(info.get(ticker)?.title ?? "").slice(0, 60), theme: themeOf(ticker, info.get(ticker)?.sector ?? posts?.symbol?.sector) === "Other" && old ? old.theme : themeOf(ticker, info.get(ticker)?.sector ?? posts?.symbol?.sector),
-      read_at: posts ? new Date(now).toISOString() : old?.read_at ?? old?.at ?? null, reddit_groups: groups ? Object.fromEntries(groups.filter(([, m]) => m.get(ticker)).map(([name, m]) => [name, m.get(ticker)])) : old?.reddit_groups ?? null,
+      read_at: posts ? new Date(now).toISOString() : old?.read_at ?? old?.at ?? null, mood_before: (posts ? old?.mood : old?.mood_before) ?? null, reddit_groups: groups ? Object.fromEntries(groups.filter(([, m]) => m.get(ticker)).map(([name, m]) => [name, m.get(ticker)])) : old?.reddit_groups ?? null,
       ...seen, places: placesOf(seen), mentions_before: r.before, buzz: r.mentions ? buzz(r, reddit) : null, ...m, ...s, ...together(s.mood, reddit_mood),
       reddit_comments: w?.comments ?? null, reddit_score: w?.score ?? null, reddit_mood,
       price: px.price, change_pct: px.prev ? Number(((px.price / px.prev - 1) * 100).toFixed(2)) : null };

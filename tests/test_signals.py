@@ -110,9 +110,9 @@ def test_alerts_once_each_even_after_repeats_and_outages(run, tmp_path, monkeypa
 def test_published_trade_log_is_complete_and_adds_up():
     store = cli.LocalStorage("site/data")
     rows, bt = store.read_csv("bot_trades_replay.csv"), json.loads(open("site/backtest.json").read())
-    assert abs(sum(float(r["profit_usd"]) for r in rows) - (bt["monthly"][-1]["total"] - 100000)) \
-        < 0.02 * bt["monthly"][-1]["total"]
     saved = store.read_json("bot_lessons.json")
+    assert abs(sum(float(r["profit_usd"]) for r in rows) + saved["tbill_interest_usd"] - (bt["monthly"][-1]["total"] - 100000)) \
+        < 0.02 * bt["monthly"][-1]["total"]
     closed = [r for r in rows if r["status"] == "closed"]
     assert sum(b["all"]["trades"] for b in saved["bets"].values()) == len(closed)
 

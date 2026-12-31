@@ -13,11 +13,28 @@ Each gets a fifth of the money, rebalanced monthly. All rules are in [`fund/rule
 
 | Bet | Rule |
 |---|---|
-| Turbo Nasdaq | Hold TQQQ (3x Nasdaq-100) while QQQ is above its 200-day average, else cash |
-| Short volatility | Hold SVXY while the VIX is below the 3-month VIX, else cash. This is the bot's short position |
-| Bitcoin trend | Hold IBIT while it is above its 50-day average, else cash |
+| Turbo Nasdaq | Hold TQQQ (3x Nasdaq-100) from when QQQ is 2% above its 200-day average until it is 2% below |
+| Short volatility | Hold SVXY while the VIX is below the 3-month VIX. This is the bot's short position |
+| Bitcoin trend | Hold IBIT while it is above its 50-day average |
 | Stock breakouts | Buy S&P 500 stocks that open 5%+ higher, close 4%+ higher and trade 3x normal volume. Hold 20 days |
 | Options | Buy deep in-the-money QQQ calls, about 3 months out, in the same uptrend as Turbo. Swap at 30 days left |
+
+**Idle cash waits in T-bills** (BIL, about 4% a year now) and is sold when a bet needs the money. Decided on 2026-12-31, first purchases on 2027-01-05. On average 42% of the account was idle since 2007.
+Other places to wait, tested with the same account (yearly return, worst drop):
+
+| Place | 2007-2026 | Worst drop |
+|---|---|---|
+| Plain cash | 25.4% | 38% |
+| **T-bills (BIL)** | 26.1% | 37% |
+| Short government bonds (SHY) | 26.6% | 37% |
+| Longer government bonds (IEF) | 27.8% | 41% |
+| Company bonds (LQD) | 27.6% | 47% |
+| High-dividend stocks (DVY) | 27.9% | 70% |
+| Growing-dividend stocks (VIG) | 29.3% | 62% |
+
+Dividend stocks earned more, but they fall together with everything else, just when the bets have moved to safety. Longer bonds helped until 2021 and hurt since 2022. (This table paid no trading costs for parking, so it is a little higher than the replay below.)
+
+**The 2% buffer** (also from 2026-12-31) stops trades on small wiggles around the average: the 3x bet made 22 trades instead of 61, and options 104 instead of 141. Buffers of 0.5% to 4% all gave 25.8% to 27.4% a year against 24.6% without one, and helped most when costs were tripled. 2% is the middle, not the best.
 
 **Stop losses and profit targets** (from 2026-12-30), counted from the first price paid. It checks each close and sells at the next open:
 
@@ -49,21 +66,21 @@ far better equipment. Holding QQQ only during the day lost money in testing.
 
 | | Bot per year | S&P 500 per year | Bot worst drop | S&P 500 worst drop |
 |---|---|---|---|---|
-| 2007–2026 | 24.0% | 10.4% | 40% | 55% |
-| 2007–2016 | 11.7% | 6.2% | 34% | 55% |
-| 2017–2026 | 36.1% | 14.4% | 40% | 34% |
+| 2007–2026 | 25.7% | 10.4% | 36% | 55% |
+| 2007–2016 | 12.1% | 6.2% | 36% | 55% |
+| 2017–2026 | 39.4% | 14.4% | 36% | 34% |
 
-Without the stop losses and profit targets it was 23.6% a year, so they changed little. The figures below were measured before they were added.
+Before the T-bills and the buffer it was 24.0% a year with a worst drop of 40%, and 23.6% before the stop losses and profit targets.
 
 **Reasons to doubt it:**
 
 * **Picked in hindsight.** These five were kept from about 30 ideas because they did well in these years.
-* **Recent results are a tie.** Since 2024 the bot made 61% and the S&P 500 made 59%.
+* **Recent results are a tie.** From 2024 to 2026 the bot made 66% and the S&P 500 made 61%. In 2026 alone it made nothing and the S&P 500 made 10%.
 * **It started badly in rehearsal.** From October 1 to December 21, 2026 it lost 19.7% while SPY lost 4.8%.
-* **Bitcoin helped a lot.** Without it, the return is 18.1% a year, and 44% since 2024 (behind SPY).
-* **Costs matter.** With three times the assumed costs, it falls to 12.9% a year.
+* **Bitcoin helped a lot.** Without it, the return is 20.6% a year, and 15.3% a year since 2024.
+* **Costs matter.** With three times the assumed costs, it falls to 16.4% a year.
 * **Option prices are estimates** from a formula and the Nasdaq volatility index, plus 3% per trade. The options
-  bet alone once fell 82%.
+  bet alone once fell 77%.
 * Older prices for TQQQ, SVXY and IBIT are rebuilt from related data, and some failed companies are missing.
 
 ## What was rejected
