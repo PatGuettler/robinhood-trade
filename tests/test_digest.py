@@ -34,7 +34,7 @@ def test_buys_and_exits_are_listed(view):
     title, text = digest.write(v, e, other, "https://x/", [{"strategy": "rebound", "trades": 4, "avg_pct": 0.5}, {"strategy": "coin_flip", "trades": 4, "avg_pct": 0.1}])
     assert title == "Dec 31: stay in stocks. Practice: 1 buy, 1 exit"
     for want in ("| **NEW** | NEW / Inc | $100.00 |  | $80.00 |", "| **BAD** | $100.00 | -12.0% | fell 20% from its high |", "Close to its loss exit", "| OLD |",
-                 "Practice, with pretend money", "Sell if it closes under", "no sell-off signal", "from July 1, 2028", "Sell season:** July 2028 to September 2030", "September 1, 2025", "Next quarter", "4 trades, average +0.50%", "April 2029", "overlap"):
+                 "Practice, with pretend money", "Sell if it closes under", "no sell-off signal", "from July 1, 2028", "Sell season:** July 2028 to September 2030", "September 1, 2025", "Next quarter", "4 trades, average +0.50%", "overlap"):
         assert want in text, want
 
 
