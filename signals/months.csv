@@ -1187,3 +1187,4 @@ month,day,sp500,stocks_growth_of_1,tbills_growth_of_1,trend_gap_pct,trend_says,c
 2026-09,2026-09-30,7651.54,13508,25.221,6.26,stocks,stocks,5787,5,no
 2026-10,2026-10-30,7580.07,13390,25.303,4.18,stocks,stocks,5787,5,no
 2026-11,2026-11-30,7344.73,12988,25.39,0.41,stocks,stocks,5787,5,no
+2026-12,2026-12-31,7265.61,12865,25.477,-1.16,stocks,stocks,5787,5,no

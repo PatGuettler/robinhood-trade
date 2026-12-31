@@ -1,0 +1,60 @@
+{
+ "based_on_close": "2026-12-31",
+ "created_at": "2026-12-31T18:06:43-05:00",
+ "estimates": {
+  "FCX": 56.3
+ },
+ "held": {
+  "bitcoin": {},
+  "breakouts": {},
+  "options": {},
+  "turbo": {},
+  "volatility": {
+   "SVXY": 7
+  }
+ },
+ "id": "plan-2026-12-31",
+ "members_source": "wikipedia",
+ "names": {
+  "FCX": "Freeport-McMoRan"
+ },
+ "orders": [
+  {
+   "side": "BUY",
+   "sleeve": "breakouts",
+   "ticker": "FCX",
+   "why": "Jumped 13% on 3x normal trading"
+  }
+ ],
+ "rebalance": false,
+ "rules_id": "d69c384df2",
+ "signals": {
+  "bitcoin_vs_50day": -0.19996,
+  "breakouts": [
+   {
+    "gain": 0.1253,
+    "gap": 0.1153,
+    "ticker": "FCX",
+    "volume": 3.21
+   }
+  ],
+  "exits": {
+   "volatility": {
+    "SVXY": {
+     "price": 55.99,
+     "profit": null,
+     "stop": 44.2541
+    }
+   }
+  },
+  "nasdaq_vs_200day": -0.03724,
+  "on": {
+   "bitcoin": false,
+   "turbo": false,
+   "volatility": true
+  },
+  "option": null,
+  "vix_vs_3month": 0.8934,
+  "waiting": []
+ }
+}

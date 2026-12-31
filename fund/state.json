@@ -1,20 +1,32 @@
 {
  "hash": "07353ba28a9dabcdc7f001af3371be6a864910b126ed7f86b32cf1db815576a8",
- "last_day": "2026-12-30",
- "last_plan_day": "2026-12-30",
+ "last_day": "2026-12-31",
+ "last_plan_day": "2026-12-31",
  "last_rebalance": "2026-12",
  "marks": {
-  "SPY": 729.6099853515625,
-  "SVXY": 56.65999984741211
+  "SPY": 723.4099731445312,
+  "SVXY": 55.9900016784668
  },
  "missing": {},
- "pending": null,
+ "pending": {
+  "created_at": "2026-12-31T18:06:43-05:00",
+  "id": "plan-2026-12-31",
+  "orders": [
+   {
+    "side": "BUY",
+    "sleeve": "breakouts",
+    "ticker": "FCX",
+    "why": "Jumped 13% on 3x normal trading"
+   }
+  ],
+  "rebalance": false
+ },
  "seq": 8,
  "sleeves": {
   "benchmark": {
    "cash": 0.0,
    "days": {
-    "SPY": 6
+    "SPY": 7
    },
    "entry": {
     "SPY": 729.2645
@@ -57,14 +69,14 @@
   "volatility": {
    "cash": 0.0,
    "days": {
-    "SVXY": 6
+    "SVXY": 7
    },
    "entry": {
     "SVXY": 55.3176
    },
    "exits": {
     "SVXY": {
-     "price": 56.66,
+     "price": 55.99,
      "profit": null,
      "stop": 44.2541
     }

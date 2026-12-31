@@ -26,7 +26,7 @@
       "title": "Every pick follows the rules",
       "how": "Signals and orders are worked out again from new downloads",
       "status": "pass",
-      "checked": 1,
+      "checked": 2,
       "problems": []
     },
     {
@@ -44,5 +44,5 @@
       "problems": []
     }
   ],
-  "checked_at": "2026-12-31T08:27:39-05:00"
+  "checked_at": "2026-12-31T18:06:34-05:00"
 }
