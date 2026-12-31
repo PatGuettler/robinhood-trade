@@ -53,8 +53,8 @@ function drawPosts(now, posts) {
 // The pretend account that only follows the crowd.
 function drawAccount(trades, days) {
   const open = trades.filter(t => t.status === "open"), done = trades.filter(t => t.status === "closed"), total = 100000 + sum(trades, "profit_usd"), won = done.filter(t => num(t.return_pct) > 0).length;
-  const spy = days.length ? (num(days.at(-1).spy) / num(days[0].spy) - 1) * 100 : null, gain = total / 1000 - 100;
-  $("account").innerHTML = `<div class="total">${usd(total)}</div><p><span class="${tone(gain)}">${pct(gain)}</span> since the start.${spy == null ? "" : ` The S&amp;P 500 over the same days: ${colored(spy)}.`}</p>` + (!trades.length ? `<p>It buys for the first time at the next check while the market is open.</p>` :
+  const gain = total / 1000 - 100;
+  $("account").innerHTML = `<div class="total">${usd(total)}</div><p><span class="${tone(gain)}">${pct(gain)}</span> since the trial began on Dec 22. <a href="bot.html">See how the four bots rank</a></p>` + (!trades.length ? `<p>It buys for the first time at the next check while the market is open.</p>` :
     `<p>Owns <b>${open.length}</b> of 10 at most${open.length ? `: ${open.map(t => `${esc(t.ticker)} (${colored(t.return_pct)})`).join(", ")}` : ""}. ${done.length ? `${done.length} sold, ${won} for a profit.` : "Nothing sold yet."}</p>`);
 }
 

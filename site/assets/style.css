@@ -96,7 +96,7 @@ th { text-align: left; font-weight: 500; font-size: 11px; text-transform: upperc
 td { padding: 8px 10px; border-bottom: 1px solid #1f1f1f; white-space: nowrap; }
 td.wrap { white-space: normal; min-width: 150px; }
 .small { font-size: 12px; font-weight: 400; }
-.rest thead { display: none; }
+.rest thead { display: none; } .rest .shown thead { display: table-header-group; }
 th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
 tr:hover td { background: #131313; }
 .empty { color: var(--muted); margin: 8px 0; }
