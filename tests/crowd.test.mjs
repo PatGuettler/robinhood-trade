@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { elitetrader, fool, hackernews, readFirst, seekingalpha, tickersIn, tradingview } from "../supabase/functions/crowd/feeds.ts";
+import { fool, hackernews, readFirst, seekingalpha, tickersIn, tradingview } from "../supabase/functions/crowd/feeds.ts";
 import { buzz, follow, isCall, isTicker, parseReddit, parseTrending, parseWsb, placesOf, readMood, readPosts, redditSays, says, settle, skyCount, together } from "../supabase/functions/crowd/rules.ts";
 
 const now = Date.UTC(2026, 11, 28, 20), post = (body, tag, hours = 1) => ({ body, created_at: new Date(now - hours * 3600e3).toISOString(), entities: { sentiment: tag ? { basic: tag } : null } });
@@ -112,8 +112,7 @@ test("wider feeds: finds the stock, skips metals, old posts, ads and unsafe link
   const mf = fool({ latest_posts: [post(1, "<aside>quoting $AMC</aside><p>I bought $BB</p>"), post(2, "$AMC $BB $GME $MU $AMD $TSLA list")] }, known, now);
   assert.deepEqual(mf.posts.map(p => [p.ticker, p.link]), [["BB", "https://discussion.fool.com/t/my-portfolio/5/1"]]);
   assert.doesNotMatch(JSON.stringify([mf, sa]), /secret_name|A Name/);
-  assert.equal(elitetrader(rss({ title: "47 on the bid in NVDA", link: "https://www.elitetrader.com/et/threads/x.1/", guid: "t1", pubDate: hour, "content:encoded": "<![CDATA[<b>hello</b>]]>" }), known, now).heard[0].ticker, "NVDA");
-  for (const f of [tradingview(null, now), seekingalpha("<html>", now), fool(null, known, now), hackernews({}, known, now), elitetrader(null, known, now)]) assert.deepEqual(f, { heard: [], posts: [] });
+  for (const f of [tradingview(null, now), seekingalpha("<html>", now), fool(null, known, now), hackernews({}, known, now)]) assert.deepEqual(f, { heard: [], posts: [] });
   assert.deepEqual(tickersIn("CEO of NVDA and $GME", known), ["GME", "NVDA"]);
 });
 

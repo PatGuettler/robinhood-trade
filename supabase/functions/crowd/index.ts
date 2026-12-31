@@ -5,7 +5,7 @@
 //   Tradestie   the mood of WallStreetBets comments on Reddit, per stock (credited on the page)
 //   StockTwits  recent posts per stock, many tagged bullish or bearish by their authors
 //   4chan (through ApeWisdom), Bluesky, Yahoo's trending list   where else people talk about a stock or look it up
-//   TradingView ideas, Seeking Alpha articles, Motley Fool, Hacker News and Elite Trader posts   feeds.ts
+//   TradingView ideas, Seeking Alpha articles, Motley Fool and Hacker News posts   feeds.ts
 //   Bluesky and Mastodon posts, Yahoo Finance headlines   to read
 // Only StockTwits and Reddit decide the mood. The rest show how widely a stock is discussed, and are saved for later study.
 //
@@ -16,7 +16,7 @@
 //
 // The history keeps counts only (crowd, and crowd_hours by hour and place). A few posts per stock are kept for reading until the next check replaces them.
 // Reddit does not let programs read its posts, so the page links to them instead.
-import { bluesky, elitetrader, fool, hackernews, type Heard, readFirst, seekingalpha, SLOW, stocktwits, tradingview } from "./feeds.ts";
+import { bluesky, fool, hackernews, type Heard, readFirst, seekingalpha, SLOW, stocktwits, tradingview } from "./feeds.ts";
 import { buzz, follow, isCall, isTicker, parseDays, parseReddit, parseTrending, parseWsb, placesOf, type Post, type Quote, readMood, readPosts, type Reddit, redditSays, says, settle, skyCount, themeOf, together } from "./rules.ts";
 
 const reply = (status: number, body: unknown) =>
@@ -57,7 +57,7 @@ async function each<T, R>(list: T[], width: number, job: (x: T) => Promise<R>): 
 }
 
 const GROUPS: Record<string, string> = { wallstreetbets: "WallStreetBets", stocks: "r/stocks", investing: "r/investing", options: "r/options", Daytrading: "r/Daytrading", WallStreetbetsELITE: "WallStreetbetsELITE", SPACs: "r/SPACs" };
-const FORUMS = ["Motley Fool", "Hacker News", "Elite Trader", "Mastodon"];
+const FORUMS = ["Motley Fool", "Hacker News", "Mastodon"];
 
 const days = (t: string) => get(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(t)}?interval=1d&range=1mo&events=split`).then(parseDays);
 
@@ -67,11 +67,11 @@ async function run(ticket: string) {
   const now = Date.now(), ape = (f: string) => get(`https://apewisdom.io/api/v1.0/filter/${f}/page/1`);
   // deno-lint-ignore no-explicit-any
   const last = new Map<string, any>(start.last.map((r: { ticker: string }) => [r.ticker, r])), lastAt = Math.max(0, ...start.last.map((r: { at: string }) => Date.parse(r.at)));
-  const [groups, ideas, stockIdeas, articles, board, hn, elite, stream] = await Promise.all([
+  const [groups, ideas, stockIdeas, articles, board, hn, stream] = await Promise.all([
     new Date(now).getUTCMinutes() % 15 < 10 && last.size ? null : Promise.all(Object.entries(GROUPS).map(async ([f, name]) => [name, new Map(parseReddit(await ape(f)).map((r) => [r.ticker, r.mentions]))] as const)),
     get("https://www.tradingview.com/feed/", "text"), get("https://www.tradingview.com/feed/?stream=stocks", "text"), get("https://seekingalpha.com/feed.xml", "text"),
     get("https://discussion.fool.com/posts.json"), get("https://hn.algolia.com/api/v1/search_by_date?query=stock&tags=(comment,story)&hitsPerPage=100"),
-    get("https://www.elitetrader.com/et/forums/-/index.rss", "text"), get("https://api.stocktwits.com/api/2/streams/trending.json")]);
+    get("https://api.stocktwits.com/api/2/streams/trending.json")]);
   const [page1, page2, hot, spy, wsb, chans, looked] = await Promise.all([
     get("https://apewisdom.io/api/v1.0/filter/all-stocks/page/1"), get("https://apewisdom.io/api/v1.0/filter/all-stocks/page/2"),
     get("https://api.stocktwits.com/api/2/trending/symbols.json"), days("SPY"),
@@ -85,7 +85,7 @@ async function run(ticket: string) {
   // deno-lint-ignore no-explicit-any
   const info = new Map<string, any>(trending.map((s: any) => [s.symbol, s]));
   const known = new Set([...reddit.map((r) => r.ticker), ...last.keys(), ...info.keys()]);
-  const feeds = [tradingview(ideas, now), tradingview(stockIdeas, now), seekingalpha(articles, now), fool(board, known, now), hackernews(hn, known, now), elitetrader(elite, known, now)];
+  const feeds = [tradingview(ideas, now), tradingview(stockIdeas, now), seekingalpha(articles, now), fool(board, known, now), hackernews(hn, known, now)];
   const heard: Heard[] = [...stocktwits(stream, now), ...feeds.flatMap((f) => f.heard)];
   // Posts in the last day by stock and place, as of the last check.
   const talk: Record<string, Record<string, number>> = start.talk, said = (t: string, ...from: string[]) => from.reduce((a, s) => a + (talk[t]?.[s] ?? 0), 0);
@@ -132,7 +132,7 @@ async function run(ticket: string) {
   const past = new Map(await each([...new Set<string>(open.map((c: { ticker: string }) => c.ticker))], 6, async (t) => [t, await days(t)] as const));
   const results = open.map((c: Parameters<typeof settle>[0]) => { const p = past.get(c.ticker); return p ? settle(c, p.days, spy!.days) : null; }).filter(Boolean);
   const a = spy?.open ? follow(start, rows, quotes, spy.price, now) : null;
-  for (const [name, x] of [["Reddit", reddit.length], ["Reddit mood", wsb.size], ["4chan", chans.length], ["Yahoo", looked.length], ["TradingView", ideas || stockIdeas], ["Seeking Alpha", articles], ["Motley Fool", board], ["Hacker News", hn], ["Elite Trader", elite]] as const) if (x) answered.add(name);
+  for (const [name, x] of [["Reddit", reddit.length], ["Reddit mood", wsb.size], ["4chan", chans.length], ["Yahoo", looked.length], ["TradingView", ideas || stockIdeas], ["Seeking Alpha", articles], ["Motley Fool", board], ["Hacker News", hn]] as const) if (x) answered.add(name);
   const weekday = ![0, 6].includes(new Date(`${day}T12:00Z`).getUTCDay());
   return { status: 200, body: await db("crowd_save", { payload: { heard, fresh, sources: [...answered], rows, calls, results, posts: shown, trades: a?.trades ?? [], account: a ? [{ day, total: a.total, stocks: a.stocks, cash: a.cash, spy: spy!.price }] : [],
     reddit: (weekday ? [...wsb] : []).map(([ticker, w]) => ({ day, ticker, comments: w.comments, score: w.score })) } }) };

@@ -10,10 +10,10 @@ What ordinary people say about stocks on social media, and whether they turn out
 * **When (from 2026-12-31, after the close):** every 5 minutes while the market is open, every 15 minutes from 7 AM to 8 PM on weekdays outside market hours, hourly at night and on weekends (`private.wake_crowd`). It was every 30 minutes before.
   Counts, Reddit's mood, prices and the feeds are new at every check. StockTwits, Bluesky, Mastodon and headlines are asked per stock, so each check reads 13 stocks and keeps the last answer for the rest:
   owned stocks every 10 minutes, new names next, then the oldest (`readFirst`). StockTwits allows about 200 reads an hour.
-* **Wider feeds (from 2026-12-31, `feeds.ts`):** TradingView ideas, Seeking Alpha articles, the Motley Fool board, Hacker News comments and Elite Trader threads. Each is a public feed that its robots.txt allows. They count as places, not toward the mood.
-  TradingView counts from 2 ideas a day, Seeking Alpha from 3 articles, and the small forums (Motley Fool, Hacker News, Elite Trader, Mastodon) together from 3 posts.
+* **Wider feeds (from 2026-12-31, `feeds.ts`):** TradingView ideas, Seeking Alpha articles, the Motley Fool board and Hacker News comments. Each is a public feed that its robots.txt allows. They count as places, not toward the mood.
+  TradingView counts from 2 ideas a day, Seeking Alpha from 3 articles, and the small forums (Motley Fool, Hacker News, Mastodon) together from 3 posts.
 * **Hourly counts:** `crowd_hours` has the new posts per hour, stock and place, with their mood, each post counted once. It starts on 2026-12-31 and is kept for good, so more places can be tested later. `crowd_listening` shows which places answered.
-* **Looked at and left out:** Facebook, X, Discord and TikTok (no free access), Reddit's own pages, 4chan's own feed and Google News (robots.txt says no), Lemmy (almost no stock posts), Tumblr (blocked), YouTube (needs a key).
+* **Looked at and left out:** Facebook, X, Discord and TikTok (no free access), Reddit's own pages, 4chan's own feed and Google News (robots.txt says no), Lemmy (almost no stock posts), Tumblr (blocked), YouTube (needs a key), Elite Trader (refuses Supabase's servers).
 * **Saved for good:** counts only, in `crowd`, `crowd_hours` and `crowd_calls`. No posts and no usernames.
 * **Two votes (from 2026-12-31):** StockTwits' tags and Reddit's mood. [Tradestie](https://tradestie.com/apps/reddit/api/) scores WallStreetBets comments from -1 to 1 for the 50 most discussed stocks, every 15 minutes, free with a link back.
   It counts from 5 comments and a score of at least 0.05 either way. One vote alone is enough; if they disagree the crowd is split and no call is made. `basis` says who voted.
