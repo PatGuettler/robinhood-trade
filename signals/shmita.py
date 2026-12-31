@@ -43,7 +43,7 @@ def _way(m: Market, by_shift: list[list[dict]], way: str) -> dict:
 
 
 def _summary(xs: list[float], starts: list[str]) -> dict:
-    return {"all": round(prod(xs), 2), "without_best": round(prod(xs) / max(xs, default=1), 2), "typical": round(median(xs), 2) if xs else 1,
+    return {"all": round(prod(xs), 2), "without_best": round(prod(xs) / max(xs, default=1), 2), "without_four": round(prod(sorted(xs)[:-4]), 2), "typical": round(median(xs), 2) if xs else 1,
             "helped": sum(x > 1 for x in xs), "times": len(xs), "since_1959": round(prod(x for x, d in zip(xs, starts) if d >= "1959"), 2)}
 
 
@@ -51,6 +51,11 @@ def _trade(m: Market, lines: dict, i: int, j: int) -> dict:
     return {"sold": m.days[i], "bought_back": m.days[j], "price_pct": round((m.price[j] / m.price[i] - 1) * 100, 1),
             "days_out": (date.fromisoformat(m.days[j]) - date.fromisoformat(m.days[i])).days,
             "below_high_pct": round((m.price[i] / lines["high"][i] - 1) * 100, 1), "shares_after": round(times_money(m, i, j), 2)}
+
+
+def after(m: Market, i: int) -> float | None:
+    """The lowest close of the next 252 trading days, against the close of day i. None until all of them have passed."""
+    return round(min(m.price[i + 1:i + 253]) / m.price[i] - 1, 4) if i + 252 < len(m.days) else None
 
 
 def growth(m: Market, trades: list[tuple[int, int]], start: str) -> list[dict]:
@@ -155,7 +160,7 @@ def live_odds(m: Market, lines: dict) -> dict:
     # Each time both signs came on after 60 quiet days counts once
     first = [i for i in range(i0, n - 252) if lines["sell"][i] and not any(lines["sell"][max(0, i - 60):i])]
     case = lambda s: {"fell": sum(low[i] <= m.price[i] * 0.85 for i in first if season[i] == s), "times": sum(season[i] == s for i in first)}
-    return {"pct": {k: round(a / b * 100) if b else None for k, (a, b) in got.items()}, "season": case(1), "other": case(0)}
+    return {"pct": {k: round(a / b * 100) if b else None for k, (a, b) in got.items()}, "days": got, "through": m.days[max(0, n - 253)], "season": case(1), "other": case(0)}
 
 
 def view(m: Market, today: date, trend_state: str) -> dict:
@@ -182,9 +187,11 @@ def view(m: Market, today: date, trend_state: str) -> dict:
         "sold_on": day(now[-1][0]) if out else "", "buy_above": round(low * (1 + R.REBOUND), 0) if out else None,
         "this_time": [_trade(m, lines, i, j) for i, j in now if j is not None and i < j < len(m.days)],
         "high": round(high, 2), "avg": round(avg, 2), "odds": live_odds(m, lines),
-        # The first sale of each past cycle: days into sell season, and how far ahead of staying in the cycle ended
+        # The first sale of each past cycle: days into sell season, how far ahead of staying in the whole cycle ended, and what stocks did after the sale.
+        # Those are different questions: in 1987 stocks fell 20% the next day, but the cycle ended only 6% ahead.
         "first_sales": [{"days": (date.fromisoformat(m.days[c["daily"][0][0]]) - R.watch_window(c["shmita_year"])[0]).days,
-                         "gain": round(prod(times_money(m, i, j) for i, j in c["daily"]) - 1, 3)} for c in by_shift[0] if c["daily"]],
+                         "gain": round(prod(times_money(m, i, j) for i, j in c["daily"]) - 1, 3),
+                         "sold": m.days[c["daily"][0][0]], "fell": after(m, c["daily"][0][0]), "next_day": round(m.price[c["daily"][0][0] + 1] / m.price[c["daily"][0][0]] - 1, 4)} for c in by_shift[0] if c["daily"]],
         "daily": _way(m, by_shift, "daily"), "july": _way(m, by_shift, "july"), "hold": study.path(m, [], "1959-01-01"),
         "path": average_path(m, nxt),
         "growth": {y: growth(m, every, f"{y}-01-01") for y in ("1930", "1959", "1990") if m.days[0] < y}, "outlook": outlook(m, today, nxt),

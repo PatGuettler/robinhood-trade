@@ -59,16 +59,41 @@ def calendar_window(shmita: int) -> tuple[date, date]:
     return date(rosh_hashanah(shmita).year, *CALENDAR_SELL), rosh_hashanah(shmita + 1)
 
 
+# ── Trading days ──────────────────────────────────────────────────────────────
+
+def _easter(y: int) -> date:
+    a, b, c = y % 19, y // 100, y % 100
+    h = (19 * a + b - b // 4 - (b - (b + 8) // 25 + 1) // 3 + 15) % 30
+    n = (32 + 2 * (b % 4) + 2 * (c // 4) - h - c % 4) % 7
+    k = h + n - 7 * ((a + 11 * h + 22 * n) // 451) + 114
+    return date(y, k // 31, k % 31 + 1)
+
+
+def holidays(y: int) -> set[date]:
+    """Weekdays the New York Stock Exchange plans to be closed. Checked against every trading day since 2000."""
+    nth = lambda month, weekday, n: (d := date(y, month, 1)) + timedelta((weekday - d.weekday()) % 7 + 7 * (n - 1))
+    near = lambda d: d - timedelta(1) if d.weekday() == 5 else d + timedelta(1) if d.weekday() == 6 else d
+    new_year, memorial = date(y, 1, 1), date(y, 5, 31)
+    return {near(new_year) if new_year.weekday() != 5 else new_year,        # a Saturday New Year's Day closes nothing
+            nth(1, 0, 3), nth(2, 0, 3), _easter(y) - timedelta(2), memorial - timedelta(memorial.weekday()), *([near(date(y, 6, 19))] if y >= 2022 else []),
+            near(date(y, 7, 4)), nth(9, 0, 1), nth(11, 3, 4), near(date(y, 12, 25))}
+
+
+def next_session(day: str) -> date:
+    """The first trading day after `day`."""
+    d = date.fromisoformat(day) + timedelta(1)
+    while d.weekday() > 4 or d in holidays(d.year):
+        d += timedelta(1)
+    return d
+
+
 # ── Signals: each returns its switches, oldest first ──────────────────────────
 
 def month_ends(m: Market) -> list[int]:
     """Index of the last trading day of every finished month."""
     out = [i for i in range(len(m.days) - 1) if m.days[i][:7] != m.days[i + 1][:7]]
     last = date.fromisoformat(m.days[-1])
-    nxt = last + timedelta(1)
-    while nxt.weekday() > 4:
-        nxt += timedelta(1)
-    return out + [len(m.days) - 1] if nxt.month != last.month else out
+    return out + [len(m.days) - 1] if next_session(m.days[-1]).month != last.month else out
 
 
 def trend_readings(m: Market) -> list[dict]:
@@ -114,14 +139,21 @@ def daily_lines(m: Market) -> dict:
 
 
 def daily_trades(m: Market, lines: dict, start: str, end: str) -> list[tuple[int, int | None]]:
-    """[(sell, buy back)] as day indexes, each at the close after the sign. `None` or len(days): not there yet."""
+    """
+    [(sell, buy back)] as day indexes, each at the close after the sign. `None`: no date yet. len(days): the next trading day.
+    `end` buys back whatever is still out, on its first trading day, and nothing is sold that could only be sold on or after it.
+    """
     n, out, i = len(m.days), [], m.on_or_after(start)
-    stop = m.on_or_after(end)                               # first day on or after the end, or n
+    stop = m.on_or_after(end)                               # first day on or after the end
+    if stop == n and next_session(m.days[-1]).isoformat() < end:
+        stop = n + 1                                        # further away than the next trading day
     while i < min(stop, n):
         if not lines["sell"][i]:
             i += 1
             continue
         sold, low, back = i + 1, float("inf"), None
+        if sold >= stop:
+            break
         for k in range(sold, n):
             low = min(low, m.price[k])
             if k >= stop:
@@ -130,6 +162,8 @@ def daily_trades(m: Market, lines: dict, start: str, end: str) -> list[tuple[int
                 back = k + 1
             if back is not None:
                 break
+        if back is None and stop == n:
+            back = n                                        # the season ends on the next trading day
         out.append((sold, back))
         if back is None:
             break

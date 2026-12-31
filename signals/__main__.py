@@ -40,15 +40,8 @@ WARN_AGAIN_DAYS = 60
 STALE_ALERT_DAYS = 10                        # an older alert that never went out is no longer news
 
 
-def _next_weekday(day: str) -> date:
-    d = date.fromisoformat(day) + timedelta(1)
-    while d.weekday() > 4:
-        d += timedelta(1)
-    return d
-
-
 def build_view(m: market.Market, live_since: str) -> tuple[dict, list[dict]]:
-    today = _next_weekday(m.days[-1])
+    today = R.next_session(m.days[-1])
     sw, read, lines = R.switches(m), R.trend_readings(m)[-1], R.trend_lines(m)
     ev = R.next_calendar_event(today)
     year = R.next_shmita(today)
@@ -314,7 +307,7 @@ def main() -> int:
         return cmd_watch()
     if a.command == "movers":
         m = market.load(data.last_complete_day(datetime.now(data.ET)))
-        LocalStorage(Path(a.data_dir)).write_json("movers.json", movers.view(m, movers.load_series(), _next_weekday(m.days[-1]), movers.load_world(m.days[-1])))
+        LocalStorage(Path(a.data_dir)).write_json("movers.json", movers.view(m, movers.load_series(), R.next_session(m.days[-1]), movers.load_world(m.days[-1])))
         return 0
     if a.command == "notify":
         return cmd_notify(Path(a.data_dir))

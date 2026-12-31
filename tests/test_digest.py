@@ -34,7 +34,7 @@ def test_buys_and_exits_are_listed(view):
     title, text = digest.write(v, e, other, "https://x/", [{"strategy": "rebound", "trades": 4, "avg_pct": 0.5}, {"strategy": "coin_flip", "trades": 4, "avg_pct": 0.1}])
     assert title == "Dec 31: stay in stocks. Practice: 1 buy, 1 exit"
     for want in ("| **NEW** | NEW / Inc | $100.00 |  | $80.00 |", "| **BAD** | $100.00 | -12.0% | fell 20% from its high |", "Close to its loss exit", "| OLD |",
-                 "Practice, with pretend money", "Sell if it closes under", "no sell-off signal", "from July 1, 2028", "Sell window", "September 1, 2025", "Next quarter", "4 trades, average +0.50%", "April 2029", "overlap"):
+                 "Practice, with pretend money", "Sell if it closes under", "no sell-off signal", "from July 1, 2028", "Sell season:** July 2028 to September 2030", "September 1, 2025", "Next quarter", "4 trades, average +0.50%", "overlap"):
         assert want in text, want
 
 
@@ -59,10 +59,10 @@ def test_options_order_and_exit(view):
     assert "**Exit:** when SPY nears $820" in digest.write(view, e, None, "https://x/")[1]
 
 
-def test_sell_window_comes_from_the_big_sell_offs():
-    sh = {"watch_from": "2028-07-01", "first_sales": [{"days": 1, "gain": 1.2}, {"days": 117, "gain": -0.03}, {"days": 303, "gain": 0.65}, {"days": 788, "gain": 0.09}]}
-    assert digest.sell_window(sh) == {"from": "2028-07-02", "to": "2029-04-30", "in_time": [True, False, True], "late": [False]}
-    assert digest.sell_window({**sh, "first_sales": []}) is None
+def test_falls_after_a_sale_are_counted_by_what_stocks_did_not_by_what_the_plan_earned():
+    sale = lambda days, gain, fell: {"days": days, "gain": gain, "fell": fell}
+    sh = {"first_sales": [sale(1, 1.2, -0.40), sale(117, -0.03, -0.02), sale(472, 0.06, -0.208), sale(420, -0.15, -0.02), sale(500, 0.3, None)]}
+    assert digest.after_sales(sh) == {"first": (1, 2), "later": (1, 2)}          # 1987 (day 472) was a real crash with a small gain; the unfinished one waits
 
 
 def test_quiet_and_broken_days(view):

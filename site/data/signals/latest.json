@@ -1,8 +1,8 @@
 {
-  "as_of": "2026-12-28",
-  "sp500": 7418.97,
-  "sp500_day_pct": -0.16,
-  "sp500_month_pct": 3.3,
+  "as_of": "2026-12-30",
+  "sp500": 7331.44,
+  "sp500_day_pct": -0.84,
+  "sp500_month_pct": -0.2,
   "tbill_yield_pct": 4.12,
   "headline": "both signals say stay in stocks",
   "signals": {
@@ -13,49 +13,49 @@
       "decided_gap_pct": 0.41,
       "now": {
         "sell_below": 7198.0,
-        "buy_above": 7526.0,
-        "gap_pct": 0.7
+        "buy_above": 7525.0,
+        "gap_pct": -0.37
       },
       "times_sold": 43,
       "times_selling_helped": 12,
       "follow": [
         {
           "since": "1929-01-02",
-          "yearly_pct": 9.61,
+          "yearly_pct": 9.6,
           "worst_drop_pct": 51.6,
-          "ten_thousand_became": 80275461
+          "ten_thousand_became": 79329785
         },
         {
           "since": "1959-01-02",
-          "yearly_pct": 10.46,
+          "yearly_pct": 10.44,
           "worst_drop_pct": 33.8,
-          "ten_thousand_became": 8673795
+          "ten_thousand_became": 8571614
         },
         {
           "since": "1990-01-02",
-          "yearly_pct": 9.77,
+          "yearly_pct": 9.73,
           "worst_drop_pct": 33.8,
-          "ten_thousand_became": 314378
+          "ten_thousand_became": 310674
         }
       ],
       "hold": [
         {
           "since": "1929-01-02",
-          "yearly_pct": 9.73,
+          "yearly_pct": 9.72,
           "worst_drop_pct": 84.0,
-          "ten_thousand_became": 89625134
+          "ten_thousand_became": 88569315
         },
         {
           "since": "1959-01-02",
-          "yearly_pct": 10.54,
+          "yearly_pct": 10.52,
           "worst_drop_pct": 55.3,
-          "ten_thousand_became": 9110798
+          "ten_thousand_became": 9003469
         },
         {
           "since": "1990-01-02",
-          "yearly_pct": 10.72,
+          "yearly_pct": 10.68,
           "worst_drop_pct": 55.3,
-          "ten_thousand_became": 432107
+          "ten_thousand_became": 427016
         }
       ]
     },
@@ -65,7 +65,7 @@
       "event": {
         "side": "SELL",
         "date": "2028-07-01",
-        "days": 550,
+        "days": 548,
         "shmita_year": 5789
       },
       "shmita_starts": "2028-09-21",
@@ -77,41 +77,41 @@
       "follow": [
         {
           "since": "1929-01-02",
-          "yearly_pct": 12.04,
+          "yearly_pct": 12.03,
           "worst_drop_pct": 53.8,
-          "ten_thousand_became": 691279498
+          "ten_thousand_became": 683135956
         },
         {
           "since": "1959-01-02",
-          "yearly_pct": 12.13,
+          "yearly_pct": 12.11,
           "worst_drop_pct": 33.8,
-          "ten_thousand_became": 24077749
+          "ten_thousand_became": 23794104
         },
         {
           "since": "1990-01-02",
-          "yearly_pct": 12.22,
+          "yearly_pct": 12.19,
           "worst_drop_pct": 33.8,
-          "ten_thousand_became": 711722
+          "ten_thousand_became": 703337
         }
       ],
       "hold": [
         {
           "since": "1929-01-02",
-          "yearly_pct": 9.73,
+          "yearly_pct": 9.72,
           "worst_drop_pct": 84.0,
-          "ten_thousand_became": 89625134
+          "ten_thousand_became": 88569315
         },
         {
           "since": "1959-01-02",
-          "yearly_pct": 10.54,
+          "yearly_pct": 10.52,
           "worst_drop_pct": 55.3,
-          "ten_thousand_became": 9110798
+          "ten_thousand_became": 9003469
         },
         {
           "since": "1990-01-02",
-          "yearly_pct": 10.72,
+          "yearly_pct": 10.68,
           "worst_drop_pct": 55.3,
-          "ten_thousand_became": 432107
+          "ten_thousand_became": 427016
         }
       ]
     }
@@ -130,21 +130,21 @@
       "follow": [
         {
           "since": "1929-01-02",
-          "yearly_pct": 8.33,
+          "yearly_pct": 8.32,
           "worst_drop_pct": 77.7,
-          "ten_thousand_became": 25457295
+          "ten_thousand_became": 25157398
         },
         {
           "since": "1959-01-02",
-          "yearly_pct": 8.64,
+          "yearly_pct": 8.62,
           "worst_drop_pct": 55.3,
-          "ten_thousand_became": 2792983
+          "ten_thousand_became": 2760081
         },
         {
           "since": "1990-01-02",
-          "yearly_pct": 8.3,
+          "yearly_pct": 8.27,
           "worst_drop_pct": 55.3,
-          "ten_thousand_became": 191098
+          "ten_thousand_became": 188846
         }
       ],
       "cases": [
@@ -247,21 +247,21 @@
       "follow": [
         {
           "since": "1929-01-02",
-          "yearly_pct": 10.38,
+          "yearly_pct": 10.36,
           "worst_drop_pct": 74.0,
-          "ten_thousand_became": 159139052
+          "ten_thousand_became": 157264332
         },
         {
           "since": "1959-01-02",
-          "yearly_pct": 11.27,
+          "yearly_pct": 11.25,
           "worst_drop_pct": 41.4,
-          "ten_thousand_became": 14263250
+          "ten_thousand_became": 14095223
         },
         {
           "since": "1990-01-02",
-          "yearly_pct": 13.02,
+          "yearly_pct": 12.99,
           "worst_drop_pct": 41.2,
-          "ten_thousand_became": 925891
+          "ten_thousand_became": 914983
         }
       ],
       "cases": [
@@ -364,21 +364,21 @@
       "follow": [
         {
           "since": "1929-01-02",
-          "yearly_pct": 10.62,
+          "yearly_pct": 10.6,
           "worst_drop_pct": 73.7,
-          "ten_thousand_became": 196707822
+          "ten_thousand_became": 194390527
         },
         {
           "since": "1959-01-02",
-          "yearly_pct": 11.41,
+          "yearly_pct": 11.38,
           "worst_drop_pct": 42.4,
-          "ten_thousand_became": 15449070
+          "ten_thousand_became": 15267074
         },
         {
           "since": "1990-01-02",
-          "yearly_pct": 13.05,
+          "yearly_pct": 13.01,
           "worst_drop_pct": 42.4,
-          "ten_thousand_became": 933728
+          "ten_thousand_became": 922728
         }
       ],
       "cases": [
@@ -481,21 +481,21 @@
       "follow": [
         {
           "since": "1929-01-02",
-          "yearly_pct": 10.73,
+          "yearly_pct": 10.72,
           "worst_drop_pct": 68.8,
-          "ten_thousand_became": 217368559
+          "ten_thousand_became": 214807872
         },
         {
           "since": "1959-01-02",
-          "yearly_pct": 11.45,
+          "yearly_pct": 11.43,
           "worst_drop_pct": 43.4,
-          "ten_thousand_became": 15926001
+          "ten_thousand_became": 15738387
         },
         {
           "since": "1990-01-02",
-          "yearly_pct": 11.9,
+          "yearly_pct": 11.86,
           "worst_drop_pct": 43.4,
-          "ten_thousand_became": 639893
+          "ten_thousand_became": 632354
         }
       ],
       "cases": [
@@ -595,14 +595,14 @@
     "ends": "2029-09-10",
     "last_watch_ended": "2023-09-16",
     "last_ended": "2022-09-26",
-    "price": 7418.97,
+    "price": 7331.44,
     "sell_below": 7037.0,
     "sign_on": false,
     "sold_on": "",
     "buy_above": null,
     "this_time": [],
     "high": 7818.93,
-    "avg": 7395.06,
+    "avg": 7402.03,
     "odds": {
       "pct": {
         "0season": 28,
@@ -612,6 +612,33 @@
         "2season": 66,
         "2other": 23
       },
+      "days": {
+        "0season": [
+          1146,
+          4030
+        ],
+        "0other": [
+          1775,
+          11450
+        ],
+        "1season": [
+          398,
+          1193
+        ],
+        "1other": [
+          404,
+          1878
+        ],
+        "2season": [
+          1719,
+          2606
+        ],
+        "2other": [
+          751,
+          3207
+        ]
+      },
+      "through": "2025-12-29",
       "season": {
         "fell": 7,
         "times": 15
@@ -624,60 +651,100 @@
     "first_sales": [
       {
         "days": 1,
-        "gain": 1.196
+        "gain": 1.196,
+        "sold": "1930-07-02",
+        "fell": -0.4037,
+        "next_day": -0.0103
       },
       {
         "days": 1,
-        "gain": 0.223
+        "gain": 0.223,
+        "sold": "1937-07-02",
+        "fell": -0.4586,
+        "next_day": 0.035
       },
       {
         "days": 788,
-        "gain": 0.092
+        "gain": 0.092,
+        "sold": "1946-08-28",
+        "fell": -0.1769,
+        "next_day": 0.0018
       },
       {
         "days": 710,
-        "gain": -0.005
+        "gain": -0.005,
+        "sold": "1953-06-10",
+        "fell": -0.0353,
+        "next_day": 0.0089
       },
       {
         "days": 615,
-        "gain": -0.011
+        "gain": -0.011,
+        "sold": "1960-03-07",
+        "fell": -0.0337,
+        "next_day": -0.0102
       },
       {
         "days": 320,
-        "gain": -0.044
+        "gain": -0.044,
+        "sold": "1966-05-17",
+        "fell": -0.1247,
+        "next_day": 0.0178
       },
       {
         "days": 303,
-        "gain": 0.654
+        "gain": 0.654,
+        "sold": "1973-04-30",
+        "fell": -0.1627,
+        "next_day": 0.0012
       },
       {
         "days": 117,
-        "gain": -0.033
+        "gain": -0.033,
+        "sold": "1979-10-26",
+        "fell": -0.0234,
+        "next_day": 0.0014
       },
       {
         "days": 472,
-        "gain": 0.061
+        "gain": 0.061,
+        "sold": "1987-10-16",
+        "fell": -0.2079,
+        "next_day": -0.2047
       },
       {
         "days": 103,
-        "gain": 0.515
+        "gain": 0.515,
+        "sold": "2000-10-12",
+        "fell": -0.2737,
+        "next_day": 0.0334
       },
       {
         "days": 149,
-        "gain": 0.287
+        "gain": 0.287,
+        "sold": "2007-11-27",
+        "fell": -0.4732,
+        "next_day": 0.0286
       },
       {
         "days": 420,
-        "gain": -0.155
+        "gain": -0.155,
+        "sold": "2015-08-25",
+        "fell": -0.0206,
+        "next_day": 0.039
       },
       {
         "days": 237,
-        "gain": 0.0
+        "gain": 0.0,
+        "sold": "2022-02-23",
+        "fell": -0.1535,
+        "next_day": 0.015
       }
     ],
     "daily": {
       "all": 7.71,
       "without_best": 3.51,
+      "without_four": 1.09,
       "typical": 1.03,
       "helped": 8,
       "times": 14,
@@ -694,14 +761,15 @@
       ],
       "follow": {
         "since": "1959-01-02",
-        "yearly_pct": 12.13,
+        "yearly_pct": 12.11,
         "worst_drop_pct": 33.8,
-        "ten_thousand_became": 24077749
+        "ten_thousand_became": 23794104
       }
     },
     "july": {
       "all": 1.78,
       "without_best": 1.09,
+      "without_four": 0.42,
       "typical": 1.0,
       "helped": 7,
       "times": 14,
@@ -718,16 +786,16 @@
       ],
       "follow": {
         "since": "1959-01-02",
-        "yearly_pct": 11.27,
+        "yearly_pct": 11.25,
         "worst_drop_pct": 41.4,
-        "ten_thousand_became": 14263250
+        "ten_thousand_became": 14095223
       }
     },
     "hold": {
       "since": "1959-01-02",
-      "yearly_pct": 10.54,
+      "yearly_pct": 10.52,
       "worst_drop_pct": 55.3,
-      "ten_thousand_became": 9110798
+      "ten_thousand_became": 9003469
     },
     "path": [
       {
@@ -1385,8 +1453,8 @@
         },
         {
           "year": 2026,
-          "plan": 777864524,
-          "stayed": 100850977
+          "plan": 768700976,
+          "stayed": 99662913
         }
       ],
       "1959": [
@@ -1732,8 +1800,8 @@
         },
         {
           "year": 2026,
-          "plan": 24077749,
-          "stayed": 9110798
+          "plan": 23794104,
+          "stayed": 9003469
         }
       ],
       "1990": [
@@ -1924,8 +1992,8 @@
         },
         {
           "year": 2026,
-          "plan": 711722,
-          "stayed": 432107
+          "plan": 703337,
+          "stayed": 427016
         }
       ]
     },
@@ -2739,13 +2807,13 @@
         "name": "10% off the high",
         "on": false,
         "plan": true,
-        "now": "5.1% below the highest close of the last year. Turns on at 7,037"
+        "now": "6.2% below the highest close of the last year. Turns on at 7,037"
       },
       {
         "name": "Below the 200-day average",
-        "on": false,
+        "on": true,
         "plan": true,
-        "now": "0.3% above it. The average is 7,395"
+        "now": "1.0% below it. The average is 7,402"
       },
       {
         "name": "Trend alarm",
@@ -2773,7 +2841,7 @@
       }
     ]
   },
-  "updated_at": "2026-12-28T23:15:39-05:00",
+  "updated_at": "2026-12-30T21:30:00-05:00",
   "readings": [
     {
       "topic": "Jobs",

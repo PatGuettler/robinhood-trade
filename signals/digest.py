@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date
 
 from signals.message import nice
 
@@ -28,17 +28,14 @@ def _table(head: list[str], rows: list[list[str]]) -> list[str]:
     return [f"| {' | '.join(head)} |", "|" + "---|" * len(head), *(f"| {' | '.join(map(clean, r))} |" for r in rows), ""]
 
 
-BIG = 0.20                                   # selling left 20%+ more money than staying in
+FELL = -0.15                                 # stocks closed at least 15% lower within a year of the sale
 
 
-def sell_window(sh: dict) -> dict | None:
-    """When the signs first came on in the past cycles with a big sell-off, moved to this cycle's calendar."""
-    day = lambda n: (date.fromisoformat(sh["watch_from"]) + timedelta(n)).isoformat()
-    big = sorted(x["days"] for x in sh["first_sales"] if x["gain"] >= BIG)
-    if not big:
-        return None
-    count = lambda late: [x["gain"] >= BIG for x in sh["first_sales"] if (x["days"] > big[-1]) == late]
-    return {"from": day(big[0]), "to": day(big[-1]), "in_time": count(False), "late": count(True)}
+def after_sales(sh: dict) -> dict:
+    """Did stocks really fall another 15% after the first sale of each past season? Split by sales in its first year and later."""
+    done = [x for x in sh["first_sales"] if x.get("fell") is not None]
+    count = lambda late: (sum(x["fell"] <= FELL for x in done if (x["days"] > 365) == late), sum((x["days"] > 365) == late for x in done))
+    return {"first": count(False), "later": count(True)}
 
 
 def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_trades: list[dict] = (), crowd: list[dict] = (), auto: float | None = None) -> tuple[str, str]:
@@ -145,14 +142,14 @@ def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_t
     text += ["## Shmita"]
     gap = (sh["price"] / sh["sell_below"] - 1) * 100
     if sh["phase"] == "out":
-        text += [f"* **Out of stocks.** Buy back if the S&P 500 closes above **{sh['buy_above'] or 0:,.0f}**. It is at {sh['price']:,.0f}."]
+        text += [f"* **{'Sell at the next open' if sh['sold_on'] > today else 'Out of stocks'}.** Buy back if the S&P 500 closes above **{sh['buy_above'] or 0:,.0f}**. It is at {sh['price']:,.0f}."]
     else:
         text += ["* **Checked again today: " + ("both sell signs are on.**" if sh["sign_on"] else "no sell-off signal.**") + (
             f" The signs come on if the S&P 500 closes below **{sh['sell_below']:,.0f}**. It is at {sh['price']:,.0f}, {gap:.1f}% above." if not sh["sign_on"] else f" The S&P 500 is at {sh['price']:,.0f}.")]
         text += [f"* **What they would mean now:** {'sell' if sh['phase'] == 'watching' else 'a warning, not a sell. They mean sell in the shmita sell season, from ' + nice(sh['watch_from'])}."]
-    w = sell_window(sh) if sh["phase"] != "out" else None
-    if w and today <= w["to"]:
-        text += [f"* **Sell window:** {year(w['from'])} to {year(w['to'])}. Every past big sell-off gave its signs in that stretch. An exact month can't be trusted."]
+    (a, b), (c, d) = after_sales(sh)["first"], after_sales(sh)["later"]
+    if sh["phase"] != "out":
+        text += [f"* **Sell season:** {year(sh['watch_from'])} to {year(sh['watch_until'])}." + (f" Sales in its first year were followed by another 15% fall {a} of {b} times, later ones {c} of {d}. Late signs count too: in 1987 they came one trading day before Black Monday." if b and d else "")]
     text += [f"* **Crash odds from here:** {o['now']['crashes']} of {o['now']['times']} past cycles fell 20% within a year. Any random month: {o['normal_pct']:.0f}%.",
              f"* **Riskiest months:** around {year(o['danger_from'])} to {year(o['danger_to'])}.", ""]
 
