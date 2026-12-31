@@ -276,7 +276,7 @@ export function roundtrips(fills) {
 
 export function nav(active) {
   const main = [["index.html", "Today"], ["bot.html", "Bot"], ["trades.html", "Trades"], ["shmita.html", "Shmita"]];
-  const more = [["engine.html", "Engine"], ["crowd.html", "Crowd buzz"], ["fund.html", "Autopilot bot"], ["report.html", "Bot Report Card"], ["research.html", "Regime & Crowd Data"], ["daytrader.html", "Old day-trading bot"], ["setup.html", "Old bot setup"], ["verify.html", "Old bot checks"]];
+  const more = [["engine.html", "Engine"], ["crowd.html", "Boomers"], ["fund.html", "Autopilot bot"], ["report.html", "Bot Report Card"], ["research.html", "Regime & Crowd Data"], ["daytrader.html", "Old day-trading bot"], ["setup.html", "Old bot setup"], ["verify.html", "Old bot checks"]];
   const qs = esc(DEV_QS), link = ([h, l]) => `<a class="nav-link${active === h ? " active" : ""}" href="${h}${qs}">${l}</a>`;
   document.getElementById("nav").innerHTML = `
     <a class="brand" href="index.html${qs}">Trade<span>Bot</span> <em>paper</em></a>

@@ -5,28 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://ffuwqllmvvgpwjdtmmlm.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <title>TradeBot — Crowd buzz</title>
+  <title>TradeBot — Boomers</title>
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
   <nav id="nav"></nav>
   <main>
-    <h1>What is the crowd excited or scared about?</h1>
-    <p class="subtitle" id="sub">Ordinary people on Reddit, StockTwits, 4chan and Bluesky, not professionals. Checked every 30 minutes on weekdays, 8 AM to 5 PM New York time.</p>
+    <h1>Boomers</h1>
+    <p class="subtitle" id="sub">What ordinary people online are excited or scared about. Checked every 5 minutes while the market is open.</p>
     <div id="verdict"></div>
     <div class="card">
-      <div class="card-head"><h2>The crowd account</h2></div>
+      <div class="card-head"><h2>The Boomers account</h2></div>
       <div id="account"></div>
-      <p class="muted">$100,000 of pretend money that only follows the crowd. It buys stocks the crowd is hopeful about that people discuss in at least 2 places. It sells at a 10% gain, a 20% loss, or when the crowd turns against the stock.</p>
+      <p class="muted">$100,000 of pretend money that only follows what people say online. It buys stocks people are hopeful about and discuss in at least 2 places. It sells at a 10% gain, a 20% loss, or when people turn against the stock.</p>
       <div class="btn-row"><a class="btn" href="bot.html#crowd">See its stocks and prices</a></div>
       <details class="rest"><summary>How did this do in the past?</summary>
         <p><b>Badly, most of the time.</b> The same rules on WallStreetBets' daily mood lists:</p>
-        <table class="shown"><thead><tr><th>Period</th><th class="num">Crowd rules</th><th class="num">S&amp;P 500</th></tr></thead><tbody>
+        <table class="shown"><thead><tr><th>Period</th><th class="num">Boomers</th><th class="num">S&amp;P 500</th></tr></thead><tbody>
           <tr><td>Apr 2021 to Apr 2023</td><td class="num neg">−22.5%</td><td class="num pos">+2.6%</td></tr>
           <tr><td>Oct to Dec 2025</td><td class="num neg">−12.3%</td><td class="num pos">+3.7%</td></tr>
           <tr><td>2026</td><td class="num pos">+27.3%</td><td class="num pos">+7.5%</td></tr></tbody></table>
         <p class="muted">The rules were chosen on 2026, so that row flatters them. In the first period the money fell 66% from its high. All 15 versions we tried lost money there. This bot is here to see if following the crowd works live, with more places to listen. Don't copy it.</p>
       </details>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Where it listens</h2></div>
+      <div id="sources"></div>
+      <p class="muted">Checks run every 5 minutes while the market is open, every 15 minutes before and after it (7 AM to 8 PM New York time), and every hour at night and on weekends. On StockTwits, stocks it owns are read about every 10 minutes and the others take turns, because StockTwits limits how often we may ask. Only counts are kept for good, never names.</p>
+      <p class="muted">Facebook, X, Discord and TikTok don't let programs read posts for free, so they are missing.</p>
     </div>
     <section class="kpis" id="kpis"></section>
     <div class="card">
@@ -41,12 +47,12 @@
         <option value="up">Crowd thinks it goes up</option><option value="down">Crowd thinks it goes down</option>
         <option value="tip">Mostly tips</option><option value="fear">Mostly fear</option><option value="vibe">Mostly a vibe</option></select></div>
       <div id="stocks"></div>
-      <p class="muted"><b>Tip</b>: telling others what to buy. <b>Fear</b>: worry, selling or crash talk. <b>Vibe</b>: a feeling with no reason, like rockets and "to the moon". Sorted by simple word lists, so jokes and sarcasm fool it. <b>Crowd says</b> counts two votes, StockTwits and Reddit. If they disagree, the crowd is split. <b>On</b> lists where people are talking about it; Yahoo means its list of most looked-up stocks. Reddit and 4chan counts from <a href="https://apewisdom.io" target="_blank" rel="noopener noreferrer">ApeWisdom</a>, Reddit mood from <a href="https://tradestie.com" target="_blank" rel="noopener noreferrer">Tradestie</a>.</p>
+      <p class="muted"><b>Tip</b>: telling others what to buy. <b>Fear</b>: worry, selling or crash talk. <b>Vibe</b>: a feeling with no reason, like rockets and "to the moon". Sorted by simple word lists, so jokes and sarcasm fool it. <b>People say</b> counts two votes, StockTwits and Reddit. If they disagree, the crowd is split. <b>On</b> lists where people are talking about it; Yahoo means its list of most looked-up stocks, and forums means the smaller ones together. Reddit and 4chan counts from <a href="https://apewisdom.io" target="_blank" rel="noopener noreferrer">ApeWisdom</a>, Reddit mood from <a href="https://tradestie.com" target="_blank" rel="noopener noreferrer">Tradestie</a>.</p>
     </div>
     <div class="card" id="posts-card">
       <div class="card-head"><h2>Read the posts</h2></div>
       <div class="post-pick"><div><label for="post-stock">Stock</label><select id="post-stock"></select></div>
-        <div><label for="post-source">From</label><select id="post-source"><option value="">Everywhere</option><option>StockTwits</option><option>Bluesky</option><option>Mastodon</option><option>News</option></select></div></div>
+        <div><label for="post-source">From</label><select id="post-source"><option value="">Everywhere</option><option>StockTwits</option><option>Bluesky</option><option>TradingView</option><option>Seeking Alpha</option><option>Motley Fool</option><option>Hacker News</option><option>Elite Trader</option><option>Mastodon</option><option>News</option></select></div></div>
       <div id="reddit"></div>
       <div id="posts"></div>
       <h3>A year of Reddit talk</h3>

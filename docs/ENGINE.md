@@ -149,7 +149,7 @@ Five bots, $100,000 each, from 2026-12-22 (the Autopilot's first trading day) to
 |---|---|---|---|
 | 10% plan | `engine/swing.py` | `swing.days` in the engine document | Filled in: the engine starts it on the evening of 2026-12-21 and runs each day in turn |
 | 10% v2 | `engine/swing.py` with `sectors` | `swing2.days` in the engine document | Filled in the same way, up to 2026-12-31 |
-| Crowd | `supabase/functions/crowd` | `crowd_days` | Filled in by `replay.mjs` (docs/CROWD.md) |
+| Boomers (called Crowd until 2026-12-31) | `supabase/functions/crowd` | `crowd_days` | Filled in by `replay.mjs` (docs/CROWD.md) |
 | Autopilot | `fund/` | `fund_days` | Traded live |
 | Shmita plan | `engine/trial.py` | `plan.days` in the engine document | Filled in: the plan said stocks on every one of those days |
 

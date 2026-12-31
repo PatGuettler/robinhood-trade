@@ -1,19 +1,27 @@
-# Crowd buzz
+# Boomers (the crowd bot)
+
+Called Crowd until 2026-12-31. The code, tables and account name still say `crowd`, so no record is broken.
 
 What ordinary people say about stocks on social media, and whether they turn out to be right.
 
 * **Sources, all free and without a key:** ApeWisdom counts stock mentions on Reddit (WallStreetBets and similar groups; it has no
   YoloStocks group). StockTwits gives the latest 30 posts per stock, many tagged bullish or bearish by their authors.
   Tradestie gives the mood on WallStreetBets. Reddit itself blocks automated reading.
-* **When:** every 30 minutes, 8:10 AM to 4:40 PM New York time on weekdays (every hour until 2026-12-30), by the `crowd` edge function in Supabase.
-* **Saved for good:** counts only, in `crowd` and `crowd_calls`. No posts and no usernames.
+* **When (from 2026-12-31, after the close):** every 5 minutes while the market is open, every 15 minutes from 7 AM to 8 PM on weekdays outside market hours, hourly at night and on weekends (`private.wake_crowd`). It was every 30 minutes before.
+  Counts, Reddit's mood, prices and the feeds are new at every check. StockTwits, Bluesky, Mastodon and headlines are asked per stock, so each check reads 13 stocks and keeps the last answer for the rest:
+  owned stocks every 10 minutes, new names next, then the oldest (`readFirst`). StockTwits allows about 200 reads an hour.
+* **Wider feeds (from 2026-12-31, `feeds.ts`):** TradingView ideas, Seeking Alpha articles, the Motley Fool board, Hacker News comments and Elite Trader threads. Each is a public feed that its robots.txt allows. They count as places, not toward the mood.
+  TradingView counts from 2 ideas a day, Seeking Alpha from 3 articles, and the small forums (Motley Fool, Hacker News, Elite Trader, Mastodon) together from 3 posts.
+* **Hourly counts:** `crowd_hours` has the new posts per hour, stock and place, with their mood, each post counted once. It starts on 2026-12-31 and is kept for good, so more places can be tested later. `crowd_listening` shows which places answered.
+* **Looked at and left out:** Facebook, X, Discord and TikTok (no free access), Reddit's own pages, 4chan's own feed and Google News (robots.txt says no), Lemmy (almost no stock posts), Tumblr (blocked), YouTube (needs a key).
+* **Saved for good:** counts only, in `crowd`, `crowd_hours` and `crowd_calls`. No posts and no usernames.
 * **Two votes (from 2026-12-31):** StockTwits' tags and Reddit's mood. [Tradestie](https://tradestie.com/apps/reddit/api/) scores WallStreetBets comments from -1 to 1 for the 50 most discussed stocks, every 15 minutes, free with a link back.
   It counts from 5 comments and a score of at least 0.05 either way. One vote alone is enough; if they disagree the crowd is split and no call is made. `basis` says who voted.
   This changed the rule, so the score restarted on 2026-12-31; the four earlier calls stay in the table.
 * **Places (from 2026-12-31):** Reddit (10+ mentions a day), StockTwits (its trending list), 4chan (3+ mentions, from ApeWisdom), Bluesky (10+ posts a day naming the $TICKER)
   and Yahoo Finance (its list of most looked-up stocks). They show how widely a stock is discussed. Only StockTwits and Reddit vote on the mood.
 * **Reddit since 2021:** `reddit_days` holds Tradestie's comment counts and mood for the 50 most discussed stocks a day. It has no data for Nov 2023 to Apr 2024 and Nov 2024 to Aug 2025.
-* **To read:** `crowd_posts` holds a few StockTwits posts, Bluesky posts, Mastodon posts and Yahoo Finance headlines per stock, with links. Each check replaces them. Bluesky, Mastodon and headlines do not count toward the mood.
+* **To read:** `crowd_posts` holds a few StockTwits posts, Bluesky posts, Mastodon posts and Yahoo Finance headlines per stock, with links. They are replaced when the stock is read again, and posts from the wider feeds leave after a day. Bluesky, Mastodon and headlines do not count toward the mood.
   Reddit blocks programs from reading its posts (its robots.txt and policy say so), so the page links to searches on Reddit instead.
 * **Tip, fear, vibe:** fixed word lists in `supabase/functions/crowd/rules.ts`. One post can count as more than one.
 * **Surge:** a stock's share of all Reddit stock talk against its share a day earlier.
@@ -24,7 +32,7 @@ What ordinary people say about stocks on social media, and whether they turn out
 The word lists were last changed on 2026-12-28 ("short squeeze" stopped counting as fear), minutes after the first three calls were
 recorded and before any result came in.
 
-## The crowd account
+## The Boomers account
 
 $100,000 of pretend money that only follows the crowd (`follow()` in `supabase/functions/crowd/rules.ts`). It trades at every check while the market is open, at the price seen at that moment, with 0.1% costs each way.
 
