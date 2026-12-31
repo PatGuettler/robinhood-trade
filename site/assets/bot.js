@@ -10,8 +10,8 @@ const PARTS = { ...BOTS, ...TESTS }, HUES = { swing: "#338ced", swing2: "#338ced
 const HOW = {
   swing: ["Buys jumpy stocks on a dip and takes a quick 10%.", "An S&P 500 stock falls to its average price of the last 20 days or lower.", "It gains 10%, or closes 20% under the price paid.", "Prices that swing up and down, or climb.", "Long crashes. It keeps buying as stocks fall."],
   swing2: ["The 10% plan with brakes for a crash.", "An S&P 500 stock falls to its average price of the last 20 days or lower. But it owns at most 4 stocks from one sector, and never buys while the whole market is jumpy.", "It gains 10%, or closes 20% under the price paid.", "Prices that swing up and down, or climb. It should fall less than the 10% plan.", "Fast climbs, when it makes less, and slow slides."],
-  crowd: ["Buys what people online are excited about.", "At least two places talk about a stock and the mood on StockTwits and Reddit is hopeful. It listens to Reddit, StockTwits, TradingView, Seeking Alpha, 4chan, Bluesky, Yahoo and a few forums, every 5 minutes while the market is open.", "It gains 10%, falls 20%, or the mood turns.", "Hype that keeps going.", "Hype that fades. It lost money in both past periods we could test."],
-  autopilot: ["Five separate risky bets: a 3x Nasdaq fund, calm markets, bitcoin, stocks that jump, and options.", "A bet's own signal is good, such as the Nasdaq being above its 200-day average.", "That signal ends, or the bet hits its stop loss.", "Strong climbs.", "Choppy markets with many false starts. In a long crash it mostly sits in cash."],
+  crowd: ["Buys what people online are excited about.", "At least two places talk about a stock and the mood on StockTwits and Reddit is hopeful. It listens to Reddit, StockTwits, TradingView, Seeking Alpha, 4chan, Bluesky, Yahoo and a few forums, every 5 minutes while the market is open. It skips tiny stocks and ones already up more than 50% that day.", "It gains 25%, falls 20%, or the mood turns gloomy twice in a row.", "Hype that keeps going.", "Hype that fades. It lost money in both past periods we could test."],
+  autopilot: ["Five separate risky bets: a 3x Nasdaq fund, calm markets, bitcoin, stocks that jump, and options.", "A bet's own signal is good, such as the Nasdaq being clearly above its 200-day average. Money no bet is using earns interest in T-bills.", "That signal ends, or the bet hits its stop loss.", "Strong climbs.", "Choppy markets with many false starts. In a long crash it mostly sits in T-bills, which pay interest."],
   shmita: ["Owns the whole S&P 500 and steps aside for a shmita sell-off.", "It stays in stocks. After a sale it buys back once stocks climb 20% from their low.", "Both warning signs trigger during sell season, July 2028 to September 2030.", "Big, long falls during sell season.", "Falls before July 2028, which it sits through, and quick rebounds after a sale."],
 };
 const PLANS = ["swing", "swing2"], DASHED = new Set(["swing2"]);                       // version 2 shares its colour with the original and is dashed
@@ -112,7 +112,7 @@ function past(e, journal, bets, trades, crowd) {
   for (const k of ["stocks", "funds"]) out.push(...(e?.picks[k].history || []).map(t => ({ part: k, ...t, gain: t.gain_pct, why: t.why || "joined the top of the list" })));
   for (const j of journal.filter(j => ["BUY", "SELL"].includes(j.type) && j.sleeve !== "benchmark")) {
     const b = bets.find(x => x.source === "live" && x.bet === j.sleeve && x.ticker === j.ticker && (j.type === "BUY" ? x.bought_on : x.sold_on) === j.day);
-    out.push({ part: "autopilot", day: j.day, side: j.type, ticker: j.ticker, name: NAMES[j.ticker] || "", price: num(j.price), amount: Math.abs(num(j.cash_delta)), gain: j.type === "SELL" && b ? num(b.return_pct) : null, why: j.type === "BUY" ? b?.why_bought : b?.why_sold });
+    out.push({ part: "autopilot", day: j.day, side: j.type, ticker: j.ticker, name: NAMES[j.ticker] || "", price: num(j.price), amount: Math.abs(num(j.cash_delta)), gain: j.type === "SELL" && b ? num(b.return_pct) : null, why: j.ticker === "BIL" ? (j.type === "BUY" ? "Idle cash earns interest" : "Needed for another trade") : j.type === "BUY" ? b?.why_bought : b?.why_sold });
   }
   for (const t of trades) {
     out.push({ part: "day", day: t.day, time: t.bought_at, side: "BUY", ticker: t.ticker, name: IDEAS[t.strategy], price: num(t.buy_price), amount: DAY_SIZE, why: t.why_bought });
@@ -196,7 +196,7 @@ function drawTrial(m, series, spy, now) {
     <div class="race">${line.map(r => `<${r.k ? `button data-bot="${r.k}"` : `div class="mark"`}><span class="place">${r.k ? ++place : ""}</span><i ${DASHED.has(r.k) ? `class="ring" style="border-color:${HUES[r.k]}"` : `style="background:${HUES[r.k] || "var(--muted)"}"`}></i><span class="who">${esc(r.name)}</span><b>${usd(r.v).replace(/\.\d\d$/, "")}</b><em class="${tone(r.v - BASE)}">${Math.abs(r.v - BASE) < 5 ? "0.00%" : pct((r.v / BASE - 1) * 100)}</em></${r.k ? "button" : "div"}>`).join("")}</div>
     ${chart(days, series)}
     <details class="rest"><summary>Show every day</summary>${table([{ label: "Day", html: d => `${day(d)}${d < TRIAL.live ? `<div class="small muted">Filled in*</div>` : ""}` }, ...Object.keys(BOTS).map(k => ({ label: BOTS[k].replace(" plan", ""), num: 1, html: d => { const v = series[k].get(d); return v ? `<span class="${tone(v - BASE)}">${pct((v / BASE - 1) * 100)}</span>` : "—"; } }))], [...days].reverse())}</details>
-    <p class="small muted">*Autopilot traded live from day 1. The other four started later, so their days before Dec 31 (Jan 4 for v2) were filled in afterwards: the same rules on the real prices, using only what was known at each moment. Those trades say "Filled in".</p>`;
+    <p class="small muted">*Autopilot traded live from day 1. The other four started later, so their days before Dec 31 (Jan 4 for v2) were filled in afterwards: the same rules on the real prices, using only what was known at each moment. Those trades say "Filled in". On Dec 31, after the close, Autopilot started earning interest on idle cash and switches less often, and Boomers got a higher profit price and stricter buying. Their earlier days stay as they were.</p>`;
   for (const b of $("trial").querySelectorAll("[data-bot]")) b.addEventListener("click", () => { $("acct").value = b.dataset.bot; drawAccount(); $("port").scrollIntoView({ behavior: "smooth", block: "start" }); });
 }
 
@@ -255,10 +255,10 @@ function drawAccount() {
   const { own, next, money: m, filled, opens, when } = view, k = acct(), a = m[k];
   const list = own.filter(r => inView(r) && r.ticker !== "BIL").sort((x, y) => !!y.leaving - !!x.leaving || y.value - x.value), orders = next.filter(inView), buys = orders.filter(o => o.side === "BUY"), sells = orders.filter(o => o.side === "SELL");
   if (a && a.from) {
-    const up = a.total - a.from, share = a.total ? a.stocks / a.total * 100 : 0;
+    const parked = own.filter(r => inView(r) && r.ticker === "BIL").reduce((x, r) => x + r.value, 0), up = a.total - a.from, share = a.total ? a.stocks / a.total * 100 : 0;
     $("port").innerHTML = `<div class="total">${usd(a.total)}</div><div class="${tone(up)}">${usd(up, true)} (${pct(up / a.from * 100)}) <span class="muted">since the start</span></div>
       <div class="split" role="img" aria-label="${share.toFixed(0)}% in the market"><i style="width:${share}%"></i></div>
-      <div class="two"><div><span><i class="dot in"></i>In the market</span><b>${usd(a.stocks)}</b><em>${share.toFixed(0)}%</em></div><div><span><i class="dot"></i>Cash</span><b>${usd(a.cash)}</b><em>${(100 - share).toFixed(0)}%</em></div></div>`;
+      <div class="two"><div><span><i class="dot in"></i>In the market</span><b>${usd(a.stocks)}</b><em>${share.toFixed(0)}%</em></div><div><span><i class="dot"></i>Cash</span><b>${usd(a.cash)}</b><em>${(100 - share).toFixed(0)}%</em></div></div>${parked > 1 ? `<p class="small muted">${usd(parked)} of the cash is in T-bills, earning interest.</p>` : ""}`;
   } else {
     const v = list.reduce((x, r) => x + r.value, 0);
     $("port").innerHTML = `<div class="total">${usd(v)}</div><p class="muted">This arrives with the next evening update.</p>`;
@@ -319,7 +319,7 @@ async function main() {
   $("when").innerHTML = table([{ label: "Part", cls: () => "wrap", html: r => `<b>${r[0]}</b><div class="small muted">${r[1]}</div>` }, { label: "Buys and sells", cls: () => "wrap", html: r => r[2] }], [
     [PARTS.swing, "$100,000 in up to 20 stocks", "Sets its prices each evening and buys or sells when the next day's price reaches them. Loss exits sell at the next open. The results show up in the evening."],
     [PARTS.swing2, "$100,000 in up to 20 stocks", "Same as the 10% plan, but no more than 4 stocks from one sector, and no buying while the market is too jumpy. It still sells then."],
-    [`<a href="crowd.html">${PARTS.crowd}</a>`, "$100,000 in up to 10 stocks", "Every 5 minutes from 9:30 AM New York time. Buys what people online are hopeful about. Sells at a 10% gain, a 20% loss, or when the crowd turns against it."],
+    [`<a href="crowd.html">${PARTS.crowd}</a>`, "$100,000 in up to 10 stocks", "Every 5 minutes from 9:30 AM New York time. Buys what people online are hopeful about. Sells at a 25% gain, a 20% loss, or when the crowd turns against it."],
     [`<a href="shmita.html">${PARTS.shmita}</a>`, "$100,000 in the S&P 500 fund", "Holds stocks until the shmita plan says sell, then holds T-bills until it says buy back. Trades at the next open."],
     [PARTS.main, "$100,000", "Picks the strongest market once a month. Goes to T-bills any day that market closes under its 200-day average, or when the shmita plan says sell."],
     [PARTS.options, "$100,000", "One bet lasting about a year. Sells when the money doubles, when 70% of it is gone, when the options end, or when the shmita plan says sell. Then it tries again with a new $100,000."],

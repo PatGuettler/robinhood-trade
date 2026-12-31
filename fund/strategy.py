@@ -40,8 +40,10 @@ def breakouts(prices: dict[str, Series], members, day: str) -> list[dict]:
     return sorted(out, key=lambda r: (-r["volume"], r["ticker"]))
 
 
-def signals(prices: dict[str, Series], members, day: str) -> dict:
-    up, trend = _above_average(prices[R.TREND_FUND], day, R.TREND_DAYS)
+def signals(prices: dict[str, Series], members, day: str, was_up: bool = False) -> dict:
+    """`was_up`: whether the Nasdaq trend was on at the last decision. It needs a 2% move past the average to change."""
+    _, trend = _above_average(prices[R.TREND_FUND], day, R.TREND_DAYS)
+    up = trend > (-R.TREND_BUFFER if was_up else R.TREND_BUFFER)
     vix, vix3 = (prices[s].at(day) if s in prices else None for s in (R.VIX, R.VIX3M))
     if vix is None or vix3 is None:
         raise ValueError(f"no volatility index for {day}")
@@ -50,7 +52,7 @@ def signals(prices: dict[str, Series], members, day: str) -> dict:
     b_up, b = _above_average(btc, day, R.BITCOIN_DAYS) if btc and btc.at(day) is not None else (False, 0.0)
     svxy = prices.get(R.SWITCHES["volatility"])
     return {"on": {"turbo": up, "volatility": bool(v < 1 and svxy and svxy.at(day) is not None), "bitcoin": b_up},
-            "nasdaq_vs_200day": trend, "vix_vs_3month": v, "bitcoin_vs_50day": b,
+            "nasdaq_was_up": was_up, "nasdaq_vs_200day": trend, "vix_vs_3month": v, "bitcoin_vs_50day": b,
             "option": options.choose(prices, day) if up else None, "breakouts": breakouts(prices, members, day)}
 
 
@@ -114,4 +116,8 @@ def orders(sig: dict, held: dict[str, dict[str, int]], day: str) -> list[dict]:
             add("breakouts", "BUY", b["ticker"],
                 f"Jumped {b['gain']:.0%} on {b['volume']:.0f}x normal trading")
             stocks[b["ticker"]] = 0
+    buying = {o["sleeve"] for o in out if o["side"] == "BUY" and o["sleeve"] != "breakouts"}
+    for sleeve in sig.get("idle", []):               # last, so it only gets what the other orders leave
+        if sleeve not in buying:
+            add(sleeve, "BUY", R.PARK, "Idle cash earns interest in T-bills until the next trade")
     return out

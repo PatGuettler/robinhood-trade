@@ -22,8 +22,9 @@ MARKET = "SPY"
 # Sleeves that are either all in one fund or all in cash.
 SWITCHES = {"turbo": "TQQQ", "volatility": "SVXY", "bitcoin": "IBIT"}
 FUND_NAMES = {"TQQQ": "3x daily Nasdaq-100 fund", "SVXY": "Fund that is short market volatility",
-              "IBIT": "Bitcoin fund", "SPY": "S&P 500 fund"}
-TREND_FUND, TREND_DAYS = "QQQ", 200          # turbo and options: Nasdaq-100 above its 200-day average
+              "IBIT": "Bitcoin fund", "SPY": "S&P 500 fund", "BIL": "T-bill fund"}
+TREND_FUND, TREND_DAYS = "QQQ", 200          # turbo and options: Nasdaq-100 above its 200-day average...
+TREND_BUFFER = 0.02                          # ...by 2% to switch on, and 2% below it to switch off, so small wiggles cause no trades
 VIX, VIX3M = "^VIX", "^VIX3M"                # volatility: short it only while the market is calm (1M < 3M)
 BITCOIN_DAYS = 50
 
@@ -50,6 +51,7 @@ EXITS = {"turbo": (0.25, None), "volatility": (0.20, None), "bitcoin": (0.20, No
 
 REBALANCE_BAND = 0.10                        # move money between sleeves only if one is 10%+ off
 IDLE_CASH = 0.02
+PARK = "BIL"                                 # T-bills hold what a sleeve is not using, so it earns interest
 SLIPPAGE = {"fund": 0.0005, "stock": 0.0010, "option": 0.03}   # cost of each trade
 DELISTED_AFTER_DAYS = 10
 JUDGE_AFTER_DAYS = 365
@@ -62,7 +64,7 @@ def rules_id() -> str:
 
 
 def core_symbols() -> list[str]:
-    return sorted({MARKET, TREND_FUND, VIX, VIX3M, VXN, RATE, *SWITCHES.values()})
+    return sorted({MARKET, TREND_FUND, VIX, VIX3M, VXN, RATE, PARK, *SWITCHES.values()})
 
 
 def is_option(t: str) -> bool:

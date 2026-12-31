@@ -36,13 +36,33 @@ recorded and before any result came in.
 
 $100,000 of pretend money that only follows the crowd (`follow()` in `supabase/functions/crowd/rules.ts`). It trades at every check while the market is open, at the price seen at that moment, with 0.1% costs each way.
 
-* **Buys** stocks (not funds) over $2 when the crowd says up and at least 2 places are talking about them. The most widely discussed come first. Up to 10 stocks, a tenth of the account each.
-* **Sells** at a 10% gain, at a 20% loss, or when the crowd says down. It does not buy a stock back on the day it sold it.
+* **Buys** stocks (not funds) over $2 when the crowd says up and at least 2 places are talking about them. Skips stocks where less than $20 million a day usually changes hands, and ones already up more than 50% that day. The most widely discussed come first. Up to 10 stocks, a tenth of the account each.
+* **Sells** at a 25% gain, at a 20% loss, or when the crowd says down.
+* **Two readings in a row** must say up to buy, or down to sell (`mood_before`). It does not buy a stock back on the day it sold it.
 * **Saved:** `crowd_trades` (every trade with its reasons; a finished one never changes) and `crowd_days` (the account's value each day). Both are in `all_trades` and on the Bot, Trades and Crowd pages, and in the evening email.
+
+### What changed on 2026-12-31 (after the close, live from Jan 4, 2027)
+
+* **25% profit price instead of 10%.** Profit prices of 15% to 40% all beat 10% in 2021-2023 and were close in the later periods. Trades bought before keep their 10% price.
+* **Two readings in a row.** Of 65 first "down" readings from Dec 28 to 31, only 34 were still down at the next one; for "up", 42 of 63. With checks every 5 minutes instead of 30, one odd reading would cause more false sales.
+  The daily Reddit history cannot test this. Waiting a whole second day before selling did worse in three of four periods, so the wait is one reading (about 10 minutes for owned stocks).
+* **No tiny or spiking stocks.** On Dec 31 it bought WNW at $3.44 and sold at $4.19 within an hour. WNW had closed at $0.61 the day before. That one sale made more than the account's whole profit so far. The limits changed little in the past test; they keep out trades that could not be copied.
+
+Tried and left out: at most 2 to 4 stocks per theme, stop losses of 10% to 30%, never selling on the mood, and higher minimum prices. None helped in every period.
 
 ### Past test
 
 Reddit only (Tradestie's daily WallStreetBets lists), bought at the next day's open, 0.1% cost each way. The live rule of "at least 2 places" could not be tested, because the other places have no history.
+
+Old and new rules, average of up to 10 start dates (the worst fall in brackets):
+
+| Period | New rules | Old rules | S&P 500 |
+|---|---|---|---|
+| 2021-04-15 to 2023-04-28 | -2% (-58%) | -42% (-71%) | +3% |
+| 2025-10-16 to 2025-12-31 | -5% (-14%) | -3% (-14%) | +4% |
+| 2025-12 to 2026-12 | +8% (-20%) | +16% (-20%) | +8% |
+
+The old rules' first test, from one start date:
 
 | Period | Crowd rules | S&P 500 | Worst fall | Sales | Won |
 |---|---|---|---|---|---|

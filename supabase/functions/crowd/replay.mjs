@@ -3,6 +3,7 @@
 //
 // Until the first saved check (Dec 28, 3:44 PM) it knows only Reddit's list of the weekday before, read at 9:40 AM. After that it uses
 // each saved check at the time it was made. Prices are Yahoo's at that minute. Chart prices are only used for the minutes themselves, never ahead.
+// It ran before the changes of 2026-12-31 (two readings in a row, 25% profit price), so running it again gives other trades.
 // Only Reddit and StockTwits were recorded in those days, so one place is enough here instead of two.
 import { readFileSync } from "node:fs";
 import { follow, isTicker, placesOf, redditSays, themeOf } from "./rules.ts";

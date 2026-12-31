@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { fool, hackernews, readFirst, seekingalpha, tickersIn, tradingview } from "../supabase/functions/crowd/feeds.ts";
-import { buzz, follow, isCall, isTicker, parseReddit, parseTrending, parseWsb, placesOf, readMood, readPosts, redditSays, says, settle, skyCount, together } from "../supabase/functions/crowd/rules.ts";
+import { buzz, follow, isCall, isTicker, parseDays, parseReddit, parseTrending, parseWsb, placesOf, readMood, readPosts, redditSays, says, settle, skyCount, together } from "../supabase/functions/crowd/rules.ts";
 
 const now = Date.UTC(2026, 11, 28, 20), post = (body, tag, hours = 1) => ({ body, created_at: new Date(now - hours * 3600e3).toISOString(), entities: { sentiment: tag ? { basic: tag } : null } });
 
@@ -60,28 +60,41 @@ test("Reddit is a second vote: it can confirm, decide alone, or split the crowd"
   assert.equal(parseWsb({ error: "limit" }).size, 0);
 });
 
-test("the crowd account: buys hopeful talk from two places, sells at +10%, -20% or when the crowd turns", () => {
-  const q = (price, more) => ({ price, prev: price, open: true, days: [], stock: true, splits: [], ...more });
-  const row = (ticker, mood = "up", places = ["Reddit", "Yahoo"], mentions = 20) => ({ ticker, name: ticker, theme: "Other", mentions, buzz: 4, mood, basis: "both", places });
+test("the crowd account: buys hopeful talk from two places, sells at +25%, -20% or when the crowd turns", () => {
+  const q = (price, more) => ({ price, prev: price, usual: 5e7, open: true, days: [], stock: true, splits: [], ...more });
+  const row = (ticker, mood = "up", places = ["Reddit", "Yahoo"], mentions = 20) => ({ ticker, name: ticker, theme: "Other", mentions, buzz: 4, mood, mood_before: mood, basis: "both", places });
   const empty = { held: [], cash: 100000, sold_today: ["OLD"] }, t0 = now, later = now + 1800e3;
   const quotes = new Map([["A", q(100)], ["B", q(50)], ["C", q(10)], ["ONE", q(10)], ["FUND", q(10, { stock: false })], ["CHEAP", q(1)], ["OLD", q(10)], ["SHUT", q(10, { open: false })]]);
   const a = follow(empty, [row("C"), row("A", "up", ["Reddit", "4chan", "Yahoo"]), row("B", "down"), row("ONE", "up", ["Reddit"]), row("FUND"), row("CHEAP"), row("OLD"), row("SHUT")], quotes, 700, t0);
   assert.deepEqual(a.trades.map(t => t.ticker), ["A", "C"]);
   assert.equal(a.cash, 80000);
   assert.ok(Math.abs(a.total - 100000 + 2 * 19.98) < 0.1);
-  assert.ok(a.trades[0].target_price === 110 && a.trades[0].stop_price === 80);
+  assert.ok(a.trades[0].target_price === 125 && a.trades[0].stop_price === 80);
   assert.match(a.trades[0].why_bought, /StockTwits and Reddit both say it goes up\. People are talking about it on Reddit, 4chan and Yahoo, 4\.0 times/);
 
   const book = { held: a.trades, cash: a.cash, sold_today: [] };
   const next = (pa, pc, rows = [], more) => follow(book, rows, new Map([["A", q(pa, more)], ["C", q(pc)]]), 707, later);
-  const won = next(110.5, 9);
-  assert.deepEqual(won.trades.map(t => [t.status, t.why_sold]), [["closed", "It reached its profit price, 10% up"], ["open", null]]);
-  assert.equal(won.trades[0].return_pct, 10.279);
-  assert.ok(Math.abs(won.cash - 80000 - 11027.9) < 0.2 && Math.abs(won.trades[0].spy_same_time_pct - 1) < 1e-9);
+  assert.equal(next(110.5, 9).trades[0].status, "open");
+  const won = next(125.5, 9);
+  assert.deepEqual(won.trades.map(t => [t.status, t.why_sold]), [["closed", "It reached its profit price, 25% up"], ["open", null]]);
+  assert.equal(won.trades[0].return_pct, 25.249);
+  assert.ok(Math.abs(won.cash - 80000 - 12524.9) < 0.2 && Math.abs(won.trades[0].spy_same_time_pct - 1) < 1e-9);
   assert.match(next(100, 8).trades[1].why_sold, /stop loss/);
   assert.match(next(100, 10, [row("A", "down")]).trades[0].why_sold, /crowd turned against it: StockTwits and Reddit both say down/);
   assert.equal(next(50, 10, [], { splits: [{ at: later - 1, times: 2 }] }).trades[0].status, "open");      // a 2-for-1 split is not a loss
   assert.equal(next(1, 10, [], { open: false }).trades[0].status, "open");
+
+  // Trades bought before Jan 4, 2027 keep the 10% price they were bought with.
+  const old = follow({ ...book, held: [{ ...a.trades[0], target_price: 110 }] }, [], new Map([["A", q(110.5)]]), 707, later).trades[0];
+  assert.deepEqual([old.status, old.why_sold], ["closed", "It reached its profit price, 10% up"]);
+
+  // One reading is not enough, in either direction.
+  const once = (t, mood, before) => ({ ...row(t, mood), mood_before: before });
+  assert.equal(next(100, 10, [once("A", "down", "up")]).trades[0].status, "open");
+  assert.equal(follow(empty, [once("A", "up", "split"), once("C", "up", null)], quotes, 700, t0).trades.length, 0);
+  // Tiny stocks and ones that already shot up, like WNW on Dec 31, 2026: 88 cents to $3.44 in a day.
+  const pump = new Map([["TINY", q(3, { usual: 1e6 })], ["PUMP", q(3.44, { prev: .61 })], ["NEW", q(9, { prev: null })], ["FINE", q(14, { prev: 10 })]]);
+  assert.deepEqual(follow(empty, ["TINY", "PUMP", "NEW", "FINE"].map(t => row(t)), pump, 700, t0).trades.map(t => t.ticker), ["FINE"]);
 
   const many = Array.from({ length: 14 }, (_, i) => "ABCDEFGHIJKLMN"[i] + "Q");
   const full = follow({ held: [], cash: 100000, sold_today: [] }, many.map(t => row(t)), new Map(many.map(t => [t, q(20)])), 700, t0);
@@ -129,4 +142,13 @@ test("wider places count toward the two a stock needs; small forums count as one
   const none = { mentions: 0, trending: false, chan: 0, sky: 0, yahoo: false };
   assert.deepEqual(placesOf({ ...none, ideas: 2, articles: 2, forums: 3 }), ["TradingView", "forums"]);
   assert.deepEqual(placesOf(none), []);
+});
+
+test("a normal day's trading is the middle of the finished days, so one wild day does not hide a tiny stock", () => {
+  const day0 = Date.parse("2026-11-30T14:30:00Z") / 1000, n = 15, timestamp = Array.from({ length: n }, (_, i) => day0 + i * 86400);
+  const json = (len) => ({ chart: { result: [{ meta: { regularMarketPrice: 5, regularMarketTime: timestamp[len - 1], gmtoffset: -18000, instrumentType: "EQUITY" }, timestamp: timestamp.slice(0, len),
+    indicators: { quote: [{ close: Array(len).fill(1), volume: Array.from({ length: len }, (_, i) => i === 7 ? 4e8 : 1e5) }] } }] } });
+  assert.equal(parseDays(json(n)).usual, 1e5);
+  assert.equal(parseDays(json(5)).usual, 0);
+  assert.deepEqual(Object.keys(parseDays(json(n)).days[0]), ["day", "close"]);
 });

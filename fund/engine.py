@@ -48,7 +48,9 @@ class Fund:
         sl["cash"] = round(sl["cash"] + cash, 2)
         if ticker and kind in ("BUY", "SELL", "SPLIT"):
             q = round(sl["pos"].get(ticker, 0) + qty, 6)
-            if q > 1e-6:
+            if q > 1e-6 and ticker == R.PARK:              # parked cash is not a bet: no age, no stop
+                sl["pos"][ticker] = q
+            elif q > 1e-6:
                 sl["pos"][ticker] = q
                 sl["days"].setdefault(ticker, 0)
                 entry = sl.setdefault("entry", {})            # the first price paid; its stop and profit prices count from here
@@ -154,15 +156,29 @@ class Fund:
             t, name = o["ticker"], o["sleeve"]
             if o["side"] != "BUY" or t not in opens:
                 continue
-            total, cash = self.value(name, opens), self.st["sleeves"][name]["cash"]
-            if R.is_option(t):
+            total = self.value(name, opens)
+            if t == R.PARK:
+                if self.st["sleeves"][name]["cash"] > R.IDLE_CASH * total:
+                    self._buy(day, name, t, total, opens, plan["id"])
+            elif R.is_option(t):
                 cost = round(opens[t] * (1 + R.slippage(t)), 4)
                 if cost <= 0:                         # markets were shut for weeks and it expired or became worthless
                     continue
-                n = int(total * R.OPTION_SPEND / cost) or int(cost <= min(total * R.OPTION_MAX_SPEND, cash))
+                n = int(total * R.OPTION_SPEND / cost) or int(cost <= total * R.OPTION_MAX_SPEND)
+                self._unpark(day, name, n * cost, opens, plan["id"])
+                n = min(n, int(self.st["sleeves"][name]["cash"] / cost))
                 self._buy(day, name, t, n * cost, opens, plan["id"], qty=n)
             else:
-                self._buy(day, name, t, total / R.BREAKOUT_SLOTS if name == "breakouts" else cash, opens, plan["id"])
+                want = total / R.BREAKOUT_SLOTS if name == "breakouts" else total
+                self._unpark(day, name, want, opens, plan["id"])
+                self._buy(day, name, t, want, opens, plan["id"])
+
+    def _unpark(self, day, name, need, opens, plan_id):
+        """Sells just enough T-bills for the sleeve to have `need` in cash."""
+        sl = self.st["sleeves"][name]
+        have = sl["pos"].get(R.PARK, 0) * opens.get(R.PARK, 0) * (1 - R.slippage(R.PARK))
+        if have and need > sl["cash"]:
+            self._sell(day, name, R.PARK, min(1.0, (need - sl["cash"]) / have), opens, plan_id)
 
     def _sell(self, day, name, t, share, opens, plan_id):
         q, p = self.st["sleeves"][name]["pos"].get(t, 0) * share, round(opens[t] * (1 - R.slippage(t)), 4)
@@ -185,7 +201,8 @@ class Fund:
         pool = 0.0
         for s in [s for s in R.SLEEVES if gap[s] > 1]:
             sl = self.st["sleeves"][s]
-            sellable = {t: q for t, q in sl["pos"].items() if t in opens and not R.is_option(t)}
+            self._unpark(day, s, gap[s], opens, plan_id)
+            sellable = {t: q for t, q in sl["pos"].items() if t in opens and t != R.PARK and not R.is_option(t)}
             worth = sum(q * opens[t] for t, q in sellable.items())
             if sl["cash"] < gap[s] and worth:
                 for t in sorted(sellable):
@@ -230,7 +247,10 @@ class Fund:
     def decide(self, members, created_at: str) -> dict | None:
         """Plans for the next open, or None when there is nothing to do."""
         day = self.st["last_day"]
-        sig = strategy.signals(self.px, members, day)
+        was_up = self.st.get("trend", R.SWITCHES["turbo"] in self.st["sleeves"]["turbo"]["pos"])
+        sig = strategy.signals(self.px, members, day, was_up)
+        self.st["trend"] = sig["on"]["turbo"]
+        sig["idle"] = [s for s in R.SLEEVES if self.st["sleeves"][s]["cash"] > R.IDLE_CASH * self.value(s)]
         held = {s: dict(sorted(self.st["sleeves"][s]["days"].items())) for s in R.SLEEVES}
         self._exits(sig)
         todo = strategy.orders(sig, held, day)

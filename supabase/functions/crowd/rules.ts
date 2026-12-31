@@ -137,19 +137,21 @@ export const parseTrending = (json: any): string[] => (json?.finance?.result?.[0
 export const isCall = (mentions: number, surge: number, mood: string) => mentions >= MIN_MENTIONS && surge >= SURGE && (mood === "up" || mood === "down");
 
 export type Day = { day: string; close: number };
-export type Quote = { price: number; prev: number | null; open: boolean; days: Day[]; stock: boolean; splits: { at: number; times: number }[] };
+export type Quote = { price: number; prev: number | null; usual: number; open: boolean; days: Day[]; stock: boolean; splits: { at: number; times: number }[] };
 // deno-lint-ignore no-explicit-any
 export function parseDays(json: any): Quote | null {
   const r = json?.chart?.result?.[0], m = r?.meta, c = r?.indicators?.quote?.[0]?.close;
   if (!m?.regularMarketPrice || !r.timestamp || !c) return null;
   const p = m.currentTradingPeriod?.regular, now = Date.now() / 1000;
   const today = new Date((now + m.gmtoffset) * 1000).toISOString().slice(0, 10), finished = p ? now > p.end + 300 : false;
-  const days = r.timestamp.map((t: number, i: number) => ({ day: new Date((t + m.gmtoffset) * 1000).toISOString().slice(0, 10), close: c[i] }))
+  const days = r.timestamp.map((t: number, i: number) => ({ day: new Date((t + m.gmtoffset) * 1000).toISOString().slice(0, 10), close: c[i], i }))
     .filter((d: Day) => typeof d.close === "number" && (d.day < today || finished));
+  // The dollars that change hands on a normal day: the middle one of the finished days, so one wild day does not count.
+  const v = r.indicators.quote[0].volume ?? [], dollars = days.map((d: { close: number; i: number }) => d.close * (v[d.i] ?? 0)).sort((a: number, b: number) => a - b);
   const before = days.filter((d: Day) => d.day < new Date((m.regularMarketTime + m.gmtoffset) * 1000).toISOString().slice(0, 10)).at(-1);
   // deno-lint-ignore no-explicit-any
   const splits = Object.values(r.events?.splits ?? {}).map((x: any) => ({ at: x.date * 1000, times: x.numerator / x.denominator })).filter((x) => x.times > 0);
-  return { price: m.regularMarketPrice, prev: before?.close ?? null, days, stock: m.instrumentType === "EQUITY", splits,
+  return { price: m.regularMarketPrice, prev: before?.close ?? null, usual: days.length < 10 ? 0 : dollars[Math.floor(dollars.length / 2)], days: days.map(({ day, close }: Day) => ({ day, close })), stock: m.instrumentType === "EQUITY", splits,
     open: !!p && now >= p.start && now < p.end && m.regularMarketTime >= p.start };
 }
 
@@ -171,13 +173,14 @@ export function settle(c: Call, stock: Day[], spy: Day[]): Result | null {
   return "ret_1d" in out ? out : null;
 }
 
-// The crowd account: pretend money that only follows the crowd. Buys what the crowd is hopeful about, sells at a 10% gain,
-// at a 20% loss, or when the crowd turns against it. Tested on past Reddit data: docs/CROWD.md. Changing a rule restarts the account.
-export const GAIN = 0.10, STOP = 0.20, SLOTS = 10, MIN_PRICE = 2, FEE = 0.001;
+// The crowd account: pretend money that only follows the crowd. Buys what the crowd is hopeful about, sells at a 25% gain,
+// at a 20% loss, or when the crowd turns against it. Tested on past Reddit data: docs/CROWD.md. Changed on 2026-12-31 after the close, live from Jan 4:
+// 25% instead of 10%, two readings in a row instead of one, and no tiny or already spiking stocks. Trades bought before keep their 10% price.
+export const GAIN = 0.25, STOP = 0.20, SLOTS = 10, MIN_PRICE = 2, MIN_TRADED = 20e6, MAX_JUMP = 0.5, FEE = 0.001;
 export type Trade = { id: string; ticker: string; name: string; theme: string; status: string; bought_at: string; buy_price: number; shares: number; amount_usd: number; why_bought: string;
   target_price: number; stop_price: number; sold_at: string | null; sell_price: number | null; why_sold: string | null; last_price: number; last_at: string; profit_usd: number; return_pct: number;
   spy_at_buy: number; spy_same_time_pct: number; beat_spy_by: number; places: string[]; mood_now: string };
-export type Row = { ticker: string; name: string; theme: string; mentions: number; buzz: number | null; mood: string; basis: string | null; places: string[] };
+export type Row = { ticker: string; name: string; theme: string; mentions: number; buzz: number | null; mood: string; mood_before: string | null; basis: string | null; places: string[] };
 export type Book = { held: Trade[]; cash: number; sold_today: string[] };
 
 const two = (x: number, n = 2) => Number(x.toFixed(n));
@@ -195,12 +198,12 @@ export function follow(book: Book, rows: Row[], quotes: Map<string, Quote>, spy:
     for (const s of q.splits) if (s.at > Date.parse(h.last_at)) { t.shares *= s.times; t.buy_price /= s.times; t.target_price /= s.times; t.stop_price /= s.times; }
     const ret = (q.price * (1 - FEE)) / (t.buy_price * (1 + FEE)) - 1, market = spy / t.spy_at_buy - 1;
     Object.assign(t, { last_price: q.price, last_at: at, return_pct: two(ret * 100, 3), profit_usd: two(t.amount_usd * ret), spy_same_time_pct: two(market * 100, 3), beat_spy_by: two((ret - market) * 100, 3), mood_now: r?.mood ?? "quiet" });
-    const why = q.price >= t.target_price ? "It reached its profit price, 10% up" : q.price <= t.stop_price ? "It hit its stop loss, 20% down" : r?.mood === "down" ? `The crowd turned against it: ${who(r.basis)} down` : null;
+    const why = q.price >= t.target_price ? `It reached its profit price, ${Math.round((t.target_price / t.buy_price - 1) * 100)}% up` : q.price <= t.stop_price ? "It hit its stop loss, 20% down" : r?.mood === "down" && r.mood_before === "down" ? `The crowd turned against it: ${who(r.basis)} down` : null;
     if (why) { Object.assign(t, { status: "closed", sold_at: at, sell_price: q.price, why_sold: why }); cash += t.amount_usd + t.profit_usd; }
   }
   const worth = () => trades.reduce((a, t) => a + (t.status === "open" ? t.amount_usd + t.profit_usd : 0), 0), total = cash + worth();
   const taken = new Set([...trades.map((t) => t.ticker), ...book.sold_today]); // never buys back on the day it sold
-  const want = rows.filter((r) => { const q = quotes.get(r.ticker); return r.mood === "up" && r.places.length >= 2 && !taken.has(r.ticker) && q?.open && q.stock && q.price >= MIN_PRICE; })
+  const want = rows.filter((r) => { const q = quotes.get(r.ticker); return r.mood === "up" && r.mood_before === "up" && r.places.length >= 2 && !taken.has(r.ticker) && q?.open && q.stock && q.price >= MIN_PRICE && q.usual >= MIN_TRADED && q.prev && q.price <= q.prev * (1 + MAX_JUMP); })
     .sort((a, b) => b.places.length - a.places.length || b.mentions - a.mentions);
   for (const r of want.slice(0, SLOTS - trades.filter((t) => t.status === "open").length)) {
     const amount = two(Math.min(total / SLOTS, cash)), price = quotes.get(r.ticker)!.price, ret = (1 - FEE) / (1 + FEE) - 1;

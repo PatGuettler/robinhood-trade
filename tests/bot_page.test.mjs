@@ -111,6 +111,11 @@ test("the Autopilot shows its stop loss, and a profit price only when it has one
   const p = await open("2027-01-05T15:00:00Z", { e: engine({ picks: { stocks: book([]), funds: book([]) } }), fund });
   assert.match(p.owns, /SVXY.*Sell at.*By signal.*Stop loss.*\$44\.25.*market stops being calm/s);
   p.done();
+  const parked = { ...fund, sleeves: { ...fund.sleeves, turbo: { cash: 0, pos: { BIL: 100 } } }, marks: { ...fund.marks, BIL: 91.5 } };
+  const q = await open("2027-01-06T15:00:00Z", { acct: "autopilot", e: engine({ picks: { stocks: book([]), funds: book([]) } }), fund: parked });
+  assert.match(q.port, /\$9,150\.00 of the cash is in T-bills, earning interest/);
+  assert.doesNotMatch(q.owns, /BIL/);
+  q.done();
 });
 test("the 10% plan shows what it owns, its buy prices and both exits", async () => {
   const w = (ticker, k) => ({ ticker, name: ticker, price: 95, high: 100, buy_at: 90, away_pct: 5.6, order: true, take_profit: 99, sell_below: 72, ...k });
