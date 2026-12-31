@@ -70,6 +70,16 @@ def test_as_it_is_matches_the_live_plan_exactly(prices):
         assert b["cash"] >= -1e-6 and (swing.STOP, swing.choose) == before
 
 
+def test_the_tested_version_2_is_the_live_one(prices):
+    members, cal, sectors, live = {t: t for t in prices if t[0] == "S" and t[1:].isdigit()}, DAYS[260:], {}, None
+    sectors = {t: ("Tech" if k % 3 else "Energy", "") for k, t in enumerate(sorted(members))}
+    for k in range(260, len(DAYS)):
+        live = swing.run(live, prices, DAYS[:k + 1], members, {}, False, sectors={t: s for t, (s, _) in sectors.items()})
+    tested = follow(plans.PLANS["Jumpy market, and at most 4 per sector (v2)"], prices, cal, lambda d: members, sectors)
+    assert tested["trades"] == live["trades"] and tested["days"] == live["days"] and len(live["trades"]) > 15
+    assert live["trades"] != follow(Plan(), prices, cal, lambda d: members, sectors)["trades"]
+
+
 def test_half_the_money_is_half_the_risk_for_what_it_already_owns(prices):
     members, cal = [t for t in prices if t[0] == "S" and t[1:].isdigit()], DAYS[260:]
     own = lambda: follow(Plan(), prices, cal[:40], lambda d: members, {})

@@ -6,9 +6,9 @@ set, so the live bot is never touched and `as it is` gives exactly its results.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from math import log, sqrt
 
 from engine import swing
+from engine.swing import jumpy
 from fund.data import Series
 
 BENCH = "SPY"
@@ -41,7 +41,7 @@ PLANS = {
     "Stop buying when the market is jumpy": Plan(fear=.25),
     "Same, stricter limit": Plan(fear=.20),
     "Same, looser limit": Plan(fear=.30),
-    "Jumpy market, and at most 4 per sector": Plan(fear=.25, sector=4),
+    "Jumpy market, and at most 4 per sector (v2)": Plan(fear=swing.JUMPY, sector=swing.PER_SECTOR),       # the live version 2
     "At most 2 buys a day": Plan(pace=2),
     "At most 4 stocks per sector": Plan(sector=4),
     "Waiting money in T-bills": Plan(bills=True),
@@ -51,12 +51,6 @@ PLANS = {
 def falling(spy: Series, day: str, n: int) -> bool:
     i = spy.at(day)
     return i is not None and i + 1 >= n and spy.adj[i] < sum(spy.adj[i + 1 - n:i + 1]) / n
-
-
-def jumpy(spy: Series, day: str, n: int = 20) -> float:
-    """How much the S&P 500 has moved from day to day over n days, as a yearly rate. About 0.12 is calm, 0.25 is a scare, 0.80 was March 2020."""
-    i = spy.at(day)
-    return sqrt(sum(log(spy.adj[k] / spy.adj[k - 1]) ** 2 for k in range(i + 1 - n, i + 1)) / n * 252) if i and i >= n else 0.0
 
 
 def _choose(plan: Plan):
@@ -83,15 +77,7 @@ def adjust(b: dict, plan: Plan, prices: dict[str, Series], day: str, sectors: di
     if down or b.get("rest") or (plan.fear and jumpy(spy, day, plan.fear_days) > plan.fear):
         buys = []
     if plan.sector:
-        count, kept = {}, []
-        for t in b["pos"]:
-            count[sectors.get(t, (t,))[0]] = count.get(sectors.get(t, (t,))[0], 0) + 1
-        for o in buys:
-            k = sectors.get(o["ticker"], (o["ticker"],))[0]
-            if count.get(k, 0) < plan.sector:
-                kept.append(o)
-                count[k] = count.get(k, 0) + 1
-        buys = kept
+        buys = swing.spread_out(b, buys, {t: x[0] for t, x in sectors.items()}, plan.sector)
     if plan.pace:
         buys = buys[:plan.pace]
     sells = [o for o in b["orders"] if o["side"] == "SELL"]

@@ -159,6 +159,18 @@ def sp500() -> tuple[dict[str, str], str]:
     return out, "github-dataset"
 
 
+def sectors() -> dict[str, str]:
+    """{ticker: sector} of today's S&P 500 members, or {} when the list cannot be read."""
+    try:
+        rows = _table(SP500_WIKI, "Symbol")
+        k = rows[0].index("GICS Sector")
+        out = {_ticker(r[0]): r[k] for r in rows[1:] if len(r) > k and _ticker(r[0]) and r[k]}
+        return out if len(out) > 450 else {}
+    except Exception as e:  # noqa: BLE001: the caller keeps the last list
+        print("could not read the sectors:", e)
+        return {}
+
+
 def sp500_history():
     """(function day -> members at that time, every ticker ever seen). Used by the backtest only."""
     cur = set(sp500()[0])

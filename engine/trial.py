@@ -1,6 +1,6 @@
 """
-The six-month trial: four bots, $100,000 each, from the Autopilot's first trading day (2026-12-22) to 2027-06-22.
-The other three started later, so their first days were filled in afterwards with the same rules, using only prices known at each moment.
+The six-month trial: five bots, $100,000 each, from the Autopilot's first trading day (2026-12-22) to 2027-06-22.
+The other four started later, so their first days were filled in afterwards with the same rules, using only prices known at each moment.
 
 This file also runs the shmita bot: the S&P 500 fund, or T-bills while the shmita plan says to be out.
 """
@@ -10,7 +10,8 @@ from __future__ import annotations
 from fund.data import Series
 
 EVE, START, END = "2026-12-21", "2026-12-22", "2027-06-22"
-LIVE = "2026-12-31"                          # the first day all four traded live; earlier trades of three of them were filled in
+LIVE = "2026-12-31"                          # the first day the first four traded live; earlier trades of three of them were filled in
+LIVE_V2 = "2027-01-04"                       # the same for version 2 of the 10% plan, added in the evening of 2026-12-31
 MONEY, COST = 100_000.0, 0.001
 STOCKS, CASH = "SPY", "BIL"
 NAMES = {STOCKS: "S&P 500 fund", CASH: "T-bills"}

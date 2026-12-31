@@ -15,6 +15,7 @@
     <div id="verdict"></div>
     <div class="card" id="trial"></div>
     <div class="bot-head"><h2>Look inside</h2><select id="acct" aria-label="Account"></select></div>
+    <div class="card" id="how"></div>
     <div class="card" id="port"></div>
     <div class="card"><div class="own-head"><h2 id="own-title">Stocks owned</h2><div class="seg" role="group" aria-label="Show changes in"><button id="unit-pct" class="on" aria-label="Percent">%</button><button id="unit-usd" aria-label="Dollars">$</button></div></div>
       <p class="small muted" id="unit-note">The small number is the gain or loss from the price paid.</p><div id="owns"></div></div>
@@ -31,6 +32,12 @@
       <p>On past S&amp;P 500 stocks since 2007, these rules made about <b>13% to 19% a year</b>, depending on the start date. The S&amp;P 500 made 10%. About 3 in 4 sales were wins of 10% or more. The rest lost about 23% each.</p>
         <p>Without the loss exit every sale was a win, but the money got stuck in stocks that never came back, and it made about 4% a year.</p>
         <p><b>It is a rough ride.</b> The worst fall was about 61% to 66%, against 55% for the S&amp;P 500. It lost money in about 1 year in 4 and doubled in about 1 year in 50. Prices for some failed companies are missing from the test, so expect worse. This is pretend money, not something to copy.</p>
+    </details>
+    <details class="card fold"><summary>What is different in 10% v2?</summary>
+      <div id="v2"></div>
+      <p>It is the 10% plan with two more rules, made to fall less in a crash:</p>
+      <ol class="steps"><li><b>No buying while the whole market is jumpy.</b> It still sells as normal.</li><li><b>At most 4 stocks from one sector,</b> so they don't all fall together.</li></ol>
+      <p>In tests since 2007 its worst fall was about <b>34%</b>, against 64% for the original. It made about 12% a year, against 14%. Prices for some failed companies are missing from the tests, so expect worse.</p>
     </details>
     <details class="card fold"><summary>Side test: double with a 3x fund</summary>
       <div id="goal"></div>

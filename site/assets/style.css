@@ -308,8 +308,15 @@ button.link { padding: 8px 0 4px; border: 0; background: none; color: var(--gree
 .race button, .race .mark { display: grid; grid-template-columns: 16px 10px 1fr auto 62px; gap: 8px; align-items: center; width: 100%; padding: 10px 12px; text-align: left; font: inherit; color: var(--text);
   background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
 .race .mark { background: none; border-style: dashed; color: var(--muted); cursor: default; }
-.race i { width: 10px; height: 10px; border-radius: 50%; }
+.race i { width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; }
+.race i.ring { border: 2px solid; }
 .race em { font-style: normal; text-align: right; }
 .race b, .race em { font-variant-numeric: tabular-nums; }
 .trial-chart { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto 8px; }
 .trial-chart text { fill: var(--muted); font-size: 11px; }
+
+/* How each bot works (bot.html) */
+.how { display: grid; grid-template-columns: max-content 1fr; gap: 8px 14px; margin: 10px 0; }
+.how dt { color: var(--muted); }
+.how dd { margin: 0; }
+.how .link { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--accent, #00c896); cursor: pointer; text-align: left; }
