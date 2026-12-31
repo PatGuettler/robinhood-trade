@@ -141,6 +141,20 @@ After costs of 0.04% for a round trip, 1999 or later to December 2026:
 
 The four day-trade ideas keep running at $2,500 a trade ($1,000 until 2026-12-30) to build a record.
 
+## The six-month trial
+
+Four bots, $100,000 each, from 2026-12-22 (the Autopilot's first trading day) to 2027-06-22. `engine/trial.py` has the dates.
+
+| Bot | Code | Daily values | Before 2026-12-31 |
+|---|---|---|---|
+| 10% plan | `engine/swing.py` | `swing.days` in the engine document | Filled in: the engine starts it on the evening of 2026-12-21 and runs each day in turn |
+| Crowd | `supabase/functions/crowd` | `crowd_days` | Filled in by `replay.mjs` (docs/CROWD.md) |
+| Autopilot | `fund/` | `fund_days` | Traded live |
+| Shmita plan | `engine/trial.py` | `plan.days` in the engine document | Filled in: the plan said stocks on every one of those days |
+
+Filled-in days use the same rules and only what was known at each moment. But the rules themselves were written around 2026-12-30, so those six days are weaker evidence than live ones.
+The filled-in 10% plan uses the S&P 500 list as of the first run. The view `trial_trades` has every trade of the four, with `filled_in`. The other tests (3x fund, options, stock and fund picks, day trades) keep running and keep their records, but are not in the trial's totals.
+
 ## Every trade
 
 `engine/ledger.py` keeps one row per trade in `engine/trades.csv`: what was bought, why, when it sells, and how it ended, after costs. Finished rows never change. They are copied to the Supabase table

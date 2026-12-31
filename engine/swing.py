@@ -101,6 +101,7 @@ def step(b: dict, prices: dict[str, Series], day: str) -> None:
     if s and (i := s.at(day)):
         b["spy"] *= s.adj[i] / s.adj[i - 1]
     b["last_day"], b["since"] = day, b["since"] + 1
+    b.setdefault("days", []).append({"day": day, "value": round(value(b), 2), "spy": round(b["spy"], 2)})
 
 
 def decide(b: dict, prices: dict[str, Series], members, day: str, shmita_cash: bool = False) -> None:
@@ -140,9 +141,14 @@ def _splits(b: dict, prices: dict[str, Series], after: str, today: str) -> None:
                         o["limit"] /= ratio
 
 
-def run(b: dict | None, prices: dict[str, Series], cal: list[str], members, names: dict[str, str], shmita_cash: bool) -> dict:
-    """Catches up on every day since it last ran, then sets the next orders."""
-    b, today = b or new(), cal[-1]
+def run(b: dict | None, prices: dict[str, Series], cal: list[str], members, names: dict[str, str], shmita_cash: bool, first: str | None = None) -> dict:
+    """Catches up on every day since it last ran, then sets the next orders. A new plan can start on a past evening, `first`: it then trades each day since with what was known that day."""
+    today = cal[-1]
+    if not b:
+        b = new()
+        if first in cal[:-1]:
+            b["started"] = first
+            decide(b, prices, members, first)
     need = {*b["pos"], *(o["ticker"] for o in b["orders"])}
     late = [t for t in need if t not in prices or prices[t].at(today) is None]
     if late and (date.fromisoformat(today) - date.fromisoformat(b["last_day"])).days < WAIT_DAYS:
@@ -171,5 +177,5 @@ def show(b: dict, names: dict[str, str], day: str) -> dict:
     watch = [{"ticker": t, "name": label(t), "price": r2(x["price"]), "buy_at": r2(x["limit"]), "vs_average_pct": round((x["price"] / x["limit"] - 1) * 100, 1), "away_pct": round(max(x["price"] / x["limit"] - 1, 0) * 100, 1), "order": t in buying,
               "take_profit": r2(min(x["limit"], x["price"]) * (1 + GAIN)), "sell_below": r2(min(x["limit"], x["price"]) * (1 - STOP))} for t, x in sorted(b["points"].items(), key=lambda x: (x[1]["price"] / x[1]["limit"], x[0]))]
     sold = [t for t in b["trades"] if t["side"] == "SELL"]
-    return {"as_of": day, "since": b["started"], "from": START, "value": r2(value(b)), "spy_value": r2(b["spy"]), "cash": r2(b["cash"]), "slots": SLOTS, "each": r2(value(b) / SLOTS), "holding": holding, "watch": watch, "next_list_in": REFRESH - b["since"],
+    return {"as_of": day, "since": b["started"], "from": START, "value": r2(value(b)), "spy_value": r2(b["spy"]), "cash": r2(b["cash"]), "days": b.get("days", []), "slots": SLOTS, "each": r2(value(b) / SLOTS), "holding": holding, "watch": watch, "next_list_in": REFRESH - b["since"],
             "sales": len(sold), "wins": sum(t["gain_pct"] > 0 for t in sold), "history": [{**t, "name": label(t["ticker"])} for t in b["trades"]]}

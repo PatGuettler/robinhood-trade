@@ -52,11 +52,11 @@ export function buzz(r: Reddit, all: Reddit[]): number {
 const clean = (t: unknown) => String(t ?? "").replace(/https?:\S+/g, "").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&gt;/g, ">").replace(/&lt;/g, "<").replace(/&amp;/g, "&").replace(/\p{Cs}/gu, "").replace(/[\u0000-\u001f\u007f\s]+/g, " ").trim(); // the database refuses control characters and halves of emoji
 const kindOf = (t: string) => FEAR.test(t) ? "fear" : TIP.test(t) ? "tip" : VIBE.test(t) ? "vibe" : null;
 
-export type Post = { ticker: string; source: "StockTwits" | "Bluesky" | "News"; posted_at: string; text: string; link: string; tag: string | null; kind: string | null };
+export type Post = { ticker: string; source: "StockTwits" | "Bluesky" | "Mastodon" | "News"; posted_at: string; text: string; link: string; tag: string | null; kind: string | null };
 
 // A few recent posts and headlines per stock, each with a link to the original. A name appears only inside a link, where StockTwits needs it.
 // deno-lint-ignore no-explicit-any
-export function readPosts(ticker: string, st: any, sky: any, news: any, now: number): Post[] {
+export function readPosts(ticker: string, st: any, sky: any, news: any, now: number, toots: any = null): Post[] {
   const out: Post[] = [], seen = new Set<string>();
   const add = (source: Post["source"], at: number, raw: unknown, link: string, tag: string | null, days: number) => {
     const text = clean(raw), key = text.toLowerCase().slice(0, 80);
@@ -71,6 +71,12 @@ export function readPosts(ticker: string, st: any, sky: any, news: any, now: num
   for (const x of sky?.posts ?? []) {
     const [, did, id] = String(x.uri).match(/^at:\/\/(did:[\w:.%-]+)\/app\.bsky\.feed\.post\/(\w+)$/) ?? [], r = x.record ?? {};
     if (n < 5 && id && (r.langs ?? ["en"]).includes("en") && new RegExp(`\\$${ticker}\\b`).test(r.text ?? "") && add("Bluesky", Date.parse(r.createdAt), r.text, `https://bsky.app/profile/${did}/post/${id}`, null, 4)) n++;
+  }
+  n = 0;
+  for (const x of Array.isArray(toots) ? toots : []) {
+    const text = String(x.content ?? "").replace(/<[^>]+>/g, " ").replace(/# (?=\w)/g, "#");
+    // A ticker can also be a word or a program, so the post has to be about stocks.
+    if (n < 5 && x.language === "en" && !x.sensitive && new RegExp(`[$#]\\s?${ticker}\\b`, "i").test(text) && /\$[A-Z]{1,5}\b|\b(stocks?|shares|invest\w*|trad(er|ing)|markets?)\b/i.test(text) && add("Mastodon", Date.parse(x.created_at), text, String(x.url), null, 4)) n++;
   }
   n = 0;
   for (const x of news?.news ?? []) if (n < 5 && (x.relatedTickers ?? []).includes(ticker) && add("News", Number(x.providerPublishTime) * 1000, x.title, String(x.link), String(x.publisher ?? "").slice(0, 40) || null, 5)) n++;
@@ -117,12 +123,22 @@ export function together(stocktwits: string, reddit: "up" | "down" | null): { mo
   return stocktwits === reddit ? { mood: reddit, basis: "both" } : { mood: "split", basis: null };
 }
 
+// Where a stock is being talked about. The crowd account buys only what at least two places are talking about.
+export const PLACES = ["Reddit", "StockTwits", "4chan", "Bluesky", "Yahoo"] as const;
+export type Seen = { mentions: number; trending: boolean; chan: number; sky: number; yahoo: boolean };
+export const placesOf = (s: Seen): string[] => PLACES.filter((_, i) => [s.mentions >= 10, s.trending, s.chan >= 3, s.sky >= 10, s.yahoo][i]);
+// deno-lint-ignore no-explicit-any
+export const skyCount = (ticker: string, sky: any, now: number) => (sky?.posts ?? []).filter((x: any) => now - Date.parse(x.record?.createdAt) < 864e5 && new RegExp(`\\$${ticker}\\b`).test(x.record?.text ?? "")).length;
+// deno-lint-ignore no-explicit-any
+export const parseTrending = (json: any): string[] => (json?.finance?.result?.[0]?.quotes ?? []).map((q: any) => q.symbol).filter((t: string) => typeof t === "string" && isTicker(t));
+
 // A "call" is a sudden surge of talk that agrees on a direction. These are what gets scored.
 export const isCall = (mentions: number, surge: number, mood: string) => mentions >= MIN_MENTIONS && surge >= SURGE && (mood === "up" || mood === "down");
 
 export type Day = { day: string; close: number };
+export type Quote = { price: number; prev: number | null; open: boolean; days: Day[]; stock: boolean; splits: { at: number; times: number }[] };
 // deno-lint-ignore no-explicit-any
-export function parseDays(json: any): { price: number; prev: number | null; open: boolean; days: Day[] } | null {
+export function parseDays(json: any): Quote | null {
   const r = json?.chart?.result?.[0], m = r?.meta, c = r?.indicators?.quote?.[0]?.close;
   if (!m?.regularMarketPrice || !r.timestamp || !c) return null;
   const p = m.currentTradingPeriod?.regular, now = Date.now() / 1000;
@@ -130,7 +146,9 @@ export function parseDays(json: any): { price: number; prev: number | null; open
   const days = r.timestamp.map((t: number, i: number) => ({ day: new Date((t + m.gmtoffset) * 1000).toISOString().slice(0, 10), close: c[i] }))
     .filter((d: Day) => typeof d.close === "number" && (d.day < today || finished));
   const before = days.filter((d: Day) => d.day < new Date((m.regularMarketTime + m.gmtoffset) * 1000).toISOString().slice(0, 10)).at(-1);
-  return { price: m.regularMarketPrice, prev: before?.close ?? null, days,
+  // deno-lint-ignore no-explicit-any
+  const splits = Object.values(r.events?.splits ?? {}).map((x: any) => ({ at: x.date * 1000, times: x.numerator / x.denominator })).filter((x) => x.times > 0);
+  return { price: m.regularMarketPrice, prev: before?.close ?? null, days, stock: m.instrumentType === "EQUITY", splits,
     open: !!p && now >= p.start && now < p.end && m.regularMarketTime >= p.start };
 }
 
@@ -150,4 +168,47 @@ export function settle(c: Call, stock: Day[], spy: Day[]): Result | null {
     out[`beat_spy_${name}`] = Number((move - market).toFixed(3));
   }
   return "ret_1d" in out ? out : null;
+}
+
+// The crowd account: pretend money that only follows the crowd. Buys what the crowd is hopeful about, sells at a 10% gain,
+// at a 20% loss, or when the crowd turns against it. Tested on past Reddit data: docs/CROWD.md. Changing a rule restarts the account.
+export const GAIN = 0.10, STOP = 0.20, SLOTS = 10, MIN_PRICE = 2, FEE = 0.001;
+export type Trade = { id: string; ticker: string; name: string; theme: string; status: string; bought_at: string; buy_price: number; shares: number; amount_usd: number; why_bought: string;
+  target_price: number; stop_price: number; sold_at: string | null; sell_price: number | null; why_sold: string | null; last_price: number; last_at: string; profit_usd: number; return_pct: number;
+  spy_at_buy: number; spy_same_time_pct: number; beat_spy_by: number; places: string[]; mood_now: string };
+export type Row = { ticker: string; name: string; theme: string; mentions: number; buzz: number | null; mood: string; basis: string | null; places: string[] };
+export type Book = { held: Trade[]; cash: number; sold_today: string[] };
+
+const two = (x: number, n = 2) => Number(x.toFixed(n));
+const list = (x: string[]) => x.length < 2 ? x.join("") : `${x.slice(0, -1).join(", ")} and ${x.at(-1)}`;
+const who = (basis: string | null) => basis === "both" ? "StockTwits and Reddit both say" : `${basis} says`;
+
+// One check while the market is open. Prices are the ones seen right now, so every trade could have been made.
+export function follow(book: Book, rows: Row[], quotes: Map<string, Quote>, spy: number, now: number): { trades: Trade[]; total: number; stocks: number; cash: number } {
+  const at = new Date(now).toISOString(), by = new Map(rows.map((r) => [r.ticker, r])), trades: Trade[] = [];
+  let cash = Number(book.cash);
+  for (const h of book.held) {
+    const q = quotes.get(h.ticker), t: Trade = { ...h }, r = by.get(h.ticker);
+    trades.push(t);
+    if (!q?.open) continue; // no fresh price: keep it as it is
+    for (const s of q.splits) if (s.at > Date.parse(h.last_at)) { t.shares *= s.times; t.buy_price /= s.times; t.target_price /= s.times; t.stop_price /= s.times; }
+    const ret = (q.price * (1 - FEE)) / (t.buy_price * (1 + FEE)) - 1, market = spy / t.spy_at_buy - 1;
+    Object.assign(t, { last_price: q.price, last_at: at, return_pct: two(ret * 100, 3), profit_usd: two(t.amount_usd * ret), spy_same_time_pct: two(market * 100, 3), beat_spy_by: two((ret - market) * 100, 3), mood_now: r?.mood ?? "quiet" });
+    const why = q.price >= t.target_price ? "It reached its profit price, 10% up" : q.price <= t.stop_price ? "It hit its stop loss, 20% down" : r?.mood === "down" ? `The crowd turned against it: ${who(r.basis)} down` : null;
+    if (why) { Object.assign(t, { status: "closed", sold_at: at, sell_price: q.price, why_sold: why }); cash += t.amount_usd + t.profit_usd; }
+  }
+  const worth = () => trades.reduce((a, t) => a + (t.status === "open" ? t.amount_usd + t.profit_usd : 0), 0), total = cash + worth();
+  const taken = new Set([...trades.map((t) => t.ticker), ...book.sold_today]); // never buys back on the day it sold
+  const want = rows.filter((r) => { const q = quotes.get(r.ticker); return r.mood === "up" && r.places.length >= 2 && !taken.has(r.ticker) && q?.open && q.stock && q.price >= MIN_PRICE; })
+    .sort((a, b) => b.places.length - a.places.length || b.mentions - a.mentions);
+  for (const r of want.slice(0, SLOTS - trades.filter((t) => t.status === "open").length)) {
+    const amount = two(Math.min(total / SLOTS, cash)), price = quotes.get(r.ticker)!.price, ret = (1 - FEE) / (1 + FEE) - 1;
+    if (amount < total / SLOTS / 2) break;
+    cash -= amount;
+    trades.push({ id: `${r.ticker}:${at}`, ticker: r.ticker, name: r.name, theme: r.theme, status: "open", bought_at: at, buy_price: price, shares: two(amount / (price * (1 + FEE)), 4), amount_usd: amount,
+      why_bought: `${who(r.basis)} it goes up. People are talking about it on ${list(r.places)}${(r.buzz ?? 0) >= 1.5 ? `, ${r.buzz!.toFixed(1)} times the usual on Reddit` : ""}`,
+      target_price: two(price * (1 + GAIN), 4), stop_price: two(price * (1 - STOP), 4), sold_at: null, sell_price: null, why_sold: null, last_price: price, last_at: at, profit_usd: two(amount * ret), return_pct: two(ret * 100, 3),
+      spy_at_buy: spy, spy_same_time_pct: 0, beat_spy_by: two(ret * 100, 3), places: r.places, mood_now: r.mood });
+  }
+  return { trades, total: two(cash + worth()), stocks: two(worth()), cash: two(cash) };
 }

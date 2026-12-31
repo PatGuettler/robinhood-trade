@@ -116,3 +116,13 @@ def test_the_ten_percent_plan_comes_first_with_every_price(view):
     for want in ("**$101,000**, +1.0%", "| Sold **WON** | $110.00 | +10.0% |", "| **CUT** | $70.00 | -22.0% | stop loss", "| **NEAR** | $95.00 | $90.00 or less | $99.00 | $72.00 |", "| **NOW** | $95.00 | the open |"):
         assert want in text, want
     assert "FAR" not in text
+
+
+def test_the_crowd_account_lists_todays_trades_and_what_it_owns(view):
+    day = view["as_of"]
+    t = lambda ticker, **k: {"ticker": ticker, "status": "open", "bought_at": "2020-01-02T15:00:00+00:00", "buy_price": 10, "why_bought": "Reddit says it goes up", "sold_at": None, "sell_price": None, "return_pct": 5, "why_sold": None,
+                             "profit_usd": 500, "last_price": 10.5, "target_price": 11, "stop_price": 8} | k
+    _, text = digest.write(view, engine(day), None, "https://x/", (), [t("NEW", bought_at=f"{day}T15:10:00+00:00"), t("GONE", status="closed", sold_at=f"{day}T16:10:00+00:00", sell_price=11, return_pct=9.8, profit_usd=980, why_sold="It reached its profit price")])
+    for want in ("**$101,480**, +1.5%", "Owns 1 of 10", "| Bought **NEW** | $10.00 |", "| Sold **GONE** | $11.00 | +9.8% | It reached", "| **NEW** | $10.50 | +5.0% | $11.00 | $8.00 |"):
+        assert want in text, want
+    assert "crowd account" not in digest.write(view, engine(day), None, "https://x/")[1]

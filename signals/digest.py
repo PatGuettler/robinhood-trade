@@ -41,7 +41,7 @@ def sell_window(sh: dict) -> dict | None:
     return {"from": day(big[0]), "to": day(big[-1]), "in_time": count(False), "late": count(True)}
 
 
-def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_trades: list[dict] = ()) -> tuple[str, str]:
+def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_trades: list[dict] = (), crowd: list[dict] = (), auto: float | None = None) -> tuple[str, str]:
     today, sh, trend = view["as_of"], view["shmita"], view["signals"]["trend"]
     fresh = bool(engine) and engine["as_of"] == today and "strongest" in engine
     movers = movers if movers and movers["as_of"] == today else None
@@ -64,6 +64,12 @@ def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_t
         *([["Strongest this month", ", ".join(f"{r['name']} {_pct(r['month_pct'])}" for r in engine["strongest"])],
            ["Weakest this month", ", ".join(f"{r['name']} {_pct(r['month_pct'])}" for r in engine["weakest"])]] if fresh else [])])
 
+    if plan and engine.get("trial") and plan.get("days"):
+        t, worth = engine["trial"], {"10% plan": plan["value"], "Shmita plan": engine["plan"]["value"]}
+        worth |= {"Crowd": 100_000 + sum(float(x["profit_usd"]) for x in crowd)} if crowd else {}
+        worth |= {"Autopilot": auto} if auto else {}
+        text += [f"## The six-month trial: day {len(plan['days'])}", f"Four bots, ${t['money']:,.0f} of pretend money each, from {nice(t['start'])} to {nice(t['end'])}.", ""]
+        text += _table(["Bot", "Worth", "Since the start"], [[f"**{k}**", f"${v:,.0f}", _pct((v / t["money"] - 1) * 100, 2)] for k, v in sorted(worth.items(), key=lambda x: -x[1])])
     if plan:
         done = [t for t in plan["history"] if t["day"] == today]
         money = lambda x: f"${x:,.2f}"
@@ -78,6 +84,17 @@ def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_t
         if any(w["order"] for w in plan["watch"]):
             text += ["**Buy prices for the next trading day**", ""] + _table(["Stock", "Now", "Buy at", "Take profit at", "Cut the loss under"],
                 [[f"**{w['ticker']}**", money(w["price"]), f"{money(w['buy_at'])} or less" if w["away_pct"] else "the open", money(w["take_profit"]), money(w["sell_below"])] for w in plan["watch"] if w["order"]])
+    if crowd:
+        day = lambda t, k: str(t[k] or "")[:10]              # trades happen in market hours, when the UTC day is the New York day
+        total, held = 100_000 + sum(float(t["profit_usd"]) for t in crowd), [t for t in crowd if t["status"] == "open"]
+        text += ["## The crowd account", "Buys what Reddit, StockTwits and others are hopeful about. Pretend money.", "",
+                 f"* **${total:,.0f}**, {_pct(total / 1000 - 100)} since the start. Owns {len(held)} of 10 at most.", ""]
+        moves = [("Bought", t, float(t["buy_price"]), "", t["why_bought"]) for t in crowd if day(t, "bought_at") == today] + \
+                [("Sold", t, float(t["sell_price"]), _pct(float(t["return_pct"])), t["why_sold"]) for t in crowd if day(t, "sold_at") == today]
+        if moves:
+            text += ["**Traded today**", ""] + _table(["Trade", "Price", "Result", "Why"], [[f"{what} **{t['ticker']}**", f"${price:,.2f}", result, why] for what, t, price, result, why in moves])
+        if held:
+            text += _table(["Owns", "Now", "Result", "Take profit at", "Stop loss"], [[f"**{t['ticker']}**", f"${float(t['last_price']):,.2f}", _pct(float(t["return_pct"])), f"${float(t['target_price']):,.2f}", f"${float(t['stop_price']):,.2f}"] for t in held])
     if fresh and engine.get("boost"):
         b, g = engine["boost"], engine["boost"]["goal"]
         owns = ", ".join(f"{h['name']} ({h['ticker']}), {_pct(h['gain_pct'])}" for h in b["holding"]) or "nothing yet"

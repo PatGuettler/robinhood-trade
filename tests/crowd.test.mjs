@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buzz, isCall, isTicker, parseReddit, parseWsb, readMood, readPosts, redditSays, says, settle, together } from "../supabase/functions/crowd/rules.ts";
+import { buzz, follow, isCall, isTicker, parseReddit, parseTrending, parseWsb, placesOf, readMood, readPosts, redditSays, says, settle, skyCount, together } from "../supabase/functions/crowd/rules.ts";
 
 const now = Date.UTC(2026, 11, 28, 20), post = (body, tag, hours = 1) => ({ body, created_at: new Date(now - hours * 3600e3).toISOString(), entities: { sentiment: tag ? { basic: tag } : null } });
 
@@ -57,4 +57,42 @@ test("Reddit is a second vote: it can confirm, decide alone, or split the crowd"
   assert.deepEqual([together("up", "up"), together("up", null), together("quiet", "down"), together("up", "down"), together("split", "up"), together("quiet", null)].map(x => [x.mood, x.basis]),
     [["up", "both"], ["up", "StockTwits"], ["down", "Reddit"], ["split", null], ["split", null], ["quiet", null]]);
   assert.equal(parseWsb({ error: "limit" }).size, 0);
+});
+
+test("the crowd account: buys hopeful talk from two places, sells at +10%, -20% or when the crowd turns", () => {
+  const q = (price, more) => ({ price, prev: price, open: true, days: [], stock: true, splits: [], ...more });
+  const row = (ticker, mood = "up", places = ["Reddit", "Yahoo"], mentions = 20) => ({ ticker, name: ticker, theme: "Other", mentions, buzz: 4, mood, basis: "both", places });
+  const empty = { held: [], cash: 100000, sold_today: ["OLD"] }, t0 = now, later = now + 1800e3;
+  const quotes = new Map([["A", q(100)], ["B", q(50)], ["C", q(10)], ["ONE", q(10)], ["FUND", q(10, { stock: false })], ["CHEAP", q(1)], ["OLD", q(10)], ["SHUT", q(10, { open: false })]]);
+  const a = follow(empty, [row("C"), row("A", "up", ["Reddit", "4chan", "Yahoo"]), row("B", "down"), row("ONE", "up", ["Reddit"]), row("FUND"), row("CHEAP"), row("OLD"), row("SHUT")], quotes, 700, t0);
+  assert.deepEqual(a.trades.map(t => t.ticker), ["A", "C"]);
+  assert.equal(a.cash, 80000);
+  assert.ok(Math.abs(a.total - 100000 + 2 * 19.98) < 0.1);
+  assert.ok(a.trades[0].target_price === 110 && a.trades[0].stop_price === 80);
+  assert.match(a.trades[0].why_bought, /StockTwits and Reddit both say it goes up\. People are talking about it on Reddit, 4chan and Yahoo, 4\.0 times/);
+
+  const book = { held: a.trades, cash: a.cash, sold_today: [] };
+  const next = (pa, pc, rows = [], more) => follow(book, rows, new Map([["A", q(pa, more)], ["C", q(pc)]]), 707, later);
+  const won = next(110.5, 9);
+  assert.deepEqual(won.trades.map(t => [t.status, t.why_sold]), [["closed", "It reached its profit price, 10% up"], ["open", null]]);
+  assert.equal(won.trades[0].return_pct, 10.279);
+  assert.ok(Math.abs(won.cash - 80000 - 11027.9) < 0.2 && Math.abs(won.trades[0].spy_same_time_pct - 1) < 1e-9);
+  assert.match(next(100, 8).trades[1].why_sold, /stop loss/);
+  assert.match(next(100, 10, [row("A", "down")]).trades[0].why_sold, /crowd turned against it: StockTwits and Reddit both say down/);
+  assert.equal(next(50, 10, [], { splits: [{ at: later - 1, times: 2 }] }).trades[0].status, "open");      // a 2-for-1 split is not a loss
+  assert.equal(next(1, 10, [], { open: false }).trades[0].status, "open");
+
+  const many = Array.from({ length: 14 }, (_, i) => "ABCDEFGHIJKLMN"[i] + "Q");
+  const full = follow({ held: [], cash: 100000, sold_today: [] }, many.map(t => row(t)), new Map(many.map(t => [t, q(20)])), 700, t0);
+  assert.ok(full.trades.length === 10 && Math.abs(full.cash) < 1);
+});
+
+test("more places: 4chan, Bluesky and Yahoo count, and Mastodon posts must be about stocks", () => {
+  assert.deepEqual(placesOf({ mentions: 10, trending: false, chan: 3, sky: 9, yahoo: true }), ["Reddit", "4chan", "Yahoo"]);
+  assert.deepEqual(parseTrending({ finance: { result: [{ quotes: [{ symbol: "BTC-USD" }, { symbol: "BB" }, { symbol: "^VIX" }] }] } }), ["BB"]);
+  const sky = { posts: [2, 30].map(h => ({ record: { text: "$BB up", createdAt: new Date(now - h * 3600e3).toISOString() } })) };
+  assert.equal(skyCount("BB", sky, now), 1);
+  const toot = (id, content, more) => ({ content, url: `https://m.social/@x/${id}`, language: "en", created_at: new Date(now - 3600e3).toISOString(), ...more });
+  const got = readPosts("NVDA", null, null, null, now, [toot(1, "<p>New #<span>NVDA</span> screen reader release today</p>"), toot(2, "<p>#<span>NVDA</span> stock looks strong today</p>"), toot(3, "<p>#NVDA stock &amp; more</p>", { language: "de" })]);
+  assert.deepEqual(got.map(p => [p.source, p.text]), [["Mastodon", "#NVDA stock looks strong today"]]);
 });

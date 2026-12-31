@@ -10,7 +10,7 @@ import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from engine import book, boost, brain, ledger, scan, spread, swing
+from engine import book, boost, brain, ledger, scan, spread, swing, trial
 from fund import data
 from paper.storage import LocalStorage
 from signals import cloud
@@ -18,7 +18,7 @@ from signals.movers import mix_out
 from signals.study import SWITCH_COST
 
 START_MONEY = 100_000.0
-FORMAT = 7                                   # raise when latest.json gains fields: the next run then rewrites it
+FORMAT = 8                                   # raise when latest.json gains fields: the next run then rewrites it
 SLOTS = {"stocks": 20, "funds": 5}
 REVIEW_DAYS = 20                             # trading days between changes of the picks
 NAMES = {"stocks": "Best stocks", "funds": "Best world funds", "mix": "Calendar mix",
@@ -192,7 +192,11 @@ def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, row
 
     st["spread"] = spread.run(st.get("spread"), prices, [d for d in cal if d <= today], share == 0)
 
-    st["swing"] = swing.run(st.get("swing"), prices, [d for d in cal if d <= today], members, {**names, **members}, share == 0)
+    ten = st.get("swing")
+    if ten and members and trial.EVE in cal and ten["started"] > trial.EVE and not ten["trades"]:
+        ten = None                                                 # it had not traded yet on 2026-12-30: start it with the trial
+    st["swing"] = swing.run(ten, prices, cal, members, {**names, **members}, share == 0, trial.EVE if members else None)
+    st["plan"] = trial.run(st.get("plan"), prices, cal, share == 0)
 
     picks = {}
     for k, b in st["books"].items():
@@ -228,6 +232,8 @@ def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, row
     lead = st["swing"].get("show")
     if lead:
         rows_ = ledger.update(rows_, "swing", "10% plan", "stock", lead["history"], {h["ticker"]: h for h in lead["holding"]}, spy, today, cost=swing.COST)
+    steady = trial.show(st["plan"], prices, today)
+    rows_ = ledger.update(rows_, "shmita", "Shmita plan", "fund", steady["history"], {h["ticker"]: h for h in steady["holding"]}, spy, today, cost=trial.COST)
     if options:                                                   # their prices already include the cost of trading
         rows_ = ledger.update(rows_, "options", "Double it: S&P 500 options", "option", options["history"], {h["ticker"]: h for h in options["holding"]}, spy, today, cost=0)
     store.write_csv("trades.csv", rows_, ledger.COLS)
@@ -237,7 +243,7 @@ def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, row
     store.write_json("state.json", st)
     store.write_json("latest.json", {
         "format": FORMAT, "base": START_MONEY, "as_of": today, "updated_at": datetime.now(data.ET).isoformat(timespec="seconds"), "looked_at": len(prices), "weights": weights,
-        "changed": moved > 0.001, "stock_share": st["in_stocks"], "swing": lead, "boost": boosted, "options": options, "trend": sig["signals"]["trend"]["state"], "shmita": sig["signals"]["calendar"]["state"],
+        "changed": moved > 0.001, "stock_share": st["in_stocks"], "swing": lead, "plan": steady, "trial": {"start": trial.START, "end": trial.END, "live": trial.LIVE, "money": trial.MONEY}, "boost": boosted, "options": options, "trend": sig["signals"]["trend"]["state"], "shmita": sig["signals"]["calendar"]["state"],
         "sources": judged, "picks": picks, "strongest": moves[:4], "weakest": moves[-3:][::-1], "value": round(st["value"], 2), "spy_value": round(st["spy_value"], 2),
         "main": st["main"], "main_price": {k: round(book.quote(prices[k], today), 2) for k, w in weights.items() if w and k in prices},
         "since": log[0]["day"] if log else today, "days": [{k: r[k] for k in ("day", "engine_value", "spy_value")} for r in log[-500:]]})

@@ -1,4 +1,4 @@
-import { nav, num, pct, tone, esc, shortTable, table } from "./core.js";
+import { nav, num, usd, pct, tone, esc, shortTable, table } from "./core.js";
 import { doc, rows } from "./db.js";
 
 nav("crowd.html");
@@ -50,6 +50,32 @@ function drawPosts(now, posts) {
     : `<p class="empty">${posts.length ? "Nothing from here in the last check." : "Posts arrive with the next check."}</p>`;
 }
 
+// The pretend account that only follows the crowd.
+function drawAccount(trades, days) {
+  const open = trades.filter(t => t.status === "open"), done = trades.filter(t => t.status === "closed"), total = 100000 + sum(trades, "profit_usd"), won = done.filter(t => num(t.return_pct) > 0).length;
+  const gain = total / 1000 - 100;
+  $("account").innerHTML = `<div class="total">${usd(total)}</div><p><span class="${tone(gain)}">${pct(gain)}</span> since the trial began on Dec 22. <a href="bot.html">See how the four bots rank</a></p>` + (!trades.length ? `<p>It buys for the first time at the next check while the market is open.</p>` :
+    `<p>Owns <b>${open.length}</b> of 10 at most${open.length ? `: ${open.map(t => `${esc(t.ticker)} (${colored(t.return_pct)})`).join(", ")}` : ""}. ${done.length ? `${done.length} sold, ${won} for a profit.` : "Nothing sold yet."}</p>`);
+}
+
+// Comments a day about one stock on WallStreetBets over the past year, colored by their mood.
+const HUE = { up: "#3f8ae0", down: "#e0484d", flat: "#7d838c" }, FEEL = { up: "Hopeful", down: "Gloomy", flat: "Unclear" };
+let asked = 0;
+async function drawHistory(t) {
+  const n = ++asked, day = (d) => new Date(d + "T12:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  const from = Date.now() - 365 * 864e5, list = await rows("reddit_days", `ticker=eq.${encodeURIComponent(t)}&day=gte.${new Date(from).toISOString().slice(0, 10)}`, "day").catch(() => []);
+  if (n !== asked) return;
+  if (!list.length) { $("history").innerHTML = `<p class="empty">${esc(t)} was not among WallStreetBets' 50 most discussed stocks in the past year.</p>`; return; }
+  const W = 720, H = 150, top = Math.max(...list.map(r => r.comments), 5), x = (d) => (new Date(d) - from) / (365 * 864e5) * (W - 6), mood = (r) => wsbMood(r.comments, r.score) || "flat", busy = list.reduce((a, r) => r.comments > a.comments ? r : a);
+  const count = (m) => list.filter(r => mood(r) === m).length;
+  $("history").innerHTML = `<p><b>${esc(t)}: on the list ${list.length} days in the past year.</b> Busiest: ${day(busy.day)}, with ${busy.comments} comments.</p>
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="hist" role="img" aria-label="Comments a day about ${esc(t)} on WallStreetBets"><line x1="0" x2="${W}" y1="${H - 1}" y2="${H - 1}" stroke="var(--border)"/>
+    ${list.map(r => { const h = Math.max(2, r.comments / top * (H - 8)); return `<rect x="${x(r.day).toFixed(1)}" y="${(H - 1 - h).toFixed(1)}" width="2.4" height="${h.toFixed(1)}" rx="1" fill="${HUE[mood(r)]}"><title>${day(r.day)}: ${r.comments} comments, ${FEEL[mood(r)].toLowerCase()}</title></rect>`; }).join("")}</svg>
+    <div class="hist-x small muted"><span>${day(new Date(from).toISOString().slice(0, 10))}</span><span>Today</span></div>
+    <div class="hist-key small">${Object.keys(HUE).map(m => `<span><i style="background:${HUE[m]}"></i>${FEEL[m]}: ${count(m)} days</span>`).join("")}</div>
+    <details class="rest"><summary>Show the latest days as a table</summary>${table([{ label: "Day", get: r => day(r.day) }, { label: "Comments", num: 1, get: r => r.comments }, { label: "Mood", get: r => FEEL[mood(r)] }], [...list].reverse().slice(0, 20))}</details>`;
+}
+
 let FMAP = new Map();
 let CALLMAP = new Map();
 
@@ -96,7 +122,7 @@ function draw(now) {
     list = v === "buzz" || v === "mentions" ? by(v) : by("mentions").filter(r => v === "up" || v === "down" ? r.mood === v : r.reason === v);
   }
   $("stocks").innerHTML = shortTable([
-    { label: "Stock", cls: () => "wrap", html: r => `${stock(r)}<div class="small muted">${r.mentions} posts${num(r.buzz) ? `, <span class="${num(r.buzz) >= 3 ? "pos" : ""}">${num(r.buzz).toFixed(1)}x usual</span>` : ""}</div><button class="link" data-posts="${esc(r.ticker)}">Read posts</button>` },
+    { label: "Stock", cls: () => "wrap", html: r => `${stock(r)}<div class="small muted">${r.mentions} posts${num(r.buzz) ? `, <span class="${num(r.buzz) >= 3 ? "pos" : ""}">${num(r.buzz).toFixed(1)}x usual</span>` : ""}${r.places?.length ? `<br>On ${r.places.map(esc).join(", ")}` : ""}</div><button class="link" data-posts="${esc(r.ticker)}">Read posts</button>` },
     { label: "Crowd says", html: r => badge(MOOD[r.mood]) + votes(moodOf(num(r.bull) || 0, num(r.bear) || 0), r.reddit_mood, r.reddit_comments) },
     { label: "Based on", html: mix },
     { label: "Brokers vs. Crowd", cls: () => "wrap", html: r => forensicCell(r.ticker) },
@@ -124,18 +150,21 @@ function renderForensicsCard(forensics) {
 }
 
 async function main() {
-  const [now, score, calls, forensics, posts] = await Promise.all([
+  const [now, score, calls, forensics, posts, trades, account] = await Promise.all([
     rows("crowd_now", "", "ticker"),
     rows("crowd_score", "", "topic,bucket.desc"),
     rows("crowd_calls", `day=gte.${new Date(Date.now() - 21 * 864e5).toISOString().slice(0, 10)}`, "day.desc,buzz.desc,ticker"),
     loadForensics(),
     rows("crowd_posts", "", "posted_at.desc").catch(() => []),
+    rows("crowd_trades", "", "bought_at.desc,ticker").catch(() => []),
+    rows("crowd_days", "", "day").catch(() => []),
   ]);
   if (forensics?.tickers) {
     FMAP = new Map(forensics.tickers.map(t => [t.ticker, t]));
     CALLMAP = new Map((forensics.audited_crowd_calls || []).map(a => [`${a.day}|${a.ticker}`, a]));
   }
   renderForensicsCard(forensics);
+  drawAccount(trades, account);
 
   const passed = score.filter(s => s.status === "worth a look"), days = Math.max(0, ...score.map(s => s.days));
   $("verdict").innerHTML = passed.length ? `<div class="notice ok"><b>The crowd has passed the test on: ${passed.map(s => esc(s.bucket)).join(", ")}.</b> Worth a small try, not a promise.</div>`
@@ -168,15 +197,17 @@ async function main() {
   const order = [...now].sort((a, b) => b.mentions - a.mentions || (a.ticker < b.ticker ? -1 : 1));
   $("post-stock").innerHTML = order.map(r => `<option value="${esc(r.ticker)}">${esc(r.ticker)}${r.name ? `, ${esc(r.name)}` : ""}</option>`).join("");
   $("post-stock").value = order[0].ticker;
-  for (const id of ["post-stock", "post-source"]) $(id).addEventListener("change", () => drawPosts(now, posts));
+  for (const id of ["post-stock", "post-source"]) $(id).addEventListener("change", () => { drawPosts(now, posts); if (id === "post-stock") drawHistory($(id).value); });
   $("stocks").addEventListener("click", (e) => {
     const t = e.target.closest?.("[data-posts]")?.dataset.posts;
     if (!t) return;
     $("post-stock").value = t; $("post-source").value = "";
     drawPosts(now, posts);
+    drawHistory(t);
     $("posts-card").scrollIntoView({ behavior: "smooth", block: "start" });
   });
   drawPosts(now, posts);
+  drawHistory(order[0].ticker);
 
   const names = { up: "Crowd said up", down: "Crowd said down", tip: "Mostly tips", fear: "Mostly fear", vibe: "Mostly a vibe", unclear: "No clear reason", both: "StockTwits and Reddit agreed", StockTwits: "StockTwits alone", Reddit: "Reddit alone" };
   $("score").innerHTML = table([

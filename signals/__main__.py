@@ -227,7 +227,13 @@ def cmd_daily(root: Path) -> int:
     except Exception as e:  # noqa: BLE001: a missing extra must not stop the email
         day_trades = []
         print("no day trades in tonight's email:", e)
-    title, text = digest.write(view, engine, store.read_json("movers.json"), _site(), day_trades)
+    try:
+        crowd = cloud.rows("crowd_trades?order=bought_at&limit=1000")
+    except Exception as e:  # noqa: BLE001: same
+        crowd = []
+        print("no crowd account in tonight's email:", e)
+    equity = LocalStorage(root.parent / "fund").read_csv("equity.csv")
+    title, text = digest.write(view, engine, store.read_json("movers.json"), _site(), day_trades, crowd, float(equity[-1]["total"]) if equity else None)
     return _announce([(f"daily-{view['as_of']}", title, text)], "daily")
 
 
