@@ -5,65 +5,45 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://ffuwqllmvvgpwjdtmmlm.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <title>What the bot owns · TradeBot</title>
+  <title>Portfolio · TradeBot</title>
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
   <nav id="nav"></nav>
-  <main>
-    <h1>What is the bot doing?</h1>
-    <p class="subtitle" id="sub">Pretend money only.</p>
+  <main class="narrow">
+    <div class="bot-head"><h1>Portfolio</h1><select id="acct" aria-label="Account"></select></div>
     <div id="verdict"></div>
-    <section class="kpis" id="kpis"></section>
-    <div class="card">
-      <div class="card-head"><h2>The 10% plan</h2></div>
-      <div id="swing"></div>
-      <details><summary class="muted">How well does this work?</summary>
-        <p>On past S&amp;P 500 stocks since 2007, these rules made about <b>11% to 14% a year</b>, depending on the start date. The S&amp;P 500 made 10%. About 3 in 4 sales were wins of 10% or more. The rest lost about 23% each.</p>
-        <p>Without the loss exit every sale was a win, but the money got stuck in stocks that never came back, and it made about 7% a year.</p>
-        <p><b>It is a rough ride.</b> The worst fall was about 66%, against 55% for the S&amp;P 500. It lost money in about 1 year in 4 and doubled in about 1 year in 30. Prices for some failed companies are missing from the test, so expect worse. This is pretend money, not something to copy.</p>
-      </details>
-    </div>
-    <div class="card">
-      <div class="card-head"><h2>Waiting to buy</h2></div>
-      <div id="watch"></div>
-    </div>
-    <div class="card">
-      <div class="card-head"><h2>Side test: double with a 3x fund</h2></div>
-      <div id="goal"></div>
-      <details><summary class="muted">How likely is that?</summary>
-        <p>About <b>1 in 3</b>. Starting in any month since 1995, this plan doubled within a year 36% of the time (29% since 2000). It lost money 39% of the time, and lost half or more 3% of the time.</p>
-        <p>It holds funds that move 3 times as much as the market each day, up and down. Years like 2000 to 2009 took away 91% from top to bottom. The tests use today's rules on past prices, so expect worse. It is for pretend money, not something to copy.</p>
-      </details>
-    </div>
-    <div class="card">
-      <div class="card-head"><h2>Side test: options</h2></div>
-      <div id="options"></div>
-      <details><summary class="muted">How likely is that?</summary>
-        <p>About <b>1 in 2</b> to double, and about 1 in 5 to lose nearly all of it. Those are 198 tries starting from 1993 to 2025, on real S&amp;P 500 prices.</p>
-        <p>Free data has no option prices, so they are estimates. With less kind estimates it doubled about 4 times in 10. It does best in rising years, and tries started in 2000, 2001 or 2007 did not double.</p>
-      </details>
-    </div>
-    <div class="card">
-      <div class="card-head"><h2>What it owns now</h2></div>
-      <div id="owns"></div>
-    </div>
-    <div class="card">
-      <div class="card-head"><h2>Next: buying and selling</h2></div>
-      <p id="next-note"></p>
-      <div id="next"></div>
-    </div>
-    <div class="card">
-      <div class="card-head"><h2>What it has done</h2></div>
+    <div class="card" id="port"></div>
+    <div class="card"><h2 id="own-title">Stocks owned</h2><div id="owns"></div></div>
+    <div class="card"><h2 id="next-title">Next trades</h2><p id="next-note" class="small"></p><div id="next"></div></div>
+    <details class="card fold"><summary>Past trades</summary>
       <p><a href="trades.html">Every trade with its reasons, and downloads</a></p>
       <div style="max-width:320px;margin-bottom:10px"><label for="who">Show</label><select id="who"></select></div>
       <p id="done-note"></p>
       <div id="done"></div>
-    </div>
-    <div class="card">
-      <div class="card-head"><h2>When does it trade?</h2></div>
-      <div id="when"></div>
-    </div>
+    </details>
+    <details class="card fold"><summary>All stocks the 10% plan is watching</summary><div id="watch"></div></details>
+    <details class="card fold"><summary>How the 10% plan works</summary>
+      <div id="swing"></div>
+      <h3>How well does it work?</h3>
+      <p>On past S&amp;P 500 stocks since 2007, these rules made about <b>11% to 14% a year</b>, depending on the start date. The S&amp;P 500 made 10%. About 3 in 4 sales were wins of 10% or more. The rest lost about 23% each.</p>
+        <p>Without the loss exit every sale was a win, but the money got stuck in stocks that never came back, and it made about 7% a year.</p>
+        <p><b>It is a rough ride.</b> The worst fall was about 66%, against 55% for the S&amp;P 500. It lost money in about 1 year in 4 and doubled in about 1 year in 30. Prices for some failed companies are missing from the test, so expect worse. This is pretend money, not something to copy.</p>
+    </details>
+    <details class="card fold"><summary>Side test: double with a 3x fund</summary>
+      <div id="goal"></div>
+      <h3>How likely is that?</h3>
+      <p>About <b>1 in 3</b>. Starting in any month since 1995, this plan doubled within a year 36% of the time (29% since 2000). It lost money 39% of the time, and lost half or more 3% of the time.</p>
+        <p>It holds funds that move 3 times as much as the market each day, up and down. Years like 2000 to 2009 took away 91% from top to bottom. The tests use today's rules on past prices, so expect worse. It is for pretend money, not something to copy.</p>
+    </details>
+    <details class="card fold"><summary>Side test: options</summary>
+      <div id="options"></div>
+      <h3>How likely is that?</h3>
+      <p>About <b>1 in 2</b> to double, and about 1 in 5 to lose nearly all of it. Those are 198 tries starting from 1993 to 2025, on real S&amp;P 500 prices.</p>
+        <p>Free data has no option prices, so they are estimates. With less kind estimates it doubled about 4 times in 10. It does best in rising years, and tries started in 2000, 2001 or 2007 did not double.</p>
+    </details>
+    <details class="card fold"><summary>When does each account trade?</summary><div id="when"></div></details>
+    <p class="muted small" id="sub">Pretend money.</p>
   </main>
   <script type="module" src="assets/bot.js"></script>
 </body>
