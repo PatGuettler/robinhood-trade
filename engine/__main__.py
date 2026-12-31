@@ -23,7 +23,7 @@ FORMAT = 9                                   # raise when latest.json gains fiel
 SLOTS = {"stocks": 20, "funds": 5}
 REVIEW_DAYS = 20                             # trading days between changes of the picks
 NAMES = {"stocks": "Best stocks", "funds": "Best world funds", "mix": "Calendar mix",
-         "autopilot": "Autopilot bot", "crowd": "Crowd buzz",
+         "autopilot": "Autopilot bot", "crowd": "Boomers",
          "momentum": "Day trade: chase strength", "rebound": "Day trade: buy the rebound", "breakout": "Day trade: morning breakout",
          "last_half_hour": "Day trade: last half hour"}
 DAY_IDEAS = ("momentum", "rebound", "breakout", "last_half_hour")

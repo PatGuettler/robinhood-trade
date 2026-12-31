@@ -63,7 +63,7 @@ function autopilot(card, state) {
 function crowd(now, score) {
   const top = [...now].filter(r => num(r.buzz)).sort((a, b) => num(b.buzz) - num(a.buzz)).slice(0, 3).map(r => r.ticker);
   const passed = score.some(s => s.status === "worth a look"), days = Math.max(0, ...score.map(s => s.days));
-  return action("crowd.html", "Crowd buzz", passed ? "The crowd is worth a look" : "Just watch", `Sudden talk about ${top.join(", ") || "nothing special"} on Reddit. ${passed ? "" : `Day ${days} of 60 in testing whether the crowd is ever right.`}`,
+  return action("crowd.html", "Boomers", passed ? "The crowd is worth a look" : "Just watch", `Sudden talk about ${top.join(", ") || "nothing special"} on Reddit. ${passed ? "" : `Day ${days} of 60 in testing whether the crowd is ever right.`}`,
     passed ? badge("worth a look") : badge("testing"));
 }
 

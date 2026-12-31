@@ -3,14 +3,14 @@ import { doc, rows } from "./db.js";
 
 nav("bot.html");
 const $ = (id) => document.getElementById(id);
-const BOTS = { swing: "10% plan", swing2: "10% v2", crowd: "Crowd", autopilot: "Autopilot", shmita: "Shmita plan" };                   // the five in the six-month trial
+const BOTS = { swing: "10% plan", swing2: "10% v2", crowd: "Boomers", autopilot: "Autopilot", shmita: "Shmita plan" };                   // the five in the six-month trial
 const TESTS = { main: "3x fund test", options: "Options", stocks: "Stock picks", funds: "World fund picks", day: "Day trades" };
 const PARTS = { ...BOTS, ...TESTS }, HUES = { swing: "#338ced", swing2: "#338ced", crowd: "#e76624", autopilot: "#00a888", shmita: "#d28e05" };
 // How each trial bot works, in short. "Good" and "bad" come from tests on past prices (docs/ENGINE.md, CROWD.md, SIGNALS.md, WHATIF.md)
 const HOW = {
   swing: ["Buys jumpy stocks on a dip and takes a quick 10%.", "An S&P 500 stock falls to its average price of the last 20 days or lower.", "It gains 10%, or closes 20% under the price paid.", "Prices that swing up and down, or climb.", "Long crashes. It keeps buying as stocks fall."],
   swing2: ["The 10% plan with brakes for a crash.", "An S&P 500 stock falls to its average price of the last 20 days or lower. But it owns at most 4 stocks from one sector, and never buys while the whole market is jumpy.", "It gains 10%, or closes 20% under the price paid.", "Prices that swing up and down, or climb. It should fall less than the 10% plan.", "Fast climbs, when it makes less, and slow slides."],
-  crowd: ["Buys what people online are excited about.", "At least two places, like Reddit and Yahoo, talk about a stock and the mood is hopeful.", "It gains 10%, falls 20%, or the mood turns.", "Hype that keeps going.", "Hype that fades. It lost money in both past periods we could test."],
+  crowd: ["Buys what people online are excited about.", "At least two places talk about a stock and the mood on StockTwits and Reddit is hopeful. It listens to Reddit, StockTwits, TradingView, Seeking Alpha, 4chan, Bluesky, Yahoo and a few forums, every 5 minutes while the market is open.", "It gains 10%, falls 20%, or the mood turns.", "Hype that keeps going.", "Hype that fades. It lost money in both past periods we could test."],
   autopilot: ["Five separate risky bets: a 3x Nasdaq fund, calm markets, bitcoin, stocks that jump, and options.", "A bet's own signal is good, such as the Nasdaq being above its 200-day average.", "That signal ends, or the bet hits its stop loss.", "Strong climbs.", "Choppy markets with many false starts. In a long crash it mostly sits in cash."],
   shmita: ["Owns the whole S&P 500 and steps aside for a shmita sell-off.", "It stays in stocks. After a sale it buys back once stocks climb 20% from their low.", "Both warning signs trigger during sell season, July 2028 to September 2030.", "Big, long falls during sell season.", "Falls before July 2028, which it sits through, and quick rebounds after a sale."],
 };
@@ -238,14 +238,14 @@ function orderRow(r) {
 }
 
 // These accounts decide during the day, so nothing waits overnight.
-const LIVE = { crowd: "This account decides every 30 minutes while the market is open, so nothing waits overnight.", day: "Day trades are decided while the market is open, so nothing waits overnight." };
+const LIVE = { crowd: "This account decides every 5 minutes while the market is open, so nothing waits overnight.", day: "Day trades are decided while the market is open, so nothing waits overnight." };
 let view = null;
 const acct = () => $("acct").value || "all", inView = (r) => acct() === "all" ? !!BOTS[r.part] : r.part === acct();
 
 function drawHow() {
   const k = acct(), h = HOW[k];
   $("how").hidden = !h && k !== "all";
-  $("how").innerHTML = h ? `<h2>How ${/^\d/.test(BOTS[k]) ? "" : "the "}${esc(BOTS[k])}${k === "crowd" ? " bot" : ""} works</h2><p><b>${esc(h[0])}</b></p><dl class="how">${["Buys when", "Sells when", "Likes", "Struggles with"].map((t, i) => `<dt>${t}</dt><dd>${esc(h[i + 1])}</dd>`).join("")}</dl>`
+  $("how").innerHTML = h ? `<h2>How ${/^\d|^Boom/.test(BOTS[k]) ? "" : "the "}${esc(BOTS[k])} works</h2><p><b>${esc(h[0])}</b></p><dl class="how">${["Buys when", "Sells when", "Likes", "Struggles with"].map((t, i) => `<dt>${t}</dt><dd>${esc(h[i + 1])}</dd>`).join("")}</dl>`
     : k === "all" ? `<h2>How the bots work</h2><dl class="how">${Object.entries(HOW).map(([b, x]) => `<dt><button class="link" data-bot="${b}">${esc(BOTS[b])}</button></dt><dd>${esc(x[0])}</dd>`).join("")}</dl><p class="small muted">Tap a name for when it buys and sells, and which markets help or hurt it.</p>` : "";
   for (const b of $("how").querySelectorAll("[data-bot]")) b.addEventListener("click", () => { $("acct").value = b.dataset.bot; drawAccount(); });
 }
@@ -319,7 +319,7 @@ async function main() {
   $("when").innerHTML = table([{ label: "Part", cls: () => "wrap", html: r => `<b>${r[0]}</b><div class="small muted">${r[1]}</div>` }, { label: "Buys and sells", cls: () => "wrap", html: r => r[2] }], [
     [PARTS.swing, "$100,000 in up to 20 stocks", "Sets its prices each evening and buys or sells when the next day's price reaches them. Loss exits sell at the next open. The results show up in the evening."],
     [PARTS.swing2, "$100,000 in up to 20 stocks", "Same as the 10% plan, but no more than 4 stocks from one sector, and no buying while the market is too jumpy. It still sells then."],
-    [`<a href="crowd.html">${PARTS.crowd}</a>`, "$100,000 in up to 10 stocks", "Every 30 minutes from 9:40 AM New York time. Buys what the crowd is hopeful about. Sells at a 10% gain, a 20% loss, or when the crowd turns against it."],
+    [`<a href="crowd.html">${PARTS.crowd}</a>`, "$100,000 in up to 10 stocks", "Every 5 minutes from 9:30 AM New York time. Buys what people online are hopeful about. Sells at a 10% gain, a 20% loss, or when the crowd turns against it."],
     [`<a href="shmita.html">${PARTS.shmita}</a>`, "$100,000 in the S&P 500 fund", "Holds stocks until the shmita plan says sell, then holds T-bills until it says buy back. Trades at the next open."],
     [PARTS.main, "$100,000", "Picks the strongest market once a month. Goes to T-bills any day that market closes under its 200-day average, or when the shmita plan says sell."],
     [PARTS.options, "$100,000", "One bet lasting about a year. Sells when the money doubles, when 70% of it is gone, when the options end, or when the shmita plan says sell. Then it tries again with a new $100,000."],

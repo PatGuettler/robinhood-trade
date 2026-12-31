@@ -64,7 +64,7 @@ def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_t
     if plan and engine.get("trial") and plan.get("days"):
         t, worth = engine["trial"], {"10% plan": plan["value"], "Shmita plan": engine["plan"]["value"]}
         worth |= {"10% v2": engine["swing2"]["value"]} if engine.get("swing2") else {}
-        worth |= {"Crowd": 100_000 + sum(float(x["profit_usd"]) for x in crowd)} if crowd else {}
+        worth |= {"Boomers": 100_000 + sum(float(x["profit_usd"]) for x in crowd)} if crowd else {}
         worth |= {"Autopilot": auto} if auto else {}
         text += [f"## The six-month trial: day {len(plan['days'])}", f"{'Five' if engine.get('swing2') else 'Four'} bots, ${t['money']:,.0f} of pretend money each, from {nice(t['start'])} to {nice(t['end'])}.", ""]
         text += _table(["Bot", "Worth", "Since the start"], [[f"**{k}**", f"${v:,.0f}", _pct((v / t["money"] - 1) * 100, 2)] for k, v in sorted(worth.items(), key=lambda x: -x[1])])
@@ -90,7 +90,7 @@ def write(view: dict, engine: dict | None, movers: dict | None, site: str, day_t
     if crowd:
         day = lambda t, k: str(t[k] or "")[:10]              # trades happen in market hours, when the UTC day is the New York day
         total, held = 100_000 + sum(float(t["profit_usd"]) for t in crowd), [t for t in crowd if t["status"] == "open"]
-        text += ["## The crowd account", "Buys what Reddit, StockTwits and others are hopeful about. Pretend money.", "",
+        text += ["## Boomers", "Buys what people on Reddit, StockTwits and other sites are hopeful about. Pretend money.", "",
                  f"* **${total:,.0f}**, {_pct(total / 1000 - 100)} since the start. Owns {len(held)} of 10 at most.", ""]
         moves = [("Bought", t, float(t["buy_price"]), "", t["why_bought"]) for t in crowd if day(t, "bought_at") == today] + \
                 [("Sold", t, float(t["sell_price"]), _pct(float(t["return_pct"])), t["why_sold"]) for t in crowd if day(t, "sold_at") == today]

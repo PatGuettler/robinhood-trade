@@ -43,18 +43,32 @@ function drawPosts(now, posts) {
   if (!r) return;
   const list = posts.map(p => ({ ...p, text: p.text.replace(/@\w+/g, "").trim() })).filter(p => p.text.replace(/\$[A-Z.]+/g, "").trim().length >= 8 && p.ticker === t && (!from || p.source === from)).sort((a, b) => a.posted_at < b.posted_at ? 1 : -1);
   const go = (u, l) => `<a class="btn" href="${u}" target="_blank" rel="noopener noreferrer">${l}</a>`;
-  $("reddit").innerHTML = `<p><b>Reddit: ${num(r.mentions) ? `${r.mentions} posts and comments` : "no posts counted"} in the last day.</b> ${num(r.reddit_comments) ? `On WallStreetBets the mood is <b>${r.reddit_mood === "up" ? "hopeful" : r.reddit_mood === "down" ? "gloomy" : "unclear"}</b>, from ${r.reddit_comments} comments today. ` : ""}Reddit doesn't let other sites show its posts, so these open Reddit:</p>
+  $("reddit").innerHTML = `<p><b>Reddit: ${num(r.mentions) ? `${r.mentions} posts and comments` : "no posts counted"} in the last day.</b> ${Object.keys(r.reddit_groups || {}).length ? `${Object.entries(r.reddit_groups).sort((a, b) => b[1] - a[1]).map(([g, n]) => `${esc(g)}: ${num(n)}`).join(", ")}. ` : ""}${num(r.reddit_comments) ? `On WallStreetBets the mood is <b>${r.reddit_mood === "up" ? "hopeful" : r.reddit_mood === "down" ? "gloomy" : "unclear"}</b>, from ${r.reddit_comments} comments today. ` : ""}Reddit doesn't let other sites show its posts, so these open Reddit:</p>
     <div class="btn-row">${go(`https://www.reddit.com/r/wallstreetbets/search/?q=${q}&restrict_sr=1&sort=new`, "WallStreetBets")}${go(`https://www.reddit.com/r/stocks/search/?q=${q}&restrict_sr=1&sort=new`, "r/stocks")}${go(`https://www.reddit.com/search/?q=${q}%20stock&sort=new`, "All of Reddit")}</div>`;
   const item = (p) => `<a class="post" href="${safe(p.link)}" target="_blank" rel="noopener noreferrer"><div class="small muted">${esc(p.source === "News" ? p.tag || "News" : p.source)} · ${ago(p.posted_at)} ${TAG[p.tag] ? badge(TAG[p.tag]) : ""}${REASON[p.kind] ? ` ${badge(["gray", p.kind === "tip" ? "Tip" : REASON[p.kind]])}` : ""}</div><div>${esc(p.text)}</div></a>`;
   $("posts").innerHTML = list.length ? list.slice(0, 6).map(item).join("") + (list.length > 6 ? `<details class="rest"><summary class="muted">Show ${list.length - 6} more</summary>${list.slice(6).map(item).join("")}</details>` : "")
     : `<p class="empty">${posts.length ? "Nothing from here in the last check." : "Posts arrive with the next check."}</p>`;
 }
 
+// Every place the bot reads, what it is used for, and whether it answered lately.
+const SOURCES = [["StockTwits", "Posts about each stock, many marked up or down by their writers", "Decides the mood"], ["Reddit mood", "How hopeful WallStreetBets comments sound, from Tradestie", "Decides the mood"],
+  ["Reddit", "How often each stock is named in WallStreetBets, r/stocks, r/investing and more, from ApeWisdom"], ["TradingView", "Trade ideas its members publish"], ["Seeking Alpha", "Articles by its writers"], ["Yahoo", "The stocks people look up most"],
+  ["4chan", "How often each stock is named, from ApeWisdom"], ["Bluesky", "Posts that name a stock"], ["Motley Fool", "Its public message board"], ["Hacker News", "Comments about stocks, mostly by tech workers"], ["Elite Trader", "A forum for people who trade for themselves"],
+  ["Mastodon", "Posts that name a stock"], ["News", "Yahoo Finance headlines, only to read"]];
+function drawSources(seen) {
+  const by = new Map(seen.map(s => [s.source, s]));
+  $("sources").innerHTML = shortTable([
+    { label: "Place", cls: () => "wrap", html: ([k, what, job]) => `<b>${k === "Reddit mood" ? "Reddit's mood" : esc(k)}</b> ${job ? badge(["green", job]) : ""}<div class="small muted">${esc(what)}</div>` },
+    { label: "Posts in a day", num: 1, html: ([k]) => by.get(k)?.posts != null ? num(by.get(k).posts).toLocaleString("en-US") : "—" },
+    { label: "Last answer", num: 1, html: ([k]) => by.has(k) ? ago(by.get(k).last_ok) : "waiting" },
+  ], SOURCES, 6);
+}
+
 // The pretend account that only follows the crowd.
 function drawAccount(trades, days) {
   const open = trades.filter(t => t.status === "open"), done = trades.filter(t => t.status === "closed"), total = 100000 + sum(trades, "profit_usd"), won = done.filter(t => num(t.return_pct) > 0).length;
   const gain = total / 1000 - 100;
-  $("account").innerHTML = `<div class="total">${usd(total)}</div><p><span class="${tone(gain)}">${pct(gain)}</span> since the trial began on Dec 22. <a href="bot.html">See how the four bots rank</a></p>` + (!trades.length ? `<p>It buys for the first time at the next check while the market is open.</p>` :
+  $("account").innerHTML = `<div class="total">${usd(total)}</div><p><span class="${tone(gain)}">${pct(gain)}</span> since the trial began on Dec 22. <a href="bot.html">See how the five bots rank</a></p>` + (!trades.length ? `<p>It buys for the first time at the next check while the market is open.</p>` :
     `<p>Owns <b>${open.length}</b> of 10 at most${open.length ? `: ${open.map(t => `${esc(t.ticker)} (${colored(t.return_pct)})`).join(", ")}` : ""}. ${done.length ? `${done.length} sold, ${won} for a profit.` : "Nothing sold yet."}</p>`);
 }
 
@@ -123,7 +137,7 @@ function draw(now) {
   }
   $("stocks").innerHTML = shortTable([
     { label: "Stock", cls: () => "wrap", html: r => `${stock(r)}<div class="small muted">${r.mentions} posts${num(r.buzz) ? `, <span class="${num(r.buzz) >= 3 ? "pos" : ""}">${num(r.buzz).toFixed(1)}x usual</span>` : ""}${r.places?.length ? `<br>On ${r.places.map(esc).join(", ")}` : ""}</div><button class="link" data-posts="${esc(r.ticker)}">Read posts</button>` },
-    { label: "Crowd says", html: r => badge(MOOD[r.mood]) + votes(moodOf(num(r.bull) || 0, num(r.bear) || 0), r.reddit_mood, r.reddit_comments) },
+    { label: "People say", html: r => badge(MOOD[r.mood]) + votes(moodOf(num(r.bull) || 0, num(r.bear) || 0), r.reddit_mood, r.reddit_comments) },
     { label: "Based on", html: mix },
     { label: "Brokers vs. Crowd", cls: () => "wrap", html: r => forensicCell(r.ticker) },
     { label: "Price today", num: 1, html: r => colored(r.change_pct) },
@@ -150,7 +164,7 @@ function renderForensicsCard(forensics) {
 }
 
 async function main() {
-  const [now, score, calls, forensics, posts, trades, account] = await Promise.all([
+  const [now, score, calls, forensics, posts, trades, account, seen] = await Promise.all([
     rows("crowd_now", "", "ticker"),
     rows("crowd_score", "", "topic,bucket.desc"),
     rows("crowd_calls", `day=gte.${new Date(Date.now() - 21 * 864e5).toISOString().slice(0, 10)}`, "day.desc,buzz.desc,ticker"),
@@ -158,6 +172,7 @@ async function main() {
     rows("crowd_posts", "", "posted_at.desc").catch(() => []),
     rows("crowd_trades", "", "bought_at.desc,ticker").catch(() => []),
     rows("crowd_days", "", "day").catch(() => []),
+    rows("crowd_listening", "", "source").catch(() => []),
   ]);
   if (forensics?.tickers) {
     FMAP = new Map(forensics.tickers.map(t => [t.ticker, t]));
@@ -165,6 +180,7 @@ async function main() {
   }
   renderForensicsCard(forensics);
   drawAccount(trades, account);
+  drawSources(seen);
 
   const passed = score.filter(s => s.status === "worth a look"), days = Math.max(0, ...score.map(s => s.days));
   $("verdict").innerHTML = passed.length ? `<div class="notice ok"><b>The crowd has passed the test on: ${passed.map(s => esc(s.bucket)).join(", ")}.</b> Worth a small try, not a promise.</div>`
@@ -186,7 +202,7 @@ async function main() {
   }).filter(g => g.theme !== "Other").sort((a, b) => b.mentions - a.mentions || b.messages - a.messages);
   $("themes").innerHTML = shortTable([
     { label: "Group", cls: () => "wrap", html: g => `<b>${esc(g.theme)}</b><div class="small muted">${g.list.slice(0, 5).map(r => esc(r.ticker)).join(", ")}${g.list.length > 5 ? "…" : ""}<br>${g.mentions} posts</div>` },
-    { label: "Crowd says", html: g => badge(MOOD[g.mood]) + votes(g.st, g.rd, g.comments) },
+    { label: "People say", html: g => badge(MOOD[g.mood]) + votes(g.st, g.rd, g.comments) },
     { label: "Based on", html: mix },
     { label: "Price today", num: 1, html: g => colored(g.change) },
   ], groups, 6);

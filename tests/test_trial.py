@@ -47,7 +47,7 @@ def test_the_email_ranks_the_four_bots():
     base = {"as_of": view["as_of"], "strongest": [], "weakest": [], "picks": {}, "sources": {}, "value": 1.0, "spy_value": 1.0, "since": "2026-12-28"}
     _, text = digest.write(view, base | e | {"swing": plan}, None, "https://x/", (), [{"ticker": "BB", "status": "open", "bought_at": "2020-01-01", "sold_at": None, "profit_usd": -500, "last_price": 1, "return_pct": -5, "target_price": 2, "stop_price": 1}], 100_485.34)
     rows = [l for l in text.splitlines() if l.startswith("| **") and "$" in l][:4]
-    assert "six-month trial: day 6" in text and [r.split("**")[1] for r in rows] == ["10% plan", "Autopilot", "Crowd", "Shmita plan"] and "| $98,800 | -1.20% |" in rows[3]
+    assert "six-month trial: day 6" in text and [r.split("**")[1] for r in rows] == ["10% plan", "Autopilot", "Boomers", "Shmita plan"] and "| $98,800 | -1.20% |" in rows[3]
     v2 = {**plan, "value": 101_000.0, "v2": {"jumpy_pct": 27.0, "limit_pct": 25, "paused": True, "per_sector": 4}}
     _, text = digest.write(view, base | e | {"swing": plan, "swing2": v2}, None, "https://x/")
     assert "Five bots" in text and "| **10% v2** | $101,000 | +1.00% |" in text and "Buying is paused.** The market's jumpiness is 27%. Buying stops above 25%." in text

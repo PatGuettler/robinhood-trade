@@ -158,7 +158,7 @@ test("the crowd account: what it owns, what it sold and why, and its money", asy
   assert.match(a.port, /\$98,364\.00.*\$10,480\.00.*\$87,884\.00/s);
   assert.match(a.owns, /BB.*\+4\.80%.*\$100\.00.*\$105\.00.*\$110\.00.*\$80\.00.*Reddit says it goes up/s);
   assert.doesNotMatch(a.owns, /GME|SVXY/);
-  assert.match(a.next, /every 30 minutes/);
+  assert.match(a.next, /every 5 minutes/);
   assert.match(p.show("crowd")[1], /Sold.*GME.*stop loss.*21\.16%/s);
   p.done();
 });
@@ -172,7 +172,7 @@ test("the trial ranks the bots, counts the days and marks what was filled in aft
   const swing2 = { ...swing, value: 100200, cash: 95200, days: line("value", 100200), holding: [{ ticker: "WIN", name: "Win", bought: "2026-12-31", paid: 50, price: 50, value: 5000, gain_pct: 0, take_profit: 55, sell_below: 40, selling: null }], v2: { jumpy_pct: 27, limit_pct: 25, paused: true, per_sector: 4 } };
   let p = await of("2026-12-31T04:00:00Z");
   assert.match(p.trial, /day 6 of 124/);
-  assert.match(p.trial, /10% plan.*101,000.*\+1\.00%.*Autopilot.*Just holding the S&amp;P 500.*100,047.*Crowd.*Shmita plan.*98,000.*−2\.00%/s);
+  assert.match(p.trial, /10% plan.*101,000.*\+1\.00%.*Autopilot.*Just holding the S&amp;P 500.*100,047.*Boomers.*Shmita plan.*98,000.*−2\.00%/s);
   assert.equal(p.trial.match(/<path/g).length, 5);
   assert.doesNotMatch(p.trial, /10% v2<\/span>/);             // until its first evening it has no place in the ranking
   assert.match(p.trial, /Dec 22<div class="small muted">Filled in/);
@@ -194,7 +194,7 @@ test("the trial ranks the bots, counts the days and marks what was filled in aft
   p.pick("swing2");
   assert.match(globalThis.document.getElementById("how").innerHTML, /How 10% v2 works.*brakes for a crash.*Buys when.*4 stocks from one sector.*Sells when.*Likes.*Struggles with/s);
   p.pick("all");
-  assert.match(globalThis.document.getElementById("how").innerHTML, /How the bots work.*10% plan.*10% v2.*Crowd.*Autopilot.*Shmita plan/s);
+  assert.match(globalThis.document.getElementById("how").innerHTML, /How the bots work.*10% plan.*10% v2.*Boomers.*Autopilot.*Shmita plan/s);
   assert.match(p.v2, /Buying is paused.*27%.*Buying stops above <b>25%/s);
   p.done();
 });

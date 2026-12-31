@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { elitetrader, fool, hackernews, readFirst, seekingalpha, tickersIn, tradingview } from "../supabase/functions/crowd/feeds.ts";
 import { buzz, follow, isCall, isTicker, parseReddit, parseTrending, parseWsb, placesOf, readMood, readPosts, redditSays, says, settle, skyCount, together } from "../supabase/functions/crowd/rules.ts";
 
 const now = Date.UTC(2026, 11, 28, 20), post = (body, tag, hours = 1) => ({ body, created_at: new Date(now - hours * 3600e3).toISOString(), entities: { sentiment: tag ? { basic: tag } : null } });
@@ -95,4 +96,38 @@ test("more places: 4chan, Bluesky and Yahoo count, and Mastodon posts must be ab
   const toot = (id, content, more) => ({ content, url: `https://m.social/@x/${id}`, language: "en", created_at: new Date(now - 3600e3).toISOString(), ...more });
   const got = readPosts("NVDA", null, null, null, now, [toot(1, "<p>New #<span>NVDA</span> screen reader release today</p>"), toot(2, "<p>#<span>NVDA</span> stock looks strong today</p>"), toot(3, "<p>#NVDA stock &amp; more</p>", { language: "de" })]);
   assert.deepEqual(got.map(p => [p.source, p.text]), [["Mastodon", "#NVDA stock looks strong today"]]);
+});
+
+const rss = (...xs) => `<rss>${xs.map(x => `<item>${Object.entries(x).map(([k, v]) => k === "raw" ? v : `<${k}>${v}</${k}>`).join("")}</item>`).join("")}</rss>`, hour = new Date(now - 3600e3).toUTCString();
+
+test("wider feeds: finds the stock, skips metals, old posts, ads and unsafe links", () => {
+  const tv = tradingview(rss({ title: "MU strong", link: "https://www.tradingview.com/chart/MU/abc-MU/", pubDate: hour }, { title: "Gold signal", link: "https://www.tradingview.com/chart/GOLD/x1/", pubDate: hour },
+    { title: "Old idea here", link: "https://www.tradingview.com/chart/AMD/x2/", pubDate: new Date(now - 9e7).toUTCString() }, { title: "Bitcoin idea", link: "https://www.tradingview.com/chart/BTCUSD/x3/", pubDate: hour }), now);
+  assert.deepEqual(tv.heard.map(h => [h.source, h.id, h.ticker]), [["TradingView", "abc", "MU"]]);
+  const sa = seekingalpha(rss({ title: "Lithium &amp; miners", link: "https://seekingalpha.com/article/12-x?source=feed", pubDate: hour, raw: '<category type="symbol" link="x">LIT</category><category type="symbol" link="x">ILIT</category><category type="author">A Name</category>' }), now);
+  assert.deepEqual(sa.posts.map(p => [p.ticker, p.text, p.link]), [["LIT", "Lithium & miners", "https://seekingalpha.com/article/12-x"], ["ILIT", "Lithium & miners", "https://seekingalpha.com/article/12-x"]]);
+  const known = new Set(["NVDA", "ADM", "API", "BB"]), at = new Date(now - 3600e3).toISOString(), hit = (objectID, comment_text) => ({ objectID, comment_text, created_at: at });
+  assert.deepEqual(hackernews({ hits: [hit("1", "Old stock goes to ADM as frozen berries"), hit("2", "The API is slow, says Nvidia&#x27;s own team. Its shares fell"), hit("3", "I like stocks")] }, known, now).posts.map(p => [p.ticker, p.link]), [["NVDA", "https://news.ycombinator.com/item?id=2"]]);
+  const post = (id, cooked) => ({ id, cooked, topic_title: "My portfolio", topic_slug: "my-portfolio", topic_id: 5, post_number: id, created_at: at, username: "secret_name" });
+  const mf = fool({ latest_posts: [post(1, "<aside>quoting $AMC</aside><p>I bought $BB</p>"), post(2, "$AMC $BB $GME $MU $AMD $TSLA list")] }, known, now);
+  assert.deepEqual(mf.posts.map(p => [p.ticker, p.link]), [["BB", "https://discussion.fool.com/t/my-portfolio/5/1"]]);
+  assert.doesNotMatch(JSON.stringify([mf, sa]), /secret_name|A Name/);
+  assert.equal(elitetrader(rss({ title: "47 on the bid in NVDA", link: "https://www.elitetrader.com/et/threads/x.1/", guid: "t1", pubDate: hour, "content:encoded": "<![CDATA[<b>hello</b>]]>" }), known, now).heard[0].ticker, "NVDA");
+  for (const f of [tradingview(null, now), seekingalpha("<html>", now), fool(null, known, now), hackernews({}, known, now), elitetrader(null, known, now)]) assert.deepEqual(f, { heard: [], posts: [] });
+  assert.deepEqual(tickersIn("CEO of NVDA and $GME", known), ["GME", "NVDA"]);
+});
+
+test("each check reads owned stocks every 10 minutes, then new names, then the oldest", () => {
+  const m = (min) => now - min * 6e4, read = new Map([["OWN", m(10)], ["JUST", m(5)], ["OLD", m(40)], ["MID", m(20)]]);
+  assert.deepEqual(readFirst(["JUST", "MID", "OLD", "NEW", "OWN"], ["OWN", "JUST"], read, now, 4), ["OWN", "NEW", "OLD", "MID"]);
+  // Over an hour of 5-minute checks: owned stocks are never older than 10 minutes, and StockTwits is asked fewer than 200 times.
+  const names = Array.from({ length: 45 }, (_, i) => `T${i}`), own = names.slice(0, 10), seen = new Map(names.map(t => [t, now])); let asked = 0, worst = 0, slow = 0;
+  for (let k = 1; k <= 36; k++) { const t = now + k * 3e5; for (const x of readFirst(names, own, seen, t)) { seen.set(x, t); asked++; } worst = Math.max(worst, ...own.map(x => t - seen.get(x))); slow = Math.max(slow, ...names.map(x => t - seen.get(x))); }
+  assert.ok(asked / 3 <= 160 && worst <= 6e5 && slow <= 30 * 6e4, `${asked / 3} an hour, owned ${worst / 6e4} min, others ${slow / 6e4} min`);
+});
+
+test("wider places count toward the two a stock needs; small forums count as one", () => {
+  const none = { mentions: 0, trending: false, chan: 0, sky: 0, yahoo: false };
+  assert.deepEqual(placesOf({ ...none, ideas: 2, articles: 2, forums: 3 }), ["TradingView", "forums"]);
+  assert.deepEqual(placesOf(none), []);
 });
