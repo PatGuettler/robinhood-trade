@@ -24,9 +24,16 @@ function savings(v) {
 }
 
 function bot(e) {
+  const s = e.swing;
+  if (s) {
+    const gain = (s.value / s.from - 1) * 100, buy = s.watch.filter(w => w.order), sell = s.holding.filter(h => h.selling);
+    return action("bot.html", "The 10% plan", `Owns ${s.holding.length} stock${s.holding.length === 1 ? "" : "s"}, ${usd(s.value)}`,
+      `${s.history.length ? `${gain >= 0 ? "Up" : "Down"} ${Math.abs(gain).toFixed(1)}% with pretend money.` : "Pretend money. The first buys are at the next open."} ${buy.length ? `Closest to a buy price: ${buy.slice(0, 3).map(w => w.ticker).join(", ")}. ` : ""}${sell.length ? `Cutting ${sell.map(h => h.ticker).join(", ")} at the next open. ` : ""}Tap for every buy and sell price.`,
+      `<span class="badge ${buy.length || sell.length ? "yellow" : "green"}">${buy.length || sell.length ? "Orders" : "No orders"}</span>`);
+  }
   const list = Object.values(e.picks), main = e.boost?.next, buying = (main ? 1 : 0) + list.reduce((a, p) => a + (p.changing ? p.rows.filter(r => r.new).length : 0), 0), selling = (main ? e.boost.holding.length : 0) + list.reduce((a, p) => a + p.exits.length, 0), own = list.reduce((a, p) => a + p.rows.filter(r => !r.new).length + p.exits.length, 0);
   const next = [buying ? `buys ${buying}` : "", selling ? `sells ${selling}` : ""].filter(Boolean).join(" and ");
-  return action("bot.html", "What the bot owns", `Main money: ${e.boost ? e.boost.holding.map(h => h.name).join(", ") || `buying ${e.boost.next?.buy.name || "soon"}` : "S&P 500 fund"}`,
+  return action("bot.html", "What the bot owns", `3x fund test: ${e.boost ? e.boost.holding.map(h => h.name).join(", ") || `buying ${e.boost.next?.buy.name || "soon"}` : "S&P 500 fund"}`,
     `${e.boost ? `Goal: double in a year. ${usd(e.value)} of ${usd(e.boost.goal.target)}. ` : ""}Practice picks: owns ${own}. ${next ? `After the ${date(e.as_of)} close it decided: ${next} at the next open.` : "No orders waiting."} Tap for every stock, order and past trade.`, `<span class="badge ${next ? "yellow" : "green"}">${next ? "Orders" : "No orders"}</span>`);
 }
 

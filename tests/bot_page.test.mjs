@@ -33,7 +33,7 @@ async function open(now, { e = engine(), fund = FUND, trades = [] } = {}) {
 
 test("before the open: orders are listed with the right day, skipping the holiday and the weekend", async () => {
   const p = await open("2027-01-01T15:00:00Z", { e: engine({ picks: { stocks: book([pick("RPRX"), pick("KO")], { changing: true }), funds: book([], { of: 5 }) } }) });
-  assert.match(p.verdict, /main money is in S&amp;P 500 fund \(SPY\).*buys 2 stocks and funds Monday, January 4 at 9:30 AM/s);
+  assert.match(p.verdict, /10% plan starts with the next evening update.*buys 2 stocks and funds Monday, January 4 at 9:30 AM/s);
   assert.match(p.next, /Buy<\/span> Stock picks, \$500\.00 each.*RPRX.*\$50\.00.*\$40\.00/s);
   assert.doesNotMatch(p.owns, /RPRX/);                              // not owned until bought
   assert.match(p.owns, /SPY.*\$738\.58.*Dec 28.*\+0\.87%.*Shmita sell signal/s);
@@ -70,8 +70,7 @@ test("holding, selling and past trades each land in their own list", async () =>
 test("main money: about to buy, holding, selling and doubled", async () => {
   const picks = { stocks: book([]), funds: book([]) }, buy = { buy: { ticker: "UPRO", name: "3x S&P 500 fund", price: 100 }, sell: [], why: "S&P 500 was the strongest" };
   let p = await open("2027-01-01T15:00:00Z", { e: engine({ value: 10000, picks, boost: boost({ next: buy }) }) });
-  assert.match(p.verdict, /main money is about to buy/);
-  assert.match(p.next, /Main money, \$10,000\.00 each.*UPRO/s);
+  assert.match(p.next, /3x fund test, \$10,000\.00 each.*UPRO/s);
   assert.match(p.goal, /\$10,000\.00 of \$20,000\.00.*362 days left.*Picked/s);
   p.done();
   p = await open("2027-01-01T15:00:00Z", { e: engine({ value: 11000, picks, boost: boost({ holding: [UPRO], history: [{ day: "2026-12-30", side: "BUY", ticker: "UPRO", name: "3x S&P 500 fund", price: 100, amount: 10000, why: "strongest" }] }) }) });
@@ -80,7 +79,7 @@ test("main money: about to buy, holding, selling and doubled", async () => {
   assert.match(p.list, /SPY.*738\.58/s);                             // what the old plan did stays in the record
   p.done();
   p = await open("2027-01-01T15:00:00Z", { e: engine({ value: 11000, picks, boost: boost({ holding: [UPRO], next: { buy: { ticker: "BIL", name: "T-bills", price: 91 }, sell: ["UPRO"], why: "S&P 500 fell under its 200-day average" } }) }) });
-  assert.match(p.next, /Sell<\/span> Main money.*UPRO.*fell under.*Buy<\/span> Main money.*BIL/s);
+  assert.match(p.next, /Sell<\/span> 3x fund test.*UPRO.*fell under.*Buy<\/span> 3x fund test.*BIL/s);
   p.done();
   p = await open("2027-07-01T15:00:00Z", { e: engine({ value: 20500, picks, boost: boost({ goal: { ...boost().goal, reached: "2027-06-20" }, holding: [{ ...UPRO, ticker: "BIL", name: "T-bills" }] }) }) });
   assert.match(p.goal, /reached Jun 20.*safe in T-bills/s);
@@ -109,6 +108,19 @@ test("the Autopilot shows its stop loss, and a profit price only when it has one
   const p = await open("2027-01-05T15:00:00Z", { e: engine({ picks: { stocks: book([]), funds: book([]) } }), fund });
   assert.match(p.owns, /SVXY.*Loss: under \$44\.25\. Also when: the market stops being calm/s);
   assert.doesNotMatch(p.owns, /SVXY.*Profit/s);
+  p.done();
+});
+test("the 10% plan shows what it owns, its buy prices and both exits", async () => {
+  const w = (ticker, k) => ({ ticker, name: ticker, price: 95, high: 100, buy_at: 90, away_pct: 5.6, order: true, take_profit: 99, sell_below: 72, ...k });
+  const swing = { since: "2026-12-30", from: 100000, value: 101000, spy_value: 100500, cash: 1, slots: 20, each: 5050, next_list_in: 20, sales: 1, wins: 1,
+    holding: [{ ticker: "WIN", name: "Win", bought: "2026-12-31", paid: 50, price: 53, value: 5300, gain_pct: 6, take_profit: 55, sell_below: 40, selling: null }, { ticker: "CUT", name: "Cut", bought: "2026-12-31", paid: 50, price: 39, value: 3900, gain_pct: -22, take_profit: 55, sell_below: 40, selling: "stop loss: it closed 22% under the price paid" }],
+    watch: [w("NOW", { price: 88, away_pct: 0 }), w("NEAR"), w("FAR", { order: false, away_pct: 12 })], history: [{ day: "2026-12-31", side: "BUY", ticker: "WIN", name: "Win", price: 50, amount: 5000, why: "dropped at least 10%" }] };
+  const p = await open("2027-01-03T15:00:00Z", { e: engine({ swing, picks: { stocks: book([]), funds: book([]) } }) });
+  assert.match(p.verdict, /10% plan owns 2 stocks and is watching 3 to buy/);
+  assert.match(p.owns, /10% plan: \$9,200\.00.*WIN.*Profit: \$55\.00.*Loss: closes under \$40\.00.*CUT.*Selling at next open/s);
+  assert.match(p.next, /Sell<\/span> 10% plan.*CUT.*stop loss.*Buy<\/span> 10% plan.*NOW.*Profit: \$99\.00/s);
+  assert.doesNotMatch(p.next, /NEAR|FAR/);
+  assert.match(p.watch, /NEAR.*\$90\.00.*5\.6% lower/s);
   p.done();
 });
 test("the yardstick's own purchase is never shown, and a missing engine record does not break the page", async () => {

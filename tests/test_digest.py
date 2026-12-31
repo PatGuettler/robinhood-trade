@@ -45,7 +45,7 @@ def test_main_money_goal_order_and_exit(view):
     title, text = digest.write(view, e, None, "https://x/")
     for want in ("$10,100 of $20,000** by December 29, 2027", "buy 3x S&P 500 fund (UPRO), last $110.00", "sell if S&P 500 (SPY) closes under $733.25"):
         assert want in text, want
-    assert title.endswith("Main money: buy UPRO")
+    assert title.endswith("3x fund: buy UPRO")
     e["boost"] |= {"holding": [{"ticker": "BIL", "name": "T-bills", "gain_pct": 0.1}], "next": None}
     assert "**Exit:**" not in digest.write(view, e, None, "https://x/")[1]
 
@@ -103,3 +103,16 @@ def test_profit_targets_are_in_the_email(view):
     e = engine(view["as_of"], [row("NEW", new=True, take_profit=118.0), row("HIGH", price=117.0, take_profit=118.0)])
     _, text = digest.write(view, e, None, "https://x/")
     assert "| **NEW** | NEW / Inc | $100.00 | $118.00 | $80.00 |" in text and "| HIGH | $117.00 | $118.00 |" in text and "is the good exit" in text
+
+
+def test_the_ten_percent_plan_comes_first_with_every_price(view):
+    day = view["as_of"]
+    watch = [{"ticker": t, "name": t, "price": 95.0, "buy_at": 90.0, "away_pct": away, "order": order, "take_profit": 99.0, "sell_below": 72.0} for t, away, order in (("NEAR", 5.6, True), ("NOW", 0, True), ("FAR", 9.9, False))]
+    plan = {"value": 101000.0, "from": 100000, "spy_value": 100500.0, "since": day, "slots": 20, "sales": 1, "wins": 1, "watch": watch,
+            "holding": [{"ticker": "CUT", "price": 70.0, "gain_pct": -22.0, "selling": "stop loss: it closed 22% under the price paid"}],
+            "history": [{"day": day, "side": "SELL", "ticker": "WON", "price": 110.0, "gain_pct": 10.0, "why": "reached its 10% gain"}]}
+    title, text = digest.write(view, engine(day) | {"swing": plan}, None, "https://x/")
+    assert "10% plan: 2 buy prices" in title and text.index("## The 10% plan") < text.index("## Side test")
+    for want in ("**$101,000**, +1.0%", "| Sold **WON** | $110.00 | +10.0% |", "| **CUT** | $70.00 | -22.0% | stop loss", "| **NEAR** | $95.00 | $90.00 or less | $99.00 | $72.00 |", "| **NOW** | $95.00 | the open |"):
+        assert want in text, want
+    assert "FAR" not in text

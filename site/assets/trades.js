@@ -3,7 +3,7 @@ import { rows } from "./db.js";
 
 nav("trades.html");
 const $ = (id) => document.getElementById(id);
-const PARTS = { main: "Main money", options: "Options", stocks: "Stock picks", funds: "World fund picks", autopilot: "Autopilot", day: "Day trades", random: "Random comparison trades" };
+const PARTS = { swing: "10% plan", main: "3x fund test", options: "Options", stocks: "Stock picks", funds: "World fund picks", autopilot: "Autopilot", day: "Day trades", random: "Random comparison trades" };
 const IDEAS = { momentum: "Chase strength", rebound: "Buy the rebound", breakout: "Morning breakout", last_half_hour: "Last half hour", coin_flip: "Random pick",
   turbo: "Turbo Nasdaq", volatility: "Short volatility", bitcoin: "Bitcoin trend", breakouts: "Stock breakouts", options: "Nasdaq options" };
 const RESULTS = { all: "All", good: "Made money", bad: "Lost money", open: "Still open" };

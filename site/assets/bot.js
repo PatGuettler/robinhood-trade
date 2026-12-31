@@ -3,7 +3,7 @@ import { doc, rows } from "./db.js";
 
 nav("bot.html");
 const $ = (id) => document.getElementById(id);
-const PARTS = { main: "Main money", options: "Options", stocks: "Stock picks", funds: "World fund picks", autopilot: "Autopilot", day: "Day trades" };
+const PARTS = { swing: "10% plan", main: "3x fund test", options: "Options", stocks: "Stock picks", funds: "World fund picks", autopilot: "Autopilot", day: "Day trades" };
 const IDEAS = { momentum: "Chase strength", rebound: "Buy the rebound", breakout: "Morning breakout", last_half_hour: "Last half hour" };
 const NAMES = { SPY: "S&P 500 fund", BIL: "T-bills", SVXY: "Gains while the market is calm", TQQQ: "3x Nasdaq fund", IBIT: "Bitcoin fund", QQQ: "Nasdaq fund" };
 // When the Autopilot sells each bet
@@ -34,7 +34,7 @@ export function nextOpen(after) {
 
 // Everything the bot owns, from all of its parts.
 function holdings(e, fund, bets, trades, today) {
-  const out = [];
+  const out = (e?.swing?.holding || []).map(h => ({ part: "swing", ...h, gain: h.gain_pct, exit: h.selling ? "Selling at next open" : `Loss: closes under ${usd(h.sell_below)}` }));
   if (e?.boost) for (const h of e.boost.holding) {
     const m = e.boost.pick;
     out.push({ part: "main", ...h, gain: h.gain_pct, exit: h.ticker === "BIL" ? "A market is worth buying again" : e.boost.next ? "Selling at next open" : `Loss: ${m.market} closes under ${usd(m.sell_below)}` });
@@ -63,6 +63,8 @@ function holdings(e, fund, bets, trades, today) {
 // Orders already decided, waiting for the market to open.
 function orders(e, fund) {
   const out = [], n = e?.boost?.next;
+  for (const h of (e?.swing?.holding || []).filter(h => h.selling)) out.push({ part: "swing", side: "SELL", ...h, amount: h.value, why: h.selling });
+  for (const w of (e?.swing?.watch || []).filter(w => w.order && !w.away_pct)) out.push({ part: "swing", side: "BUY", ...w, amount: e.swing.each });
   if (n) {
     out.push(...e.boost.holding.map(h => ({ part: "main", side: "SELL", ...h, why: n.why })));
     out.push({ part: "main", side: "BUY", ...n.buy, amount: e.value, why: n.why });
@@ -82,6 +84,7 @@ function orders(e, fund) {
 // Every finished buy and sale, newest first.
 function past(e, journal, bets, trades) {
   const out = (e?.main || []).map(t => ({ part: "main", ...t, name: NAMES[t.ticker] || "" }));
+  out.push(...(e?.swing?.history || []).map(t => ({ part: "swing", ...t, gain: t.gain_pct })));
   out.push(...(e?.boost?.history || []).map(t => ({ part: "main", ...t, gain: t.gain_pct })));
   out.push(...(e?.options?.history || []).map(t => ({ part: "options", ...t, gain: t.gain_pct })));
   for (const k of ["stocks", "funds"]) out.push(...(e?.picks[k].history || []).map(t => ({ part: k, ...t, gain: t.gain_pct, why: t.why || "joined the top of the list" })));
@@ -94,6 +97,19 @@ function past(e, journal, bets, trades) {
     if (t.status === "closed") out.push({ part: "day", day: t.day, time: t.sold_at, side: "SELL", ticker: t.ticker, name: IDEAS[t.strategy], price: num(t.sell_price), amount: 1000 * (1 + num(t.return_pct) / 100), gain: num(t.return_pct), why: t.why_sold });
   }
   return out.sort((a, b) => b.day.localeCompare(a.day) || (b.time || "").localeCompare(a.time || ""));
+}
+
+function drawSwing(e) {
+  const s = e?.swing;
+  if (!s) { $("swing").innerHTML = `<p>It picks its 100 stocks and first buy prices after today's close.</p>`; $("watch").innerHTML = `<p class="empty">The list arrives with the next evening update.</p>`; return; }
+  const gain = (s.value / s.from - 1) * 100, spy = (s.spy_value / s.from - 1) * 100, orders = s.watch.filter(w => w.order).length;
+  $("swing").innerHTML = `<p><b>${usd(s.value)}</b> (<span class="${tone(gain)}">${pct(gain)}</span>), started with ${usd(s.from)} on ${esc(day(s.since))}. ${e.as_of === s.since ? "First buys are at the next open." : `The S&amp;P 500 over the same days: <span class="${tone(spy)}">${pct(spy)}</span>.`}</p>
+    <ol class="steps"><li><b>Watch</b> 100 stocks that move a lot.</li><li><b>Buy</b> when one drops 10% from its recent high.</li><li><b>Sell</b> when it gains 10%. Then wait for the next 10% drop.</li><li><b>Cut the loss</b> if it closes 20% under the price paid.</li></ol>
+    <p class="muted">Owns ${s.holding.length} of ${s.slots} at most, about ${usd(s.each)} each. ${s.sales ? `${count(s.sales, "sale")} so far, ${s.wins} for a profit.` : "No sales yet."}</p>`;
+  $("watch").innerHTML = `<p class="muted">${orders ? `Buy orders are set for the ${count(orders, "stock")} closest to their buy price.` : "No buy orders right now."} The rest wait for a free spot. New list in ${count(s.next_list_in, "trading day")}.</p>` + shortTable([
+    { label: "Stock", cls: () => "wrap", html: stock }, { label: "Now", num: 1, get: r => money(r.price) },
+    { label: "Buys at", num: 1, html: r => r.away_pct ? `${usd(r.buy_at)}<div class="small muted">${r.away_pct}% lower</div>` : `Next open<div class="small muted">${r.order ? "down 10%+" : "if there's room"}</div>` },
+    { label: "Then sells at", num: 1, html: r => `<span class="pos">${usd(r.take_profit)}</span><div class="small muted">or loss: ${usd(r.sell_below)}</div>` }], s.watch, 10, "Nothing right now.");
 }
 
 function drawOptions(e) {
@@ -150,20 +166,21 @@ async function main() {
   all = past(e, journal, bets, day_trades);
   const opens = e ? nextOpen(e.as_of) : null, filled = opens && (now.day > opens || (now.day === opens && now.time >= "09:30"));
   const buying = next.filter(o => o.side === "BUY"), selling = next.filter(o => o.side === "SELL"), when = opens ? (now.day === opens ? "today" : longDay(opens)) : "";
-  const old = e ? (Date.now() - new Date(e.updated_at)) / 864e5 : 0, core = own.filter(r => r.part === "main"), started = e?.boost && !core.length;
+  const old = e ? (Date.now() - new Date(e.updated_at)) / 864e5 : 0, s = e?.swing;
   $("sub").textContent = `Pretend money only. ${e ? `Last evening update: ${day(e.as_of)}. ` : ""}Day trades update every 5 minutes while the market is open.`;
-  $("verdict").innerHTML = `<div class="notice ok"><b>${core.length ? `The main money is in ${core.map(r => `${esc(r.name)} (${esc(r.ticker)})`).join(" and ")}.` : started ? "The main money is about to buy." : "The main money's details arrive with the next evening update."}</b> ` +
+  $("verdict").innerHTML = `<div class="notice ok"><b>${s ? `The 10% plan owns ${count(s.holding.length, "stock")} and is watching ${s.watch.length} to buy.` : "The 10% plan starts with the next evening update."}</b> ` +
     (next.length ? filled ? `It had ${count(next.length, "order")} for the ${esc(day(opens))} open. The prices it got show up this evening.` : `It ${[buying.length ? `buys ${count(buying.length, "stock").replace("stock", "stock or fund").replace("stock or funds", "stocks and funds")}` : "", selling.length ? `sells ${selling.length}` : ""].filter(Boolean).join(" and ")} ${esc(when)} at 9:30 AM New York time.` : "No orders are waiting.") + "</div>" +
     (old > 5 ? `<div class="notice err">Not updated for ${Math.floor(old)} days. Check the repo's Actions tab.</div>` : "");
   const todays = all.filter(r => r.day === now.day);
   $("kpis").innerHTML = kpi("Owns now", String(own.length), "stocks and funds") + kpi(filled ? "Orders today" : "Next open", next.length ? `${buying.length} buy, ${selling.length} sell` : "None", next.length ? `${day(opens)}, 9:30 AM New York` : "nothing waiting") +
-    kpi("Traded today", String(todays.length), `${todays.filter(r => r.side === "BUY").length} bought, ${todays.filter(r => r.side === "SELL").length} sold`) + kpi("Main money", e ? usd(e.value) : "—", "started with $10,000");
+    kpi("Traded today", String(todays.length), `${todays.filter(r => r.side === "BUY").length} bought, ${todays.filter(r => r.side === "SELL").length} sold`) + kpi("10% plan", s ? usd(s.value) : "—", "started with $100,000");
   $("next-note").innerHTML = !next.length ? "" : filled ? `<b>These were due at the ${esc(day(opens))} open.</b> They move to "What it owns now" after this evening's update.` : `<b>${esc(longDay(opens))}, 9:30 AM New York time.</b> Decided after the ${esc(day(e.as_of))} close. The price it gets will differ a little.`;
   const lists = [["SELL", selling], ["BUY", buying]].flatMap(([way, list]) => Object.keys(PARTS).map(k => [way, k, list.filter(o => o.part === k)])).filter(([, , x]) => x.length);
   $("next").innerHTML = lists.map(([way, k, list]) => `<h3>${side(way)} ${PARTS[k]}${way === "BUY" && list[0].amount ? `, ${usd(list[0].amount)} each` : ""}</h3>` + shortTable([
     { label: "Stock", cls: () => "wrap", html: stock }, { label: "Last price", num: 1, get: r => money(r.price) },
-    way === "BUY" && k !== "main" && list[0].sell_below ? { label: "Sells at", num: 1, html: r => `${r.take_profit ? `<span class="pos">Profit: ${usd(r.take_profit)}</span><br>` : ""}Loss: ${usd(r.sell_below)}` } : { label: "Why", cls: () => "wrap", get: r => r.why }], list, 8)).join("") || `<p class="empty">Nothing is waiting to be bought or sold.</p>`;
+    way === "BUY" && list[0].sell_below ? { label: "Sells at", num: 1, html: r => `${r.take_profit ? `<span class="pos">Profit: ${usd(r.take_profit)}</span><br>` : ""}Loss: ${usd(r.sell_below)}` } : { label: "Why", cls: () => "wrap", get: r => r.why }], list, 8)).join("") || `<p class="empty">Nothing is waiting to be bought or sold.</p>`;
   drawOwns(own);
+  drawSwing(e);
   drawGoal(e);
   drawOptions(e);
   if (!$("who").options.length) {
@@ -173,6 +190,7 @@ async function main() {
   drawDone(all);
   const review = e?.picks.stocks;
   $("when").innerHTML = table([{ label: "Part", cls: () => "wrap", html: r => `<b>${r[0]}</b><div class="small muted">${r[1]}</div>` }, { label: "Buys and sells", cls: () => "wrap", html: r => r[2] }], [
+    [PARTS.swing, "$100,000 in up to 20 stocks", "Sets its prices each evening and buys or sells when the next day's price reaches them. Loss exits sell at the next open. The results show up in the evening."],
     [PARTS.main, "$10,000", "Picks the strongest market once a month. Goes to T-bills any day that market closes under its 200-day average, or when the shmita plan says sell."],
     [PARTS.options, "$10,000", "One bet lasting about a year. Sells when the money doubles, when 70% of it is gone, when the options end, or when the shmita plan says sell. Then it tries again with a new $10,000."],
     [PARTS.stocks, "$10,000 in 20 stocks", `New list every 20 trading days${review ? `, next after ${count(review.next_review_in, "trading day")}` : ""}. Sales on the day after a stock closes at its profit target or under its loss exit.`],
