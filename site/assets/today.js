@@ -40,15 +40,15 @@ function bot(e) {
 function signsRow(v) {
   const on = v.signs.filter(s => s.verdict === "held up" && s.now), now = v.quarters.findIndex(q => q.now), q = v.quarters[(now + 1) % 16], buy = v.buys.find(b => b.active && b.luck_pct < 5);
   return action("shmita.html#signs", "Other market signs", on.length ? `Careful: ${on.map(s => s.name).join(", ")}` : buy ? "Good season for stocks" : "Nothing special",
-    `${on.length ? "" : "None of the sell signs that held up is on. "}Next quarter has gone up ${q.up} of ${q.times} times in this part of the election cycle.`, `<span class="badge ${on.length ? "red" : "green"}">${on.length} of ${v.signs.filter(s => s.verdict === "held up").length} on</span>`);
+    `${on.length ? "" : "None of the sell signs that held up is active. "}Next quarter has gone up ${q.up} of ${q.times} times in this part of the election cycle.`, `<span class="badge ${on.length ? "red" : "green"}">${on.length} of ${v.signs.filter(s => s.verdict === "held up").length} active</span>`);
 }
 
 function shmita(s) {
   const day = (d) => new Date(d + "T12:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   const n = (x) => Math.round(x).toLocaleString("en-US"), peak = new Date(s.outlook.danger_from + "T12:00").toLocaleDateString("en-US", { month: "long", year: "numeric" });
-  const [what, why, color, label] = { before: [s.sign_on ? "Warning signs are on" : "Keep your stocks", `Checked every day. The sell signs come on below ${n(s.sell_below)}; the S&P 500 is at ${n(s.price)}. A crash is most likely from ${peak}, going by past cycles.`, s.sign_on ? "yellow" : "green", s.sign_on ? "Warning, not a sell" : "No sell-off signal"],
+  const [what, why, color, label] = { before: [s.sign_on ? "Warning signs triggered" : "Keep your stocks", `Checked every day. Both sell signs trigger below ${n(s.sell_below)}; the S&P 500 is at ${n(s.price)}. A crash is most likely from ${peak}, going by past cycles.`, s.sign_on ? "yellow" : "green", s.sign_on ? "Warning, not a sell" : "No sell-off signal"],
     watching: ["Keep, but watch", `Sell if the S&P 500 closes below ${n(s.sell_below)}. It is at ${n(s.price)}.`, "yellow", "Watching for signs"],
-    out: ["Be in T-bills or cash", `Buy back if the S&P 500 closes above ${n(s.buy_above)}. It is at ${n(s.price)}.`, "red", "Sell signs are on"] }[s.phase];
+    out: ["Be in T-bills or cash", `Buy back if the S&P 500 closes above ${n(s.buy_above)}. It is at ${n(s.price)}.`, "red", "Sell signs triggered"] }[s.phase];
   return action("shmita.html", "Shmita", what, why, `<span class="badge ${color}">${label}</span>`);
 }
 

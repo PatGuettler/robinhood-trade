@@ -18,6 +18,7 @@ from signals.movers import mix_out
 from signals.study import SWITCH_COST
 
 START_MONEY = 100_000.0
+WAIT_DAYS = 6                                # after this many days without a new shmita check, go on with its last answer
 FORMAT = 8                                   # raise when latest.json gains fields: the next run then rewrites it
 SLOTS = {"stocks": 20, "funds": 5}
 REVIEW_DAYS = 20                             # trading days between changes of the picks
@@ -110,6 +111,8 @@ def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, row
     if st["last_day"] == today and not redo:
         print("no new trading day")
         return 0
+    if sig.get("as_of", today) < today and st["last_day"] and (date.fromisoformat(today) - date.fromisoformat(st["last_day"])).days < WAIT_DAYS:
+        raise RuntimeError(f"the shmita check only reaches {sig['as_of']}; nothing changed, the next run tries again")      # a sell must not be missed
     if len(prices) < 0.7 * len(wanted) or not prices.get(brain.CASH) or any(t not in prices for t in held):
         raise RuntimeError(f"only {len(prices)} of {len(wanted)} prices arrived; nothing changed")
 

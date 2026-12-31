@@ -63,7 +63,7 @@ def run(b: dict | None, prices: dict[str, Series], cal: list[str], out: bool) ->
 
 def show(b: dict, prices: dict[str, Series], day: str) -> dict:
     p, n = b["pos"], b["next"]
-    exit_at = "The shmita plan's warning signs come on" if p and p["ticker"] == STOCKS else "The shmita plan says to buy back"
+    exit_at = "The shmita plan's warning signs trigger" if p and p["ticker"] == STOCKS else "The shmita plan says to buy back"
     return {"as_of": day, "from": MONEY, "value": round(value(b), 2), "days": b["days"], "history": [{**t, "name": NAMES[t["ticker"]]} for t in b["trades"]],
             "holding": [{"ticker": p["ticker"], "name": NAMES[p["ticker"]], "bought": p["bought"], "paid": round(p["paid"], 2), "price": round(p["price"], 2), "value": round(p["shares"] * p["price"], 2),
                          "gain_pct": round((p["price"] / p["paid"] - 1) * 100, 2), "exit": exit_at}] if p else [],

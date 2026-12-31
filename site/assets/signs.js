@@ -13,7 +13,7 @@ const EXTRA = ["Dow theory", "Fear curve upside down", "Fear level over 30", "Sm
 
 function signCols() {
   return [{ label: "Sign", cls: () => "wrap", html: r => `<b>${esc(r.name)}</b><div class="small muted">${esc(r.what)}${r.next?.on ? `. ${r.next.watch ? "Next watch" : "Next"}: ${day(r.next.date)}` : ""}</div>` },
-    { label: "Now", html: r => `<span class="badge ${r.now ? r.verdict === "held up" ? "red" : "yellow" : "gray"}">${r.now ? "On" : "Off"}</span>` },
+    { label: "Now", html: r => `<span class="badge ${r.now ? r.verdict === "held up" ? "red" : "yellow" : "gray"}">${r.now ? "Active" : "Not active"}</span>` },
     { label: "Helped", num: 1, get: r => `${r.helped} of ${r.times}` }, { label: "Money", num: 1, html: r => times(r.money) }];
 }
 
@@ -44,10 +44,10 @@ async function main() {
   const held = v.signs.filter(s => s.verdict === "held up"), on = held.filter(s => s.now), rest = v.signs.filter(s => s.verdict !== "held up");
   const next = held.filter(s => s.next?.on && !s.next.watch).sort((a, b) => a.next.date < b.next.date ? -1 : 1)[0], buy = v.buys.find(b => b.active && b.luck_pct < 5), any = v.buys[0];
   $("sub").textContent = `${v.tested} well-known signs, each tested the same way as the shmita. Prices through ${day(v.as_of)}.`;
-  $("verdict").innerHTML = `<div class="notice ${on.length ? "warn" : "ok"}"><b>${on.length ? `Careful: ${on.map(s => esc(s.name)).join(", ")} ${on.length > 1 ? "are" : "is"} on.` : "None of the sell signs that held up is on."}</b>` +
+  $("verdict").innerHTML = `<div class="notice ${on.length ? "warn" : "ok"}"><b>${on.length ? `Careful: ${on.map(s => esc(s.name)).join(", ")} ${on.length > 1 ? "are" : "is"} active.` : "None of the sell signs that held up is active."}</b>` +
     (buy ? ` One buy sign is: stocks rose in the 12 months after ${buy.up} of ${buy.times} ${esc(buy.name.toLowerCase())}s, by ${buy.avg_pct}% on average. This one began ${day(buy.last)}.` : "") + `</div>`;
   const q = v.quarters[(v.quarters.findIndex(x => x.now) + 1) % 16];
-  $("kpis").innerHTML = kpi("Held up", `${held.length} of ${v.tested}`, "about 1 would by luck") + kpi("On now", `${on.length} of ${held.length}`, "sell signs that held up", on.length ? "neg" : "pos") +
+  $("kpis").innerHTML = kpi("Held up", `${held.length} of ${v.tested}`, "about 1 would by luck") + kpi("Active now", `${on.length} of ${held.length}`, "sell signs that held up", on.length ? "neg" : "pos") +
     kpi("Next quarter", `${q.up} of ${q.times}`, "times it went up, at this point of the election cycle") + kpi("Next sell date", next ? day(next.next.date) : "—", next ? next.name : "");
   $("held").innerHTML = table(signCols(), held);
   $("failed").innerHTML = shortTable(signCols(), rest, 8);

@@ -164,7 +164,7 @@ test("the crowd account: what it owns, what it sold and why, and its money", asy
 });
 test("the trial ranks the four bots, counts the days and marks what was filled in afterwards", async () => {
   const days = ["2026-12-22", "2026-12-23", "2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30"], line = (k, end) => days.map((day, i) => ({ day, [k]: 100000 + (end - 100000) * (i + 1) / 6 }));
-  const plan = { from: 100000, value: 98000, next: null, days: line("value", 98000), holding: [{ ticker: "SPY", name: "S&P 500 fund", bought: "2026-12-22", paid: 728.9, price: 729.59, value: 98000, gain_pct: 0.09, exit: "The shmita plan's warning signs come on" }],
+  const plan = { from: 100000, value: 98000, next: null, days: line("value", 98000), holding: [{ ticker: "SPY", name: "S&P 500 fund", bought: "2026-12-22", paid: 728.9, price: 729.59, value: 98000, gain_pct: 0.09, exit: "The shmita plan's warning signs trigger" }],
     history: [{ day: "2026-12-22", side: "BUY", ticker: "SPY", name: "S&P 500 fund", price: 728.9, amount: 100000, why: "the shmita plan says to be in stocks" }] };
   const swing = { since: "2026-12-21", from: 100000, value: 101000, spy_value: 100500, cash: 101000, slots: 20, each: 5050, next_list_in: 20, sales: 0, wins: 0, holding: [], watch: [], history: [{ day: "2026-12-31", side: "BUY", ticker: "WIN", name: "Win", price: 50, amount: 5000, why: "at its average" }], days: line("value", 101000) };
   const fund = { ...FUND, sleeves: { ...FUND.sleeves, volatility: { cash: 0, pos: { SVXY: 350 } }, turbo: { cash: 80000, pos: {} } } };
@@ -176,7 +176,7 @@ test("the trial ranks the four bots, counts the days and marks what was filled i
   assert.match(p.trial, /Dec 22<div class="small muted">Filled in/);
   assert.match(p.show("shmita")[1], /Bought.*SPY.*The shmita plan says to be in stocks.*Filled in/s);
   assert.doesNotMatch(p.show("swing")[1], /Filled in/);            // bought live on Dec 31
-  assert.match(p.pick("shmita").owns, /SPY.*warning signs come on/s);
+  assert.match(p.pick("shmita").owns, /SPY.*warning signs trigger/s);
   p.done();
   p = await of("2026-12-31T15:00:00Z");
   assert.match(p.trial, /day 7 of 124/);

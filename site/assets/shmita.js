@@ -18,19 +18,19 @@ function timeline(s) {
   $("timeline").innerHTML = `<div class="plan-bar" role="img" aria-label="Own stocks and be warned until ${esc(day(s.watch_from))}, then sell on the signs until ${esc(day(s.watch_until))}">
       <i class="own" style="width:${a}%">Signs are a warning</i><i class="out" style="width:${b - a}%">Signs mean sell</i><i class="own" style="width:${100 - b}%"></i><b style="left:${now}%"><span>Today</span></b></div>` +
     table([{ label: "When", html: r => r[0] }, { label: "What to do", cls: () => "wrap", html: r => r[1] }], [
-      ["<b>Any day</b>", "The signs are checked every day, all year. Both on means the S&P 500 is 10% below its one-year high <b>and</b> under its 200-day average. You get an email that evening."],
+      ["<b>Any day</b>", "The signs are checked every day, all year. Both trigger when the S&P 500 closes 10% below its one-year high <b>and</b> under its 200-day average. You get an email that evening."],
       [`<b>Until ${esc(day(s.watch_from))}</b>`, `<b>Warning, keep your stocks.</b> Selling around the shmita made ${times(s.daily.all)} the money since 1929. Selling on the same signs in every year made only 0.4x, because most dips outside sell season recover.`],
-      [`<b>From ${esc(day(s.watch_from))}</b>`, `<b class="neg">Sell season: sell when both are on.</b>`],
+      [`<b>From ${esc(day(s.watch_from))}</b>`, `<b class="neg">Sell season: sell when both trigger.</b>`],
       ["Rebound", `<b class="pos">Buy back.</b> Stocks climb 20% from their low. In the past that took ${s.daily.months_out.toFixed(0)} months on average. If the signs return, it sells again.`],
       [`<b>${esc(day(s.watch_until))}</b>`, "Sell season ends, a year after the shmita year. Anything still out goes back into stocks."]]);
 }
 
 function signs(s) {
   const plan = s.signs.filter(x => x.plan), on = plan.filter(x => x.on).length;
-  $("signs-count").innerHTML = `<span class="badge ${["green", "yellow", "red"][on]}">${on} of ${plan.length} sell signs on</span>`;
+  $("signs-count").innerHTML = `<span class="badge ${["green", "yellow", "red"][on]}">${on} of ${plan.length} sell signs triggered</span>`;
   $("signs-note").innerHTML = `From the last close, ${esc(day(s.as_of))}. The first two are the sell signs.`;
   $("signs").innerHTML = table([
-    { label: "Sign", html: r => `<b>${esc(r.name)}</b>` }, { label: "", html: r => `<span class="badge ${r.on ? "red" : "green"}">${r.on ? "⚠ On" : "✓\u00a0Off"}</span>` },
+    { label: "Sign", html: r => `<b>${esc(r.name)}</b>` }, { label: "", html: r => `<span class="badge ${r.on ? "red" : "green"}">${r.on ? "⚠ Triggered" : "✓ Not triggered"}</span>` },
     { label: "Now", cls: () => "wrap", html: r => esc(r.now) + (r.plan ? "" : ` <span class="muted">(background only)</span>`) }], s.signs);
 }
 
@@ -157,20 +157,20 @@ function forecast(s, live, stale) {
   const season = s.phase !== "before", gap = (close / line - 1) * 100, key = `${on}${season ? "season" : "other"}`, chance = s.odds.pct[key], seen = s.odds.days?.[key];
   const done = s.first_sales.filter(x => x.fell != null), count = (late) => { const x = done.filter(x => (x.days > FIRST_YEAR) === late); return `${x.filter(x => x.fell <= FELL).length} of ${x.length}`; };
   const say = stale ? ["err", `This reading is from ${esc(day(s.as_of))}. Don't buy or sell on it.`]
-    : s.phase === "out" ? s.sold_on > s.as_of ? ["err", `Sell at the open on ${esc(day(s.sold_on))}: both sell signs were on at the close, in sell season.`] : ["err", `Be in T-bills or cash since ${esc(day(s.sold_on))}. Buy back after a close above ${big(s.buy_above)}.`]
-    : on === 2 ? ["warn", `Warning: both sell signs are on. Not a sell yet: this early in the cycle, stocks fell another 15% in only ${s.odds.other.fell} of ${s.odds.other.times} cases.`]
-    : on === 1 || gap < 3 ? ["warn", `Getting close. Keep your stocks: the S&P 500 closed ${Math.max(0, gap).toFixed(1)}% above the level where both sell signs are on.`]
+    : s.phase === "out" ? s.sold_on > s.as_of ? ["err", `Sell at the open on ${esc(day(s.sold_on))}: both sell signs had triggered at the close, in sell season.`] : ["err", `Be in T-bills or cash since ${esc(day(s.sold_on))}. Buy back after a close above ${big(s.buy_above)}.`]
+    : on === 2 ? ["warn", `Warning: both sell signs have triggered. Not a sell yet: this early in the cycle, stocks fell another 15% in only ${s.odds.other.fell} of ${s.odds.other.times} cases.`]
+    : on === 1 || gap < 3 ? ["warn", `Getting close. Keep your stocks: the S&P 500 closed ${Math.max(0, gap).toFixed(1)}% above the level that triggers both sell signs.`]
     : ["ok", "No sell-off signal at the last close. Keep your stocks."];
   const clock = live.when?.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-  const early = !live.when || stale ? "" : s.phase === "out" ? live.price > s.buy_above ? "It is above the buy-back level right now." : "" : now > on ? `${now === 2 ? "Both sell signs are" : "One sell sign is"} on right now.` : now < on ? `Only ${now} of 2 signs would be on at this price.` : "";
+  const early = !live.when || stale ? "" : s.phase === "out" ? live.price > s.buy_above ? "It is above the buy-back level right now." : "" : now > on ? `${now === 2 ? "Both sell signs" : "One sell sign"} would trigger at this price.` : now < on ? `Only ${now} of 2 signs would be triggered at this price.` : "";
   $("verdict").innerHTML = `<div class="notice ${say[0]}"><b>${say[1]}</b></div>` + (early ? `<div class="notice warn">Preview at ${esc(clock)}: ${early} Nothing changes until the market closes.</div>` : "");
   $("live-at").textContent = `Last close, ${day(s.as_of)}`;
   const gains = s.cycles.map(c => c.plan / c.stayed - 1), won = gains.filter(g => g > 0.005), lost = gains.filter(g => g < -0.005);
   const mid = (x) => [...x].sort((a, b) => a - b)[Math.floor(x.length / 2)], pct = (x) => `${Math.round(x * 100)}%`, year = new Date(at(s.watch_from).getTime() + FIRST_YEAR * 864e5).toISOString();
   $("forecast").innerHTML = table([{ label: "Question", cls: () => "wrap", html: r => `<b>${r[0]}</b>` }, { label: "Answer", cls: () => "wrap", html: r => r[1] }], [
-    ["Is it starting now?", `${["No", "One of 2 signs is on", "Both signs are on"][on]}. The S&P 500 closed at <b>${big(close)}</b>. Both come on below <b>${big(line)}</b>${on < 2 ? `, ${gap.toFixed(1)}% lower` : ""}.`],
-    ["How often did stocks fall another 15% within a year?", chance == null ? "Not enough history." : `<b>${chance}%</b> of past days like this one${seen ? ` (${seen[0].toLocaleString("en-US")} of ${seen[1].toLocaleString("en-US")})` : ""}: ${on} sign${on === 1 ? "" : "s"} on, ${season ? "in" : "outside"} sell season. One crash covers many days, so this is not a forecast.`],
-    ["When would we sell?", `<b class="neg">Whenever both signs come on from ${month(s.watch_from)} to ${month(s.watch_until)}.</b>`],
+    ["Is it starting now?", `${["No", "One of 2 signs has triggered", "Both signs have triggered"][on]}. The S&P 500 closed at <b>${big(close)}</b>. Both trigger below <b>${big(line)}</b>${on < 2 ? `, ${gap.toFixed(1)}% lower` : ""}.`],
+    ["How often did stocks fall another 15% within a year?", chance == null ? "Not enough history." : `<b>${chance}%</b> of past days like this one${seen ? ` (${seen[0].toLocaleString("en-US")} of ${seen[1].toLocaleString("en-US")})` : ""}: ${on} sign${on === 1 ? "" : "s"} triggered, ${season ? "in" : "outside"} sell season. One crash covers many days, so this is not a forecast.`],
+    ["When would we sell?", `<b class="neg">Whenever both signs trigger from ${month(s.watch_from)} to ${month(s.watch_until)}.</b>`],
     ["Was selling late too late?", `No. After sales in the first year of the season, stocks fell another 15% in <b>${count(false)}</b>. After later ones (from ${month(year)} this time), <b>${count(true)}</b>. One of those was October 16, 1987: stocks fell 20% the next trading day.`],
     ["Which month?", "Nobody can say. Guessing each past big one from the others missed by about 4 months, so the price decides, not a date."],
     ["What selling could do this one time", `Past shmitas, one at a time: ahead in <b>${won.length} of ${s.cycles.length}</b>, by ${pct(mid(won))} in the middle case and ${pct(Math.max(...won))} in the best. Behind in ${lost.length}, by ${pct(-Math.min(...lost))} at worst. The rest were even.`],
@@ -181,8 +181,8 @@ function forecast(s, live, stale) {
 function drawTop(s, live, stale) {
   const f = forecast(s, live, stale), short = (d) => at(d).toLocaleDateString("en-US", { month: "short", year: "numeric" });
   history(live.price);
-  $("kpis").innerHTML = kpi("S&P 500 now", big(live.price), live.when ? "live from the bot's last check" : "last close") + kpi(s.phase === "out" ? "Buy back above" : "Sell signs on below", big(s.phase === "out" ? s.buy_above : f.line), `${f.on} of 2 on at the last close`, f.on === 2 ? "neg" : "") +
-    kpi("Sell season", short(s.watch_from), `to ${short(s.watch_until)}, if the signs come on`, "neg") + kpi("Fell 15% within a year", f.chance == null ? "—" : `${f.chance}%`, "of past days like this", (f.chance ?? 0) >= 30 ? "neg" : "");
+  $("kpis").innerHTML = kpi("S&P 500 now", big(live.price), live.when ? "live from the bot's last check" : "last close") + kpi(s.phase === "out" ? "Buy back above" : "Sell signs trigger below", big(s.phase === "out" ? s.buy_above : f.line), `${f.on} of 2 triggered at the last close`, f.on === 2 ? "neg" : "") +
+    kpi("Sell season", short(s.watch_from), `to ${short(s.watch_until)}, if the signs trigger`, "neg") + kpi("Fell 15% within a year", f.chance == null ? "—" : `${f.chance}%`, "of past days like this", (f.chance ?? 0) >= 30 ? "neg" : "");
 }
 
 // Fixed results of a one-time check (docs/SIGNALS.md): monthly prices since 1871, the shmita plan with monthly signs
