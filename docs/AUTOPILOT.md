@@ -50,6 +50,23 @@ Other places to wait, tested with the same account (yearly return, worst drop):
 
 Dividend stocks earned more, but they fall together with everything else, just when the bets have moved to safety. Longer bonds helped until 2021 and hurt since 2022. (This table paid no trading costs for parking, so it is a little higher than the replay below.)
 
+**Ways to grow faster, tested on 2027-01-01 and not used.** To pass, an idea had to grow more in 2007-2016, in 2017-2026 and in earlier years it was not built on, fall no more than 45%, and survive triple costs.
+These are quick tests, where the account as it is makes 29.4% a year with a worst drop of 39%. "Same risk" means scaled to that worst drop.
+
+| Idea | A year | Worst drop | At the same risk | Why not |
+|---|---|---|---|---|
+| Borrow 50% more for everything | 40.0% | 55% | no gain | Only a bigger bet |
+| Idle cash in 2x funds | 32.4% | 45% | 28.3% | Only a bigger bet |
+| No jumping-stocks bet | 33.2% | 43% | 30.1% | Only a bigger bet |
+| 3x fund of the strongest market, instead of stocks | 32.4% | 41% | 30.9% | The bet alone fell 83% |
+| The 5 or 10 strongest stocks, instead of jumping stocks | 29.8-30.3% | 39% | 30.2-30.3% | A tie |
+| Jumping stocks held 60 days, no profit price | 30.7% | 40% | - | 55 and 65 days did not show it: luck |
+| Other calm-market rules (18 tried) | 27.0-29.2% | 39-41% | - | None better over the whole period |
+| More money in the bets that did best lately | 28.0-32.1% | 40-50% | - | Worse since 2024 |
+| No options, borrow 25% | 32.9% | 39% | 32.8% | Came from a larger share of bitcoin; 14.3% instead of 15.8% in 1987-2006 |
+
+Turbo and Options move together (0.95), so they are close to one bet. Keep that in mind when reading the account as five separate bets.
+
 **The 2% buffer** (also from 2026-12-31) stops trades on small wiggles around the average: the 3x bet made 22 trades instead of 61, and options 104 instead of 141. Buffers of 0.5% to 4% all gave 25.8% to 27.4% a year against 24.6% without one, and helped most when costs were tripled. 2% is the middle, not the best.
 
 **Smaller when it swings** (from 2027-01-01). Turbo is all in while the Nasdaq-100 swings at up to a 20% yearly pace (the last 20 days). Above that it gets smaller in step: at 40%, half. The rest waits in T-bills. It changes
