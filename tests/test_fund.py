@@ -325,6 +325,9 @@ def test_idle_cash_follows_rising_markets_and_hides_in_t_bills_when_all_fall(liv
     rows = trade_rows(journal, px, plans, "live", state["last_day"])
     resting = [r for r in rows if r["bet"] == "resting"]
     assert {r["ticker"] for r in resting} <= {*R.REST_FUNDS} and all(r["why_bought"] for r in resting)
+    for r in resting:                                                                    # the market's own return, however much money flowed through
+        p, last = px[r["ticker"]], r["sold_on"] or state["last_day"]
+        assert r["return_pct"] == pytest.approx((p.close[p.at(last)] / p.open[p.at(r["bought_on"])] - 1) * 100, abs=.3)
     assert len({(r["ticker"], r["bought_on"]) for r in resting}) == len(resting)                  # one trade per market, whichever bets' money it is
 
 
