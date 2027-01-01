@@ -82,12 +82,13 @@ def trade_rows(journal: list[dict], px: dict[str, Series], plans: list[dict], so
         s, t, kind = r["sleeve"], r["ticker"], r["type"]
         if s == FR.BENCHMARK or t in ("", FR.PARK):        # T-bills hold idle cash; they are not a bet
             continue
+        k = ("resting", t) if t in FR.REST_FUNDS else (s, t)   # idle money of all the bets together
         q, cash = float(r["qty"]), float(r["cash_delta"])
-        tr = live.get((s, t))
+        tr = live.get(k)
         if kind == "BUY":
             if not tr:
                 decided = made.get(r["plan_id"], r["day"])
-                tr = live[(s, t)] = {"day": r["day"], "qty": 0.0, "cost": 0.0, "back": 0.0, "last": float(r["price"]),
+                tr = live[k] = {"day": r["day"], "qty": 0.0, "cost": 0.0, "back": 0.0, "last": float(r["price"]),
                                      "why": why.get((r["plan_id"], s, t, "BUY"), ""), "when": _conditions(t, s, px, decided)}
             tr["qty"], tr["cost"] = tr["qty"] + q, tr["cost"] - cash
         elif tr and kind in ("SELL", "DIVIDEND", "SPLIT"):
@@ -97,8 +98,8 @@ def trade_rows(journal: list[dict], px: dict[str, Series], plans: list[dict], so
             if kind == "SELL" and tr["qty"] < 1e-4:
                 reason = why.get((r["plan_id"], s, t, "SELL")) or \
                     ("Delisted or bought out" if r["plan_id"] == "delisted" else "Monthly rebalance")
-                finish(t, s, tr, r["day"], reason)
-                del live[(s, t)]
+                finish(t, k[0], tr, r["day"], reason)
+                del live[k]
     for (s, t), tr in live.items():
         finish(t, s, tr, last_day, "")
     return sorted(out, key=lambda x: (x["bought_on"], x["bet"], x["ticker"]))
@@ -147,7 +148,7 @@ def lessons(rows: list[dict]) -> dict:
     """
     rows = [r for r in rows if r["status"] == "closed"]
     bets, patterns = {}, []
-    for bet in FR.SLEEVES:
+    for bet in [*FR.SLEEVES, "resting"]:
         mine = [r for r in rows if r["bet"] == bet]
         if not mine:
             continue

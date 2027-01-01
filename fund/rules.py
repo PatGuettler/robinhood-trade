@@ -22,7 +22,9 @@ MARKET = "SPY"
 # Sleeves that are either all in one fund or all in cash.
 SWITCHES = {"turbo": "TQQQ", "volatility": "SVXY", "bitcoin": "IBIT"}
 FUND_NAMES = {"TQQQ": "3x daily Nasdaq-100 fund", "SVXY": "Fund that is short market volatility",
-              "IBIT": "Bitcoin fund", "SPY": "S&P 500 fund", "BIL": "T-bill fund"}
+              "IBIT": "Bitcoin fund", "SPY": "S&P 500 fund", "BIL": "T-bill fund",
+              "IWM": "Small US companies fund", "EFA": "Europe and Japan fund", "EEM": "Emerging markets fund", "GLD": "Gold fund",
+              "IEF": "10-year US bond fund", "TLT": "20-year US bond fund", "DBC": "Oil, metals and crops fund"}
 TREND_FUND, TREND_DAYS = "QQQ", 200          # turbo and options: Nasdaq-100 above its 200-day average...
 TREND_BUFFER = 0.02                          # ...by 2% to switch on, and 2% below it to switch off, so small wiggles cause no trades
 TURBO_WOBBLE, WOBBLE_DAYS = 0.20, 20         # turbo: all in while the Nasdaq-100 swings at up to a 20% yearly pace, less the more it swings
@@ -53,7 +55,12 @@ EXITS = {"turbo": (0.25, None), "volatility": (0.20, None), "bitcoin": (0.20, No
 
 REBALANCE_BAND = 0.10                        # move money between sleeves only if one is 10%+ off
 IDLE_CASH = 0.02
-PARK = "BIL"                                 # T-bills hold what a sleeve is not using, so it earns interest
+# Money a sleeve is not using goes to the strongest of these very different markets, if they are rising. Checked at the first close of each week.
+REST_FUNDS = ("SPY", "IWM", "EFA", "EEM", "GLD", "IEF", "TLT", "DBC")
+REST_TOP = 3                                 # a third in each...
+REST_LOOKS = (63, 126, 252)                  # ...ranked by the average gain over 3, 6 and 12 months, and only above their 200-day average
+PARK = "BIL"                                 # T-bills hold the rest, so it earns interest
+PARKED = (PARK, *REST_FUNDS)
 SLIPPAGE = {"fund": 0.0005, "stock": 0.0010, "option": 0.03}   # cost of each trade
 DELISTED_AFTER_DAYS = 10
 JUDGE_AFTER_DAYS = 365
@@ -66,7 +73,7 @@ def rules_id() -> str:
 
 
 def core_symbols() -> list[str]:
-    return sorted({MARKET, TREND_FUND, VIX, VIX3M, VXN, RATE, PARK, *SWITCHES.values()})
+    return sorted({MARKET, TREND_FUND, VIX, VIX3M, VXN, RATE, *PARKED, *SWITCHES.values()})
 
 
 def is_option(t: str) -> bool:

@@ -31,6 +31,24 @@ def wobble(s: Series, day: str) -> float:
     return round(sqrt(sum(m * m for m in moves) / max(len(moves), 1) * 252), 4)
 
 
+def market_readings(prices: dict[str, Series], day: str) -> dict[str, dict]:
+    """How strong each market for idle money is. `exit`: today's price of its 200-day average."""
+    out = {}
+    for t in R.REST_FUNDS:
+        s = prices.get(t)
+        i = s.at(day) if s else None
+        if i is None or i < max(R.REST_LOOKS):
+            continue
+        _, gap = _above_average(s, day, R.TREND_DAYS)
+        out[t] = {"strength": round(sum(s.adj[i] / s.adj[i - n] - 1 for n in R.REST_LOOKS) / len(R.REST_LOOKS), 5), "vs_average": gap, "exit": round(s.close[i] / (1 + gap), 2)}
+    return out
+
+
+def strongest(readings: dict[str, dict]) -> list[str]:
+    rising = [t for t, r in readings.items() if r["vs_average"] > 0 and r["strength"] > 0]
+    return sorted(rising, key=lambda t: (-readings[t]["strength"], t))[:R.REST_TOP]
+
+
 def breakouts(prices: dict[str, Series], members, day: str) -> list[dict]:
     out = []
     for t in members:
@@ -132,7 +150,21 @@ def orders(sig: dict, held: dict[str, dict[str, int]], day: str) -> list[dict]:
                 f"Jumped {b['gain']:.0%} on {b['volume']:.0f}x normal trading")
             stocks[b["ticker"]] = 0
     buying = {o["sleeve"] for o in out if o["side"] == "BUY" and o["sleeve"] != "breakouts"}
-    for sleeve in sig.get("idle", []):               # last, so it only gets what the other orders leave
-        if sleeve not in buying:
-            add(sleeve, "BUY", R.PARK, "Idle cash earns interest in T-bills until the next trade")
+    # Idle money comes last, so it only gets what the other orders leave. `quiet` orders are not worth an email.
+    readings = sig.get("markets", {})
+    best = strongest(readings)
+    basket = best + [R.PARK] * (len(best) < R.REST_TOP)
+    for sleeve in R.SLEEVES:                         # a fixed order: saved plans are read back sorted by name
+        have, idle = sig.get("parked", {}).get(sleeve, []), sleeve in sig.get("idle", [])
+        gone = [t for t in have if t not in basket]
+        for t in gone:
+            add(sleeve, "SELL", t, "Its money moves into rising markets" if t == R.PARK else "It closed below its 200-day average" if readings.get(t, {}).get("vs_average", 0) <= 0
+                else "Other markets are stronger now", **({"quiet": True} if t == R.PARK else {}))
+        for t in basket if sleeve not in buying and (have or idle) else []:
+            if t == R.PARK and (idle or gone):
+                add(sleeve, "BUY", t, "Idle cash earns interest in T-bills: fewer than three markets are rising", quiet=True)
+            elif t != R.PARK and (t not in have or idle or gone):
+                r = readings[t]
+                add(sleeve, "BUY", t, f"One of the strongest rising markets: {r['strength']:+.0%} on average over 3, 6 and 12 months. Sells if a weekly check finds it below ${r['exit']:,.2f}, or three others stronger",
+                    **({"quiet": True} if t in have else {}))
     return out

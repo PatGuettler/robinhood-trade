@@ -5,7 +5,7 @@ nav("trades.html");
 const $ = (id) => document.getElementById(id);
 const PARTS = { swing: "10% plan", swing2: "10% v2", crowd: "Boomers", autopilot: "Autopilot", shmita: "Shmita plan", main: "3x fund test", options: "Options", stocks: "Stock picks", funds: "World fund picks", day: "Day trades", random: "Random comparison trades" };
 const IDEAS = { momentum: "Chase strength", rebound: "Buy the rebound", breakout: "Morning breakout", last_half_hour: "Last half hour", coin_flip: "Random pick",
-  crowd: "Follow the crowd", turbo: "Turbo Nasdaq", volatility: "Short volatility", bitcoin: "Bitcoin trend", breakouts: "Stock breakouts", options: "Nasdaq options" };
+  crowd: "Follow the crowd", turbo: "Turbo Nasdaq", volatility: "Short volatility", bitcoin: "Bitcoin trend", resting: "Idle cash in strong markets", breakouts: "Stock breakouts", options: "Nasdaq options" };
 const RESULTS = { all: "All", good: "Made money", bad: "Lost money", open: "Still open" };
 const BADGE = { good: ["green", "Made money"], bad: ["red", "Lost money"], open: ["yellow", "Open"] };
 const PAGE = 25;

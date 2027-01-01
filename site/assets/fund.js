@@ -105,7 +105,7 @@ async function live() {
       { label: "Action", html: r => `<span class="badge ${r.side === "BUY" ? "green" : "yellow"}">${esc(r.side)}</span>` },
       { label: "What", html: r => `<span class="ticker">${esc(r.ticker)}</span> <span class="muted">${esc(plan.names?.[r.ticker] || "")}</span>` },
       { label: "Price then", num: 1, get: r => usd(plan.estimates[r.ticker]) }, { label: "Why", cls: () => "wrap", get: r => r.why },
-    ], plan.orders.filter(o => o.sleeve !== "benchmark"), "This plan only moved money between bets.");
+    ], plan.orders.filter((o, i, all) => o.sleeve !== "benchmark" && !(o.quiet && all.some(x => !x.quiet)) && all.findIndex(x => x.side === o.side && x.ticker === o.ticker && x.sleeve !== "benchmark") === i), "This plan only moved money between bets.");
   }
 }
 

@@ -3,7 +3,7 @@ import { rows } from "./db.js";
 
 nav("report.html");
 const $ = (id) => document.getElementById(id);
-const BETS = { turbo: "Turbo Nasdaq", volatility: "Short volatility", bitcoin: "Bitcoin trend", breakouts: "Stock breakouts", options: "Options" };
+const BETS = { turbo: "Turbo Nasdaq", volatility: "Short volatility", bitcoin: "Bitcoin trend", resting: "Idle cash in strong markets", breakouts: "Stock breakouts", options: "Options" };
 const day = (d) => d ? new Date(d.slice(0, 10) + "T12:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—";
 const get = async (f) => { const r = await fetch(f); return r.ok ? r.text() : null; };
 const points = (x) => `${x < 0 ? "−" : "+"}${Math.abs(x).toFixed(1)}`;
