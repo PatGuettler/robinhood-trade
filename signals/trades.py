@@ -69,6 +69,9 @@ def trade_rows(journal: list[dict], px: dict[str, Series], plans: list[dict], so
         start = spy.adj[a] * spy.open[a] / spy.close[a]
         end = spy.adj[b] * (spy.open[b] / spy.close[b] if reason else 1)
         ret, market = profit / cost * 100, (end / start - 1) * 100
+        if sleeve == "resting" and first:                    # money flows in and out of it every few days, so its return is the market's own, less the cost of trading it
+            own, i, j = px[t], px[t].at(tr["day"]), px[t].upto(day) - 1
+            ret = (own.adj[j] * (own.open[j] / own.close[j] if reason else 1) / (own.adj[i] * own.open[i] / own.close[i]) * (1 - FR.slippage(t)) / (1 + FR.slippage(t)) - 1) * 100
         out.append({"source": source, "status": "closed" if reason else "open", "bet": sleeve, "ticker": t,
                     "bought_on": tr["day"], "sold_on": day if reason else "",
                     "days_held": (date.fromisoformat(day) - date.fromisoformat(tr["day"])).days,
