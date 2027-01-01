@@ -7,6 +7,7 @@ Prices in, orders out. Pure functions, so an audit can repeat every decision:
 from __future__ import annotations
 
 from datetime import date
+from math import sqrt
 
 from fund import options
 from fund import rules as R
@@ -21,6 +22,13 @@ def _above_average(s: Series, day: str, n: int) -> tuple[bool, float]:
         return False, 0.0
     gap = s.adj[i] / (sum(s.adj[i + 1 - n:i + 1]) / n) - 1
     return gap > 0, round(gap, 5)
+
+
+def wobble(s: Series, day: str) -> float:
+    """How much a fund swings lately: the last 20 daily moves as a yearly pace."""
+    i = s.at(day)
+    moves = [s.adj[k] / s.adj[k - 1] - 1 for k in range(max(1, i + 1 - R.WOBBLE_DAYS), i + 1)]
+    return round(sqrt(sum(m * m for m in moves) / max(len(moves), 1) * 252), 4)
 
 
 def breakouts(prices: dict[str, Series], members, day: str) -> list[dict]:
@@ -51,17 +59,19 @@ def signals(prices: dict[str, Series], members, day: str, was_up: bool = False) 
     btc = prices.get(R.SWITCHES["bitcoin"])
     b_up, b = _above_average(btc, day, R.BITCOIN_DAYS) if btc and btc.at(day) is not None else (False, 0.0)
     svxy = prices.get(R.SWITCHES["volatility"])
-    return {"on": {"turbo": up, "volatility": bool(v < 1 and svxy and svxy.at(day) is not None), "bitcoin": b_up},
+    swings = wobble(prices[R.TREND_FUND], day)
+    return {"nasdaq_swings": swings, "turbo_size": round(min(1.0, R.TURBO_WOBBLE / max(swings, 0.01)), 2),
+            "on": {"turbo": up, "volatility": bool(v < 1 and svxy and svxy.at(day) is not None), "bitcoin": b_up},
             "nasdaq_was_up": was_up, "nasdaq_vs_200day": trend, "vix_vs_3month": v, "bitcoin_vs_50day": b,
             "option": options.choose(prices, day) if up else None, "breakouts": breakouts(prices, members, day)}
 
 
 def orders(sig: dict, held: dict[str, dict[str, int]], day: str) -> list[dict]:
-    """`held` maps sleeve -> {ticker: trading days held}. Sells are always 100% of a holding."""
+    """`held` maps sleeve -> {ticker: trading days held}. An order with `part` is for that part of the holding (sell) or of the bet's money (buy)."""
     out = []
 
-    def add(sleeve, side, ticker, why):
-        out.append({"sleeve": sleeve, "side": side, "ticker": ticker, "why": why})
+    def add(sleeve, side, ticker, why, **part):
+        out.append({"sleeve": sleeve, "side": side, "ticker": ticker, "why": why, **part})
 
     pct = lambda x: f"{abs(x):.1%} {'above' if x > 0 else 'below'}"
     why = {"turbo": f"Nasdaq-100 is {pct(sig['nasdaq_vs_200day'])} its 200-day average",
@@ -70,7 +80,8 @@ def orders(sig: dict, held: dict[str, dict[str, int]], day: str) -> list[dict]:
            "bitcoin": f"Bitcoin fund is {pct(sig['bitcoin_vs_50day'])} its 50-day average"}
     for sleeve, fund in R.SWITCHES.items():
         if sig["on"][sleeve] and fund not in held[sleeve]:
-            add(sleeve, "BUY", fund, why[sleeve])
+            part = {"part": sig["turbo_size"]} if sleeve == "turbo" and sig["turbo_size"] < 1 else {}
+            add(sleeve, "BUY", fund, why[sleeve] + (f". Swings are big, so only {part['part']:.0%} of this bet's money" if part else ""), **part)
         elif not sig["on"][sleeve] and fund in held[sleeve]:
             add(sleeve, "SELL", fund, why[sleeve])
 
@@ -87,6 +98,10 @@ def orders(sig: dict, held: dict[str, dict[str, int]], day: str) -> list[dict]:
     for sleeve, fund in R.SWITCHES.items():
         if (sleeve, fund) in cut and (sleeve, fund) not in leaving:
             add(sleeve, "SELL", fund, cut[(sleeve, fund)])
+    fund, size, now = R.SWITCHES["turbo"], sig["turbo_size"], sig.get("turbo_now", 0)
+    if fund in held["turbo"] and not any(o["ticker"] == fund for o in out) and abs(size - now) > R.TURBO_STEP:
+        text = f"The Nasdaq-100 is swinging at a {sig['nasdaq_swings']:.0%} yearly pace: {'less' if size < now else 'more'} in this bet, {size:.0%} of its money instead of {now:.0%}"
+        add("turbo", *(("SELL", fund, text) if size < now else ("BUY", fund, text)), part=round(1 - size / now if size < now else size - now, 4))
 
     keep = False
     for o in held["options"]:

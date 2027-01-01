@@ -6,6 +6,7 @@ record or the site.
 ```
 python -m whatif events                   # the four bots through every event, about 30 seconds
 python -m whatif events "New pandemic"    # one event
+python -m whatif markets                  # Autopilot and changes to it in 2,400 old, mixed, invented and 2027 markets, under a minute
 python -m whatif plans                    # safer versions of the 10% plan, about 2 minutes
 ```
 
@@ -19,6 +20,7 @@ The first run downloads prices (2 minutes) into `.cache/whatif`. Add `--fresh` t
 | `world.py` | Turns an event into daily prices for about 600 stocks and funds |
 | `bots.py`, `crowd.mjs` | Run the real bots, one evening at a time |
 | `plans.py` | Safer versions of the 10% plan, built on top of the live code |
+| `markets.py` | A fast copy of Autopilot, thousands of random markets, and 2027's calendar |
 | `data.py` | Real prices and the bots' saved holdings |
 
 ## What it can and cannot say
@@ -124,3 +126,74 @@ only roughly tested before about 2015. 16 versions were compared, which flatters
 
 **Running as "10% v2"** since the evening of 2026-12-31, as a fifth account in the trial (docs/ENGINE.md). The original keeps its rules until June 22, 2027, so the two can be compared. `python -m whatif plans` tests the live
 version 2, and a test checks that both trade the same.
+
+## Autopilot in markets it has never seen (2027-01-01)
+
+Autopilot's rules were picked on 2007 to 2026, so that period cannot fairly judge them. `python -m whatif markets` makes other ones:
+
+| Kind | What it is |
+|---|---|
+| Old | Real stretches of 1985 to 2006, before anything Autopilot was designed on |
+| Mixed | Real pieces of 1985 to 2026, 20 to 120 days each, in a new order |
+| Invented | Made from nothing: calm, panic, boom and sideways spells, surprise jumps, fat tails |
+| 2027 | A year from today with what is on the calendar |
+
+**How changes were judged**, decided before looking: choose on one set of mixed and invented markets, confirm on new ones, the old ones and 2027. About 50 changes were tried, 15 went to the second round.
+
+`--seed 5`, 600 markets of each kind, percent. Growth is the average yearly growth. A bad fall is the one in ten worst.
+
+| Version | Old: growth, bad fall | Mixed | Invented | 2027 |
+|---|---|---|---|---|
+| S&P 500 | 8.1, -37 | 10.5, -35 | 5.1, -48 | -0.1, -38 |
+| Before (turbo always all in) | 18.2, -43 | 18.1, -43 | 7.9, -49 | 6.3, -35 |
+| **Now (smaller when it swings)** | 17.5, -39 | 18.2, -41 | 8.1, -48 | 6.5, -34 |
+| 150-day trend | 12.3, -42 | 18.4, -41 | 7.6, -49 | 5.8, -34 |
+| 250-day trend | 19.0, -36 | 18.0, -41 | 7.8, -45 | 7.2, -34 |
+| 35% in options | 16.5, -36 | 17.3, -37 | 7.9, -44 | 6.7, -31 |
+| Every bet half size | 11.7, -22 | 11.4, -23 | 6.3, -27 | 5.4, -20 |
+
+* **Autopilot's edge is smaller in markets it was not made for.** In invented ones its typical year (+5.4%) is no better than the S&P 500's (+6.3%): a few very good markets lift its average. Its falls are usually deeper.
+* The result did not hang on one lucky setting, and three separate sets of random markets agreed.
+
+### What is on 2027's calendar
+
+Chances and sizes are guesses, sized from similar events. Only the dates and facts are real.
+
+| Event | Fact | Source |
+|---|---|---|
+| Democrats run the House (260 to 175) and the Senate (56 to 44) under a Republican president | Laws still need 60 Senate votes and a signature | [US News](https://www.usnews.com/news/national-news/articles/2026-midterm-results-which-races-are-still-undecided), [Latin Times](https://www.latintimes.com/schumer-senate-democrats-2027-agenda-602390) |
+| Government funding | Runs out March 19 | [Wikipedia](https://en.wikipedia.org/wiki/2026_United_States_federal_budget) |
+| Debt limit, $41.1 trillion | Reached about February; the money runs out around November, perhaps close to it in August | [NTU](https://www.ntu.org/publications/detail/debt-limit-likely-to-be-hit-in-february-with-the-x-date-reached-by-december-2027), [Fortune](https://fortune.com/2026/11/09/us-debt-limit-outlook-xdate-deadline-default-congress-summer-recess/) |
+| France elects a president | April 11 and 25 | [Euronews](https://euronews.com/2026/12/23/france-reschedules-2027-presidential-election-following-may-day-concerns) |
+| The Fed | Raised rates to 4.00-4.25% in December; traders expect about two more | [Yahoo Finance](https://finance.yahoo.com/markets/stocks/articles/analysis-us-stock-bull-market-100056088.html) |
+| Tariffs, AI rules, a data center tax, crypto rules | Proposals, not laws | [The News](https://www.thenews.com.pk/latest/1426796-schumer-reveals-democrats-2027-agenda-targeting-trump-tariffs-healthcare-and-stock-trading), [Yahoo News](https://www.yahoo.com/news/politics/articles/congressional-agenda-2027-includes-key-100000265.html) |
+
+Each event alone, if it happens: change in the year's gain, in points.
+
+| Event | S&P 500 | Autopilot |
+|---|---|---|
+| AI boom goes on | +10.5 | +34.8 |
+| Fed stops or cuts | +6.7 | +6.2 |
+| Tariffs repealed or struck down | +4.1 | +2.6 |
+| Shutdown, French shock or impeachment fight | about -0.5 | -0.1 to -0.6 |
+| Debt limit fight | -2.7 | -2.9 |
+| AI rules or a data center tax | -1.5 | -3.5 |
+| Fed raises rates again and again | -6.4 | -4.4 |
+| War, pandemic or cyber attack | -12.4 | -5.9 |
+| Debt limit: a payment is missed | -13.6 | -6.5 |
+| AI spending collapses | -16.9 | -7.1 |
+
+### Does it matter who runs Congress?
+
+S&P 500 without dividends, calendar years 1951 to 2026:
+
+| Who | Years | Average | Losing years |
+|---|---|---|---|
+| Republican president, Democratic Congress (now) | 22 | +4.9% | 7 |
+| Republican president and Congress | 10 | +12.6% | 2 |
+| Republican president, split Congress | 10 | +7.3% | 3 |
+| Democratic president, any Congress | 34 | +11.9% | 8 |
+| The year after any midterm election (like 2027) | 19 | +17.2% | 2, both by 1% or less |
+
+The two readings point in opposite directions. The weak average comes mostly from 1973-74 and 2008, which had other causes, and a Congress like this one started only a few times. **So politics is not a signal in any bot.** Autopilot reacts to
+what prices do.

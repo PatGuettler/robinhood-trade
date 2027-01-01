@@ -1,35 +1,35 @@
 {
-  "rules_id": "9853a5531d",
+  "rules_id": "df61adb3fd",
   "start": "2007-06-04",
   "end": "2026-12-24",
-  "tbill_interest_usd": 245349.27,
+  "tbill_interest_usd": 258154.56,
   "bets": {
     "turbo": {
       "all": {
         "trades": 22,
         "won_pct": 45,
-        "average_return_pct": 21.74,
-        "average_win_pct": 65.4,
-        "average_loss_pct": -14.6,
-        "beat_sp500_by": 13.53,
+        "average_return_pct": 16.46,
+        "average_win_pct": 53.5,
+        "average_loss_pct": -14.4,
+        "beat_sp500_by": 8.26,
         "average_days_held": 257
       },
       "before_2017": {
         "trades": 14,
         "won_pct": 36,
-        "average_return_pct": 18.34,
-        "average_win_pct": 77.7,
-        "average_loss_pct": -14.6,
-        "beat_sp500_by": 13.27,
+        "average_return_pct": 16.12,
+        "average_win_pct": 71.0,
+        "average_loss_pct": -14.4,
+        "beat_sp500_by": 11.06,
         "average_days_held": 238
       },
       "since_2017": {
         "trades": 8,
         "won_pct": 62,
-        "average_return_pct": 27.68,
-        "average_win_pct": 53.1,
+        "average_return_pct": 17.06,
+        "average_win_pct": 36.1,
         "average_loss_pct": -14.7,
-        "beat_sp500_by": 13.98,
+        "beat_sp500_by": 3.36,
         "average_days_held": 289
       }
     },
@@ -37,28 +37,28 @@
       "all": {
         "trades": 94,
         "won_pct": 41,
-        "average_return_pct": 2.32,
-        "average_win_pct": 10.8,
+        "average_return_pct": 2.36,
+        "average_win_pct": 10.9,
         "average_loss_pct": -3.7,
-        "beat_sp500_by": 0.23,
+        "beat_sp500_by": 0.26,
         "average_days_held": 55
       },
       "before_2017": {
         "trades": 35,
         "won_pct": 43,
-        "average_return_pct": 4.21,
+        "average_return_pct": 4.23,
         "average_win_pct": 14.3,
         "average_loss_pct": -3.3,
-        "beat_sp500_by": 2.13,
+        "beat_sp500_by": 2.15,
         "average_days_held": 55
       },
       "since_2017": {
         "trades": 59,
         "won_pct": 41,
-        "average_return_pct": 1.2,
-        "average_win_pct": 8.6,
+        "average_return_pct": 1.24,
+        "average_win_pct": 8.7,
         "average_loss_pct": -3.9,
-        "beat_sp500_by": -0.9,
+        "beat_sp500_by": -0.86,
         "average_days_held": 55
       }
     },
@@ -66,28 +66,28 @@
       "all": {
         "trades": 78,
         "won_pct": 32,
-        "average_return_pct": 11.33,
-        "average_win_pct": 44.9,
+        "average_return_pct": 11.3,
+        "average_win_pct": 44.8,
         "average_loss_pct": -4.5,
-        "beat_sp500_by": 9.59,
+        "beat_sp500_by": 9.57,
         "average_days_held": 31
       },
       "before_2017": {
         "trades": 12,
         "won_pct": 25,
-        "average_return_pct": 7.36,
+        "average_return_pct": 7.37,
         "average_win_pct": 44.2,
         "average_loss_pct": -4.9,
-        "beat_sp500_by": 6.2,
+        "beat_sp500_by": 6.21,
         "average_days_held": 40
       },
       "since_2017": {
         "trades": 66,
         "won_pct": 33,
-        "average_return_pct": 12.05,
-        "average_win_pct": 45.0,
+        "average_return_pct": 12.02,
+        "average_win_pct": 44.9,
         "average_loss_pct": -4.4,
-        "beat_sp500_by": 10.21,
+        "beat_sp500_by": 10.18,
         "average_days_held": 30
       }
     },
@@ -116,7 +116,7 @@
         "average_return_pct": 1.05,
         "average_win_pct": 7.8,
         "average_loss_pct": -7.2,
-        "beat_sp500_by": -0.13,
+        "beat_sp500_by": -0.12,
         "average_days_held": 28
       }
     },
@@ -456,6 +456,22 @@
       "holds_up": false
     },
     {
+      "bet": "volatility",
+      "question": "Market fear when bought",
+      "answer": "normal",
+      "trades": 57,
+      "won_pct": 37,
+      "average_return_pct": 0.85,
+      "average_win_pct": 8.5,
+      "average_loss_pct": -3.6,
+      "beat_sp500_by": 0.11,
+      "average_days_held": 35,
+      "better_than_other_trades_by": -0.38,
+      "before_2017": -0.69,
+      "since_2017": 0.3,
+      "holds_up": false
+    },
+    {
       "bet": "breakouts",
       "question": "Market fear when bought",
       "answer": "calm",
@@ -488,22 +504,6 @@
       "holds_up": false
     },
     {
-      "bet": "volatility",
-      "question": "Market fear when bought",
-      "answer": "normal",
-      "trades": 57,
-      "won_pct": 37,
-      "average_return_pct": 0.85,
-      "average_win_pct": 8.5,
-      "average_loss_pct": -3.6,
-      "beat_sp500_by": 0.1,
-      "average_days_held": 35,
-      "better_than_other_trades_by": -0.32,
-      "before_2017": -0.64,
-      "since_2017": 0.38,
-      "holds_up": false
-    },
-    {
       "bet": "breakouts",
       "question": "Nasdaq vs its 200-day average",
       "answer": "0-5% above",
@@ -531,7 +531,7 @@
       "beat_sp500_by": 0.51,
       "average_days_held": 28,
       "better_than_other_trades_by": 0.25,
-      "before_2017": 0.65,
+      "before_2017": 0.66,
       "since_2017": -0.01,
       "holds_up": false
     },
