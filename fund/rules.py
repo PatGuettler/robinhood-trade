@@ -25,6 +25,8 @@ FUND_NAMES = {"TQQQ": "3x daily Nasdaq-100 fund", "SVXY": "Fund that is short ma
               "IBIT": "Bitcoin fund", "SPY": "S&P 500 fund", "BIL": "T-bill fund"}
 TREND_FUND, TREND_DAYS = "QQQ", 200          # turbo and options: Nasdaq-100 above its 200-day average...
 TREND_BUFFER = 0.02                          # ...by 2% to switch on, and 2% below it to switch off, so small wiggles cause no trades
+TURBO_WOBBLE, WOBBLE_DAYS = 0.20, 20         # turbo: all in while the Nasdaq-100 swings at up to a 20% yearly pace, less the more it swings
+TURBO_STEP = 0.15                            # change the size only when it is off by this much of the sleeve
 VIX, VIX3M = "^VIX", "^VIX3M"                # volatility: short it only while the market is calm (1M < 3M)
 BITCOIN_DAYS = 50
 

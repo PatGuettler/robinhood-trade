@@ -42,7 +42,7 @@ def worth_emailing(plan: dict) -> bool:
 
 
 def title(plan: dict) -> str:
-    part = lambda side: ", ".join(o["ticker"] for o in _mine(plan, side))
+    part = lambda side: ", ".join(("part of " if "part" in o and side == "SELL" else "") + o["ticker"] for o in _mine(plan, side))
     bits = [f"{word} {part(side)}" for word, side in (("SELL", "SELL"), ("BUY", "BUY")) if part(side)]
     return f"Paper trades for the open after {plan['based_on_close']}: " + " · ".join(bits)
 
@@ -57,7 +57,7 @@ def message(plan: dict, card: dict, names: dict, audit: dict | None, site: str) 
                 t, est = o["ticker"], plan["estimates"].get(o["ticker"], 0)
                 label = options.describe(t) if R.is_option(t) else f"{t}, {R.FUND_NAMES.get(t) or names.get(t, '')}"
                 cost = f"${est:,.0f} a contract (estimate)" if R.is_option(t) else f"${est:,.2f} a share"
-                out.append(f"| **{label}** | {cost} | {o['why']} |")
+                out.append(f"| **{'Part of ' if 'part' in o and side == 'SELL' else ''}{label}** | {cost} | {o['why']} |")
             out.append("")
     if any(o["ticker"] == R.SWITCHES["volatility"] for o in _mine(plan, "BUY")):
         out += ["SVXY is the bot's short bet: it gains when market fear falls and can drop very fast when fear spikes.", ""]

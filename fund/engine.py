@@ -147,7 +147,7 @@ class Fund:
                  if (p := self.price(t, day, "open")) is not None}
         for o in plan["orders"]:
             if o["side"] == "SELL" and o["ticker"] in opens:
-                self._sell(day, o["sleeve"], o["ticker"], 1.0, opens, plan["id"])
+                self._sell(day, o["sleeve"], o["ticker"], o.get("part", 1.0), opens, plan["id"])
         if plan["rebalance"]:
             if R.MARKET in opens:                     # the yardstick reinvests its dividends, to be a fair fight
                 self._buy(day, R.BENCHMARK, R.MARKET, self.st["sleeves"][R.BENCHMARK]["cash"], opens, plan["id"])
@@ -169,7 +169,7 @@ class Fund:
                 n = min(n, int(self.st["sleeves"][name]["cash"] / cost))
                 self._buy(day, name, t, n * cost, opens, plan["id"], qty=n)
             else:
-                want = total / R.BREAKOUT_SLOTS if name == "breakouts" else total
+                want = total / R.BREAKOUT_SLOTS if name == "breakouts" else total * o.get("part", 1.0)
                 self._unpark(day, name, want, opens, plan["id"])
                 self._buy(day, name, t, want, opens, plan["id"])
 
@@ -219,7 +219,8 @@ class Fund:
             fund = R.SWITCHES.get(s)
             if fund in self.st["sleeves"][s]["pos"] and fund in opens and \
                     self.st["sleeves"][s]["cash"] > R.IDLE_CASH * total * R.SLEEVES[s]:
-                self._buy(day, s, fund, self.st["sleeves"][s]["cash"], opens, plan_id)
+                room = self.st.get("turbo_size", 1.0) * self.value(s, opens) - self.st["sleeves"][s]["pos"][fund] * opens[fund] if s == "turbo" else float("inf")
+                self._buy(day, s, fund, room, opens, plan_id)
 
     # ── Deciding ──────────────────────────────────────────────────────────────
 
@@ -250,12 +251,15 @@ class Fund:
         was_up = self.st.get("trend", R.SWITCHES["turbo"] in self.st["sleeves"]["turbo"]["pos"])
         sig = strategy.signals(self.px, members, day, was_up)
         self.st["trend"] = sig["on"]["turbo"]
+        turbo, fund = self.st["sleeves"]["turbo"], R.SWITCHES["turbo"]
+        sig["turbo_now"] = round(turbo["pos"].get(fund, 0) * self.st["marks"].get(fund, 0) / max(self.value("turbo"), 1), 2)
+        self.st["turbo_size"] = sig["turbo_size"]
         sig["idle"] = [s for s in R.SLEEVES if self.st["sleeves"][s]["cash"] > R.IDLE_CASH * self.value(s)]
         held = {s: dict(sorted(self.st["sleeves"][s]["days"].items())) for s in R.SLEEVES}
         self._exits(sig)
         todo = strategy.orders(sig, held, day)
         for o in todo:
-            if o["side"] == "SELL" and o["sleeve"] != "breakouts" and self._on(sig, o["sleeve"]) and "days left" not in o["why"]:
+            if o["side"] == "SELL" and o["sleeve"] != "breakouts" and self._on(sig, o["sleeve"]) and "days left" not in o["why"] and "part" not in o:
                 self.st["sleeves"][o["sleeve"]]["wait"] = True          # stopped out while its signal was still on
         first = self.st["last_plan_day"] is None
         rebalance = not first and self.st["last_rebalance"] != day[:7]

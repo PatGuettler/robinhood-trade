@@ -1,6 +1,7 @@
 """
   python -m whatif events                 the four bots through every invented event (about 1 minute)
   python -m whatif events "New pandemic"  only this one
+  python -m whatif markets                Autopilot and changes to it, in 2,400 old, mixed, invented and 2027 markets (about 1 minute)
   python -m whatif plans                  safer versions of the 10% plan: 20 real years, then the invented events
 
 Read only: it never changes a bot, a saved record or the site. Each run saves its numbers in .cache/whatif.
@@ -15,7 +16,7 @@ from datetime import date
 from multiprocessing import Pool
 from statistics import mean, median, quantiles
 
-from whatif import bots, data
+from whatif import bots, data, markets
 from whatif.events import EVENTS
 from whatif.plans import PLANS, follow
 from whatif.world import World
@@ -96,14 +97,21 @@ def cmd_plans(a) -> None:
     table(["Version", *EVENTS], [[n, *(f"{median(r['plans'][n][0] for r in res if r['event'] == e):+.0f} ({median(r['plans'][n][1] for r in res if r['event'] == e):.0f})" for e in EVENTS)] for n in PLANS])
 
 
+def cmd_markets(a) -> None:
+    for title, head, rows in markets.run(a.times * 15, a.seed, a.fresh):
+        print(title + "\n")
+        table(head, rows)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(prog="python -m whatif", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["events", "plans"])
+    ap.add_argument("command", choices=["events", "plans", "markets"])
     ap.add_argument("event", nargs="?", choices=list(EVENTS))
-    ap.add_argument("--times", type=int, default=40, help="versions of each event")
+    ap.add_argument("--times", type=int, default=40, help="versions of each event; `markets` makes 15 times as many of each kind")
+    ap.add_argument("--seed", type=int, default=1, help="`markets`: another number gives other random markets")
     ap.add_argument("--fresh", action="store_true", help="download prices and holdings again")
     a = ap.parse_args()
-    (cmd_events if a.command == "events" else cmd_plans)(a)
+    {"events": cmd_events, "plans": cmd_plans, "markets": cmd_markets}[a.command](a)
     return 0
 
 

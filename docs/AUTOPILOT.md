@@ -13,7 +13,7 @@ Each gets a fifth of the money, rebalanced monthly. All rules are in [`fund/rule
 
 | Bet | Rule |
 |---|---|
-| Turbo Nasdaq | Hold TQQQ (3x Nasdaq-100) from when QQQ is 2% above its 200-day average until it is 2% below |
+| Turbo Nasdaq | Hold TQQQ (3x Nasdaq-100) from when QQQ is 2% above its 200-day average until it is 2% below. Less of it when the Nasdaq swings a lot |
 | Short volatility | Hold SVXY while the VIX is below the 3-month VIX. This is the bot's short position |
 | Bitcoin trend | Hold IBIT while it is above its 50-day average |
 | Stock breakouts | Buy S&P 500 stocks that open 5%+ higher, close 4%+ higher and trade 3x normal volume. Hold 20 days |
@@ -35,6 +35,10 @@ Other places to wait, tested with the same account (yearly return, worst drop):
 Dividend stocks earned more, but they fall together with everything else, just when the bets have moved to safety. Longer bonds helped until 2021 and hurt since 2022. (This table paid no trading costs for parking, so it is a little higher than the replay below.)
 
 **The 2% buffer** (also from 2026-12-31) stops trades on small wiggles around the average: the 3x bet made 22 trades instead of 61, and options 104 instead of 141. Buffers of 0.5% to 4% all gave 25.8% to 27.4% a year against 24.6% without one, and helped most when costs were tripled. 2% is the middle, not the best.
+
+**Smaller when it swings** (from 2027-01-01). Turbo is all in while the Nasdaq-100 swings at up to a 20% yearly pace (the last 20 days). Above that it gets smaller in step: at 40%, half. The rest waits in T-bills. It changes
+size only when it is off by 15 points. Options keep their size, because one contract cannot be split. Chosen on invented markets and confirmed on others that had no part in choosing it ([WHATIF.md](WHATIF.md)): the worst falls
+get 1 to 4 points smaller and growth stays about the same. On real history it is 25.8% a year instead of 25.7%, with a worst drop of 35% instead of 36%. Limits of 15% and 25% also work. It is a small help, not a cure.
 
 **Stop losses and profit targets** (from 2026-12-30), counted from the first price paid. It checks each close and sells at the next open:
 
@@ -66,9 +70,9 @@ far better equipment. Holding QQQ only during the day lost money in testing.
 
 | | Bot per year | S&P 500 per year | Bot worst drop | S&P 500 worst drop |
 |---|---|---|---|---|
-| 2007–2026 | 25.7% | 10.4% | 36% | 55% |
-| 2007–2016 | 12.1% | 6.2% | 36% | 55% |
-| 2017–2026 | 39.4% | 14.4% | 36% | 34% |
+| 2007–2026 | 25.8% | 10.4% | 35% | 55% |
+| 2007–2016 | 12.5% | 6.2% | 35% | 55% |
+| 2017–2026 | 39.1% | 14.4% | 35% | 34% |
 
 Before the T-bills and the buffer it was 24.0% a year with a worst drop of 40%, and 23.6% before the stop losses and profit targets.
 
@@ -78,7 +82,7 @@ Before the T-bills and the buffer it was 24.0% a year with a worst drop of 40%, 
 * **Recent results are a tie.** From 2024 to 2026 the bot made 66% and the S&P 500 made 61%. In 2026 alone it made nothing and the S&P 500 made 10%.
 * **It started badly in rehearsal.** From October 1 to December 21, 2026 it lost 19.7% while SPY lost 4.8%.
 * **Bitcoin helped a lot.** Without it, the return is 20.6% a year, and 15.3% a year since 2024.
-* **Costs matter.** With three times the assumed costs, it falls to 16.4% a year.
+* **Costs matter.** With three times the assumed costs, it falls to 16.5% a year.
 * **Option prices are estimates** from a formula and the Nasdaq volatility index, plus 3% per trade. The options
   bet alone once fell 77%.
 * Older prices for TQQQ, SVXY and IBIT are rebuilt from related data, and some failed companies are missing.
@@ -93,6 +97,8 @@ Before the T-bills and the buffer it was 24.0% a year with a worst drop of 40%, 
 | Selling put spreads | About 1% a year |
 | Buying yesterday's losers and shorting winners | Worked before costs, lost after them |
 | Candlestick patterns | No reliable edge |
+| Selling after a 4% to 10% fall in a week | Less growth and no smaller falls, in invented and mixed markets |
+| Half the money in every bet because of who runs Congress | Half the falls, but 13.7% a year instead of 23.9% (fast copy). The record is too short to act on |
 
 ## How it is judged
 

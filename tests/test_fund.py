@@ -12,6 +12,7 @@ from fund import data, options, rules as R, strategy
 from fund.audit import audit
 from fund.data import ET, Series
 from fund.engine import Fund, new_state
+from fund import report
 from fund.report import scorecard
 from paper.storage import LocalStorage
 
@@ -229,7 +230,9 @@ def test_breakouts_take_profit_and_trend_bets_do_not():
     assert decided(bet("breakouts", "SAA", 100.0), "breakouts", 125.5, "SAA")[1] == [("SELL", "SAA", "Took prof")]
     assert decided(bet("breakouts", "SAA", 100.0), "breakouts", 124.0, "SAA")[1] == []
     assert decided(bet("breakouts", "SAA", 100.0), "breakouts", 74.0, "SAA")[1] == [("SELL", "SAA", "Stop loss")]
-    assert decided(bet("turbo", "TQQQ", 10.0), "turbo", 90.0, "TQQQ")[1] == []
+    f = bet("turbo", "TQQQ", 10.0)
+    f.st["sleeves"]["turbo"]["cash"] = 0.0
+    assert decided(f, "turbo", 90.0, "TQQQ")[1] == []
 
 
 def test_a_stopped_option_is_not_bought_back():
@@ -319,3 +322,39 @@ def test_the_nasdaq_trend_needs_a_clear_move_to_change(monkeypatch):
         monkeypatch.setattr(strategy, "_above_average", lambda s, d, n, gap=gap: (gap > 0, gap))
         sig = strategy.signals(px, [], day, was)
         assert (sig["on"]["turbo"], bool(sig["option"]), sig["nasdaq_was_up"]) == (up, up, was)
+
+
+def sized(f, size, mark, day="2026-01-20"):
+    """The Turbo orders when the Nasdaq-100's swings call for this size."""
+    real = strategy.signals
+    try:
+        strategy.signals = lambda *a: {**real(*a), "nasdaq_swings": round(0.2 / size, 4), "turbo_size": size}
+        f.st["marks"]["TQQQ"], f.st["last_day"] = mark, day
+        p = f.decide([], f"{day}T18:00:00-05:00") or {"orders": []}
+    finally:
+        strategy.signals = real
+    return p, [(o["side"], o["ticker"], o.get("part")) for o in p["orders"] if o["sleeve"] == "turbo" and o["ticker"] != R.PARK]
+
+
+def test_turbo_gets_smaller_when_the_nasdaq_swings():
+    f = bet("turbo", "TQQQ", 100.0)
+    price = f.price("TQQQ", "2026-01-20", "open")
+    f.st["sleeves"]["turbo"]["pos"]["TQQQ"], f.st["sleeves"]["turbo"]["cash"] = 120.0, 0.0             # all in
+    assert sized(f, 0.9, price)[1] == []                                          # a small difference is left alone
+    plan, todo = sized(f, 0.5, price)
+    assert todo == [("SELL", "TQQQ", 0.5)] and not f.st["sleeves"]["turbo"].get("wait")
+    assert strategy.orders(plan["signals"], plan["held"], "2026-01-20") == plan["orders"]             # the audit can repeat it
+    assert "part of TQQQ" in report.title(plan) and "Part of TQQQ" in report.message(plan, {"verdict": "", "explanation": ""}, {}, None, "")
+    f._trade("2026-01-20", {**plan, "orders": [o for o in plan["orders"] if o["sleeve"] == "turbo"], "rebalance": False})
+    sl = f.st["sleeves"]["turbo"]
+    assert sl["pos"]["TQQQ"] == pytest.approx(60) and "TQQQ" in sl["entry"] and sl["cash"] == pytest.approx(60 * price, rel=.01)
+    f._rebalance("2026-01-20", {"TQQQ": price}, "x")                                     # the monthly top-up keeps the size too
+    assert sl["pos"]["TQQQ"] > 61 and sl["pos"]["TQQQ"] * price == pytest.approx(0.5 * f.value("turbo", {"TQQQ": price}), rel=.02)
+    assert sized(f, 1.0, price)[1][0][:2] == ("BUY", "TQQQ")                   # calm again: back to all in
+
+
+def test_wobble_measures_the_last_twenty_days():
+    s = Series(days=DAYS[:60], adj=[100 * 1.01 ** (i % 2) for i in range(60)])
+    assert strategy.wobble(s, DAYS[59]) == pytest.approx(0.01 * 252 ** .5, rel=.02)
+    s.adj[30] *= 2                                                                       # older than 20 days: forgotten
+    assert strategy.wobble(s, DAYS[59]) == pytest.approx(0.01 * 252 ** .5, rel=.02)
