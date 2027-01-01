@@ -1,101 +1,101 @@
 ticker,based_on_close,source,avg_volume,range_pct,change_before_pct,volume_before,reason
-SPY,2026-12-31,always,57888724,1.268,-0.85,1.12,Always watched
-QQQ,2026-12-31,always,49277197,1.751,-1.06,0.69,Always watched
-IWM,2026-12-31,always,24632800,1.364,-0.96,1.13,Always watched
-DIA,2026-12-31,always,2928639,1.071,-0.91,0.71,Always watched
-SMH,2026-12-31,always,9972929,3.195,-1.4,0.65,Always watched
-XLF,2026-12-31,always,38516395,1.091,-0.96,0.67,Always watched
-XLE,2026-12-31,always,30137481,1.465,0.11,0.71,Always watched
-XLK,2026-12-31,always,13302606,2.111,-1.37,0.6,Always watched
-TLT,2026-12-31,always,36254348,0.497,-1.74,1.53,Always watched
-GLD,2026-12-31,always,9385025,1.109,1.44,0.65,Always watched
-AAPL,2026-12-31,always,42367156,1.66,-0.78,0.62,Always watched
-MSFT,2026-12-31,always,25782018,1.981,-1.05,0.56,Always watched
-NVDA,2026-12-31,always,289380674,3.891,-1.33,0.48,Always watched
-AMZN,2026-12-31,always,40367551,1.85,-0.67,0.61,Always watched
-GOOGL,2026-12-31,always,34037888,2.216,-0.28,0.61,Always watched
-META,2026-12-31,always,14179187,2.526,-0.29,0.99,Always watched
-TSLA,2026-12-31,always,32243577,3.086,0.63,0.75,Always watched
-AVGO,2026-12-31,always,31814756,3.503,-1.74,0.44,Always watched
-AMD,2026-12-31,always,29309500,4.658,-1.41,0.54,Always watched
-NFLX,2026-12-31,always,39568979,2.817,0.1,0.69,Always watched
-IONQ,2026-12-31,scan,34409281,7.683,-4.22,2.95,"7.7% avg daily range, 2.9× volume and -4.2% the day before"
-FCX,2026-12-31,scan,15637605,2.868,12.53,2.72,"2.9% avg daily range, 2.7× volume and +12.5% the day before"
-RGTI,2026-12-31,scan,22175614,8.478,-5.44,0.77,"8.5% avg daily range, 0.8× volume and -5.4% the day before"
-SOXL,2026-12-31,scan,275469385,10.419,-4.86,0.59,"10.4% avg daily range, 0.6× volume and -4.9% the day before"
-QBTS,2026-12-31,scan,20826189,7.7,-4.09,0.8,"7.7% avg daily range, 0.8× volume and -4.1% the day before"
-MSTR,2026-12-31,scan,35214013,5.901,2.69,1.18,"5.9% avg daily range, 1.2× volume and +2.7% the day before"
-RDDT,2026-12-31,scan,4377690,4.153,-2.53,1.64,"4.2% avg daily range, 1.6× volume and -2.5% the day before"
-SNAP,2026-12-31,scan,32704807,4.573,-4.07,1.01,"4.6% avg daily range, 1.0× volume and -4.1% the day before"
-HUT,2026-12-31,scan,4783765,7.537,-2.74,0.56,"7.5% avg daily range, 0.6× volume and -2.7% the day before"
-NCLH,2026-12-31,scan,15536479,3.606,-5.06,1.14,"3.6% avg daily range, 1.1× volume and -5.1% the day before"
-CAVA,2026-12-31,scan,2159770,4.188,-2.68,1.33,"4.2% avg daily range, 1.3× volume and -2.7% the day before"
-SKYD,2026-12-31,scan,20930420,5.226,-1.23,1.19,"5.2% avg daily range, 1.2× volume and -1.2% the day before"
-SQQQ,2026-12-31,scan,57321393,5.369,3.32,0.69,"5.4% avg daily range, 0.7× volume and +3.3% the day before"
-TQQQ,2026-12-31,scan,100500597,5.193,-3.42,0.66,"5.2% avg daily range, 0.7× volume and -3.4% the day before"
-DDOG,2026-12-31,scan,5198188,5.319,-0.84,1.1,"5.3% avg daily range, 1.1× volume and -0.8% the day before"
-MRNA,2026-12-31,scan,9686103,6.992,-1.87,0.53,"7.0% avg daily range, 0.5× volume and -1.9% the day before"
-SNDK,2026-12-31,scan,105099785,5.869,-2.08,0.65,"5.9% avg daily range, 0.7× volume and -2.1% the day before"
-MU,2026-12-31,scan,37510410,4.822,-2.61,0.71,"4.8% avg daily range, 0.7× volume and -2.6% the day before"
-LYV,2026-12-31,scan,2809654,2.188,-3.34,1.9,"2.2% avg daily range, 1.9× volume and -3.3% the day before"
-OMC,2026-12-31,scan,2991305,2.009,-1.92,2.62,"2.0% avg daily range, 2.6× volume and -1.9% the day before"
-OKTA,2026-12-31,scan,3766668,4.583,-2.0,0.84,"4.6% avg daily range, 0.8× volume and -2.0% the day before"
-ETSY,2026-12-31,scan,2737263,4.018,2.4,0.92,"4.0% avg daily range, 0.9× volume and +2.4% the day before"
-S,2026-12-31,scan,13524583,4.852,-0.3,1.12,"4.9% avg daily range, 1.1× volume and -0.3% the day before"
-LITE,2026-12-31,scan,3831968,4.684,-2.41,0.69,"4.7% avg daily range, 0.7× volume and -2.4% the day before"
-CIEN,2026-12-31,scan,3011549,4.856,-2.57,0.62,"4.9% avg daily range, 0.6× volume and -2.6% the day before"
-COHR,2026-12-31,scan,7454803,6.077,-2.07,0.46,"6.1% avg daily range, 0.5× volume and -2.1% the day before"
-UPST,2026-12-31,scan,3619989,4.693,-0.59,1.02,"4.7% avg daily range, 1.0× volume and -0.6% the day before"
-CARR,2026-12-31,scan,8000065,2.509,-4.03,1.23,"2.5% avg daily range, 1.2× volume and -4.0% the day before"
-ALAB,2026-12-31,scan,4613825,5.994,-1.02,0.58,"6.0% avg daily range, 0.6× volume and -1.0% the day before"
-LUV,2026-12-31,scan,4819308,2.874,-3.82,1.04,"2.9% avg daily range, 1.0× volume and -3.8% the day before"
-COIN,2026-12-31,scan,9700705,4.755,1.24,0.77,"4.8% avg daily range, 0.8× volume and +1.2% the day before"
-UAL,2026-12-31,scan,3842719,2.897,-4.21,0.91,"2.9% avg daily range, 0.9× volume and -4.2% the day before"
-CCL,2026-12-31,scan,17765256,2.983,-4.0,0.9,"3.0% avg daily range, 0.9× volume and -4.0% the day before"
-CELH,2026-12-31,scan,6287000,4.48,-2.34,0.63,"4.5% avg daily range, 0.6× volume and -2.3% the day before"
-TKO,2026-12-31,scan,1154078,2.564,-1.89,1.6,"2.6% avg daily range, 1.6× volume and -1.9% the day before"
-CHRW,2026-12-31,scan,1881880,2.933,3.31,1.02,"2.9% avg daily range, 1.0× volume and +3.3% the day before"
-WDC,2026-12-31,scan,6427775,4.387,-1.92,0.71,"4.4% avg daily range, 0.7× volume and -1.9% the day before"
-CHTR,2026-12-31,scan,2988637,3.72,-0.86,1.18,"3.7% avg daily range, 1.2× volume and -0.9% the day before"
-NWSA,2026-12-31,scan,3695124,1.899,-0.99,2.73,"1.9% avg daily range, 2.7× volume and -1.0% the day before"
-RIVN,2026-12-31,scan,31208096,4.858,-0.16,0.95,"4.9% avg daily range, 0.9× volume and -0.2% the day before"
-RIOT,2026-12-31,scan,16941652,6.181,0.0,0.65,"6.2% avg daily range, 0.7× volume and +0.0% the day before"
-FOX,2026-12-31,scan,1197919,1.975,-1.07,2.42,"2.0% avg daily range, 2.4× volume and -1.1% the day before"
-BE,2026-12-31,scan,13594055,5.323,-2.29,0.4,"5.3% avg daily range, 0.4× volume and -2.3% the day before"
-TPL,2026-12-31,scan,650346,3.272,-1.92,1.04,"3.3% avg daily range, 1.0× volume and -1.9% the day before"
-BIRK,2026-12-31,scan,3380538,4.617,-1.92,0.59,"4.6% avg daily range, 0.6× volume and -1.9% the day before"
-ELF,2026-12-31,scan,1387710,4.661,-0.32,0.89,"4.7% avg daily range, 0.9× volume and -0.3% the day before"
-DAL,2026-12-31,scan,5379052,2.382,-3.27,1.23,"2.4% avg daily range, 1.2× volume and -3.3% the day before"
-NET,2026-12-31,scan,5115919,5.3,-1.58,0.47,"5.3% avg daily range, 0.5× volume and -1.6% the day before"
-MPWR,2026-12-31,scan,810366,4.511,-1.6,0.64,"4.5% avg daily range, 0.6× volume and -1.6% the day before"
-TRGP,2026-12-31,scan,1325923,2.302,-2.31,1.5,"2.3% avg daily range, 1.5× volume and -2.3% the day before"
-AXON,2026-12-31,scan,1404360,4.363,-2.3,0.56,"4.4% avg daily range, 0.6× volume and -2.3% the day before"
-OKE,2026-12-31,scan,3298241,2.22,-2.02,1.65,"2.2% avg daily range, 1.7× volume and -2.0% the day before"
-GLW,2026-12-31,scan,7270671,3.23,-1.91,1.0,"3.2% avg daily range, 1.0× volume and -1.9% the day before"
-INTC,2026-12-31,scan,98055283,4.496,-1.86,0.58,"4.5% avg daily range, 0.6× volume and -1.9% the day before"
-ARM,2026-12-31,scan,5427067,4.63,-2.19,0.5,"4.6% avg daily range, 0.5× volume and -2.2% the day before"
-LRCX,2026-12-31,scan,12494505,3.991,-2.02,0.69,"4.0% avg daily range, 0.7× volume and -2.0% the day before"
-SE,2026-12-31,scan,4955174,3.463,3.01,0.7,"3.5% avg daily range, 0.7× volume and +3.0% the day before"
-U,2026-12-31,scan,9296107,5.269,-0.85,0.58,"5.3% avg daily range, 0.6× volume and -0.8% the day before"
-AMAT,2026-12-31,scan,7484565,3.997,-1.68,0.72,"4.0% avg daily range, 0.7× volume and -1.7% the day before"
-W,2026-12-31,scan,2137467,3.969,-2.31,0.61,"4.0% avg daily range, 0.6× volume and -2.3% the day before"
-SLV,2026-12-31,scan,22713797,2.179,4.42,1.07,"2.2% avg daily range, 1.1× volume and +4.4% the day before"
-P,2026-12-31,scan,3070308,4.311,-2.26,0.52,"4.3% avg daily range, 0.5× volume and -2.3% the day before"
-SHOP,2026-12-31,scan,14025342,4.639,-2.24,0.45,"4.6% avg daily range, 0.4× volume and -2.2% the day before"
-VST,2026-12-31,scan,4444569,3.423,-2.67,0.71,"3.4% avg daily range, 0.7× volume and -2.7% the day before"
-CSCO,2026-12-31,scan,28542551,3.301,-2.23,0.81,"3.3% avg daily range, 0.8× volume and -2.2% the day before"
-FLEX,2026-12-31,scan,5432502,4.393,-0.03,0.91,"4.4% avg daily range, 0.9× volume and -0.0% the day before"
-ORCL,2026-12-31,scan,33820167,4.092,-2.1,0.57,"4.1% avg daily range, 0.6× volume and -2.1% the day before"
-TER,2026-12-31,scan,3220893,4.618,-0.89,0.65,"4.6% avg daily range, 0.6× volume and -0.9% the day before"
-PANW,2026-12-31,scan,8633948,3.983,-1.67,0.66,"4.0% avg daily range, 0.7× volume and -1.7% the day before"
-KLAC,2026-12-31,scan,11093233,4.008,-2.22,0.56,"4.0% avg daily range, 0.6× volume and -2.2% the day before"
-ANET,2026-12-31,scan,7430617,3.745,-2.24,0.62,"3.7% avg daily range, 0.6× volume and -2.2% the day before"
-SMCI,2026-12-31,scan,31092841,4.409,-1.61,0.54,"4.4% avg daily range, 0.5× volume and -1.6% the day before"
-TWLO,2026-12-31,scan,2012210,3.747,-1.5,0.75,"3.7% avg daily range, 0.7× volume and -1.5% the day before"
-ECHO,2026-12-31,scan,3572799,3.009,-0.62,1.26,"3.0% avg daily range, 1.3× volume and -0.6% the day before"
-STX,2026-12-31,scan,3812688,4.298,-1.1,0.64,"4.3% avg daily range, 0.6× volume and -1.1% the day before"
-VRT,2026-12-31,scan,5431034,3.598,-2.46,0.59,"3.6% avg daily range, 0.6× volume and -2.5% the day before"
-SNOW,2026-12-31,scan,5922961,3.573,1.93,0.68,"3.6% avg daily range, 0.7× volume and +1.9% the day before"
-RCL,2026-12-31,scan,1830677,3.087,-3.2,0.65,"3.1% avg daily range, 0.6× volume and -3.2% the day before"
-MRVL,2026-12-31,scan,24938920,4.502,-1.53,0.49,"4.5% avg daily range, 0.5× volume and -1.5% the day before"
-BKR,2026-12-31,scan,7719553,2.627,-1.54,1.18,"2.6% avg daily range, 1.2× volume and -1.5% the day before"
+SPY,2026-12-31,always,57905500,1.268,-0.85,1.13,Always watched
+QQQ,2026-12-31,always,49289353,1.751,-1.06,0.69,Always watched
+IWM,2026-12-31,always,24649570,1.364,-0.96,1.15,Always watched
+DIA,2026-12-31,always,2930210,1.072,-0.91,0.73,Always watched
+SMH,2026-12-31,always,9983910,3.195,-1.4,0.68,Always watched
+XLF,2026-12-31,always,38518407,1.091,-0.96,0.68,Always watched
+XLE,2026-12-31,always,30159670,1.466,0.11,0.74,Always watched
+XLK,2026-12-31,always,13303000,2.111,-1.37,0.6,Always watched
+TLT,2026-12-31,always,36256287,0.497,-1.74,1.53,Always watched
+GLD,2026-12-31,always,9394817,1.109,1.44,0.68,Always watched
+AAPL,2026-12-31,always,42368903,1.661,-0.78,0.62,Always watched
+MSFT,2026-12-31,always,25782963,1.981,-1.05,0.57,Always watched
+NVDA,2026-12-31,always,289414087,3.891,-1.33,0.49,Always watched
+AMZN,2026-12-31,always,40368660,1.851,-0.67,0.61,Always watched
+GOOGL,2026-12-31,always,34044753,2.216,-0.28,0.61,Always watched
+META,2026-12-31,always,14179497,2.527,-0.29,0.99,Always watched
+TSLA,2026-12-31,always,32247400,3.086,0.63,0.75,Always watched
+AVGO,2026-12-31,always,31815433,3.503,-1.74,0.44,Always watched
+AMD,2026-12-31,always,29310413,4.659,-1.41,0.54,Always watched
+NFLX,2026-12-31,always,39570600,2.817,0.1,0.69,Always watched
+IONQ,2026-12-31,scan,34535827,7.685,-4.22,3.05,"7.7% avg daily range, 3.0× volume and -4.2% the day before"
+FCX,2026-12-31,scan,15638517,2.868,12.53,2.72,"2.9% avg daily range, 2.7× volume and +12.5% the day before"
+SOXL,2026-12-31,scan,275499777,10.419,-4.86,0.6,"10.4% avg daily range, 0.6× volume and -4.9% the day before"
+RGTI,2026-12-31,scan,22176817,8.478,-5.44,0.77,"8.5% avg daily range, 0.8× volume and -5.4% the day before"
+QBTS,2026-12-31,scan,20827017,7.7,-4.09,0.8,"7.7% avg daily range, 0.8× volume and -4.1% the day before"
+MSTR,2026-12-31,scan,35222363,5.901,2.69,1.19,"5.9% avg daily range, 1.2× volume and +2.7% the day before"
+RDDT,2026-12-31,scan,4377817,4.153,-2.53,1.64,"4.2% avg daily range, 1.6× volume and -2.5% the day before"
+SNAP,2026-12-31,scan,32706913,4.573,-4.07,1.01,"4.6% avg daily range, 1.0× volume and -4.1% the day before"
+HUT,2026-12-31,scan,4784067,7.537,-2.74,0.56,"7.5% avg daily range, 0.6× volume and -2.7% the day before"
+NCLH,2026-12-31,scan,15540543,3.606,-5.06,1.14,"3.6% avg daily range, 1.1× volume and -5.1% the day before"
+CAVA,2026-12-31,scan,2159823,4.21,-2.68,1.34,"4.2% avg daily range, 1.3× volume and -2.7% the day before"
+SKYD,2026-12-31,scan,20930613,5.23,-1.23,1.19,"5.2% avg daily range, 1.2× volume and -1.2% the day before"
+SQQQ,2026-12-31,scan,57324530,5.369,3.32,0.69,"5.4% avg daily range, 0.7× volume and +3.3% the day before"
+TQQQ,2026-12-31,scan,100509137,5.194,-3.42,0.66,"5.2% avg daily range, 0.7× volume and -3.4% the day before"
+DDOG,2026-12-31,scan,5198237,5.322,-0.84,1.1,"5.3% avg daily range, 1.1× volume and -0.8% the day before"
+MRNA,2026-12-31,scan,9686427,6.993,-1.87,0.53,"7.0% avg daily range, 0.5× volume and -1.9% the day before"
+SNDK,2026-12-31,scan,105104983,5.873,-2.08,0.66,"5.9% avg daily range, 0.7× volume and -2.1% the day before"
+MU,2026-12-31,scan,37514993,4.846,-2.61,0.71,"4.8% avg daily range, 0.7× volume and -2.6% the day before"
+LYV,2026-12-31,scan,2810620,2.188,-3.34,1.91,"2.2% avg daily range, 1.9× volume and -3.3% the day before"
+OMC,2026-12-31,scan,2991303,2.01,-1.92,2.62,"2.0% avg daily range, 2.6× volume and -1.9% the day before"
+OKTA,2026-12-31,scan,3766797,4.583,-2.0,0.84,"4.6% avg daily range, 0.8× volume and -2.0% the day before"
+ETSY,2026-12-31,scan,2737263,4.051,2.4,0.92,"4.1% avg daily range, 0.9× volume and +2.4% the day before"
+S,2026-12-31,scan,13527760,4.855,-0.3,1.13,"4.9% avg daily range, 1.1× volume and -0.3% the day before"
+COHR,2026-12-31,scan,7456927,6.077,-2.07,0.47,"6.1% avg daily range, 0.5× volume and -2.1% the day before"
+LITE,2026-12-31,scan,3832263,4.684,-2.41,0.69,"4.7% avg daily range, 0.7× volume and -2.4% the day before"
+CIEN,2026-12-31,scan,3011553,4.856,-2.57,0.62,"4.9% avg daily range, 0.6× volume and -2.6% the day before"
+UPST,2026-12-31,scan,3620617,4.693,-0.59,1.02,"4.7% avg daily range, 1.0× volume and -0.6% the day before"
+CARR,2026-12-31,scan,8000067,2.511,-4.03,1.23,"2.5% avg daily range, 1.2× volume and -4.0% the day before"
+ALAB,2026-12-31,scan,4613937,5.994,-1.02,0.58,"6.0% avg daily range, 0.6× volume and -1.0% the day before"
+LUV,2026-12-31,scan,4819310,2.874,-3.82,1.04,"2.9% avg daily range, 1.0× volume and -3.8% the day before"
+CHRW,2026-12-31,scan,1881880,3.016,3.31,1.02,"3.0% avg daily range, 1.0× volume and +3.3% the day before"
+COIN,2026-12-31,scan,9701770,4.755,1.24,0.78,"4.8% avg daily range, 0.8× volume and +1.2% the day before"
+UAL,2026-12-31,scan,3842833,2.897,-4.21,0.92,"2.9% avg daily range, 0.9× volume and -4.2% the day before"
+CCL,2026-12-31,scan,17765643,2.982,-4.0,0.9,"3.0% avg daily range, 0.9× volume and -4.0% the day before"
+CELH,2026-12-31,scan,6287137,4.484,-2.33,0.63,"4.5% avg daily range, 0.6× volume and -2.3% the day before"
+TKO,2026-12-31,scan,1154077,2.564,-1.89,1.6,"2.6% avg daily range, 1.6× volume and -1.9% the day before"
+WDC,2026-12-31,scan,6427860,4.387,-1.92,0.71,"4.4% avg daily range, 0.7× volume and -1.9% the day before"
+CHTR,2026-12-31,scan,2988663,3.72,-0.86,1.18,"3.7% avg daily range, 1.2× volume and -0.9% the day before"
+NWSA,2026-12-31,scan,3695123,1.899,-0.99,2.73,"1.9% avg daily range, 2.7× volume and -1.0% the day before"
+FOX,2026-12-31,scan,1203123,1.975,-1.07,2.54,"2.0% avg daily range, 2.5× volume and -1.1% the day before"
+RIVN,2026-12-31,scan,31208997,4.858,-0.16,0.95,"4.9% avg daily range, 0.9× volume and -0.2% the day before"
+RIOT,2026-12-31,scan,16941737,6.181,0.0,0.65,"6.2% avg daily range, 0.7× volume and +0.0% the day before"
+BE,2026-12-31,scan,13594397,5.323,-2.29,0.4,"5.3% avg daily range, 0.4× volume and -2.3% the day before"
+TPL,2026-12-31,scan,650367,3.272,-1.92,1.04,"3.3% avg daily range, 1.0× volume and -1.9% the day before"
+BIRK,2026-12-31,scan,3380543,4.617,-1.92,0.59,"4.6% avg daily range, 0.6× volume and -1.9% the day before"
+ELF,2026-12-31,scan,1387773,4.667,-0.32,0.89,"4.7% avg daily range, 0.9× volume and -0.3% the day before"
+DAL,2026-12-31,scan,5379100,2.382,-3.27,1.23,"2.4% avg daily range, 1.2× volume and -3.3% the day before"
+NET,2026-12-31,scan,5116117,5.3,-1.58,0.47,"5.3% avg daily range, 0.5× volume and -1.6% the day before"
+MPWR,2026-12-31,scan,810373,4.511,-1.6,0.64,"4.5% avg daily range, 0.6× volume and -1.6% the day before"
+SE,2026-12-31,scan,4958597,3.463,3.01,0.72,"3.5% avg daily range, 0.7× volume and +3.0% the day before"
+TRGP,2026-12-31,scan,1326163,2.302,-2.31,1.5,"2.3% avg daily range, 1.5× volume and -2.3% the day before"
+AXON,2026-12-31,scan,1404380,4.363,-2.3,0.56,"4.4% avg daily range, 0.6× volume and -2.3% the day before"
+OKE,2026-12-31,scan,3298240,2.223,-2.02,1.65,"2.2% avg daily range, 1.7× volume and -2.0% the day before"
+GLW,2026-12-31,scan,7270810,3.234,-1.91,1.0,"3.2% avg daily range, 1.0× volume and -1.9% the day before"
+INTC,2026-12-31,scan,98061803,4.496,-1.86,0.59,"4.5% avg daily range, 0.6× volume and -1.9% the day before"
+ARM,2026-12-31,scan,5427190,4.63,-2.19,0.5,"4.6% avg daily range, 0.5× volume and -2.2% the day before"
+LRCX,2026-12-31,scan,12494890,3.991,-2.02,0.69,"4.0% avg daily range, 0.7× volume and -2.0% the day before"
+U,2026-12-31,scan,9296197,5.269,-0.85,0.58,"5.3% avg daily range, 0.6× volume and -0.8% the day before"
+AMAT,2026-12-31,scan,7484890,3.998,-1.68,0.72,"4.0% avg daily range, 0.7× volume and -1.7% the day before"
+SLV,2026-12-31,scan,22717157,2.18,4.42,1.08,"2.2% avg daily range, 1.1× volume and +4.4% the day before"
+W,2026-12-31,scan,2137487,3.97,-2.31,0.61,"4.0% avg daily range, 0.6× volume and -2.3% the day before"
+SHOP,2026-12-31,scan,14032377,4.639,-2.24,0.46,"4.6% avg daily range, 0.5× volume and -2.2% the day before"
+P,2026-12-31,scan,3070613,4.311,-2.26,0.52,"4.3% avg daily range, 0.5× volume and -2.3% the day before"
+VST,2026-12-31,scan,4445863,3.423,-2.67,0.72,"3.4% avg daily range, 0.7× volume and -2.7% the day before"
+CSCO,2026-12-31,scan,28543047,3.3,-2.23,0.81,"3.3% avg daily range, 0.8× volume and -2.2% the day before"
+ORCL,2026-12-31,scan,33822333,4.092,-2.1,0.58,"4.1% avg daily range, 0.6× volume and -2.1% the day before"
+FLEX,2026-12-31,scan,5432670,4.394,-0.02,0.92,"4.4% avg daily range, 0.9× volume and -0.0% the day before"
+TER,2026-12-31,scan,3220920,4.618,-0.89,0.65,"4.6% avg daily range, 0.6× volume and -0.9% the day before"
+PANW,2026-12-31,scan,8634103,3.983,-1.67,0.66,"4.0% avg daily range, 0.7× volume and -1.7% the day before"
+KLAC,2026-12-31,scan,11093333,4.008,-2.22,0.56,"4.0% avg daily range, 0.6× volume and -2.2% the day before"
+TWLO,2026-12-31,scan,2012790,3.747,-1.5,0.75,"3.7% avg daily range, 0.8× volume and -1.5% the day before"
+ANET,2026-12-31,scan,7430653,3.752,-2.24,0.62,"3.8% avg daily range, 0.6× volume and -2.2% the day before"
+SMCI,2026-12-31,scan,31093960,4.41,-1.61,0.54,"4.4% avg daily range, 0.5× volume and -1.6% the day before"
+ECHO,2026-12-31,scan,3573090,3.009,-0.62,1.27,"3.0% avg daily range, 1.3× volume and -0.6% the day before"
+VRT,2026-12-31,scan,5434817,3.598,-2.46,0.61,"3.6% avg daily range, 0.6× volume and -2.5% the day before"
+STX,2026-12-31,scan,3812727,4.298,-1.1,0.64,"4.3% avg daily range, 0.6× volume and -1.1% the day before"
+SNOW,2026-12-31,scan,5922983,3.574,1.93,0.68,"3.6% avg daily range, 0.7× volume and +1.9% the day before"
+BKR,2026-12-31,scan,7724107,2.627,-1.54,1.19,"2.6% avg daily range, 1.2× volume and -1.5% the day before"
+RCL,2026-12-31,scan,1830680,3.087,-3.2,0.65,"3.1% avg daily range, 0.6× volume and -3.2% the day before"
+MRVL,2026-12-31,scan,24940393,4.502,-1.53,0.49,"4.5% avg daily range, 0.5× volume and -1.5% the day before"
