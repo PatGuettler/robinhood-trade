@@ -33,6 +33,10 @@ def _signal_problems(plan: dict, fresh: dict[str, Series]) -> list[str]:
         if abs(new[key] - old[key]) > SCORE_TOL or \
                 (new["on"][sleeve] != old["on"][sleeve] and abs(old[key] - line) > 0.002):
             bad.append(f"{plan['id']}: {key} was {old[key]}, now {new[key]}")
+    again = strategy.market_readings(fresh, old["markets_on"])
+    for t, r in old["markets"].items():
+        if t in again and any(abs(again[t][k] - r[k]) > SCORE_TOL for k in ("strength", "vs_average")):
+            bad.append(f"{plan['id']}: the strength of {t} was {r['strength']}, now {again[t]['strength']}")
     gone = set(names) - {b["ticker"] for b in new["breakouts"]}
     close_call = {b["ticker"] for b in old["breakouts"] if b["volume"] < R.BREAKOUT_VOLUME * 1.05
                   or b["gap"] < R.BREAKOUT_GAP + .002 or b["gain"] < R.BREAKOUT_GAIN + .002}
@@ -103,7 +107,7 @@ def audit(state: dict, journal: list[dict], equity: list[dict], plans: list[dict
             continue                                  # made under older rules; other checks still apply
         mine_then: dict = {}
         for r in journal:
-            if r["day"] <= p["based_on_close"] and r["type"] in ("BUY", "SELL", "SPLIT") and r["sleeve"] in R.SLEEVES and r["ticker"] != R.PARK:
+            if r["day"] <= p["based_on_close"] and r["type"] in ("BUY", "SELL", "SPLIT") and r["sleeve"] in R.SLEEVES and r["ticker"] not in R.PARKED:
                 k = (r["sleeve"], r["ticker"])
                 mine_then[k] = round(mine_then.get(k, 0) + float(r["qty"]), 6)
         if {k for k, q in mine_then.items() if q > 1e-6} != {(s, t) for s, ts in p["held"].items() for t in ts}:

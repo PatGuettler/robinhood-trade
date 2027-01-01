@@ -14,6 +14,7 @@ from fund.data import ET, Series
 from fund.engine import Fund, new_state
 from fund import report
 from fund.report import scorecard
+from signals.trades import trade_rows
 from paper.storage import LocalStorage
 
 STOCKS = [f"S{chr(65 + i // 26)}{chr(65 + i % 26)}" for i in range(60)]
@@ -49,7 +50,9 @@ def world(as_of: str) -> dict[str, Series]:
                 o = c = 40 + 8 * math.sin(i / 25)
             elif t in ("^VIX", "^VIX3M", "^VXN", "^IRX"):
                 o = c = {"^VIX": 35 if bad else 15, "^VIX3M": 28 if bad else 18, "^VXN": 40 if bad else 20, "^IRX": 4}[t]
-            elif t == "SPY":
+            elif t in R.REST_FUNDS and bad:
+                o = c = c * 0.7                              # everything falls at once
+            if t == "SPY":
                 s.divs = {DIV_DAY: 1.0} if as_of >= DIV_DAY else {}
             elif t in JUMPS and d >= JUMPS[t]:
                 o, c, v = c * 1.08, c * 1.10, 6e6 if d == JUMPS[t] else 1e6
@@ -94,10 +97,10 @@ def test_months_of_daily_runs_pass_the_audit(live):
     # QQQ falls on the 20th: out at the next open (23rd). Back in the day after it recovers.
     assert ("SELL", "2026-03-23") in trades("turbo") and ("BUY", "2026-04-16") in trades("turbo")
     assert ("SELL", "2026-03-23") in trades("volatility") and ("SELL", "2026-03-23") in trades("options")
-    assert {r["ticker"] for r in journal if r["sleeve"] == "breakouts" and r["ticker"]} == {*JUMPS, R.PARK}
+    assert {r["ticker"] for r in journal if r["sleeve"] == "breakouts" and r["ticker"]} - {*R.REST_FUNDS} == {*JUMPS, R.PARK}
     assert {r["ticker"] for r in journal if r["ticker"] == "SPY"} and \
-        not [r for r in journal if r["ticker"] == "SPY" and r["sleeve"] != R.BENCHMARK]
-    contracts = [float(r["qty"]) for r in journal if r["sleeve"] == "options" and r["type"] == "BUY" and r["ticker"] != R.PARK]
+        not [r for r in journal if r["ticker"] == "SPY" and r["sleeve"] == R.BENCHMARK and r["type"] == "SELL"]
+    contracts = [float(r["qty"]) for r in journal if r["sleeve"] == "options" and r["type"] == "BUY" and r["ticker"] not in R.PARKED]
     assert contracts and all(q == int(q) and q >= 1 for q in contracts)
 
 
@@ -205,7 +208,7 @@ def bet(sleeve, ticker, price, qty=100.0):
 def decided(f, sleeve, mark, ticker, day="2026-01-20"):
     f.st["marks"][ticker] = mark
     p = f.decide([], f"{day}T18:00:00-05:00") or {"orders": [], "signals": None, "held": None}
-    return p, [(o["side"], o["ticker"], o["why"][:9]) for o in p["orders"] if o["sleeve"] == sleeve and o["ticker"] != R.PARK]
+    return p, [(o["side"], o["ticker"], o["why"][:9]) for o in p["orders"] if o["sleeve"] == sleeve and o["ticker"] not in R.PARKED]
 
 
 def test_stop_sells_then_waits_for_the_signal_to_reset():
@@ -299,21 +302,39 @@ def test_each_plan_is_emailed_once(live, monkeypatch):
     monkeypatch.setenv("GITHUB_TOKEN", "x")
     monkeypatch.setenv("GITHUB_REPOSITORY", "Someone/repo")
     cli.cmd_notify(store.root), cli.cmd_notify(store.root)
-    assert len(posted) == 1 and "@Someone" in posted[0]["body"] and "BUY TQQQ" in posted[0]["title"] and "SPY" not in posted[0]["title"]
+    assert len(posted) == 1 and "@Someone" in posted[0]["body"] and "BUY TQQQ" in posted[0]["title"] and "Yardstick" not in posted[0]["body"] and posted[0]["title"].count("GLD") == 1
 
 
-def test_idle_cash_waits_in_t_bills(live):
-    state, journal, _, plans = load([live(d) for d in DAYS if "2026-01-05" <= d <= "2026-05-15"][-1])
-    bills = [r for r in journal if r["ticker"] == R.PARK]
-    assert {r["sleeve"] for r in bills} >= {"breakouts", "options"} and "benchmark" not in {r["sleeve"] for r in bills}
-    assert {"BUY", "SELL"} <= {r["type"] for r in bills}
+def test_idle_cash_follows_rising_markets_and_hides_in_t_bills_when_all_fall(live):
+    store = [live(d) for d in DAYS if "2026-01-05" <= d <= "2026-05-15"][-1]
+    state, journal, _, plans = load(store)
+    idle = [r for r in journal if r["ticker"] in R.PARKED and r["sleeve"] != R.BENCHMARK and r["type"] in ("BUY", "SELL")]
+    held = lambda day: {t for t in R.PARKED if sum(float(r["qty"]) for r in idle if r["ticker"] == t and r["day"] <= day) > 1e-3}
+    assert len(held("2026-02-20") - {R.PARK}) == 3 and R.PARK not in held("2026-02-20")            # three rising markets, nothing in T-bills
+    assert held("2026-04-02") == {R.PARK}                                                # all fell on March 20: out by the next weekly check
+    assert len(held("2026-05-15") - {R.PARK}) == 3                                       # and back in after the recovery
+    reasons = {o["why"] for p in plans for o in p["orders"] if o["side"] == "SELL" and o["ticker"] in R.REST_FUNDS}
+    assert "It closed below its 200-day average" in reasons
     bought = next(r for r in journal if r["ticker"] == "SAC" and r["type"] == "BUY")      # a stock is still a tenth of its bet
-    assert 1900 < -float(bought["cash_delta"]) < 2600
+    assert 1700 < -float(bought["cash_delta"]) < 2600
     assert all(float(r["cash_after"]) >= 0 for r in journal)
-    assert all(R.PARK not in s["days"] and R.PARK not in s.get("entry", {}) for s in state["sleeves"].values())
-    for s in ("breakouts", "bitcoin"):
-        x = state["sleeves"][s]
-        assert R.PARK not in x["pos"] or x["cash"] < 0.05 * x["pos"][R.PARK] * state["marks"][R.PARK]
+    assert all(not {*R.PARKED} & {*s["days"], *s.get("entry", {})} for n, s in state["sleeves"].items() if n != R.BENCHMARK)
+    assert all(s["cash"] < 0.05 * sum([s["cash"], *(q * state["marks"][t] for t, q in s["pos"].items())]) for s in state["sleeves"].values())       # little cash
+    assert json.loads((store.root / "audit.json").read_text())["overall"] == "pass"
+    px = world("2026-05-15")
+    rows = trade_rows(journal, px, plans, "live", state["last_day"])
+    resting = [r for r in rows if r["bet"] == "resting"]
+    assert {r["ticker"] for r in resting} <= {*R.REST_FUNDS} and all(r["why_bought"] for r in resting)
+    assert len({(r["ticker"], r["bought_on"]) for r in resting}) == len(resting)                  # one trade per market, whichever bets' money it is
+
+
+def test_the_strongest_rising_markets_are_picked():
+    m = lambda strength, gap: {"strength": strength, "vs_average": gap, "exit": 1.0}
+    assert strategy.strongest({"SPY": m(.1, .02), "GLD": m(.3, .1), "TLT": m(-.1, .01), "DBC": m(.5, -.01), "EFA": m(.2, .1), "EEM": m(.05, .1)}) == ["GLD", "EFA", "SPY"]
+    assert strategy.strongest({"SPY": m(-.1, -.1)}) == []
+    day = "2026-01-20"
+    now = strategy.market_readings(world(day), day)
+    assert now == strategy.market_readings(world("2026-03-02"), day) and set(now) == set(R.REST_FUNDS)         # never sees the future
 
 
 def test_the_nasdaq_trend_needs_a_clear_move_to_change(monkeypatch):
@@ -333,7 +354,7 @@ def sized(f, size, mark, day="2026-01-20"):
         p = f.decide([], f"{day}T18:00:00-05:00") or {"orders": []}
     finally:
         strategy.signals = real
-    return p, [(o["side"], o["ticker"], o.get("part")) for o in p["orders"] if o["sleeve"] == "turbo" and o["ticker"] != R.PARK]
+    return p, [(o["side"], o["ticker"], o.get("part")) for o in p["orders"] if o["sleeve"] == "turbo" and o["ticker"] not in R.PARKED]
 
 
 def test_turbo_gets_smaller_when_the_nasdaq_swings():

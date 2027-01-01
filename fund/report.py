@@ -34,11 +34,18 @@ def scorecard(equity: list[dict]) -> dict:
 
 
 def _mine(plan: dict, side: str) -> list[dict]:
-    return [o for o in plan["orders"] if o["side"] == side and o["sleeve"] != R.BENCHMARK]
+    """One line per fund for idle money, which several bets buy together. Top-ups of those are left out when there is other news."""
+    out, seen = [], set()
+    for o in plan["orders"]:
+        if o["side"] != side or o["sleeve"] == R.BENCHMARK or o.get("quiet") or (o["ticker"] in R.PARKED and o["ticker"] in seen):
+            continue
+        seen.add(o["ticker"])
+        out.append(o)
+    return out
 
 
 def worth_emailing(plan: dict) -> bool:
-    return any(o["ticker"] != R.PARK for side in ("BUY", "SELL") for o in _mine(plan, side))      # parking idle cash is not news
+    return any(not o.get("quiet") for side in ("BUY", "SELL") for o in _mine(plan, side))      # parking idle cash is not news
 
 
 def title(plan: dict) -> str:

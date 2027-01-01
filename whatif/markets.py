@@ -6,7 +6,7 @@ Runs a fast copy of Autopilot through thousands of markets, to judge a change to
   invented  made from nothing: calm, panic, boom and sideways spells, surprise jumps, fat tails
   2027      a year from today with the events on 2027's calendar (EVENTS below)
 
-The copy works with daily moves, not the real engine, and agrees with it closely on real history (`real` prints that check).
+The copy keeps idle money in T-bills, not in the strongest markets (docs/AUTOPILOT.md). It works with daily moves, not the real engine, and agrees with it closely on real history (the first table checks that).
 Before 2011 the volatility fund, and always bitcoin and the stock breakouts, are modelled from how they moved with the market since. Bitcoin's past boom is not
 assumed to repeat: each market draws its own trend from -40% to +60% a year.
 """

@@ -11,13 +11,15 @@ const HOW = {
   swing: ["Buys jumpy stocks on a dip and takes a quick 10%.", "An S&P 500 stock falls to its average price of the last 20 days or lower.", "It gains 10%, or closes 20% under the price paid.", "Prices that swing up and down, or climb.", "Long crashes. It keeps buying as stocks fall."],
   swing2: ["The 10% plan with brakes for a crash.", "An S&P 500 stock falls to its average price of the last 20 days or lower. But it owns at most 4 stocks from one sector, and never buys while the whole market is jumpy.", "It gains 10%, or closes 20% under the price paid.", "Prices that swing up and down, or climb. It should fall less than the 10% plan.", "Fast climbs, when it makes less, and slow slides."],
   crowd: ["Buys what people online are excited about.", "At least two places talk about a stock and the mood on StockTwits and Reddit is hopeful. It listens to Reddit, StockTwits, TradingView, Seeking Alpha, 4chan, Bluesky, Yahoo and a few forums, every 5 minutes while the market is open. It skips tiny stocks and ones already up more than 50% that day.", "It gains 25%, falls 20%, or the mood turns gloomy twice in a row.", "Hype that keeps going.", "Hype that fades. It lost money in both past periods we could test."],
-  autopilot: ["Five separate risky bets: a 3x Nasdaq fund, calm markets, bitcoin, stocks that jump, and options.", "A bet's own signal is good, such as the Nasdaq being clearly above its 200-day average. The 3x bet gets smaller when the Nasdaq swings a lot. Money no bet is using earns interest in T-bills.", "That signal ends, or the bet hits its stop loss.", "Strong climbs.", "Choppy markets with many false starts. In a long crash it mostly sits in T-bills, which pay interest."],
+  autopilot: ["Five separate risky bets: a 3x Nasdaq fund, calm markets, bitcoin, stocks that jump, and options.", "A bet's own signal is good, such as the Nasdaq being clearly above its 200-day average. The 3x bet gets smaller when the Nasdaq swings a lot. Once a week, money no bet is using goes into the three strongest of eight markets, if they are rising: US, small, foreign and emerging stocks, gold, bonds, and oil and crops. Otherwise it earns interest in T-bills.", "That signal ends, or the bet hits its stop loss.", "Strong climbs.", "Choppy markets with many false starts. When almost everything falls it mostly sits in T-bills, which pay interest."],
   shmita: ["Owns the whole S&P 500 and steps aside for a shmita sell-off.", "It stays in stocks. After a sale it buys back once stocks climb 20% from their low.", "Both warning signs trigger during sell season, July 2028 to September 2030.", "Big, long falls during sell season.", "Falls before July 2028, which it sits through, and quick rebounds after a sale."],
 };
 const PLANS = ["swing", "swing2"], DASHED = new Set(["swing2"]);                       // version 2 shares its colour with the original and is dashed
 const TRIAL = { start: "2026-12-22", end: "2027-06-22", live: "2026-12-31", v2: "2027-01-04" };       // as in engine/trial.py
 const IDEAS = { momentum: "Chase strength", rebound: "Buy the rebound", breakout: "Morning breakout", last_half_hour: "Last half hour" };
-const NAMES = { SPY: "S&P 500 fund", BIL: "T-bills", SVXY: "Gains while the market is calm", TQQQ: "3x Nasdaq fund", IBIT: "Bitcoin fund", QQQ: "Nasdaq fund" };
+// Autopilot's idle money: the strongest rising markets (fund/rules.py)
+const REST = new Set(["SPY", "IWM", "EFA", "EEM", "GLD", "IEF", "TLT", "DBC"]);
+const NAMES = { SPY: "S&P 500 fund", IWM: "Small US companies", EFA: "Europe and Japan", EEM: "Emerging markets", GLD: "Gold", IEF: "10-year US bonds", TLT: "20-year US bonds", DBC: "Oil, metals and crops", BIL: "T-bills", SVXY: "Gains while the market is calm", TQQQ: "3x Nasdaq fund", IBIT: "Bitcoin fund", QQQ: "Nasdaq fund" };
 // When the Autopilot sells each bet
 const BET_EXIT = { turbo: "Nasdaq trend turns down", volatility: "The market stops being calm", bitcoin: "Bitcoin trend turns down", breakouts: "After 20 trading days", options: "Nasdaq trend turns down" };
 // Weekdays the New York Stock Exchange is closed
@@ -62,10 +64,18 @@ function holdings(e, fund, bets, trades, today, crowd) {
     for (const r of [...(p?.rows || []), ...(p?.exits || [])].filter(r => r.bought))
       out.push({ part: k, ...r, gain: r.gain_pct, stop: num(r.sell_below), leaving: leaving.has(r.ticker) ? r.why || "no longer near the top" : null });
   }
-  for (const [bet, s] of Object.entries(fund?.sleeves || {})) if (bet !== "benchmark") for (const [t, qty] of Object.entries(s.pos)) {
+  for (const [bet, s] of Object.entries(fund?.sleeves || {})) if (bet !== "benchmark") for (const [t, qty] of Object.entries(s.pos)) if (!REST.has(t)) {
     const b = bets.find(x => x.source === "live" && x.status === "open" && x.bet === bet && x.ticker === t), price = num(fund.marks[t]), x = s.exits?.[t], paid = b ? num(b.cost_usd) / qty : null;
     out.push({ part: "autopilot", ticker: t, name: NAMES[t] || "", value: qty * price, bought: b?.bought_on, paid, price, gain: b ? num(b.return_pct) : null, take_profit: x?.profit, stop: x ? num(x.stop) : "By signal", note: `Also sells when: ${BET_EXIT[bet] || "its signal ends"}`,
       leaving: fund.pending?.orders?.find(o => o.side === "SELL" && !o.part && o.sleeve === bet && o.ticker === t)?.why });
+  }
+  const rest = {};                                                  // several bets can share one market: shown as one holding
+  for (const [bet, s] of Object.entries(fund?.sleeves || {})) if (bet !== "benchmark") for (const [t, qty] of Object.entries(s.pos)) if (REST.has(t)) rest[t] = (rest[t] || 0) + num(qty);
+  for (const [t, qty] of Object.entries(rest)) {
+    const b = bets.find(x => x.source === "live" && x.status === "open" && x.bet === "resting" && x.ticker === t), price = num(fund.marks[t]), gain = b ? num(b.return_pct) : null;
+    out.push({ part: "autopilot", ticker: t, name: NAMES[t], value: qty * price, bought: b?.bought_on, paid: b ? price / (1 + gain / 100) : null, price, gain, stop: num(fund.resting?.markets?.[t]?.exit) || "By signal",
+      note: "Money no bet is using. Checked once a week: it sells under the stop price, or when three other markets are stronger. No profit price, so a winner can keep running.",
+      leaving: fund.pending?.orders?.find(o => o.side === "SELL" && o.ticker === t)?.why });
   }
   for (const t of trades.filter(t => t.status === "open" && t.day === today))
     out.push({ part: "day", ticker: t.ticker, name: IDEAS[t.strategy], value: DAY_SIZE * num(t.last_price) / num(t.buy_price), bought: t.day, paid: num(t.buy_price), price: num(t.last_price), gain: (num(t.last_price) / num(t.buy_price) - 1) * 100,
@@ -98,7 +108,8 @@ function orders(e, fund) {
     for (const r of p.exits || []) out.push({ part: k, side: "SELL", ...r, amount: r.value, why: r.why });
     if (p.changing) for (const r of p.rows.filter(r => r.new)) out.push({ part: k, side: "BUY", ...r, amount: p.value / p.of });
   }
-  for (const o of fund?.pending?.orders || []) if (o.sleeve !== "benchmark") out.push({ part: "autopilot", side: o.side, ticker: o.ticker, name: NAMES[o.ticker] || "", price: num(fund.marks[o.ticker]) || null, amount: null, why: o.why });
+  const told = new Set();
+  for (const o of fund?.pending?.orders || []) if (o.sleeve !== "benchmark" && !((REST.has(o.ticker) || o.ticker === "BIL") && told.has(o.side + o.ticker)) && told.add(o.side + o.ticker)) out.push({ part: "autopilot", side: o.side, ticker: o.ticker, name: NAMES[o.ticker] || "", price: num(fund.marks[o.ticker]) || null, amount: null, why: o.why, ...(REST.has(o.ticker) && o.side === "BUY" ? { stop: num(fund.resting?.markets?.[o.ticker]?.exit) || "By signal" } : {}) });
   return out;
 }
 
@@ -110,9 +121,12 @@ function past(e, journal, bets, trades, crowd) {
   out.push(...(e?.boost?.history || []).map(t => ({ part: "main", ...t, gain: t.gain_pct })));
   out.push(...(e?.options?.history || []).map(t => ({ part: "options", ...t, gain: t.gain_pct })));
   for (const k of ["stocks", "funds"]) out.push(...(e?.picks[k].history || []).map(t => ({ part: k, ...t, gain: t.gain_pct, why: t.why || "joined the top of the list" })));
+  const seen = {};
   for (const j of journal.filter(j => ["BUY", "SELL"].includes(j.type) && j.sleeve !== "benchmark")) {
-    const b = bets.find(x => x.source === "live" && x.bet === j.sleeve && x.ticker === j.ticker && (j.type === "BUY" ? x.bought_on : x.sold_on) === j.day);
-    out.push({ part: "autopilot", day: j.day, side: j.type, ticker: j.ticker, name: NAMES[j.ticker] || "", price: num(j.price), amount: Math.abs(num(j.cash_delta)), gain: j.type === "SELL" && b ? num(b.return_pct) : null, why: j.ticker === "BIL" ? (j.type === "BUY" ? "Idle cash earns interest" : "Needed for another trade") : j.type === "BUY" ? b?.why_bought : b?.why_sold });
+    const rest = REST.has(j.ticker), key = j.day + j.type + j.ticker;
+    if ((rest || j.ticker === "BIL") && seen[key]) { seen[key].amount += Math.abs(num(j.cash_delta)); continue; }
+    const b = bets.find(x => x.source === "live" && x.bet === (rest ? "resting" : j.sleeve) && x.ticker === j.ticker && (j.type === "BUY" ? x.bought_on : x.sold_on) === j.day);
+    out.push(seen[key] = { part: "autopilot", day: j.day, side: j.type, ticker: j.ticker, name: NAMES[j.ticker] || "", price: num(j.price), amount: Math.abs(num(j.cash_delta)), gain: j.type === "SELL" && b ? num(b.return_pct) : null, why: j.ticker === "BIL" ? (j.type === "BUY" ? "Idle cash earns interest" : "Needed for another trade") : j.type === "BUY" ? b?.why_bought || (rest ? "Idle money added" : "") : b?.why_sold || (rest ? "Needed for another trade" : "") });
   }
   for (const t of trades) {
     out.push({ part: "day", day: t.day, time: t.bought_at, side: "BUY", ticker: t.ticker, name: IDEAS[t.strategy], price: num(t.buy_price), amount: DAY_SIZE, why: t.why_bought });
@@ -196,7 +210,7 @@ function drawTrial(m, series, spy, now) {
     <div class="race">${line.map(r => `<${r.k ? `button data-bot="${r.k}"` : `div class="mark"`}><span class="place">${r.k ? ++place : ""}</span><i ${DASHED.has(r.k) ? `class="ring" style="border-color:${HUES[r.k]}"` : `style="background:${HUES[r.k] || "var(--muted)"}"`}></i><span class="who">${esc(r.name)}</span><b>${usd(r.v).replace(/\.\d\d$/, "")}</b><em class="${tone(r.v - BASE)}">${Math.abs(r.v - BASE) < 5 ? "0.00%" : pct((r.v / BASE - 1) * 100)}</em></${r.k ? "button" : "div"}>`).join("")}</div>
     ${chart(days, series)}
     <details class="rest"><summary>Show every day</summary>${table([{ label: "Day", html: d => `${day(d)}${d < TRIAL.live ? `<div class="small muted">Filled in*</div>` : ""}` }, ...Object.keys(BOTS).map(k => ({ label: BOTS[k].replace(" plan", ""), num: 1, html: d => { const v = series[k].get(d); return v ? `<span class="${tone(v - BASE)}">${pct((v / BASE - 1) * 100)}</span>` : "—"; } }))], [...days].reverse())}</details>
-    <p class="small muted">*Autopilot traded live from day 1. The other four started later, so their days before Dec 31 (Jan 4 for v2) were filled in afterwards: the same rules on the real prices, using only what was known at each moment. Those trades say "Filled in". On Dec 31, after the close, Autopilot started earning interest on idle cash and switches less often, and Boomers got a higher profit price and stricter buying. From Jan 1, Autopilot also puts less in its 3x bet when the Nasdaq swings a lot. Their earlier days stay as they were.</p>`;
+    <p class="small muted">*Autopilot traded live from day 1. The other four started later, so their days before Dec 31 (Jan 4 for v2) were filled in afterwards: the same rules on the real prices, using only what was known at each moment. Those trades say "Filled in". On Dec 31, after the close, Autopilot started earning interest on idle cash and switches less often, and Boomers got a higher profit price and stricter buying. From Jan 4, Autopilot also puts less in its 3x bet when the Nasdaq swings a lot, and puts idle cash into the strongest rising markets. Their earlier days stay as they were.</p>`;
   for (const b of $("trial").querySelectorAll("[data-bot]")) b.addEventListener("click", () => { $("acct").value = b.dataset.bot; drawAccount(); $("port").scrollIntoView({ behavior: "smooth", block: "start" }); });
 }
 

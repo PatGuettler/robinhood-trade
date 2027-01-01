@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime, time as dtime
+from datetime import date, datetime, time as dtime
 
 from fund import options, strategy
 from fund import rules as R
@@ -48,8 +48,10 @@ class Fund:
         sl["cash"] = round(sl["cash"] + cash, 2)
         if ticker and kind in ("BUY", "SELL", "SPLIT"):
             q = round(sl["pos"].get(ticker, 0) + qty, 6)
-            if q > 1e-6 and ticker == R.PARK:              # parked cash is not a bet: no age, no stop
+            if ticker in R.PARKED and sleeve != R.BENCHMARK:      # idle money is not a bet: no age, no stop
                 sl["pos"][ticker] = q
+                if q <= 1e-6:
+                    sl["pos"].pop(ticker)
             elif q > 1e-6:
                 sl["pos"][ticker] = q
                 sl["days"].setdefault(ticker, 0)
@@ -157,9 +159,8 @@ class Fund:
             if o["side"] != "BUY" or t not in opens:
                 continue
             total = self.value(name, opens)
-            if t == R.PARK:
-                if self.st["sleeves"][name]["cash"] > R.IDLE_CASH * total:
-                    self._buy(day, name, t, total, opens, plan["id"])
+            if name != R.BENCHMARK and t in R.PARKED:
+                self._park(day, name, t, opens, plan["id"])
             elif R.is_option(t):
                 cost = round(opens[t] * (1 + R.slippage(t)), 4)
                 if cost <= 0:                         # markets were shut for weeks and it expired or became worthless
@@ -173,12 +174,26 @@ class Fund:
                 self._unpark(day, name, want, opens, plan["id"])
                 self._buy(day, name, t, want, opens, plan["id"])
 
-    def _unpark(self, day, name, need, opens, plan_id):
-        """Sells just enough T-bills for the sleeve to have `need` in cash."""
+    def _park(self, day, name, t, opens, plan_id):
+        """Puts idle money in one market, a third at most. T-bills take all that is left."""
         sl = self.st["sleeves"][name]
-        have = sl["pos"].get(R.PARK, 0) * opens.get(R.PARK, 0) * (1 - R.slippage(R.PARK))
-        if have and need > sl["cash"]:
-            self._sell(day, name, R.PARK, min(1.0, (need - sl["cash"]) / have), opens, plan_id)
+        here = {x: q * opens[x] for x, q in sl["pos"].items() if x in R.PARKED and x in opens}
+        idle = sl["cash"] + sum(here.values())
+        want = sl["cash"] if t == R.PARK else idle / R.REST_TOP - here.get(t, 0)
+        if want <= R.IDLE_CASH * self.value(name, opens):
+            return
+        if want > sl["cash"] and here.get(R.PARK):
+            self._sell(day, name, R.PARK, min(1.0, (want - sl["cash"]) / (here[R.PARK] * (1 - R.slippage(R.PARK)))), opens, plan_id)
+        self._buy(day, name, t, want, opens, plan_id)
+
+    def _unpark(self, day, name, need, opens, plan_id):
+        """Sells just enough of the idle money's funds for the sleeve to have `need` in cash."""
+        sl = self.st["sleeves"][name]
+        here = sorted(t for t in sl["pos"] if t in R.PARKED and t in opens)
+        have = sum(sl["pos"][t] * opens[t] * (1 - R.slippage(t)) for t in here)
+        short = need - sl["cash"]
+        for t in here if have and short > 0 else []:
+            self._sell(day, name, t, min(1.0, short / have), opens, plan_id)
 
     def _sell(self, day, name, t, share, opens, plan_id):
         q, p = self.st["sleeves"][name]["pos"].get(t, 0) * share, round(opens[t] * (1 - R.slippage(t)), 4)
@@ -202,7 +217,7 @@ class Fund:
         for s in [s for s in R.SLEEVES if gap[s] > 1]:
             sl = self.st["sleeves"][s]
             self._unpark(day, s, gap[s], opens, plan_id)
-            sellable = {t: q for t, q in sl["pos"].items() if t in opens and t != R.PARK and not R.is_option(t)}
+            sellable = {t: q for t, q in sl["pos"].items() if t in opens and t not in R.PARKED and not R.is_option(t)}
             worth = sum(q * opens[t] for t, q in sellable.items())
             if sl["cash"] < gap[s] and worth:
                 for t in sorted(sellable):
@@ -255,11 +270,17 @@ class Fund:
         sig["turbo_now"] = round(turbo["pos"].get(fund, 0) * self.st["marks"].get(fund, 0) / max(self.value("turbo"), 1), 2)
         self.st["turbo_size"] = sig["turbo_size"]
         sig["idle"] = [s for s in R.SLEEVES if self.st["sleeves"][s]["cash"] > R.IDLE_CASH * self.value(s)]
+        rest = self.st.get("resting")
+        week = date.fromisoformat(day).strftime("%G-%V")
+        if not rest or rest["week"] != week:              # the first close of each week
+            rest = self.st["resting"] = {"week": week, "picked": day, "markets": strategy.market_readings(self.px, day)}
+        sig["markets"], sig["markets_on"] = rest["markets"], rest["picked"]
+        sig["parked"] = {s: sorted(t for t in self.st["sleeves"][s]["pos"] if t in R.PARKED) for s in R.SLEEVES}
         held = {s: dict(sorted(self.st["sleeves"][s]["days"].items())) for s in R.SLEEVES}
         self._exits(sig)
         todo = strategy.orders(sig, held, day)
         for o in todo:
-            if o["side"] == "SELL" and o["sleeve"] != "breakouts" and self._on(sig, o["sleeve"]) and "days left" not in o["why"] and "part" not in o:
+            if o["side"] == "SELL" and o["ticker"] not in R.PARKED and o["sleeve"] != "breakouts" and self._on(sig, o["sleeve"]) and "days left" not in o["why"] and "part" not in o:
                 self.st["sleeves"][o["sleeve"]]["wait"] = True          # stopped out while its signal was still on
         first = self.st["last_plan_day"] is None
         rebalance = not first and self.st["last_rebalance"] != day[:7]

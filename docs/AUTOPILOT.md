@@ -19,7 +19,23 @@ Each gets a fifth of the money, rebalanced monthly. All rules are in [`fund/rule
 | Stock breakouts | Buy S&P 500 stocks that open 5%+ higher, close 4%+ higher and trade 3x normal volume. Hold 20 days |
 | Options | Buy deep in-the-money QQQ calls, about 3 months out, in the same uptrend as Turbo. Swap at 30 days left |
 
-**Idle cash waits in T-bills** (BIL, about 4% a year now) and is sold when a bet needs the money. Decided on 2026-12-31, first purchases on 2027-01-05. On average 42% of the account was idle since 2007.
+**Idle cash goes to the strongest rising markets** (decided on 2027-01-01, first check after the close on 2027-01-04). On average 42% of the account had no bet to be in, and it sat in T-bills.
+At the first close of each week the bot ranks eight very different funds by their average gain over 3, 6 and 12 months: US, small US, foreign and emerging stocks (SPY, IWM, EFA, EEM), gold (GLD), 10 and 20-year US bonds
+(IEF, TLT), and oil, metals and crops (DBC). The best three get a third each, but only if that gain is positive and the price is above its 200-day average. T-bills hold the rest. A fund is sold when a weekly check finds
+it below that average or outside the best three, or when a bet needs the money.
+
+| Real code, 2007-2026 | A year | Worst drop | 2007-16 | Since 2017 | Since 2024 | With 3 times the costs |
+|---|---|---|---|---|---|---|
+| T-bills only | 25.8% | 35% | 12.5% | 39.1% | 19.7% | 16.5% |
+| **The three strongest** | 29.5% | 39% | 16.8% | 42.2% | 22.3% | 19.4% |
+
+* **Never used in choosing it:** 1987 to 2006, with similar mutual funds: 17.6% a year instead of 15.6%, with the same worst drop (fast copy).
+* **It did not hang on one setting.** Other numbers of funds, look-back times, check days and leaving out any one fund all gave 28.4% to 30.3% in the quick test, against 25.8%.
+* **What it costs.** It falls harder in sudden drops: 34% instead of 26% in spring 2010, 25% instead of 20% in April 2025, 22% instead of 17% from October to December 2026. In long crashes it was slightly better (2008: 31% instead of 33%).
+  By year it won 14, tied 1 and lost 4. In the invented disasters (WHATIF.md) it is mostly 1 to 3 points worse.
+* **It can still be mostly in T-bills.** On 2026-12-31 none of the eight was rising. That happened on only 89 days in 20 years, and the S&P 500 then averaged -0.8% over the next month, against +1.0% normally. Filling that gap anyway, with the S&P 500,
+  sectors, steady funds, the 20 or 40 strongest stocks or buying dips, lowered the return each time.
+
 Other places to wait, tested with the same account (yearly return, worst drop):
 
 | Place | 2007-2026 | Worst drop |
@@ -70,19 +86,19 @@ far better equipment. Holding QQQ only during the day lost money in testing.
 
 | | Bot per year | S&P 500 per year | Bot worst drop | S&P 500 worst drop |
 |---|---|---|---|---|
-| 2007–2026 | 25.8% | 10.4% | 35% | 55% |
-| 2007–2016 | 12.5% | 6.2% | 35% | 55% |
-| 2017–2026 | 39.1% | 14.4% | 35% | 34% |
+| 2007–2026 | 29.5% | 10.4% | 39% | 55% |
+| 2007–2016 | 16.8% | 6.2% | 39% | 55% |
+| 2017–2026 | 42.2% | 14.4% | 35% | 34% |
 
-Before the T-bills and the buffer it was 24.0% a year with a worst drop of 40%, and 23.6% before the stop losses and profit targets.
+Before idle cash was invested it was 25.8% a year with a worst drop of 35%. Before the T-bills and the buffer it was 24.0% a year with a worst drop of 40%, and 23.6% before the stop losses and profit targets.
 
 **Reasons to doubt it:**
 
 * **Picked in hindsight.** These five were kept from about 30 ideas because they did well in these years.
-* **Recent results are a tie.** From 2024 to 2026 the bot made 66% and the S&P 500 made 61%. In 2026 alone it made nothing and the S&P 500 made 10%.
+* **Recent results are only a little better.** From 2024 to 2026 the bot made 77% and the S&P 500 made 61%. In 2026 alone it lost 1% and the S&P 500 made 10%.
 * **It started badly in rehearsal.** From October 1 to December 21, 2026 it lost 19.7% while SPY lost 4.8%.
-* **Bitcoin helped a lot.** Without it, the return is 20.6% a year, and 15.3% a year since 2024.
-* **Costs matter.** With three times the assumed costs, it falls to 16.5% a year.
+* **Bitcoin helped a lot.** Without it, the return was 20.6% a year instead of 25.7%, before idle cash was invested.
+* **Costs matter.** With three times the assumed costs, it falls to 19.4% a year.
 * **Option prices are estimates** from a formula and the Nasdaq volatility index, plus 3% per trade. The options
   bet alone once fell 77%.
 * Older prices for TQQQ, SVXY and IBIT are rebuilt from related data, and some failed companies are missing.

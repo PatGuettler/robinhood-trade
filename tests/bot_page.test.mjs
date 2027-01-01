@@ -116,6 +116,14 @@ test("the Autopilot shows its stop loss, and a profit price only when it has one
   assert.match(q.port, /\$9,150\.00 of the cash is in T-bills, earning interest/);
   assert.doesNotMatch(q.owns, /BIL/);
   q.done();
+  // Idle money in rising markets: one holding per market, with its exit price, and orders told once
+  const sl2 = { cash: 0, pos: { GLD: 10 } }, rest = { ...fund, sleeves: { ...fund.sleeves, turbo: sl2, options: sl2 }, marks: { ...fund.marks, GLD: 330 }, resting: { markets: { GLD: { exit: 300 }, EFA: { exit: 95 } } },
+    pending: { orders: ["turbo", "options"].map(sleeve => ({ sleeve, side: "BUY", ticker: "EFA", why: "One of the strongest rising markets" })) } };
+  const g = await open("2027-01-06T15:00:00Z", { acct: "autopilot", e: engine({ picks: { stocks: book([]), funds: book([]) } }), fund: rest });
+  assert.match(g.owns, /GLD.*Gold.*\$6,600\.00.*Stop loss.*\$300\.00/s);
+  assert.equal(g.owns.match(/class="hold"/g).length, 2);
+  assert.equal(g.next.match(/EFA<\/a>/g).length, 1);
+  g.done();
 });
 test("the 10% plan shows what it owns, its buy prices and both exits", async () => {
   const w = (ticker, k) => ({ ticker, name: ticker, price: 95, high: 100, buy_at: 90, away_pct: 5.6, order: true, take_profit: 99, sell_below: 72, ...k });
