@@ -10,7 +10,7 @@ import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from engine import book, boost, brain, ledger, scan, spread, swing, trial
+from engine import book, boost, brain, ledger, scan, spread, swing, targets, trial
 from fund import data
 from paper.storage import LocalStorage
 from signals import cloud
@@ -19,7 +19,7 @@ from signals.study import SWITCH_COST
 
 START_MONEY = 100_000.0
 WAIT_DAYS = 6                                # after this many days without a new shmita check, go on with its last answer
-FORMAT = 9                                   # raise when latest.json gains fields: the next run then rewrites it
+FORMAT = 10                                  # raise when latest.json gains fields: the next run then rewrites it
 SLOTS = {"stocks": 20, "funds": 5}
 REVIEW_DAYS = 20                             # trading days between changes of the picks
 NAMES = {"stocks": "Best stocks", "funds": "Best world funds", "mix": "Calendar mix",
@@ -103,7 +103,7 @@ def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, row
     wanted = set(names) | held | {brain.CORE, brain.CASH}
     plan = st.get("swing") or swing.new()
     second = st.get("swing2") or swing.new()
-    also = {*members, *swing.ALWAYS, *plan["watch"], *plan["pos"], *second["watch"], *second["pos"]} if members or plan["pos"] else set()
+    also = {*members, *swing.ALWAYS, *targets.LIST, *plan["watch"], *plan["pos"], *second["watch"], *second["pos"]} if members or plan["pos"] else set()
     prices = data.fetch(wanted | spread.NEED | also, since, last) if load is None else load[1]
     cal = prices[brain.CORE].days
     today = cal[-1]
@@ -196,13 +196,13 @@ def run(root: Path, fund_dir: Path, signals_dir: Path, last: str, load=None, row
 
     st["spread"] = spread.run(st.get("spread"), prices, [d for d in cal if d <= today], share == 0)
 
+    st["sectors"] = (data.sectors() if load is None else (*load, {}, {}, {})[3]) or st.get("sectors") or {}
     ten = st.get("swing")
     if ten and members and trial.EVE in cal and ten["started"] > trial.EVE and not ten["trades"]:
         ten = None                                                 # it had not traded yet on 2026-12-30: start it with the trial
-    st["swing"] = swing.run(ten, prices, cal, members, {**names, **members}, share == 0, trial.EVE if members else None)
-    st["sectors"] = (data.sectors() if load is None else (*load, {}, {}, {})[3]) or st.get("sectors") or {}
+    st["swing"] = swing.run(ten, prices, cal, members, {**names, **members}, share == 0, trial.EVE if members else None, mixed=st["sectors"])
     if st["sectors"] and (st.get("swing2") or members):            # version 2: the same plan with two more rules for buying
-        st["swing2"] = swing.run(st.get("swing2"), prices, cal, members, {**names, **members}, share == 0, trial.EVE, st["sectors"])
+        st["swing2"] = swing.run(st.get("swing2"), prices, cal, members, {**names, **members}, share == 0, trial.EVE, st["sectors"], mixed=st["sectors"])
     st["plan"] = trial.run(st.get("plan"), prices, cal, share == 0)
 
     picks = {}

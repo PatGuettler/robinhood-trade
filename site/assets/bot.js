@@ -8,8 +8,8 @@ const TESTS = { main: "3x fund test", options: "Options", stocks: "Stock picks",
 const PARTS = { ...BOTS, ...TESTS }, HUES = { swing: "#338ced", swing2: "#338ced", crowd: "#e76624", autopilot: "#00a888", shmita: "#d28e05" };
 // How each trial bot works, in short. "Good" and "bad" come from tests on past prices (docs/ENGINE.md, CROWD.md, SIGNALS.md, WHATIF.md)
 const HOW = {
-  swing: ["Buys jumpy stocks on a dip and takes a quick 10%.", "An S&P 500 stock falls to its average price of the last 20 days or lower.", "It gains 10%, or closes 20% under the price paid.", "Prices that swing up and down, or climb.", "Long crashes. It keeps buying as stocks fall."],
-  swing2: ["The 10% plan with brakes for a crash.", "An S&P 500 stock falls to its average price of the last 20 days or lower. But it owns at most 4 stocks from one sector, and never buys while the whole market is jumpy.", "It gains 10%, or closes 20% under the price paid.", "Prices that swing up and down, or climb. It should fall less than the 10% plan.", "Fast climbs, when it makes less, and slow slides."],
+  swing: ["Buys jumpy stocks on a dip and takes a quick 10%.", "A stock falls to its average price of the last 20 days or lower. Half of its stocks are tech, biotech and peptide companies picked by research. The rest are the S&P 500 stocks that move most.", "It gains 10%, or closes 20% under the price paid.", "Prices that swing up and down, or climb.", "Long crashes. It keeps buying as stocks fall."],
+  swing2: ["The 10% plan with brakes for a crash.", "A stock falls to its average price of the last 20 days or lower. Half of its stocks are tech, biotech and peptide companies picked by research. In the other half it owns at most 4 stocks from one sector. It never buys while the whole market is jumpy.", "It gains 10%, or closes 20% under the price paid.", "Prices that swing up and down, or climb. It should fall less than the 10% plan.", "Fast climbs, when it makes less, and slow slides."],
   crowd: ["Buys what people online are excited about.", "At least two places talk about a stock and the mood on StockTwits and Reddit is hopeful. It listens to Reddit, StockTwits, TradingView, Seeking Alpha, 4chan, Bluesky, Yahoo and a few forums, every 5 minutes while the market is open. It skips tiny stocks and ones already up more than 50% that day.", "It gains 25%, falls 20%, or the mood turns gloomy twice in a row.", "Hype that keeps going.", "Hype that fades. It lost money in both past periods we could test."],
   autopilot: ["Five separate risky bets: a 3x Nasdaq fund, calm markets, bitcoin, stocks that jump, and options.", "A bet's own signal is good, such as the Nasdaq being clearly above its 200-day average. The 3x bet gets smaller when the Nasdaq swings a lot. Once a week, money no bet is using goes into the three strongest of eight markets, if they are rising: US, small, foreign and emerging stocks, gold, bonds, and oil and crops. Otherwise it earns interest in T-bills.", "That signal ends, or the bet hits its stop loss.", "Strong climbs.", "Choppy markets with many false starts. When almost everything falls it mostly sits in T-bills, which pay interest."],
   shmita: ["Owns the whole S&P 500 and steps aside for a shmita sell-off.", "It stays in stocks. After a sale it buys back once stocks climb 20% from their low.", "Both warning signs trigger during sell season, July 2028 to September 2030.", "Big, long falls during sell season.", "Falls before July 2028, which it sits through, and quick rebounds after a sale."],
@@ -145,12 +145,30 @@ function drawSwing(e) {
   if (!s) { $("swing").innerHTML = `<p>It picks its 100 stocks and first buy prices after today's close.</p>`; $("watch").innerHTML = `<p class="empty">The list arrives with the next evening update.</p>`; return; }
   const gain = (s.value / s.from - 1) * 100, spy = (s.spy_value / s.from - 1) * 100, orders = s.watch.filter(w => w.order).length;
   $("swing").innerHTML = `<p><b>${usd(s.value)}</b> (<span class="${tone(gain)}">${pct(gain)}</span>), started with ${usd(s.from)} on ${esc(day(s.since))}. ${e.as_of === s.since ? "First buys are at the next open." : `The S&amp;P 500 over the same days: <span class="${tone(spy)}">${pct(spy)}</span>.`}</p>
-    <ol class="steps"><li><b>Watch</b> 100 stocks that move a lot.</li><li><b>Buy</b> when one is at or under its average price of the last 20 days.</li><li><b>Sell</b> when it gains 10%. Then wait for the next chance.</li><li><b>Cut the loss</b> if it closes 20% under the price paid.</li></ol>
+    <ol class="steps"><li><b>Watch</b> 100 stocks: 50 tech, biotech and peptide stocks picked by research, and 50 others that move a lot.</li><li><b>Buy</b> when one is at or under its average price of the last 20 days.</li><li><b>Sell</b> when it gains 10%. Then wait for the next chance.</li><li><b>Cut the loss</b> if it closes 20% under the price paid.</li></ol>
     <p class="muted">Owns ${s.holding.length} of ${s.slots} at most, about ${usd(s.each)} each. ${s.sales ? `${count(s.sales, "sale")} so far, ${s.wins} for a profit.` : "No sales yet."}</p>`;
-  $("watch").innerHTML = `<p class="muted">${orders ? `Buy orders are set for the ${count(orders, "stock")} closest to their buy price.` : "No buy orders right now."} The rest wait for a free spot. New list in ${count(s.next_list_in, "trading day")}.</p>` + shortTable([
+  $("watch").innerHTML = `<p class="muted">${orders ? `Buy orders are set for ${count(orders, "stock")}.` : "No buy orders right now."} The rest wait for a free spot. New list in ${count(s.next_list_in, "trading day")}.</p>` + shortTable([
     { label: "Stock", cls: () => "wrap", html: stock }, { label: "Now", num: 1, get: r => money(r.price) },
     { label: "Buys at", num: 1, html: r => r.away_pct ? `${usd(r.buy_at)}<div class="small muted">${r.away_pct}% lower</div>` : `Next open<div class="small muted">${r.order ? "under average" : "if there's room"}</div>` },
     { label: "Then sells at", num: 1, html: r => `<span class="pos">${usd(r.take_profit)}</span><div class="small muted">or loss: ${usd(r.sell_below)}</div>` }], s.watch, 10, "Nothing right now.");
+}
+
+// The researched tech, biotech and peptide stocks (engine/targets.py). Both 10% plans use the same list.
+const GROUPS = { tech: "Tech", bio: "Biotech", peptide: "Peptides" };
+function drawTargets(e) {
+  const plans = PLANS.filter(k => e?.[k]?.picked), all = {};
+  $("targets-card").hidden = !plans.length;
+  if (!plans.length) return;
+  for (const k of plans) for (const w of e[k].watch.filter(w => w.group)) { all[w.ticker] ||= { ...w, by: [] }; if (w.order) all[w.ticker].by.push(k); }
+  const rows = Object.values(all), set = rows.filter(r => r.by.length), s = e[plans[0]].spots;
+  const full = plans.filter(k => e[k].holding.filter(h => !h.selling).length >= e[k].slots).map(k => BOTS[k]);
+  $("targets").innerHTML = `<p>Picked by research on ${esc(day(e[plans[0]].picked))}. They fill half of each 10% plan: ${s.tech} tech, ${s.bio} biotech and ${s.peptide} peptide stocks. One of each group may be high risk.</p>
+    <p>${set.length ? `<b>Buy orders for ${esc(longDay(nextOpen(e.as_of)))}:</b> ${set.map(r => `${esc(r.ticker)} (${r.by.map(k => BOTS[k]).join(", ")})`).join(", ")}.` : "<b>No buy orders right now.</b>"} ${full.length ? `The ${full.join(" and ")} ${full.length > 1 ? "are" : "is"} full, so a target waits until something is sold.` : ""}</p>` +
+    Object.entries(GROUPS).map(([g, name]) => `<h3>${name}</h3>` + shortTable([
+      { label: "Stock", cls: () => "wrap", html: r => `${ticker(r)} <span class="badge ${r.risk === "trusted" ? "green" : "yellow"}">${r.risk === "trusted" ? "Trusted" : "High risk"}</span><div class="small muted">${esc(r.about)}</div>` },
+      { label: "Buys at", num: 1, html: r => r.away_pct ? `${usd(r.buy_at)}<div class="small muted">now ${usd(r.price)}</div>` : `${usd(r.price)}<div class="small muted">${r.by.length ? "ordered" : "in range now"}</div>` },
+      { label: "Then sells at", num: 1, html: r => `<span class="pos">${usd(r.take_profit)}</span><div class="small muted">or loss: ${usd(r.sell_below)}</div>` }],
+      rows.filter(r => r.group === g).sort((a, b) => !!b.by.length - !!a.by.length || !!a.away_pct - !!b.away_pct || (a.risk === "high risk") - (b.risk === "high risk") || a.away_pct - b.away_pct), 4, "Nothing right now.")).join("");
 }
 
 function drawV2(e) {
@@ -326,13 +344,14 @@ async function main() {
   drawTrial(view.money, { swing: by(e?.swing?.days, "value"), swing2: by(e?.swing2?.days, "value"), crowd: by(crowd_days, "total"), autopilot: by(fund_days, "total"), shmita: by(e?.plan?.days, "value") }, fund_days.map(r => num(r.benchmark)).filter(Boolean), now);
   drawAccount();
   drawSwing(e);
+  drawTargets(e);
   drawV2(e);
   drawGoal(e);
   drawOptions(e);
   const review = e?.picks.stocks;
   $("when").innerHTML = table([{ label: "Part", cls: () => "wrap", html: r => `<b>${r[0]}</b><div class="small muted">${r[1]}</div>` }, { label: "Buys and sells", cls: () => "wrap", html: r => r[2] }], [
     [PARTS.swing, "$100,000 in up to 20 stocks", "Sets its prices each evening and buys or sells when the next day's price reaches them. Loss exits sell at the next open. The results show up in the evening."],
-    [PARTS.swing2, "$100,000 in up to 20 stocks", "Same as the 10% plan, but no more than 4 stocks from one sector, and no buying while the market is too jumpy. It still sells then."],
+    [PARTS.swing2, "$100,000 in up to 20 stocks", "Same as the 10% plan, but no more than 4 stocks from one sector in the half that is not researched, and no buying while the market is too jumpy. It still sells then."],
     [`<a href="crowd.html">${PARTS.crowd}</a>`, "$100,000 in up to 10 stocks", "Every 5 minutes from 9:30 AM New York time. Buys what people online are hopeful about. Sells at a 25% gain, a 20% loss, or when the crowd turns against it."],
     [`<a href="shmita.html">${PARTS.shmita}</a>`, "$100,000 in the S&P 500 fund", "Holds stocks until the shmita plan says sell, then holds T-bills until it says buy back. Trades at the next open."],
     [PARTS.main, "$100,000", "Picks the strongest market once a month. Goes to T-bills any day that market closes under its 200-day average, or when the shmita plan says sell."],

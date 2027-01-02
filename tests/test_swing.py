@@ -1,10 +1,12 @@
 """The 10% plan: orders fill only when the real day reached them, losses are cut, and nothing is decided with later prices."""
 
+import json
+from collections import Counter
 from datetime import date, timedelta
 
 import pytest
 
-from engine import swing
+from engine import swing, targets
 from fund.data import Series
 
 DAYS = [d.isoformat() for k in range(700) if (d := date(2025, 1, 2) + timedelta(k)).weekday() < 5]
@@ -130,3 +132,64 @@ def test_version_2_owns_at_most_four_of_a_sector():
         b = swing.run(b, px, DAYS[:k + 1], {t: t for t in px if t != "SPY"}, {}, False, sectors=sectors)
     held = [sectors.get(t, t) for t in b["pos"]]
     assert held.count("Tech") == 4 and held.count("Energy") == 3 and held.count("S11") == 1
+
+
+# ── Half of the stocks come from the researched list (engine/targets.py) ──
+
+LIST = {**{f"T{k}": ("tech", "trusted") for k in range(5)}, **{f"B{k}": ("bio", "trusted") for k in range(4)}, **{f"P{k}": ("peptide", "trusted") for k in range(4)},
+        "TX": ("tech", "high risk"), "BX": ("bio", "high risk"), "BY": ("bio", "high risk"), "PX": ("peptide", "high risk")}
+OTHERS = {f"O{k}": ("Energy", "Utilities", "Materials", "Industrials")[k % 4] for k in range(14)}
+
+
+@pytest.fixture
+def mix(monkeypatch):
+    monkeypatch.setattr(targets, "LIST", {t: {"group": g, "risk": r, "about": "a reason"} for t, (g, r) in LIST.items()})
+    monkeypatch.setattr(targets, "SINCE", DAYS[N - 1])
+    sectors = {**OTHERS, "CHIP": "Information Technology"}
+    px = world(**{t: path(95, 95) for t in (*LIST, *OTHERS, "CHIP")})
+    return lambda days, b=None, first=N - 1, px=px, v2=False: [b := swing.run(b, px, DAYS[:k + 1], {t: t for t in sectors}, {}, False, sectors=sectors if v2 else None, mixed=sectors) for k in range(first, first + days)][-1]
+
+
+def test_half_of_the_account_is_researched_and_split_over_the_groups(mix):
+    b = mix(2)
+    own = set(b["pos"])
+    assert own & {*LIST} == {"T0", "T1", "T2", "TX", "B0", "B1", "BX", "P0", "P1", "PX"}                   # in the list's order, one high-risk stock per group
+    assert len(own) == 20 and len(own & {*OTHERS}) == 10 and "CHIP" not in b["watch"]                  # other tech stocks are left to the list
+    why = next(t["why"] for t in b["trades"] if t["ticker"] == "BX")
+    assert why.startswith("Biotech, high risk: a reason. Bought at or under its 20-day average price of $")
+    row = next(w for w in b["show"]["watch"] if w["ticker"] == "T3")
+    assert (row["group"], row["risk"], row["about"]) == ("tech", "trusted", "a reason") and b["show"]["picked"] == targets.PICKED
+
+
+def test_version_2_keeps_its_sector_limit_for_the_other_half(mix):
+    b = mix(2, v2=True)
+    assert len({*b["pos"]} & {*LIST}) == 10 and len({*b["pos"]} & {*OTHERS}) == 10
+    assert max(Counter(OTHERS[t] for t in b["pos"] if t in OTHERS).values()) <= swing.PER_SECTOR
+
+
+def test_starting_the_list_changes_no_earlier_trade_and_sells_nothing(mix, monkeypatch):
+    monkeypatch.setattr(targets, "SINCE", "2099-01-01")
+    b = mix(3)
+    assert "half" not in b and not {*b["pos"]} & {*LIST}
+    before = {k: json.dumps(b[k]) for k in ("trades", "days", "pos", "cash")}
+    monkeypatch.setattr(targets, "SINCE", DAYS[N + 1])
+    b = mix(1, b, N + 1)                                              # the same evening once more, now with the list
+    assert before == {k: json.dumps(b[k]) for k in before} and b["half"]
+    assert not [o for o in b["orders"] if o["side"] == "SELL" and o["limit"] is None]
+    bought = [o["ticker"] for o in b["orders"] if o["side"] == "BUY"]
+    assert bought and {*bought} <= {*LIST} and len(bought) + len(b["pos"]) <= 20                       # only the researched half has room
+
+
+def test_a_target_that_hit_its_stop_loss_is_not_bought_again_at_once(mix):
+    px = world(**{t: path(95, 95) for t in (*LIST, *OTHERS) if t != "P0"}, P0=path(95, 60, 60))
+    b = mix(4, px=px)
+    assert "P0" not in b["pos"] and {"P2"} <= {*b["pos"]} | {o["ticker"] for o in b["orders"] if o["side"] == "BUY"}
+    b = mix(3, b, N + 3, px)
+    assert "P0" not in {o["ticker"] for o in b["orders"] if o["side"] == "BUY"}
+
+
+def test_the_researched_list_itself():
+    count_ = Counter((x["group"], x["risk"]) for x in targets.LIST.values())
+    assert len(targets.LIST) == targets.HALF == swing.WATCH / 2 and sum(targets.SPOTS.values()) == swing.SLOTS / 2
+    assert all(count_[g, r] >= 4 for g in targets.SPOTS for r in ("trusted", "high risk"))
+    assert not {"INSM", "RYTM", "ZS"} & {*targets.LIST}                # being bought by other companies, so their prices barely move

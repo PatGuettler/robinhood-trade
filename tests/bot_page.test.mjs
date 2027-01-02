@@ -125,6 +125,22 @@ test("the Autopilot shows its stop loss, and a profit price only when it has one
   assert.equal(g.next.match(/EFA<\/a>/g).length, 1);
   g.done();
 });
+test("the researched targets show their group, risk, reason and prices", async () => {
+  const w = (ticker, group, risk, k) => ({ ticker, name: ticker, price: 95, buy_at: 90, away_pct: 5.6, order: false, take_profit: 99, sell_below: 72, group, risk, about: `About ${ticker}`, ...k });
+  const swing = { since: "2026-12-21", from: 100000, value: 100000, spy_value: 100000, cash: 1, slots: 1, each: 5000, next_list_in: 20, sales: 0, wins: 0, history: [], picked: "2027-01-02", spots: { tech: 4, bio: 3, peptide: 3 },
+    holding: [{ ticker: "OLD", name: "Old", bought: "2026-12-31", paid: 50, price: 50, value: 5000, gain_pct: 0, take_profit: 55, sell_below: 40, selling: null }],
+    watch: [w("CHIP", "tech", "trusted"), w("GENE", "bio", "high risk"), w("PEP", "peptide", "trusted", { price: 88, away_pct: 0 }), { ...w("OTH"), group: undefined }] };
+  const swing2 = { ...swing, holding: [], watch: [w("CHIP", "tech", "trusted"), w("PEP", "peptide", "trusted", { price: 88, away_pct: 0, order: true })] };
+  let p = await open("2027-01-02T15:00:00Z", { e: engine({ as_of: "2026-12-31", swing, swing2, picks: { stocks: book([]), funds: book([]) } }) });
+  const t = globalThis.document.getElementById("targets").innerHTML;
+  assert.match(t, /half of each 10% plan: 4 tech, 3 biotech and 3 peptide.*Buy orders for Monday, January 4:<\/b> PEP \(10% v2\)\..*10% plan is full/s);
+  assert.match(t, /Tech<\/h3>.*CHIP.*Trusted.*About CHIP.*\$90\.00.*now \$95\.00.*\$99\.00.*loss: \$72\.00.*Biotech<\/h3>.*GENE.*High risk.*Peptides<\/h3>.*PEP.*ordered/s);
+  assert.doesNotMatch(t, /OTH/);
+  p.done();
+  p = await open("2027-01-02T15:00:00Z", { e: engine({ picks: { stocks: book([]), funds: book([]) } }) });
+  assert.equal(globalThis.document.getElementById("targets-card").hidden, true);
+  p.done();
+});
 test("the 10% plan shows what it owns, its buy prices and both exits", async () => {
   const w = (ticker, k) => ({ ticker, name: ticker, price: 95, high: 100, buy_at: 90, away_pct: 5.6, order: true, take_profit: 99, sell_below: 72, ...k });
   const swing = { since: "2026-12-30", from: 100000, value: 101000, spy_value: 100500, cash: 1, slots: 20, each: 5050, next_list_in: 20, sales: 1, wins: 1,

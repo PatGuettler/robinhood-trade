@@ -1,6 +1,7 @@
 """
 The lead plan: 10% gains. Watch 100 stocks that move a lot, buy one at or under its average price of the last 20 days, sell it 10% higher, then wait for the next chance.
 Tested: docs/ENGINE.md
+From the first orders of 2027 half of the stocks come from a researched list (engine/targets.py).
 
 Orders are set after each close and stay fixed for the next day, so the day's real high and low show which ones filled. Nothing is decided with later prices.
 """
@@ -11,6 +12,7 @@ from collections import Counter
 from datetime import date
 from math import log, sqrt
 
+from engine import targets
 from fund.data import Series
 
 START = 100_000.0
@@ -125,11 +127,15 @@ def step(b: dict, prices: dict[str, Series], day: str) -> None:
     b.setdefault("days", []).append({"day": day, "value": round(value(b), 2), "spy": round(b["spy"], 2)})
 
 
-def decide(b: dict, prices: dict[str, Series], members, day: str, shmita_cash: bool = False, sectors: dict[str, str] | None = None) -> None:
-    """Sets the orders for the next trading day. With `sectors` it follows version 2."""
+def decide(b: dict, prices: dict[str, Series], members, day: str, shmita_cash: bool = False, sectors: dict[str, str] | None = None, mixed: dict[str, str] | None = None) -> None:
+    """Sets the orders for the next trading day. With `sectors` it follows version 2. With `mixed` (every stock's sector) half of the stocks come from engine/targets.py."""
     b["last_day"], b["orders"] = day, []
+    half = mixed is not None and day >= targets.SINCE
+    other = lambda t: targets.kind(t, mixed) is None
+    if half and not b.get("half"):                                 # its first evening: the rest of the list makes room
+        b["watch"], b["half"], b["since"] = [t for t in b["watch"] if other(t)], True, REFRESH
     if b["since"] >= REFRESH and members:
-        b["watch"], b["since"] = choose(prices, members, day), 0
+        b["watch"], b["since"] = [t for t in choose(prices, [t for t in members if other(t)], day) if other(t)][:WATCH - targets.HALF] if half else choose(prices, members, day), 0
     leaving = 0
     for t, p in b["pos"].items():
         goal = p["paid"] * (1 + GAIN)
@@ -139,19 +145,30 @@ def decide(b: dict, prices: dict[str, Series], members, day: str, shmita_cash: b
         else:
             b["orders"].append({"side": "SELL", "ticker": t, "limit": goal, "why": f"reached its {GAIN:.0%} gain"})
     b["points"] = {}
-    for t in b["watch"]:
+    for t in [*targets.LIST, *b["watch"]] if half else b["watch"]:
         s = prices.get(t)
         i = s.at(day) if s else None
         if t not in b["pos"] and i is not None and i >= AVERAGE_DAYS:
             b["points"][t] = {"limit": average(s, i), "price": s.close[i]}
     free = 0 if shmita_cash else SLOTS - len(b["pos"]) + leaving
-    for t in sorted(b["points"], key=lambda t: (b["points"][t]["price"] / b["points"][t]["limit"], t))[:free]:
-        x = b["points"][t]
-        b["orders"].append({"side": "BUY", "ticker": t, "limit": x["limit"], "why": f"at or under its {AVERAGE_DAYS}-day average price of ${x['limit']:,.2f}"})
+    nearest = sorted(b["points"], key=lambda t: (b["points"][t]["price"] / b["points"][t]["limit"], t))
+    if half:
+        gone = {o["ticker"] for o in b["orders"] if o["side"] == "SELL" and o["limit"] is None}
+        stay = [t for t in b["pos"] if t not in gone]
+        others, lately = sum(other(t) for t in stay), {d["day"] for d in b.get("days", [])[-targets.AFTER_STOP:]}
+        stopped = {t["ticker"] for t in b["trades"] if t["side"] == "SELL" and t["day"] in lately and t["why"].startswith("stop loss")}
+        picks = targets.choose(b["points"], stay, min(free, sum(targets.SPOTS.values()) - (len(stay) - others)), mixed, stopped)
+        rest = [{"ticker": t} for t in nearest if other(t)]
+        if sectors:
+            rest = spread_out({"pos": stay}, rest, sectors, PER_SECTOR)
+        nearest = picks + [o["ticker"] for o in rest][:max(0, min(free - len(picks), SLOTS - sum(targets.SPOTS.values()) - others))]
+    for t in nearest[:free]:
+        x, pick = b["points"][t], targets.LIST.get(t) if half else None
+        b["orders"].append({"side": "BUY", "ticker": t, "limit": x["limit"], "why": (f"{targets.NAMES[pick['group']]}, {pick['risk']}: {pick['about']}. Bought " if pick else "") + f"at or under its {AVERAGE_DAYS}-day average price of ${x['limit']:,.2f}"})
     if sectors:
         b["jumpy"] = round(jumpy(prices["SPY"], day), 4)
         buys = [o for o in b["orders"] if o["side"] == "BUY"]
-        b["orders"] = [o for o in b["orders"] if o["side"] == "SELL"] + ([] if b["jumpy"] > JUMPY else spread_out(b, buys, sectors, PER_SECTOR))
+        b["orders"] = [o for o in b["orders"] if o["side"] == "SELL"] + ([] if b["jumpy"] > JUMPY else buys if half else spread_out(b, buys, sectors, PER_SECTOR))
 
 
 def _splits(b: dict, prices: dict[str, Series], after: str, today: str) -> None:
@@ -166,14 +183,14 @@ def _splits(b: dict, prices: dict[str, Series], after: str, today: str) -> None:
                         o["limit"] /= ratio
 
 
-def run(b: dict | None, prices: dict[str, Series], cal: list[str], members, names: dict[str, str], shmita_cash: bool, first: str | None = None, sectors: dict[str, str] | None = None) -> dict:
+def run(b: dict | None, prices: dict[str, Series], cal: list[str], members, names: dict[str, str], shmita_cash: bool, first: str | None = None, sectors: dict[str, str] | None = None, mixed: dict[str, str] | None = None) -> dict:
     """Catches up on every day since it last ran, then sets the next orders. A new plan can start on a past evening, `first`: it then trades each day since with what was known that day."""
     today = cal[-1]
     if not b:
         b = new()
         if first in cal[:-1]:
             b["started"] = first
-            decide(b, prices, members, first, sectors=sectors)
+            decide(b, prices, members, first, sectors=sectors, mixed=mixed)
     need = {*b["pos"], *(o["ticker"] for o in b["orders"])}
     late = [t for t in need if t not in prices or prices[t].at(today) is None]
     if late and (date.fromisoformat(today) - date.fromisoformat(b["last_day"])).days < WAIT_DAYS:
@@ -184,9 +201,9 @@ def run(b: dict | None, prices: dict[str, Series], cal: list[str], members, name
         for d in [d for d in cal if d > b["last_day"]]:
             step(b, prices, d)
             if d != today:
-                decide(b, prices, members, d, shmita_cash, sectors)
+                decide(b, prices, members, d, shmita_cash, sectors, mixed)
     b["started"] = b["started"] or today
-    decide(b, prices, members, today, shmita_cash, sectors)
+    decide(b, prices, members, today, shmita_cash, sectors, mixed)
     b["trades"] = b["trades"][-400:]
     b["show"] = show(b, names, today)
     return b
@@ -200,8 +217,9 @@ def show(b: dict, names: dict[str, str], day: str) -> dict:
                 "take_profit": r2(p["paid"] * (1 + GAIN)), "sell_below": r2(p["paid"] * (1 - STOP)), "selling": selling.get(t),
                 "exit": f"reaches ${p['paid'] * (1 + GAIN):,.2f} for a {GAIN:.0%} gain, or closes under ${p['paid'] * (1 - STOP):,.2f}"} for t, p in sorted(b["pos"].items(), key=lambda x: x[1]["paid"] / x[1]["price"])]
     watch = [{"ticker": t, "name": label(t), "price": r2(x["price"]), "buy_at": r2(x["limit"]), "vs_average_pct": round((x["price"] / x["limit"] - 1) * 100, 1), "away_pct": round(max(x["price"] / x["limit"] - 1, 0) * 100, 1), "order": t in buying,
-              "take_profit": r2(min(x["limit"], x["price"]) * (1 + GAIN)), "sell_below": r2(min(x["limit"], x["price"]) * (1 - STOP))} for t, x in sorted(b["points"].items(), key=lambda x: (x[1]["price"] / x[1]["limit"], x[0]))]
+              "take_profit": r2(min(x["limit"], x["price"]) * (1 + GAIN)), "sell_below": r2(min(x["limit"], x["price"]) * (1 - STOP)), **(targets.LIST.get(t, {}) if b.get("half") else {})} for t, x in sorted(b["points"].items(), key=lambda x: (x[1]["price"] / x[1]["limit"], x[0]))]
     sold = [t for t in b["trades"] if t["side"] == "SELL"]
     return {"as_of": day, "since": b["started"], "from": START, "value": r2(value(b)), "spy_value": r2(b["spy"]), "cash": r2(b["cash"]), "days": b.get("days", []), "slots": SLOTS, "each": r2(value(b) / SLOTS), "holding": holding, "watch": watch, "next_list_in": REFRESH - b["since"],
             "sales": len(sold), "wins": sum(t["gain_pct"] > 0 for t in sold), "history": [{**t, "name": label(t["ticker"])} for t in b["trades"]],
+            **({"picked": targets.PICKED, "spots": targets.SPOTS, "risky": targets.RISKY} if b.get("half") else {}),
             **({"v2": {"jumpy_pct": round(b["jumpy"] * 100, 1), "limit_pct": round(JUMPY * 100), "paused": b["jumpy"] > JUMPY, "per_sector": PER_SECTOR}} if "jumpy" in b else {})}
