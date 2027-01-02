@@ -37,7 +37,9 @@ Files: `engine/state.json`, `days.csv` and `latest.json` on the `paper-data` bra
 
 Orders are set in the evening and checked against the next day's real open, high and low. A stock is never sold on the day it was bought, because daily prices don't show which came first.
 
-**Tests:** the bot's own code on past S&P 500 members, June 2007 to December 2026, 0.1% cost each way.
+**Since the orders for 2027-01-04, half of it is a researched list** (see "Tech, biotech and peptides" below). Earlier trades and days are unchanged.
+
+**Tests, before that change:** the bot's own code on past S&P 500 members, June 2007 to December 2026, 0.1% cost each way.
 
 | | Per year | Worst fall | Sales that won |
 |---|---|---|---|
@@ -164,6 +166,34 @@ The filled-in 10% plan uses the S&P 500 list as of the first run. The view `tria
 2. At most 4 stocks from one sector (`PER_SECTOR`). Sectors are Wikipedia's; the last list is kept when it cannot be read.
 
 Why these two, and how sure that is: docs/WHATIF.md. The original keeps its rules, so the two can be compared.
+
+## Tech, biotech and peptides (from the orders for 2027-01-04)
+
+The owner asked on 2027-01-02 for half of both 10% plans to be tech, biotech and peptide stocks, some trusted and some high risk. `engine/targets.py` has the 50 stocks and a reason for each.
+
+* **Places:** 4 tech, 3 biotech and 3 peptide stocks of the 20, each group with at most 1 high-risk stock. The other 10 places go to the S&P 500 stocks that move most outside technology and health care.
+* **Same buy and sell rules.** When several targets are at their buy price, the group with most room goes first, trusted before high risk, in the list's order. After a stop loss a target rests 20 trading days.
+* **Nothing is sold to make room.** Tech stocks already owned count as tech. The 10% plan had 20 stocks, 9 of them tech, so targets wait for a sale there. 10% v2 had 6 free places, all for biotech and peptides.
+* **10% v2** keeps its pause in jumpy markets for all buys, and its 4 per sector for the other half.
+
+**How they were picked.** About 150 stocks were checked on price, trading volume, swings, trend, and how often they gained 10% from their 20-day average in the past year. Then came analysts' picks for 2027, company results, FDA dates and news up to 2027-01-01.
+The peptide group leans on the holdings of the REX Peptide ETF (PEPT), plus companies that make or sell peptide drugs.
+
+**Left out:** Insmed, Rhythm and Zscaler (being bought, so their prices barely move), Nvidia (late financial filing and export worries; the 10% plan already owned it and keeps its own exits), Praxis (one FDA rejection in December and another decision on January 29),
+Structure Therapeutics (thin trading, and its drug is not a peptide), Hims & Hers (down 69% from its high), and very small peptide companies.
+
+**What is not known.** A list picked today cannot be tested fairly on the past. What could be tested is the shape: half the places for 50 random tech and health stocks, three draws, 2012 to 2026, on today's S&P 500 members (so all numbers are too high).
+
+| | Per year | Worst fall |
+|---|---|---|
+| 10% plan as it was | 29% | 54% |
+| 10% plan, half random tech and health | 19% to 21% | 40% to 42% |
+| 10% v2 as it was | 25% | 32% |
+| 10% v2, half random tech and health | 19% to 20% | 23% to 25% |
+
+So the shape alone earned less and fell less. The research has to make up the difference, and nobody knows yet if it does. A drug stock can also fall far past its stop loss overnight on trial or FDA news.
+
+The list does not update itself. Change it in `engine/targets.py`; `SINCE` keeps older days as they were.
 
 ## Every trade
 
