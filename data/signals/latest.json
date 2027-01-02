@@ -1,0 +1,2890 @@
+{
+  "as_of": "2026-12-30",
+  "sp500": 7331.44,
+  "sp500_day_pct": -0.84,
+  "sp500_month_pct": -0.2,
+  "tbill_yield_pct": 4.12,
+  "headline": "both signals say stay in stocks",
+  "signals": {
+    "trend": {
+      "state": "stocks",
+      "next": "Sell if the S&P 500 ends the month below 7,198",
+      "decided_on": "2026-11-30",
+      "decided_gap_pct": 0.41,
+      "now": {
+        "sell_below": 7198.0,
+        "buy_above": 7525.0,
+        "gap_pct": -0.37
+      },
+      "times_sold": 43,
+      "times_selling_helped": 12,
+      "follow": [
+        {
+          "since": "1929-01-02",
+          "yearly_pct": 9.6,
+          "worst_drop_pct": 51.6,
+          "ten_thousand_became": 79329785
+        },
+        {
+          "since": "1959-01-02",
+          "yearly_pct": 10.44,
+          "worst_drop_pct": 33.8,
+          "ten_thousand_became": 8571614
+        },
+        {
+          "since": "1990-01-02",
+          "yearly_pct": 9.73,
+          "worst_drop_pct": 33.8,
+          "ten_thousand_became": 310674
+        }
+      ],
+      "hold": [
+        {
+          "since": "1929-01-02",
+          "yearly_pct": 9.72,
+          "worst_drop_pct": 84.0,
+          "ten_thousand_became": 88569315
+        },
+        {
+          "since": "1959-01-02",
+          "yearly_pct": 10.52,
+          "worst_drop_pct": 55.3,
+          "ten_thousand_became": 9003469
+        },
+        {
+          "since": "1990-01-02",
+          "yearly_pct": 10.68,
+          "worst_drop_pct": 55.3,
+          "ten_thousand_became": 427016
+        }
+      ]
+    },
+    "calendar": {
+      "state": "stocks",
+      "next": "Warn if the S&P 500 closes below 7,037",
+      "event": {
+        "side": "SELL",
+        "date": "2028-07-01",
+        "days": 548,
+        "shmita_year": 5789
+      },
+      "shmita_starts": "2028-09-21",
+      "shmita_ends": "2029-09-10",
+      "hebrew_year": 5787,
+      "year_of_7": 5,
+      "times_sold": 27,
+      "times_selling_helped": 16,
+      "follow": [
+        {
+          "since": "1929-01-02",
+          "yearly_pct": 12.03,
+          "worst_drop_pct": 53.8,
+          "ten_thousand_became": 683135956
+        },
+        {
+          "since": "1959-01-02",
+          "yearly_pct": 12.11,
+          "worst_drop_pct": 33.8,
+          "ten_thousand_became": 23794104
+        },
+        {
+          "since": "1990-01-02",
+          "yearly_pct": 12.19,
+          "worst_drop_pct": 33.8,
+          "ten_thousand_became": 703337
+        }
+      ],
+      "hold": [
+        {
+          "since": "1929-01-02",
+          "yearly_pct": 9.72,
+          "worst_drop_pct": 84.0,
+          "ten_thousand_became": 88569315
+        },
+        {
+          "since": "1959-01-02",
+          "yearly_pct": 10.52,
+          "worst_drop_pct": 55.3,
+          "ten_thousand_became": 9003469
+        },
+        {
+          "since": "1990-01-02",
+          "yearly_pct": 10.68,
+          "worst_drop_pct": 55.3,
+          "ten_thousand_became": 427016
+        }
+      ]
+    }
+  },
+  "july": [
+    {
+      "id": "july_year_before",
+      "sell": "2027-07-01",
+      "buy_back": "2028-07-01",
+      "times": 14,
+      "times_selling_helped": 2,
+      "stocks_average_pct": 13.9,
+      "stocks_typical_pct": 11.5,
+      "tbills_average_pct": 3.2,
+      "rank_of_7": 4,
+      "follow": [
+        {
+          "since": "1929-01-02",
+          "yearly_pct": 8.32,
+          "worst_drop_pct": 77.7,
+          "ten_thousand_became": 25157398
+        },
+        {
+          "since": "1959-01-02",
+          "yearly_pct": 8.62,
+          "worst_drop_pct": 55.3,
+          "ten_thousand_became": 2760081
+        },
+        {
+          "since": "1990-01-02",
+          "yearly_pct": 8.27,
+          "worst_drop_pct": 55.3,
+          "ten_thousand_became": 188846
+        }
+      ],
+      "cases": [
+        {
+          "sold": "1929-07-01",
+          "bought_back": "1930-07-01",
+          "stocks_pct": -23.9,
+          "tbills_pct": 3.8
+        },
+        {
+          "sold": "1936-07-01",
+          "bought_back": "1937-07-01",
+          "stocks_pct": 8.2,
+          "tbills_pct": 0.2
+        },
+        {
+          "sold": "1943-07-01",
+          "bought_back": "1944-07-03",
+          "stocks_pct": 11.0,
+          "tbills_pct": 0.4
+        },
+        {
+          "sold": "1950-07-03",
+          "bought_back": "1951-07-02",
+          "stocks_pct": 27.9,
+          "tbills_pct": 1.4
+        },
+        {
+          "sold": "1957-07-01",
+          "bought_back": "1958-07-01",
+          "stocks_pct": -0.4,
+          "tbills_pct": 2.3
+        },
+        {
+          "sold": "1964-07-01",
+          "bought_back": "1965-07-01",
+          "stocks_pct": 5.8,
+          "tbills_pct": 3.7
+        },
+        {
+          "sold": "1971-07-01",
+          "bought_back": "1972-07-03",
+          "stocks_pct": 10.9,
+          "tbills_pct": 4.1
+        },
+        {
+          "sold": "1978-07-03",
+          "bought_back": "1979-07-02",
+          "stocks_pct": 13.1,
+          "tbills_pct": 8.6
+        },
+        {
+          "sold": "1985-07-01",
+          "bought_back": "1986-07-01",
+          "stocks_pct": 35.7,
+          "tbills_pct": 6.8
+        },
+        {
+          "sold": "1992-07-01",
+          "bought_back": "1993-07-01",
+          "stocks_pct": 12.0,
+          "tbills_pct": 3.0
+        },
+        {
+          "sold": "1999-07-01",
+          "bought_back": "2000-07-03",
+          "stocks_pct": 7.7,
+          "tbills_pct": 5.3
+        },
+        {
+          "sold": "2006-07-03",
+          "bought_back": "2007-07-02",
+          "stocks_pct": 20.9,
+          "tbills_pct": 4.9
+        },
+        {
+          "sold": "2013-07-01",
+          "bought_back": "2014-07-01",
+          "stocks_pct": 24.8,
+          "tbills_pct": 0.0
+        },
+        {
+          "sold": "2020-07-01",
+          "bought_back": "2021-07-01",
+          "stocks_pct": 40.8,
+          "tbills_pct": 0.1
+        }
+      ]
+    },
+    {
+      "id": "july_before_start",
+      "sell": "2028-07-01",
+      "buy_back": "2029-09-10",
+      "times": 14,
+      "times_selling_helped": 7,
+      "stocks_average_pct": 2.6,
+      "stocks_typical_pct": 3.5,
+      "tbills_average_pct": 4.1,
+      "rank_of_7": 2,
+      "follow": [
+        {
+          "since": "1929-01-02",
+          "yearly_pct": 10.36,
+          "worst_drop_pct": 74.0,
+          "ten_thousand_became": 157264332
+        },
+        {
+          "since": "1959-01-02",
+          "yearly_pct": 11.25,
+          "worst_drop_pct": 41.4,
+          "ten_thousand_became": 14095223
+        },
+        {
+          "since": "1990-01-02",
+          "yearly_pct": 12.99,
+          "worst_drop_pct": 41.2,
+          "ten_thousand_became": 914983
+        }
+      ],
+      "cases": [
+        {
+          "sold": "1930-07-01",
+          "bought_back": "1931-09-14",
+          "stocks_pct": -36.2,
+          "tbills_pct": 3.9
+        },
+        {
+          "sold": "1937-07-01",
+          "bought_back": "1938-09-26",
+          "stocks_pct": -24.8,
+          "tbills_pct": 0.2
+        },
+        {
+          "sold": "1944-07-03",
+          "bought_back": "1945-09-10",
+          "stocks_pct": 26.4,
+          "tbills_pct": 0.5
+        },
+        {
+          "sold": "1951-07-02",
+          "bought_back": "1952-09-22",
+          "stocks_pct": 25.1,
+          "tbills_pct": 2.0
+        },
+        {
+          "sold": "1958-07-01",
+          "bought_back": "1959-10-05",
+          "stocks_pct": 32.0,
+          "tbills_pct": 3.5
+        },
+        {
+          "sold": "1965-07-01",
+          "bought_back": "1966-09-15",
+          "stocks_pct": -1.3,
+          "tbills_pct": 5.4
+        },
+        {
+          "sold": "1972-07-03",
+          "bought_back": "1973-09-27",
+          "stocks_pct": 5.6,
+          "tbills_pct": 7.4
+        },
+        {
+          "sold": "1979-07-02",
+          "bought_back": "1980-09-11",
+          "stocks_pct": 30.7,
+          "tbills_pct": 13.0
+        },
+        {
+          "sold": "1986-07-01",
+          "bought_back": "1987-09-24",
+          "stocks_pct": 32.5,
+          "tbills_pct": 7.0
+        },
+        {
+          "sold": "1993-07-01",
+          "bought_back": "1994-09-06",
+          "stocks_pct": 8.6,
+          "tbills_pct": 4.1
+        },
+        {
+          "sold": "2000-07-03",
+          "bought_back": "2001-09-18",
+          "stocks_pct": -28.7,
+          "tbills_pct": 5.8
+        },
+        {
+          "sold": "2007-07-02",
+          "bought_back": "2008-09-30",
+          "stocks_pct": -21.2,
+          "tbills_pct": 3.2
+        },
+        {
+          "sold": "2014-07-01",
+          "bought_back": "2015-09-14",
+          "stocks_pct": 1.5,
+          "tbills_pct": 0.0
+        },
+        {
+          "sold": "2021-07-01",
+          "bought_back": "2022-09-26",
+          "stocks_pct": -13.8,
+          "tbills_pct": 1.0
+        }
+      ]
+    },
+    {
+      "id": "shmita_only",
+      "sell": "2028-09-21",
+      "buy_back": "2029-09-10",
+      "times": 14,
+      "times_selling_helped": 7,
+      "stocks_average_pct": 0.1,
+      "stocks_typical_pct": 2.3,
+      "tbills_average_pct": 3.3,
+      "rank_of_7": 1,
+      "follow": [
+        {
+          "since": "1929-01-02",
+          "yearly_pct": 10.6,
+          "worst_drop_pct": 73.7,
+          "ten_thousand_became": 194390527
+        },
+        {
+          "since": "1959-01-02",
+          "yearly_pct": 11.38,
+          "worst_drop_pct": 42.4,
+          "ten_thousand_became": 15267074
+        },
+        {
+          "since": "1990-01-02",
+          "yearly_pct": 13.01,
+          "worst_drop_pct": 42.4,
+          "ten_thousand_became": 922728
+        }
+      ],
+      "cases": [
+        {
+          "sold": "1930-09-23",
+          "bought_back": "1931-09-14",
+          "stocks_pct": -37.5,
+          "tbills_pct": 2.9
+        },
+        {
+          "sold": "1937-09-07",
+          "bought_back": "1938-09-26",
+          "stocks_pct": -21.6,
+          "tbills_pct": 0.1
+        },
+        {
+          "sold": "1944-09-18",
+          "bought_back": "1945-09-10",
+          "stocks_pct": 31.0,
+          "tbills_pct": 0.4
+        },
+        {
+          "sold": "1951-10-01",
+          "bought_back": "1952-09-22",
+          "stocks_pct": 10.7,
+          "tbills_pct": 1.6
+        },
+        {
+          "sold": "1958-09-15",
+          "bought_back": "1959-10-05",
+          "stocks_pct": 21.0,
+          "tbills_pct": 3.2
+        },
+        {
+          "sold": "1965-09-27",
+          "bought_back": "1966-09-15",
+          "stocks_pct": -8.7,
+          "tbills_pct": 4.4
+        },
+        {
+          "sold": "1972-09-11",
+          "bought_back": "1973-09-27",
+          "stocks_pct": 3.1,
+          "tbills_pct": 6.6
+        },
+        {
+          "sold": "1979-09-24",
+          "bought_back": "1980-09-11",
+          "stocks_pct": 20.1,
+          "tbills_pct": 10.6
+        },
+        {
+          "sold": "1986-10-06",
+          "bought_back": "1987-09-24",
+          "stocks_pct": 41.0,
+          "tbills_pct": 5.4
+        },
+        {
+          "sold": "1993-09-16",
+          "bought_back": "1994-09-06",
+          "stocks_pct": 5.5,
+          "tbills_pct": 3.5
+        },
+        {
+          "sold": "2000-10-02",
+          "bought_back": "2001-09-18",
+          "stocks_pct": -27.2,
+          "tbills_pct": 4.3
+        },
+        {
+          "sold": "2007-09-13",
+          "bought_back": "2008-09-30",
+          "stocks_pct": -19.7,
+          "tbills_pct": 2.3
+        },
+        {
+          "sold": "2014-09-25",
+          "bought_back": "2015-09-14",
+          "stocks_pct": 1.4,
+          "tbills_pct": 0.0
+        },
+        {
+          "sold": "2021-09-07",
+          "bought_back": "2022-09-26",
+          "stocks_pct": -17.8,
+          "tbills_pct": 1.0
+        }
+      ]
+    },
+    {
+      "id": "july_near_end",
+      "sell": "2029-07-01",
+      "buy_back": "2030-01-01",
+      "times": 14,
+      "times_selling_helped": 8,
+      "stocks_average_pct": -2.7,
+      "stocks_typical_pct": -0.6,
+      "tbills_average_pct": 1.8,
+      "rank_of_7": 1,
+      "follow": [
+        {
+          "since": "1929-01-02",
+          "yearly_pct": 10.72,
+          "worst_drop_pct": 68.8,
+          "ten_thousand_became": 214807872
+        },
+        {
+          "since": "1959-01-02",
+          "yearly_pct": 11.43,
+          "worst_drop_pct": 43.4,
+          "ten_thousand_became": 15738387
+        },
+        {
+          "since": "1990-01-02",
+          "yearly_pct": 11.86,
+          "worst_drop_pct": 43.4,
+          "ten_thousand_became": 632354
+        }
+      ],
+      "cases": [
+        {
+          "sold": "1931-07-01",
+          "bought_back": "1932-01-04",
+          "stocks_pct": -48.3,
+          "tbills_pct": 1.2
+        },
+        {
+          "sold": "1938-07-01",
+          "bought_back": "1939-01-03",
+          "stocks_pct": 11.9,
+          "tbills_pct": 0.0
+        },
+        {
+          "sold": "1945-07-02",
+          "bought_back": "1946-01-02",
+          "stocks_pct": 16.9,
+          "tbills_pct": 0.2
+        },
+        {
+          "sold": "1952-07-01",
+          "bought_back": "1953-01-02",
+          "stocks_pct": 8.6,
+          "tbills_pct": 0.9
+        },
+        {
+          "sold": "1959-07-01",
+          "bought_back": "1960-01-04",
+          "stocks_pct": 3.3,
+          "tbills_pct": 2.0
+        },
+        {
+          "sold": "1966-07-01",
+          "bought_back": "1967-01-03",
+          "stocks_pct": -4.4,
+          "tbills_pct": 2.6
+        },
+        {
+          "sold": "1973-07-02",
+          "bought_back": "1974-01-02",
+          "stocks_pct": -3.3,
+          "tbills_pct": 3.9
+        },
+        {
+          "sold": "1980-07-01",
+          "bought_back": "1981-01-02",
+          "stocks_pct": 21.4,
+          "tbills_pct": 5.6
+        },
+        {
+          "sold": "1987-07-01",
+          "bought_back": "1988-01-04",
+          "stocks_pct": -14.0,
+          "tbills_pct": 3.0
+        },
+        {
+          "sold": "1994-07-01",
+          "bought_back": "1995-01-03",
+          "stocks_pct": 4.4,
+          "tbills_pct": 2.5
+        },
+        {
+          "sold": "2001-07-02",
+          "bought_back": "2002-01-02",
+          "stocks_pct": -5.9,
+          "tbills_pct": 1.3
+        },
+        {
+          "sold": "2008-07-01",
+          "bought_back": "2009-01-02",
+          "stocks_pct": -26.5,
+          "tbills_pct": 0.4
+        },
+        {
+          "sold": "2015-07-01",
+          "bought_back": "2016-01-04",
+          "stocks_pct": -2.1,
+          "tbills_pct": 0.0
+        },
+        {
+          "sold": "2022-07-01",
+          "bought_back": "2023-01-03",
+          "stocks_pct": 0.8,
+          "tbills_pct": 1.7
+        }
+      ]
+    }
+  ],
+  "shmita": {
+    "phase": "before",
+    "shmita_year": 5789,
+    "watch_from": "2028-07-01",
+    "watch_until": "2030-09-28",
+    "starts": "2028-09-21",
+    "ends": "2029-09-10",
+    "last_watch_ended": "2023-09-16",
+    "last_ended": "2022-09-26",
+    "price": 7331.44,
+    "sell_below": 7037.0,
+    "sign_on": false,
+    "sold_on": "",
+    "buy_above": null,
+    "this_time": [],
+    "high": 7818.93,
+    "avg": 7402.03,
+    "odds": {
+      "pct": {
+        "0season": 28,
+        "0other": 16,
+        "1season": 33,
+        "1other": 22,
+        "2season": 66,
+        "2other": 23
+      },
+      "days": {
+        "0season": [
+          1146,
+          4030
+        ],
+        "0other": [
+          1775,
+          11450
+        ],
+        "1season": [
+          398,
+          1193
+        ],
+        "1other": [
+          404,
+          1878
+        ],
+        "2season": [
+          1719,
+          2606
+        ],
+        "2other": [
+          751,
+          3207
+        ]
+      },
+      "through": "2025-12-29",
+      "season": {
+        "fell": 7,
+        "times": 15
+      },
+      "other": {
+        "fell": 8,
+        "times": 31
+      }
+    },
+    "first_sales": [
+      {
+        "days": 1,
+        "gain": 1.196,
+        "sold": "1930-07-02",
+        "fell": -0.4037,
+        "next_day": -0.0103
+      },
+      {
+        "days": 1,
+        "gain": 0.223,
+        "sold": "1937-07-02",
+        "fell": -0.4586,
+        "next_day": 0.035
+      },
+      {
+        "days": 788,
+        "gain": 0.092,
+        "sold": "1946-08-28",
+        "fell": -0.1769,
+        "next_day": 0.0018
+      },
+      {
+        "days": 710,
+        "gain": -0.005,
+        "sold": "1953-06-10",
+        "fell": -0.0353,
+        "next_day": 0.0089
+      },
+      {
+        "days": 615,
+        "gain": -0.011,
+        "sold": "1960-03-07",
+        "fell": -0.0337,
+        "next_day": -0.0102
+      },
+      {
+        "days": 320,
+        "gain": -0.044,
+        "sold": "1966-05-17",
+        "fell": -0.1247,
+        "next_day": 0.0178
+      },
+      {
+        "days": 303,
+        "gain": 0.654,
+        "sold": "1973-04-30",
+        "fell": -0.1627,
+        "next_day": 0.0012
+      },
+      {
+        "days": 117,
+        "gain": -0.033,
+        "sold": "1979-10-26",
+        "fell": -0.0234,
+        "next_day": 0.0014
+      },
+      {
+        "days": 472,
+        "gain": 0.061,
+        "sold": "1987-10-16",
+        "fell": -0.2079,
+        "next_day": -0.2047
+      },
+      {
+        "days": 103,
+        "gain": 0.515,
+        "sold": "2000-10-12",
+        "fell": -0.2737,
+        "next_day": 0.0334
+      },
+      {
+        "days": 149,
+        "gain": 0.287,
+        "sold": "2007-11-27",
+        "fell": -0.4732,
+        "next_day": 0.0286
+      },
+      {
+        "days": 420,
+        "gain": -0.155,
+        "sold": "2015-08-25",
+        "fell": -0.0206,
+        "next_day": 0.039
+      },
+      {
+        "days": 237,
+        "gain": 0.0,
+        "sold": "2022-02-23",
+        "fell": -0.1535,
+        "next_day": 0.015
+      }
+    ],
+    "daily": {
+      "all": 7.71,
+      "without_best": 3.51,
+      "without_four": 1.09,
+      "typical": 1.03,
+      "helped": 8,
+      "times": 14,
+      "since_1959": 2.67,
+      "sold_in": 13,
+      "months_out": 6.5,
+      "other_years": [
+        0.88,
+        0.11,
+        0.39,
+        0.41,
+        0.16,
+        2.16
+      ],
+      "follow": {
+        "since": "1959-01-02",
+        "yearly_pct": 12.11,
+        "worst_drop_pct": 33.8,
+        "ten_thousand_became": 23794104
+      }
+    },
+    "july": {
+      "all": 1.78,
+      "without_best": 1.09,
+      "without_four": 0.42,
+      "typical": 1.0,
+      "helped": 7,
+      "times": 14,
+      "since_1959": 1.62,
+      "sold_in": 14,
+      "months_out": 14.6,
+      "other_years": [
+        3.05,
+        0.11,
+        0.21,
+        0.5,
+        0.09,
+        0.23
+      ],
+      "follow": {
+        "since": "1959-01-02",
+        "yearly_pct": 11.25,
+        "worst_drop_pct": 41.4,
+        "ten_thousand_became": 14095223
+      }
+    },
+    "hold": {
+      "since": "1959-01-02",
+      "yearly_pct": 10.52,
+      "worst_drop_pct": 55.3,
+      "ten_thousand_became": 9003469
+    },
+    "path": [
+      {
+        "month": 1,
+        "shmita": 95.0,
+        "other": 98.1
+      },
+      {
+        "month": 2,
+        "shmita": 97.3,
+        "other": 99.0
+      },
+      {
+        "month": 3,
+        "shmita": 98.1,
+        "other": 98.7
+      },
+      {
+        "month": 4,
+        "shmita": 100.3,
+        "other": 98.7
+      },
+      {
+        "month": 5,
+        "shmita": 100.5,
+        "other": 99.4
+      },
+      {
+        "month": 6,
+        "shmita": 101.0,
+        "other": 98.8
+      },
+      {
+        "month": 7,
+        "shmita": 100.0,
+        "other": 100.0
+      },
+      {
+        "month": 8,
+        "shmita": 101.0,
+        "other": 101.4
+      },
+      {
+        "month": 9,
+        "shmita": 103.0,
+        "other": 101.8
+      },
+      {
+        "month": 10,
+        "shmita": 101.0,
+        "other": 101.1
+      },
+      {
+        "month": 11,
+        "shmita": 100.4,
+        "other": 101.7
+      },
+      {
+        "month": 12,
+        "shmita": 99.6,
+        "other": 102.8
+      },
+      {
+        "month": 13,
+        "shmita": 100.4,
+        "other": 104.4
+      },
+      {
+        "month": 14,
+        "shmita": 102.0,
+        "other": 105.7
+      },
+      {
+        "month": 15,
+        "shmita": 101.3,
+        "other": 105.7
+      },
+      {
+        "month": 16,
+        "shmita": 98.8,
+        "other": 106.8
+      },
+      {
+        "month": 17,
+        "shmita": 99.4,
+        "other": 108.4
+      },
+      {
+        "month": 18,
+        "shmita": 98.8,
+        "other": 108.8
+      },
+      {
+        "month": 19,
+        "shmita": 100.5,
+        "other": 110.2
+      },
+      {
+        "month": 20,
+        "shmita": 101.9,
+        "other": 111.0
+      },
+      {
+        "month": 21,
+        "shmita": 100.5,
+        "other": 111.7
+      },
+      {
+        "month": 22,
+        "shmita": 97.9,
+        "other": 111.0
+      },
+      {
+        "month": 23,
+        "shmita": 97.9,
+        "other": 111.6
+      },
+      {
+        "month": 24,
+        "shmita": 96.6,
+        "other": 113.0
+      },
+      {
+        "month": 25,
+        "shmita": 97.5,
+        "other": 114.7
+      },
+      {
+        "month": 26,
+        "shmita": 96.9,
+        "other": 116.8
+      },
+      {
+        "month": 27,
+        "shmita": 96.6,
+        "other": 116.8
+      },
+      {
+        "month": 28,
+        "shmita": 97.1,
+        "other": 117.4
+      },
+      {
+        "month": 29,
+        "shmita": 96.9,
+        "other": 118.6
+      },
+      {
+        "month": 30,
+        "shmita": 97.1,
+        "other": 118.6
+      },
+      {
+        "month": 31,
+        "shmita": 96.9,
+        "other": 119.9
+      },
+      {
+        "month": 32,
+        "shmita": 98.2,
+        "other": 121.0
+      },
+      {
+        "month": 33,
+        "shmita": 95.1,
+        "other": 121.5
+      }
+    ],
+    "growth": {
+      "1930": [
+        {
+          "year": 1929,
+          "plan": 10000,
+          "stayed": 10000
+        },
+        {
+          "year": 1930,
+          "plan": 10102,
+          "stayed": 7582
+        },
+        {
+          "year": 1931,
+          "plan": 10194,
+          "stayed": 4258
+        },
+        {
+          "year": 1932,
+          "plan": 8545,
+          "stayed": 3890
+        },
+        {
+          "year": 1933,
+          "plan": 12815,
+          "stayed": 5835
+        },
+        {
+          "year": 1934,
+          "plan": 12663,
+          "stayed": 5765
+        },
+        {
+          "year": 1935,
+          "plan": 18582,
+          "stayed": 8460
+        },
+        {
+          "year": 1936,
+          "plan": 24517,
+          "stayed": 11162
+        },
+        {
+          "year": 1937,
+          "plan": 23007,
+          "stayed": 7217
+        },
+        {
+          "year": 1938,
+          "plan": 27200,
+          "stayed": 9330
+        },
+        {
+          "year": 1939,
+          "plan": 24797,
+          "stayed": 9228
+        },
+        {
+          "year": 1940,
+          "plan": 22151,
+          "stayed": 8243
+        },
+        {
+          "year": 1941,
+          "plan": 19323,
+          "stayed": 7190
+        },
+        {
+          "year": 1942,
+          "plan": 23027,
+          "stayed": 8569
+        },
+        {
+          "year": 1943,
+          "plan": 28797,
+          "stayed": 10716
+        },
+        {
+          "year": 1944,
+          "plan": 34278,
+          "stayed": 12756
+        },
+        {
+          "year": 1945,
+          "plan": 46556,
+          "stayed": 17325
+        },
+        {
+          "year": 1946,
+          "plan": 46532,
+          "stayed": 15864
+        },
+        {
+          "year": 1947,
+          "plan": 48952,
+          "stayed": 16689
+        },
+        {
+          "year": 1948,
+          "plan": 51742,
+          "stayed": 17640
+        },
+        {
+          "year": 1949,
+          "plan": 61211,
+          "stayed": 20868
+        },
+        {
+          "year": 1950,
+          "plan": 80070,
+          "stayed": 27298
+        },
+        {
+          "year": 1951,
+          "plan": 99030,
+          "stayed": 33762
+        },
+        {
+          "year": 1952,
+          "plan": 117004,
+          "stayed": 39890
+        },
+        {
+          "year": 1953,
+          "plan": 115012,
+          "stayed": 39407
+        },
+        {
+          "year": 1954,
+          "plan": 175462,
+          "stayed": 60120
+        },
+        {
+          "year": 1955,
+          "plan": 232663,
+          "stayed": 79719
+        },
+        {
+          "year": 1956,
+          "plan": 249973,
+          "stayed": 85650
+        },
+        {
+          "year": 1957,
+          "plan": 223826,
+          "stayed": 76691
+        },
+        {
+          "year": 1958,
+          "plan": 321682,
+          "stayed": 110221
+        },
+        {
+          "year": 1959,
+          "plan": 360477,
+          "stayed": 123513
+        },
+        {
+          "year": 1960,
+          "plan": 357761,
+          "stayed": 123933
+        },
+        {
+          "year": 1961,
+          "plan": 453068,
+          "stayed": 156949
+        },
+        {
+          "year": 1962,
+          "plan": 413153,
+          "stayed": 143122
+        },
+        {
+          "year": 1963,
+          "plan": 506567,
+          "stayed": 175481
+        },
+        {
+          "year": 1964,
+          "plan": 589745,
+          "stayed": 204295
+        },
+        {
+          "year": 1965,
+          "plan": 662873,
+          "stayed": 229628
+        },
+        {
+          "year": 1966,
+          "plan": 626243,
+          "stayed": 206734
+        },
+        {
+          "year": 1967,
+          "plan": 706606,
+          "stayed": 255937
+        },
+        {
+          "year": 1968,
+          "plan": 782990,
+          "stayed": 283604
+        },
+        {
+          "year": 1969,
+          "plan": 718472,
+          "stayed": 260235
+        },
+        {
+          "year": 1970,
+          "plan": 744049,
+          "stayed": 269499
+        },
+        {
+          "year": 1971,
+          "plan": 849853,
+          "stayed": 307822
+        },
+        {
+          "year": 1972,
+          "plan": 1009286,
+          "stayed": 365569
+        },
+        {
+          "year": 1973,
+          "plan": 971655,
+          "stayed": 313256
+        },
+        {
+          "year": 1974,
+          "plan": 1059790,
+          "stayed": 232123
+        },
+        {
+          "year": 1975,
+          "plan": 1451912,
+          "stayed": 318008
+        },
+        {
+          "year": 1976,
+          "plan": 1797903,
+          "stayed": 393790
+        },
+        {
+          "year": 1977,
+          "plan": 1672409,
+          "stayed": 366303
+        },
+        {
+          "year": 1978,
+          "plan": 1781283,
+          "stayed": 390150
+        },
+        {
+          "year": 1979,
+          "plan": 1987704,
+          "stayed": 462405
+        },
+        {
+          "year": 1980,
+          "plan": 2474563,
+          "stayed": 609173
+        },
+        {
+          "year": 1981,
+          "plan": 2563356,
+          "stayed": 580542
+        },
+        {
+          "year": 1982,
+          "plan": 3086793,
+          "stayed": 699088
+        },
+        {
+          "year": 1983,
+          "plan": 3776383,
+          "stayed": 855265
+        },
+        {
+          "year": 1984,
+          "plan": 4008631,
+          "stayed": 907863
+        },
+        {
+          "year": 1985,
+          "plan": 5260927,
+          "stayed": 1191480
+        },
+        {
+          "year": 1986,
+          "plan": 6233672,
+          "stayed": 1411785
+        },
+        {
+          "year": 1987,
+          "plan": 7575133,
+          "stayed": 1493809
+        },
+        {
+          "year": 1988,
+          "plan": 8154550,
+          "stayed": 1741387
+        },
+        {
+          "year": 1989,
+          "plan": 10738296,
+          "stayed": 2293140
+        },
+        {
+          "year": 1990,
+          "plan": 10404891,
+          "stayed": 2221943
+        },
+        {
+          "year": 1991,
+          "plan": 13574784,
+          "stayed": 2898866
+        },
+        {
+          "year": 1992,
+          "plan": 14609244,
+          "stayed": 3119773
+        },
+        {
+          "year": 1993,
+          "plan": 16081547,
+          "stayed": 3434180
+        },
+        {
+          "year": 1994,
+          "plan": 16294100,
+          "stayed": 3479571
+        },
+        {
+          "year": 1995,
+          "plan": 22416803,
+          "stayed": 4787061
+        },
+        {
+          "year": 1996,
+          "plan": 27563918,
+          "stayed": 5886217
+        },
+        {
+          "year": 1997,
+          "plan": 36760002,
+          "stayed": 7850021
+        },
+        {
+          "year": 1998,
+          "plan": 47265652,
+          "stayed": 10093480
+        },
+        {
+          "year": 1999,
+          "plan": 57210908,
+          "stayed": 12217269
+        },
+        {
+          "year": 2000,
+          "plan": 52877353,
+          "stayed": 11104998
+        },
+        {
+          "year": 2001,
+          "plan": 54205299,
+          "stayed": 9785057
+        },
+        {
+          "year": 2002,
+          "plan": 54063016,
+          "stayed": 7622527
+        },
+        {
+          "year": 2003,
+          "plan": 69570580,
+          "stayed": 9808991
+        },
+        {
+          "year": 2004,
+          "plan": 77141327,
+          "stayed": 10876416
+        },
+        {
+          "year": 2005,
+          "plan": 80930338,
+          "stayed": 11410641
+        },
+        {
+          "year": 2006,
+          "plan": 93712848,
+          "stayed": 13212890
+        },
+        {
+          "year": 2007,
+          "plan": 96177011,
+          "stayed": 13938771
+        },
+        {
+          "year": 2008,
+          "plan": 98555790,
+          "stayed": 8781759
+        },
+        {
+          "year": 2009,
+          "plan": 101395046,
+          "stayed": 11105784
+        },
+        {
+          "year": 2010,
+          "plan": 116668591,
+          "stayed": 12778693
+        },
+        {
+          "year": 2011,
+          "plan": 119132416,
+          "stayed": 13048555
+        },
+        {
+          "year": 2012,
+          "plan": 138197444,
+          "stayed": 15136745
+        },
+        {
+          "year": 2013,
+          "plan": 182957502,
+          "stayed": 20039307
+        },
+        {
+          "year": 2014,
+          "plan": 208001380,
+          "stayed": 22782359
+        },
+        {
+          "year": 2015,
+          "plan": 191182166,
+          "stayed": 23097614
+        },
+        {
+          "year": 2016,
+          "plan": 199442652,
+          "stayed": 25860068
+        },
+        {
+          "year": 2017,
+          "plan": 242984157,
+          "stayed": 31505732
+        },
+        {
+          "year": 2018,
+          "plan": 232331165,
+          "stayed": 30124448
+        },
+        {
+          "year": 2019,
+          "plan": 305483796,
+          "stayed": 39609540
+        },
+        {
+          "year": 2020,
+          "plan": 361689245,
+          "stayed": 46897233
+        },
+        {
+          "year": 2021,
+          "plan": 465513478,
+          "stayed": 60359257
+        },
+        {
+          "year": 2022,
+          "plan": 421515187,
+          "stayed": 49427659
+        },
+        {
+          "year": 2023,
+          "plan": 481454013,
+          "stayed": 62421033
+        },
+        {
+          "year": 2024,
+          "plan": 601912276,
+          "stayed": 78038577
+        },
+        {
+          "year": 2025,
+          "plan": 709534024,
+          "stayed": 91991853
+        },
+        {
+          "year": 2026,
+          "plan": 768700976,
+          "stayed": 99662913
+        }
+      ],
+      "1959": [
+        {
+          "year": 1958,
+          "plan": 10000,
+          "stayed": 10000
+        },
+        {
+          "year": 1959,
+          "plan": 11158,
+          "stayed": 11158
+        },
+        {
+          "year": 1960,
+          "plan": 11074,
+          "stayed": 11196
+        },
+        {
+          "year": 1961,
+          "plan": 14024,
+          "stayed": 14179
+        },
+        {
+          "year": 1962,
+          "plan": 12789,
+          "stayed": 12929
+        },
+        {
+          "year": 1963,
+          "plan": 15680,
+          "stayed": 15853
+        },
+        {
+          "year": 1964,
+          "plan": 18255,
+          "stayed": 18456
+        },
+        {
+          "year": 1965,
+          "plan": 20518,
+          "stayed": 20744
+        },
+        {
+          "year": 1966,
+          "plan": 19385,
+          "stayed": 18676
+        },
+        {
+          "year": 1967,
+          "plan": 21872,
+          "stayed": 23121
+        },
+        {
+          "year": 1968,
+          "plan": 24236,
+          "stayed": 25621
+        },
+        {
+          "year": 1969,
+          "plan": 22239,
+          "stayed": 23509
+        },
+        {
+          "year": 1970,
+          "plan": 23031,
+          "stayed": 24346
+        },
+        {
+          "year": 1971,
+          "plan": 26306,
+          "stayed": 27808
+        },
+        {
+          "year": 1972,
+          "plan": 31241,
+          "stayed": 33025
+        },
+        {
+          "year": 1973,
+          "plan": 30076,
+          "stayed": 28299
+        },
+        {
+          "year": 1974,
+          "plan": 32804,
+          "stayed": 20970
+        },
+        {
+          "year": 1975,
+          "plan": 44942,
+          "stayed": 28729
+        },
+        {
+          "year": 1976,
+          "plan": 55652,
+          "stayed": 35575
+        },
+        {
+          "year": 1977,
+          "plan": 51767,
+          "stayed": 33092
+        },
+        {
+          "year": 1978,
+          "plan": 55137,
+          "stayed": 35246
+        },
+        {
+          "year": 1979,
+          "plan": 61527,
+          "stayed": 41773
+        },
+        {
+          "year": 1980,
+          "plan": 76597,
+          "stayed": 55032
+        },
+        {
+          "year": 1981,
+          "plan": 79345,
+          "stayed": 52446
+        },
+        {
+          "year": 1982,
+          "plan": 95548,
+          "stayed": 63155
+        },
+        {
+          "year": 1983,
+          "plan": 116893,
+          "stayed": 77264
+        },
+        {
+          "year": 1984,
+          "plan": 124082,
+          "stayed": 82016
+        },
+        {
+          "year": 1985,
+          "plan": 162845,
+          "stayed": 107637
+        },
+        {
+          "year": 1986,
+          "plan": 192955,
+          "stayed": 127540
+        },
+        {
+          "year": 1987,
+          "plan": 234478,
+          "stayed": 134950
+        },
+        {
+          "year": 1988,
+          "plan": 252413,
+          "stayed": 157316
+        },
+        {
+          "year": 1989,
+          "plan": 332389,
+          "stayed": 207160
+        },
+        {
+          "year": 1990,
+          "plan": 322069,
+          "stayed": 200729
+        },
+        {
+          "year": 1991,
+          "plan": 420189,
+          "stayed": 261881
+        },
+        {
+          "year": 1992,
+          "plan": 452209,
+          "stayed": 281838
+        },
+        {
+          "year": 1993,
+          "plan": 497783,
+          "stayed": 310241
+        },
+        {
+          "year": 1994,
+          "plan": 504362,
+          "stayed": 314342
+        },
+        {
+          "year": 1995,
+          "plan": 693882,
+          "stayed": 432459
+        },
+        {
+          "year": 1996,
+          "plan": 853204,
+          "stayed": 531756
+        },
+        {
+          "year": 1997,
+          "plan": 1137856,
+          "stayed": 709165
+        },
+        {
+          "year": 1998,
+          "plan": 1463045,
+          "stayed": 911837
+        },
+        {
+          "year": 1999,
+          "plan": 1770887,
+          "stayed": 1103698
+        },
+        {
+          "year": 2000,
+          "plan": 1636747,
+          "stayed": 1003217
+        },
+        {
+          "year": 2001,
+          "plan": 1677852,
+          "stayed": 883974
+        },
+        {
+          "year": 2002,
+          "plan": 1673448,
+          "stayed": 688613
+        },
+        {
+          "year": 2003,
+          "plan": 2153464,
+          "stayed": 886136
+        },
+        {
+          "year": 2004,
+          "plan": 2387806,
+          "stayed": 982567
+        },
+        {
+          "year": 2005,
+          "plan": 2505090,
+          "stayed": 1030828
+        },
+        {
+          "year": 2006,
+          "plan": 2900755,
+          "stayed": 1193642
+        },
+        {
+          "year": 2007,
+          "plan": 2977030,
+          "stayed": 1259218
+        },
+        {
+          "year": 2008,
+          "plan": 3050662,
+          "stayed": 793337
+        },
+        {
+          "year": 2009,
+          "plan": 3138547,
+          "stayed": 1003288
+        },
+        {
+          "year": 2010,
+          "plan": 3611319,
+          "stayed": 1154417
+        },
+        {
+          "year": 2011,
+          "plan": 3687584,
+          "stayed": 1178796
+        },
+        {
+          "year": 2012,
+          "plan": 4277716,
+          "stayed": 1367442
+        },
+        {
+          "year": 2013,
+          "plan": 5663203,
+          "stayed": 1810335
+        },
+        {
+          "year": 2014,
+          "plan": 6438403,
+          "stayed": 2058140
+        },
+        {
+          "year": 2015,
+          "plan": 5917787,
+          "stayed": 2086620
+        },
+        {
+          "year": 2016,
+          "plan": 6173479,
+          "stayed": 2336178
+        },
+        {
+          "year": 2017,
+          "plan": 7521248,
+          "stayed": 2846203
+        },
+        {
+          "year": 2018,
+          "plan": 7191499,
+          "stayed": 2721419
+        },
+        {
+          "year": 2019,
+          "plan": 9455840,
+          "stayed": 3578295
+        },
+        {
+          "year": 2020,
+          "plan": 11195604,
+          "stayed": 4236659
+        },
+        {
+          "year": 2021,
+          "plan": 14409343,
+          "stayed": 5452808
+        },
+        {
+          "year": 2022,
+          "plan": 13047435,
+          "stayed": 4465256
+        },
+        {
+          "year": 2023,
+          "plan": 14902761,
+          "stayed": 5639067
+        },
+        {
+          "year": 2024,
+          "plan": 18631384,
+          "stayed": 7049943
+        },
+        {
+          "year": 2025,
+          "plan": 21962671,
+          "stayed": 8310471
+        },
+        {
+          "year": 2026,
+          "plan": 23794104,
+          "stayed": 9003469
+        }
+      ],
+      "1990": [
+        {
+          "year": 1989,
+          "plan": 10000,
+          "stayed": 10000
+        },
+        {
+          "year": 1990,
+          "plan": 9520,
+          "stayed": 9520
+        },
+        {
+          "year": 1991,
+          "plan": 12420,
+          "stayed": 12420
+        },
+        {
+          "year": 1992,
+          "plan": 13367,
+          "stayed": 13367
+        },
+        {
+          "year": 1993,
+          "plan": 14714,
+          "stayed": 14714
+        },
+        {
+          "year": 1994,
+          "plan": 14909,
+          "stayed": 14909
+        },
+        {
+          "year": 1995,
+          "plan": 20511,
+          "stayed": 20511
+        },
+        {
+          "year": 1996,
+          "plan": 25220,
+          "stayed": 25220
+        },
+        {
+          "year": 1997,
+          "plan": 33634,
+          "stayed": 33634
+        },
+        {
+          "year": 1998,
+          "plan": 43247,
+          "stayed": 43247
+        },
+        {
+          "year": 1999,
+          "plan": 52346,
+          "stayed": 52346
+        },
+        {
+          "year": 2000,
+          "plan": 48381,
+          "stayed": 47581
+        },
+        {
+          "year": 2001,
+          "plan": 49596,
+          "stayed": 41925
+        },
+        {
+          "year": 2002,
+          "plan": 49466,
+          "stayed": 32660
+        },
+        {
+          "year": 2003,
+          "plan": 63655,
+          "stayed": 42028
+        },
+        {
+          "year": 2004,
+          "plan": 70582,
+          "stayed": 46601
+        },
+        {
+          "year": 2005,
+          "plan": 74049,
+          "stayed": 48890
+        },
+        {
+          "year": 2006,
+          "plan": 85744,
+          "stayed": 56612
+        },
+        {
+          "year": 2007,
+          "plan": 87999,
+          "stayed": 59722
+        },
+        {
+          "year": 2008,
+          "plan": 90175,
+          "stayed": 37626
+        },
+        {
+          "year": 2009,
+          "plan": 92773,
+          "stayed": 47584
+        },
+        {
+          "year": 2010,
+          "plan": 106748,
+          "stayed": 54752
+        },
+        {
+          "year": 2011,
+          "plan": 109002,
+          "stayed": 55908
+        },
+        {
+          "year": 2012,
+          "plan": 126446,
+          "stayed": 64855
+        },
+        {
+          "year": 2013,
+          "plan": 167400,
+          "stayed": 85861
+        },
+        {
+          "year": 2014,
+          "plan": 190315,
+          "stayed": 97613
+        },
+        {
+          "year": 2015,
+          "plan": 174926,
+          "stayed": 98964
+        },
+        {
+          "year": 2016,
+          "plan": 182484,
+          "stayed": 110800
+        },
+        {
+          "year": 2017,
+          "plan": 222323,
+          "stayed": 134990
+        },
+        {
+          "year": 2018,
+          "plan": 212576,
+          "stayed": 129071
+        },
+        {
+          "year": 2019,
+          "plan": 279508,
+          "stayed": 169711
+        },
+        {
+          "year": 2020,
+          "plan": 330934,
+          "stayed": 200936
+        },
+        {
+          "year": 2021,
+          "plan": 425930,
+          "stayed": 258616
+        },
+        {
+          "year": 2022,
+          "plan": 385673,
+          "stayed": 211778
+        },
+        {
+          "year": 2023,
+          "plan": 440515,
+          "stayed": 267450
+        },
+        {
+          "year": 2024,
+          "plan": 550731,
+          "stayed": 334365
+        },
+        {
+          "year": 2025,
+          "plan": 649201,
+          "stayed": 394149
+        },
+        {
+          "year": 2026,
+          "plan": 703337,
+          "stayed": 427016
+        }
+      ]
+    },
+    "outlook": {
+      "normal_pct": 16.8,
+      "now": {
+        "month": "2026-12-01",
+        "crashes": 2,
+        "times": 14
+      },
+      "sell": {
+        "month": "2028-07-01",
+        "crashes": 3,
+        "times": 14
+      },
+      "year_early": {
+        "month": "2027-07-01",
+        "crashes": 1,
+        "times": 14
+      },
+      "highest": {
+        "month": "2028-12-01",
+        "crashes": 7,
+        "times": 14
+      },
+      "danger_from": "2028-11-01",
+      "danger_to": "2029-03-01",
+      "months": [
+        {
+          "month": "2024-01-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2024-02-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2024-03-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2024-04-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2024-05-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2024-06-01",
+          "crashes": 0,
+          "times": 14
+        },
+        {
+          "month": "2024-07-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2024-08-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2024-09-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2024-10-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2024-11-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2024-12-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2025-01-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2025-02-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2025-03-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2025-04-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2025-05-01",
+          "crashes": 3,
+          "times": 14
+        },
+        {
+          "month": "2025-06-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2025-07-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2025-08-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2025-09-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2025-10-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2025-11-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2025-12-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2026-01-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2026-02-01",
+          "crashes": 0,
+          "times": 14
+        },
+        {
+          "month": "2026-03-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2026-04-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2026-05-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2026-06-01",
+          "crashes": 0,
+          "times": 14
+        },
+        {
+          "month": "2026-07-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2026-08-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2026-09-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2026-10-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2026-11-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2026-12-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2027-01-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2027-02-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2027-03-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2027-04-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2027-05-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2027-06-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2027-07-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2027-08-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2027-09-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2027-10-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2027-11-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2027-12-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2028-01-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2028-02-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2028-03-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2028-04-01",
+          "crashes": 3,
+          "times": 14
+        },
+        {
+          "month": "2028-05-01",
+          "crashes": 3,
+          "times": 14
+        },
+        {
+          "month": "2028-06-01",
+          "crashes": 3,
+          "times": 14
+        },
+        {
+          "month": "2028-07-01",
+          "crashes": 3,
+          "times": 14
+        },
+        {
+          "month": "2028-08-01",
+          "crashes": 3,
+          "times": 14
+        },
+        {
+          "month": "2028-09-01",
+          "crashes": 3,
+          "times": 14
+        },
+        {
+          "month": "2028-10-01",
+          "crashes": 4,
+          "times": 14
+        },
+        {
+          "month": "2028-11-01",
+          "crashes": 6,
+          "times": 14
+        },
+        {
+          "month": "2028-12-01",
+          "crashes": 7,
+          "times": 14
+        },
+        {
+          "month": "2029-01-01",
+          "crashes": 6,
+          "times": 14
+        },
+        {
+          "month": "2029-02-01",
+          "crashes": 6,
+          "times": 14
+        },
+        {
+          "month": "2029-03-01",
+          "crashes": 5,
+          "times": 14
+        },
+        {
+          "month": "2029-04-01",
+          "crashes": 4,
+          "times": 14
+        },
+        {
+          "month": "2029-05-01",
+          "crashes": 4,
+          "times": 14
+        },
+        {
+          "month": "2029-06-01",
+          "crashes": 4,
+          "times": 14
+        },
+        {
+          "month": "2029-07-01",
+          "crashes": 4,
+          "times": 14
+        },
+        {
+          "month": "2029-08-01",
+          "crashes": 5,
+          "times": 14
+        },
+        {
+          "month": "2029-09-01",
+          "crashes": 5,
+          "times": 14
+        },
+        {
+          "month": "2029-10-01",
+          "crashes": 5,
+          "times": 14
+        },
+        {
+          "month": "2029-11-01",
+          "crashes": 5,
+          "times": 14
+        },
+        {
+          "month": "2029-12-01",
+          "crashes": 3,
+          "times": 14
+        },
+        {
+          "month": "2030-01-01",
+          "crashes": 5,
+          "times": 14
+        },
+        {
+          "month": "2030-02-01",
+          "crashes": 4,
+          "times": 14
+        },
+        {
+          "month": "2030-03-01",
+          "crashes": 3,
+          "times": 14
+        },
+        {
+          "month": "2030-04-01",
+          "crashes": 5,
+          "times": 14
+        },
+        {
+          "month": "2030-05-01",
+          "crashes": 4,
+          "times": 14
+        },
+        {
+          "month": "2030-06-01",
+          "crashes": 4,
+          "times": 14
+        },
+        {
+          "month": "2030-07-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2030-08-01",
+          "crashes": 3,
+          "times": 14
+        },
+        {
+          "month": "2030-09-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2030-10-01",
+          "crashes": 2,
+          "times": 14
+        },
+        {
+          "month": "2030-11-01",
+          "crashes": 1,
+          "times": 14
+        },
+        {
+          "month": "2030-12-01",
+          "crashes": 1,
+          "times": 14
+        }
+      ],
+      "cycle_year": 5
+    },
+    "cycles": [
+      {
+        "year": "1930",
+        "trades": [
+          {
+            "sold": "1930-07-02",
+            "bought_back": "1931-02-17",
+            "price_pct": -16.7,
+            "days_out": 230,
+            "below_high_pct": -35.8,
+            "shares_after": 1.19
+          },
+          {
+            "sold": "1931-02-18",
+            "bought_back": "1931-06-25",
+            "price_pct": -12.8,
+            "days_out": 127,
+            "below_high_pct": -33.6,
+            "shares_after": 1.13
+          },
+          {
+            "sold": "1931-06-26",
+            "bought_back": "1931-10-09",
+            "price_pct": -31.3,
+            "days_out": 105,
+            "below_high_pct": -29.8,
+            "shares_after": 1.44
+          },
+          {
+            "sold": "1931-10-13",
+            "bought_back": "1932-07-26",
+            "price_pct": -46.5,
+            "days_out": 287,
+            "below_high_pct": -44.5,
+            "shares_after": 1.79
+          },
+          {
+            "sold": "1932-07-27",
+            "bought_back": "1932-08-09",
+            "price_pct": 30.3,
+            "days_out": 13,
+            "below_high_pct": -60.3,
+            "shares_after": 0.76
+          },
+          {
+            "sold": "1932-08-15",
+            "bought_back": "1932-09-08",
+            "price_pct": 20.6,
+            "days_out": 24,
+            "below_high_pct": -47.9,
+            "shares_after": 0.83
+          }
+        ],
+        "stayed": 4557,
+        "plan": 10010,
+        "until": "1932",
+        "shares_after": 2.2,
+        "july_shares_after": 1.63
+      },
+      {
+        "year": "1937",
+        "trades": [
+          {
+            "sold": "1937-07-02",
+            "bought_back": "1938-04-19",
+            "price_pct": -35.6,
+            "days_out": 291,
+            "below_high_pct": -15.9,
+            "shares_after": 1.5
+          },
+          {
+            "sold": "1938-04-20",
+            "bought_back": "1938-06-27",
+            "price_pct": 11.9,
+            "days_out": 68,
+            "below_high_pct": -42.2,
+            "shares_after": 0.89
+          },
+          {
+            "sold": "1939-01-27",
+            "bought_back": "1939-09-06",
+            "price_pct": 5.6,
+            "days_out": 222,
+            "below_high_pct": -14.7,
+            "shares_after": 0.92
+          }
+        ],
+        "stayed": 9279,
+        "plan": 11352,
+        "until": "1939",
+        "shares_after": 1.22,
+        "july_shares_after": 1.33
+      },
+      {
+        "year": "1944",
+        "trades": [
+          {
+            "sold": "1946-08-28",
+            "bought_back": "1946-09-26",
+            "price_pct": -8.7,
+            "days_out": 29,
+            "below_high_pct": -13.1,
+            "shares_after": 1.09
+          }
+        ],
+        "stayed": 12729,
+        "plan": 13893,
+        "until": "1946",
+        "shares_after": 1.09,
+        "july_shares_after": 0.79
+      },
+      {
+        "year": "1951",
+        "trades": [
+          {
+            "sold": "1953-06-10",
+            "bought_back": "1953-09-10",
+            "price_pct": -0.6,
+            "days_out": 92,
+            "below_high_pct": -11.7,
+            "shares_after": 1.0
+          }
+        ],
+        "stayed": 12574,
+        "plan": 12511,
+        "until": "1953",
+        "shares_after": 1.0,
+        "july_shares_after": 0.81
+      },
+      {
+        "year": "1958",
+        "trades": [
+          {
+            "sold": "1960-03-07",
+            "bought_back": "1960-09-22",
+            "price_pct": 0.6,
+            "days_out": 199,
+            "below_high_pct": -11.0,
+            "shares_after": 0.99
+          }
+        ],
+        "stayed": 12965,
+        "plan": 12824,
+        "until": "1960",
+        "shares_after": 0.99,
+        "july_shares_after": 0.78
+      },
+      {
+        "year": "1965",
+        "trades": [
+          {
+            "sold": "1966-05-17",
+            "bought_back": "1967-02-15",
+            "price_pct": 5.5,
+            "days_out": 274,
+            "below_high_pct": -11.1,
+            "shares_after": 0.96
+          }
+        ],
+        "stayed": 12319,
+        "plan": 11781,
+        "until": "1967",
+        "shares_after": 0.96,
+        "july_shares_after": 1.07
+      },
+      {
+        "year": "1972",
+        "trades": [
+          {
+            "sold": "1973-04-30",
+            "bought_back": "1974-09-17",
+            "price_pct": -37.0,
+            "days_out": 505,
+            "below_high_pct": -11.0,
+            "shares_after": 1.65
+          }
+        ],
+        "stayed": 6838,
+        "plan": 11309,
+        "until": "1974",
+        "shares_after": 1.65,
+        "july_shares_after": 1.02
+      },
+      {
+        "year": "1979",
+        "trades": [
+          {
+            "sold": "1979-10-26",
+            "bought_back": "1980-07-08",
+            "price_pct": 17.2,
+            "days_out": 256,
+            "below_high_pct": -9.6,
+            "shares_after": 0.89
+          },
+          {
+            "sold": "1981-08-25",
+            "bought_back": "1981-09-29",
+            "price_pct": -7.3,
+            "days_out": 35,
+            "below_high_pct": -11.0,
+            "shares_after": 1.09
+          }
+        ],
+        "stayed": 12733,
+        "plan": 12315,
+        "until": "1981",
+        "shares_after": 0.97,
+        "july_shares_after": 0.86
+      },
+      {
+        "year": "1986",
+        "trades": [
+          {
+            "sold": "1987-10-16",
+            "bought_back": "1988-03-09",
+            "price_pct": -4.8,
+            "days_out": 145,
+            "below_high_pct": -16.1,
+            "shares_after": 1.06
+          },
+          {
+            "sold": "1988-03-10",
+            "bought_back": "1988-09-12",
+            "price_pct": 1.0,
+            "days_out": 186,
+            "below_high_pct": -21.7,
+            "shares_after": 1.0
+          }
+        ],
+        "stayed": 11436,
+        "plan": 12128,
+        "until": "1988",
+        "shares_after": 1.06,
+        "july_shares_after": 0.81
+      },
+      {
+        "year": "1993",
+        "trades": [],
+        "stayed": 13777,
+        "plan": 13777,
+        "until": "1995",
+        "shares_after": 1,
+        "july_shares_after": 0.96
+      },
+      {
+        "year": "2000",
+        "trades": [
+          {
+            "sold": "2000-10-12",
+            "bought_back": "2001-12-06",
+            "price_pct": -12.2,
+            "days_out": 420,
+            "below_high_pct": -12.9,
+            "shares_after": 1.17
+          },
+          {
+            "sold": "2001-12-07",
+            "bought_back": "2002-08-23",
+            "price_pct": -18.8,
+            "days_out": 259,
+            "below_high_pct": -16.1,
+            "shares_after": 1.23
+          },
+          {
+            "sold": "2002-08-26",
+            "bought_back": "2002-09-09",
+            "price_pct": -4.7,
+            "days_out": 14,
+            "below_high_pct": -20.0,
+            "shares_after": 1.05
+          }
+        ],
+        "stayed": 6328,
+        "plan": 9584,
+        "until": "2002",
+        "shares_after": 1.51,
+        "july_shares_after": 1.48
+      },
+      {
+        "year": "2007",
+        "trades": [
+          {
+            "sold": "2007-11-27",
+            "bought_back": "2008-12-09",
+            "price_pct": -37.8,
+            "days_out": 378,
+            "below_high_pct": -8.7,
+            "shares_after": 1.59
+          },
+          {
+            "sold": "2008-12-10",
+            "bought_back": "2009-03-24",
+            "price_pct": -10.4,
+            "days_out": 104,
+            "below_high_pct": -40.0,
+            "shares_after": 1.11
+          },
+          {
+            "sold": "2009-03-25",
+            "bought_back": "2009-06-15",
+            "price_pct": 13.5,
+            "days_out": 82,
+            "below_high_pct": -43.0,
+            "shares_after": 0.88
+          },
+          {
+            "sold": "2009-06-23",
+            "bought_back": "2009-09-17",
+            "price_pct": 19.0,
+            "days_out": 86,
+            "below_high_pct": -32.3,
+            "shares_after": 0.84
+          }
+        ],
+        "stayed": 7382,
+        "plan": 9502,
+        "until": "2009",
+        "shares_after": 1.29,
+        "july_shares_after": 1.31
+      },
+      {
+        "year": "2014",
+        "trades": [
+          {
+            "sold": "2015-08-25",
+            "bought_back": "2016-10-03",
+            "price_pct": 15.7,
+            "days_out": 405,
+            "below_high_pct": -12.4,
+            "shares_after": 0.84
+          }
+        ],
+        "stayed": 11486,
+        "plan": 9703,
+        "until": "2016",
+        "shares_after": 0.84,
+        "july_shares_after": 0.98
+      },
+      {
+        "year": "2021",
+        "trades": [
+          {
+            "sold": "2022-02-23",
+            "bought_back": "2023-06-09",
+            "price_pct": 1.7,
+            "days_out": 471,
+            "below_high_pct": -11.9,
+            "shares_after": 1.0
+          }
+        ],
+        "stayed": 10678,
+        "plan": 10679,
+        "until": "2023",
+        "shares_after": 1.0,
+        "july_shares_after": 1.17
+      }
+    ],
+    "signs": [
+      {
+        "name": "10% off the high",
+        "on": false,
+        "plan": true,
+        "now": "6.2% below the highest close of the last year. Turns on at 7,037"
+      },
+      {
+        "name": "Below the 200-day average",
+        "on": true,
+        "plan": true,
+        "now": "1.0% below it. The average is 7,402"
+      },
+      {
+        "name": "Trend alarm",
+        "on": false,
+        "plan": false,
+        "now": "Checked at month end. Says stocks. It has its own emails"
+      },
+      {
+        "name": "Jobs",
+        "on": false,
+        "plan": false,
+        "now": "Recession alarm at 0.00, rings at 0.50"
+      },
+      {
+        "name": "Interest rates",
+        "on": false,
+        "plan": false,
+        "now": "10-year bonds pay 1.1 points more than T-bills"
+      },
+      {
+        "name": "Company debt",
+        "on": false,
+        "plan": false,
+        "now": "Lenders charge riskier companies 1.5 points extra"
+      }
+    ]
+  },
+  "updated_at": "2026-12-30T21:30:00-05:00",
+  "readings": [
+    {
+      "topic": "Jobs",
+      "now": "Recession alarm at 0.00, rings at 0.50",
+      "meaning": "No sign of a recession in the job market.",
+      "mood": "good"
+    },
+    {
+      "topic": "Interest rates",
+      "now": "10-year bonds pay 1.1 points more than T-bills",
+      "meaning": "Normal. The warning sign is when they pay less.",
+      "mood": "good"
+    },
+    {
+      "topic": "Company debt",
+      "now": "Lenders charge riskier companies 1.5 points extra",
+      "meaning": "Less than usual for the last 3 years: lenders are relaxed.",
+      "mood": "good"
+    },
+    {
+      "topic": "Inflation",
+      "now": "Prices up 4.1% in a year",
+      "meaning": "Well above the Fed's 2% goal, so rate cuts are less likely.",
+      "mood": "bad"
+    },
+    {
+      "topic": "T-bills",
+      "now": "Pay 4.1% a year",
+      "meaning": "What you earn while waiting in cash.",
+      "mood": "neutral"
+    },
+    {
+      "topic": "Small vs. big traders",
+      "now": "Last week small traders bought much more than usual, big funds sold much more than usual",
+      "meaning": "They are on opposite sides. Interesting, but this site has not tested whether it predicts anything.",
+      "mood": "neutral"
+    },
+    {
+      "topic": "Computer model",
+      "now": "36% chance of a rough 6 months",
+      "meaning": "Don't lean on it. Given a rough and a calm month, it picks the rough one 54% of the time. A coin flip gets 50%.",
+      "mood": "neutral"
+    }
+  ],
+  "readings_as_of": "2026-12-28"
+}

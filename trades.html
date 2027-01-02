@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://ffuwqllmvvgpwjdtmmlm.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Every trade · TradeBot</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <nav id="nav"></nav>
+  <main>
+    <h1>Every trade</h1>
+    <p class="subtitle">What the bot bought, why, and how it ended. Pretend money only.</p>
+    <div id="verdict"></div>
+    <section class="kpis" id="kpis"></section>
+    <div class="card">
+      <div class="card-head"><h2>What works and what doesn't</h2></div>
+      <div id="ideas"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Trades</h2></div>
+      <div class="filters">
+        <div><label for="part">Part</label><select id="part"></select></div>
+        <div><label for="result">Result</label><select id="result"></select></div>
+        <div><label for="find">Search</label><input type="text" id="find" placeholder="Ticker or reason" autocomplete="off"></div>
+      </div>
+      <p id="note"></p>
+      <div id="list"></div>
+      <p><button class="btn" id="more" type="button" hidden>Show more</button></p>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Download the data</h2></div>
+      <p><button class="btn primary" id="csv" type="button">This list (CSV)</button> <button class="btn" id="csv-all" type="button">Everything (CSV)</button> <button class="btn" id="json-all" type="button">Everything (JSON)</button></p>
+      <p class="muted">CSV opens in Excel or Google Sheets. "Everything" also has the random trades the ideas are compared with.</p>
+      <details><summary class="muted">Use it from your own code</summary><p>The data is the <code>all_trades</code> view in Supabase. This key can only read.</p><pre id="code" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details>
+    </div>
+  </main>
+  <script type="module" src="assets/trades.js"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://ffuwqllmvvgpwjdtmmlm.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>TradeBot — Boomers</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <nav id="nav"></nav>
+  <main>
+    <h1>Boomers</h1>
+    <p class="subtitle" id="sub">What ordinary people online are excited or scared about. Checked every 5 minutes while the market is open.</p>
+    <div id="verdict"></div>
+    <div class="card">
+      <div class="card-head"><h2>The Boomers account</h2></div>
+      <div id="account"></div>
+      <p class="muted">$100,000 of pretend money that only follows what people say online. It buys stocks people are hopeful about and discuss in at least 2 places, and skips tiny stocks and ones that already shot up. It sells at a 25% gain, a 20% loss, or when people turn against the stock.</p>
+      <div class="btn-row"><a class="btn" href="bot.html#crowd">See its stocks and prices</a></div>
+      <details class="rest"><summary>How did this do in the past?</summary>
+        <p><b>Badly, most of the time.</b> The same rules on WallStreetBets' daily mood lists:</p>
+        <table class="shown"><thead><tr><th>Period</th><th class="num">Boomers</th><th class="num">S&amp;P 500</th></tr></thead><tbody>
+          <tr><td>Apr 2021 to Apr 2023</td><td class="num neg">−22.5%</td><td class="num pos">+2.6%</td></tr>
+          <tr><td>Oct to Dec 2025</td><td class="num neg">−12.3%</td><td class="num pos">+3.7%</td></tr>
+          <tr><td>2026</td><td class="num pos">+27.3%</td><td class="num pos">+7.5%</td></tr></tbody></table>
+        <p class="muted">The rules were chosen on 2026, so that row flatters them. In the first period the money fell 66% from its high. All 15 versions we tried lost money there. This bot is here to see if following the crowd works live, with more places to listen. Don't copy it.</p>
+      </details>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Where it listens</h2></div>
+      <div id="sources"></div>
+      <p class="muted">Checks run every 5 minutes while the market is open, every 15 minutes before and after it (7 AM to 8 PM New York time), and every hour at night and on weekends. On StockTwits, stocks it owns are read about every 10 minutes and the others take turns, because StockTwits limits how often we may ask. Only counts are kept for good, never names.</p>
+      <p class="muted">Facebook, X, Discord and TikTok don't let programs read posts for free, so they are missing.</p>
+    </div>
+    <section class="kpis" id="kpis"></section>
+    <div class="card">
+      <div class="card-head"><h2>Groups of stocks</h2></div>
+      <div id="themes"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Stocks people are talking about</h2></div>
+      <div style="max-width:340px;margin-bottom:10px"><label for="show">Show</label><select id="show">
+        <option value="buzz">Sudden surges first</option><option value="mentions">Most talked about first</option>
+        <option value="traps">Bad-data retail traps (brokers absent)</option><option value="pro">Broker / institutional backing</option>
+        <option value="up">Crowd thinks it goes up</option><option value="down">Crowd thinks it goes down</option>
+        <option value="tip">Mostly tips</option><option value="fear">Mostly fear</option><option value="vibe">Mostly a vibe</option></select></div>
+      <div id="stocks"></div>
+      <p class="muted"><b>Tip</b>: telling others what to buy. <b>Fear</b>: worry, selling or crash talk. <b>Vibe</b>: a feeling with no reason, like rockets and "to the moon". Sorted by simple word lists, so jokes and sarcasm fool it. <b>People say</b> counts two votes, StockTwits and Reddit. If they disagree, the crowd is split. <b>On</b> lists where people are talking about it; Yahoo means its list of most looked-up stocks, and forums means the smaller ones together. Reddit and 4chan counts from <a href="https://apewisdom.io" target="_blank" rel="noopener noreferrer">ApeWisdom</a>, Reddit mood from <a href="https://tradestie.com" target="_blank" rel="noopener noreferrer">Tradestie</a>.</p>
+    </div>
+    <div class="card" id="posts-card">
+      <div class="card-head"><h2>Read the posts</h2></div>
+      <div class="post-pick"><div><label for="post-stock">Stock</label><select id="post-stock"></select></div>
+        <div><label for="post-source">From</label><select id="post-source"><option value="">Everywhere</option><option>StockTwits</option><option>Bluesky</option><option>TradingView</option><option>Seeking Alpha</option><option>Motley Fool</option><option>Hacker News</option><option>Mastodon</option><option>News</option></select></div></div>
+      <div id="reddit"></div>
+      <div id="posts"></div>
+      <h3>A year of Reddit talk</h3>
+      <p class="muted">Comments a day on WallStreetBets, from <a href="https://tradestie.com" target="_blank" rel="noopener noreferrer">Tradestie</a>.</p>
+      <div id="history"></div>
+      <p class="muted">Posts are copied from the last check, newest first. Strangers wrote these. Some are jokes, and some want you to buy what they own.</p>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2>Retail “bad data” vs. brokers &amp; professionals</h2>
+        <div class="spacer"></div>
+        <a class="btn" href="research.html">Open 5-pillar forensic lab →</a>
+      </div>
+      <p class="muted" style="margin-top:0">
+        Separates non-professional hype (Reddit surges, StockTwits <i>vibe/tips</i>, recycled news, sub-$5 lottery stocks, morning market-order rushes, and FINRA off-exchange wholesaler internalization) from institutional broker execution (lit exchanges, 3:30–4:00 PM closing-bell auctions, intraday VWAP support, and sector confirmation).
+      </p>
+      <div id="forensics-highlights"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Has the crowd been right?</h2></div>
+      <p class="muted">Every trading day around 3:10 PM New York time, each stock with a sudden surge (3 times its usual talk) and a clear mood goes on the record. Then we see if it beat the S&amp;P 500 by the next day's close. "Down" calls win when the stock does worse.</p>
+      <div id="score"></div>
+      <h3>Latest calls (with broker forensic check)</h3>
+      <div id="calls"></div>
+    </div>
+  </main>
+  <script type="module" src="assets/crowd.js"></script>
+</body>
+</html>
