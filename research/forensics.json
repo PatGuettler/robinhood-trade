@@ -1,7 +1,7 @@
 {
  "as_of": "2027-01-01",
  "summary": {
-  "tickers_audited": 34,
+  "tickers_audited": 33,
   "bad_data_traps_flagged": 2,
   "pro_backed_accumulations": 2,
   "crowd_calls_audited": 4,
@@ -213,16 +213,16 @@
    "ret_5d_pct": 4.4,
    "sector_ret_5d_pct": -1.5,
    "median_dollar_vol_m": 7.7,
-   "retail_bad_data_score": 37.0,
+   "retail_bad_data_score": 37.1,
    "pro_conviction_score": 48.6,
-   "participant_dominance": -11.6,
+   "participant_dominance": -11.5,
    "pro_direction": "sidelines",
    "forensic_regime": "BALANCED_PARTICIPATION",
    "bot_action": "HOLD_CORE_RULES",
    "social": {
     "reddit_mentions": 7,
-    "reddit_buzz_x": 2.58,
-    "stocktwits_msgs": 0,
+    "reddit_buzz_x": 2.59,
+    "stocktwits_msgs": 5,
     "mood": "quiet",
     "bull_pct": 50.0,
     "tip_pct": 0.0,
@@ -272,9 +272,9 @@
    "ret_5d_pct": -1.09,
    "sector_ret_5d_pct": -1.5,
    "median_dollar_vol_m": 0.2,
-   "retail_bad_data_score": 34.0,
+   "retail_bad_data_score": 33.5,
    "pro_conviction_score": 19.7,
-   "participant_dominance": 14.3,
+   "participant_dominance": 13.8,
    "pro_direction": "sidelines",
    "forensic_regime": "BALANCED_PARTICIPATION",
    "bot_action": "HOLD_CORE_RULES",
@@ -287,7 +287,7 @@
     "tip_pct": 0.0,
     "fear_pct": 0.0,
     "vibe_pct": 0.0,
-    "z_attn": 0.4,
+    "z_attn": 0.14,
     "stale_news_chase": false
    },
    "finra_trf": {
@@ -402,7 +402,7 @@
     "tip_pct": 3.3,
     "fear_pct": 13.3,
     "vibe_pct": 3.3,
-    "z_attn": 0.71,
+    "z_attn": 0.67,
     "stale_news_chase": false
    },
    "finra_trf": {
@@ -502,9 +502,9 @@
    "ret_5d_pct": -6.83,
    "sector_ret_5d_pct": -2.18,
    "median_dollar_vol_m": 4207.7,
-   "retail_bad_data_score": 23.9,
+   "retail_bad_data_score": 22.1,
    "pro_conviction_score": 0.0,
-   "participant_dominance": 23.9,
+   "participant_dominance": 22.1,
    "pro_direction": "sidelines",
    "forensic_regime": "BALANCED_PARTICIPATION",
    "bot_action": "HOLD_CORE_RULES",
@@ -517,7 +517,7 @@
     "tip_pct": 20.0,
     "fear_pct": 20.0,
     "vibe_pct": 3.3,
-    "z_attn": 1.26,
+    "z_attn": 0.26,
     "stale_news_chase": false
    },
    "finra_trf": {
@@ -559,9 +559,9 @@
    "ret_5d_pct": 4.46,
    "sector_ret_5d_pct": 4.46,
    "median_dollar_vol_m": 1703.1,
-   "retail_bad_data_score": 21.5,
+   "retail_bad_data_score": 21.6,
    "pro_conviction_score": 29.7,
-   "participant_dominance": -8.2,
+   "participant_dominance": -8.1,
    "pro_direction": "distributing",
    "forensic_regime": "BALANCED_PARTICIPATION",
    "bot_action": "HOLD_CORE_RULES",
@@ -574,7 +574,7 @@
     "tip_pct": 16.7,
     "fear_pct": 20.0,
     "vibe_pct": 6.7,
-    "z_attn": -0.09,
+    "z_attn": 0.06,
     "stale_news_chase": false
    },
    "finra_trf": {
@@ -676,9 +676,9 @@
    "ret_5d_pct": -3.08,
    "sector_ret_5d_pct": -4.57,
    "median_dollar_vol_m": 3821.8,
-   "retail_bad_data_score": 20.3,
+   "retail_bad_data_score": 20.4,
    "pro_conviction_score": 52.1,
-   "participant_dominance": -31.8,
+   "participant_dominance": -31.7,
    "pro_direction": "distributing",
    "forensic_regime": "BALANCED_PARTICIPATION",
    "bot_action": "HOLD_CORE_RULES",
@@ -691,7 +691,7 @@
     "tip_pct": 33.3,
     "fear_pct": 0.0,
     "vibe_pct": 11.1,
-    "z_attn": 0.43,
+    "z_attn": 0.45,
     "stale_news_chase": false
    },
    "finra_trf": {
@@ -919,7 +919,7 @@
     "tip_pct": 31.2,
     "fear_pct": 12.5,
     "vibe_pct": 6.2,
-    "z_attn": -0.18,
+    "z_attn": -0.17,
     "stale_news_chase": false
    },
    "finra_trf": {
@@ -1267,7 +1267,7 @@
     "tip_pct": 16.7,
     "fear_pct": 13.3,
     "vibe_pct": 0.0,
-    "z_attn": -0.43,
+    "z_attn": -0.47,
     "stale_news_chase": false
    },
    "finra_trf": {
@@ -1310,9 +1310,9 @@
    "ret_5d_pct": -2.18,
    "sector_ret_5d_pct": -2.18,
    "median_dollar_vol_m": 26666.8,
-   "retail_bad_data_score": 14.5,
+   "retail_bad_data_score": 14.3,
    "pro_conviction_score": 63.1,
-   "participant_dominance": -48.6,
+   "participant_dominance": -48.8,
    "pro_direction": "sidelines",
    "forensic_regime": "BALANCED_PARTICIPATION",
    "bot_action": "HOLD_CORE_RULES",
@@ -1325,7 +1325,7 @@
     "tip_pct": 3.3,
     "fear_pct": 3.3,
     "vibe_pct": 0.0,
-    "z_attn": 0.71,
+    "z_attn": 0.65,
     "stale_news_chase": false
    },
    "finra_trf": {
@@ -1356,65 +1356,6 @@
     "Reddit buzz 0.7x usual (28 posts); StockTwits mood 'quiet' (tips 3%, vibe 0%, fear 3%)",
     "Heavy retail wholesaler routing: 41.0% off-exchange TRF, 62.5% dealer short internalization, 0.22% RegSHO short-exempt",
     "Strong institutional closing auction: 13.9% of volume in final 30m (Open/Close ratio 1.29x)"
-   ]
-  },
-  {
-   "ticker": "NFLX",
-   "name": "Netflix",
-   "theme": "Other",
-   "sector_etf": "SPY",
-   "price": 62.34,
-   "ret_1d_pct": 0.1,
-   "ret_5d_pct": -3.72,
-   "sector_ret_5d_pct": -1.5,
-   "median_dollar_vol_m": 2270.6,
-   "retail_bad_data_score": 14.3,
-   "pro_conviction_score": 84.9,
-   "participant_dominance": -70.6,
-   "pro_direction": "sidelines",
-   "forensic_regime": "BALANCED_PARTICIPATION",
-   "bot_action": "HOLD_CORE_RULES",
-   "social": {
-    "reddit_mentions": 6,
-    "reddit_buzz_x": 2.62,
-    "stocktwits_msgs": 30,
-    "mood": "up",
-    "bull_pct": 80.0,
-    "tip_pct": 16.7,
-    "fear_pct": 10.0,
-    "vibe_pct": 0.0,
-    "z_attn": 0.0,
-    "stale_news_chase": false
-   },
-   "finra_trf": {
-    "as_of": "2026-12-31",
-    "trf_off_exchange_pct": 39.7,
-    "lit_exchange_pct": 60.3,
-    "dealer_short_ratio_pct": 27.0,
-    "short_exempt_pct": 0.56,
-    "z_finra_short": -1.64
-   },
-   "session_clock": {
-    "ext_hours_vol_pct": 0.0,
-    "open_30m_vol_pct": 15.7,
-    "close_30m_vol_pct": 17.3,
-    "open_to_close_ratio": 0.91,
-    "vwap_diff_pct": 0.65,
-    "below_5d_vwap": true,
-    "gap_and_fade": false,
-    "closing_bell_bid": true
-   },
-   "mandate_flags": {
-    "sub_5_penny": false,
-    "thin_liquidity": false,
-    "leveraged_retail_etf": false,
-    "name_confusion_trap": false
-   },
-   "evidence": [
-    "Reddit buzz 2.6x usual (6 posts); StockTwits mood 'up' (tips 17%, vibe 0%, fear 10%)",
-    "High lit-exchange institutional execution (60.3% lit vs. 39.7% off-exchange TRF)",
-    "Strong institutional closing auction: 17.3% of volume in final 30m (Open/Close ratio 0.91x)",
-    "Institutional closing bid: ramped into 4:00 PM bell and held +0.65% vs. session VWAP"
    ]
   },
   {
@@ -1483,22 +1424,22 @@
    "ret_5d_pct": -1.34,
    "sector_ret_5d_pct": -1.34,
    "median_dollar_vol_m": 2419.1,
-   "retail_bad_data_score": 12.5,
+   "retail_bad_data_score": 12.8,
    "pro_conviction_score": 36.8,
-   "participant_dominance": -24.3,
+   "participant_dominance": -24.0,
    "pro_direction": "distributing",
-   "forensic_regime": "BALANCED_PARTICIPATION",
-   "bot_action": "HOLD_CORE_RULES",
+   "forensic_regime": "CONFIRMED_RISK_OFF",
+   "bot_action": "STAY_IN_SGOV_TBILLS",
    "social": {
     "reddit_mentions": 2,
     "reddit_buzz_x": 0.89,
     "stocktwits_msgs": 30,
-    "mood": "quiet",
-    "bull_pct": 40.0,
+    "mood": "down",
+    "bull_pct": 28.6,
     "tip_pct": 16.7,
     "fear_pct": 16.7,
     "vibe_pct": 3.3,
-    "z_attn": 0.27,
+    "z_attn": 0.42,
     "stale_news_chase": false
    },
    "finra_trf": {
@@ -1589,64 +1530,6 @@
    ]
   },
   {
-   "ticker": "SPY",
-   "name": "SPDR S&P 500 ETF Trust",
-   "theme": "Whole market",
-   "sector_etf": "SPY",
-   "price": 723.41,
-   "ret_1d_pct": -0.85,
-   "ret_5d_pct": -1.5,
-   "sector_ret_5d_pct": -1.5,
-   "median_dollar_vol_m": 36551.2,
-   "retail_bad_data_score": 10.5,
-   "pro_conviction_score": 84.8,
-   "participant_dominance": -74.3,
-   "pro_direction": "sidelines",
-   "forensic_regime": "BALANCED_PARTICIPATION",
-   "bot_action": "HOLD_CORE_RULES",
-   "social": {
-    "reddit_mentions": 102,
-    "reddit_buzz_x": 0.83,
-    "stocktwits_msgs": 30,
-    "mood": "split",
-    "bull_pct": 30.0,
-    "tip_pct": 3.3,
-    "fear_pct": 6.7,
-    "vibe_pct": 3.3,
-    "z_attn": 0.98,
-    "stale_news_chase": false
-   },
-   "finra_trf": {
-    "as_of": "2026-12-31",
-    "trf_off_exchange_pct": 25.0,
-    "lit_exchange_pct": 75.0,
-    "dealer_short_ratio_pct": 50.4,
-    "short_exempt_pct": 0.26,
-    "z_finra_short": 0.04
-   },
-   "session_clock": {
-    "ext_hours_vol_pct": 0.0,
-    "open_30m_vol_pct": 11.3,
-    "close_30m_vol_pct": 19.2,
-    "open_to_close_ratio": 0.59,
-    "vwap_diff_pct": 0.06,
-    "below_5d_vwap": true,
-    "gap_and_fade": false,
-    "closing_bell_bid": false
-   },
-   "mandate_flags": {
-    "sub_5_penny": false,
-    "thin_liquidity": false,
-    "leveraged_retail_etf": false,
-    "name_confusion_trap": false
-   },
-   "evidence": [
-    "Reddit buzz 0.8x usual (102 posts); StockTwits mood 'split' (tips 3%, vibe 3%, fear 7%)",
-    "High lit-exchange institutional execution (75.0% lit vs. 25.0% off-exchange TRF)",
-    "Strong institutional closing auction: 19.2% of volume in final 30m (Open/Close ratio 0.59x)"
-   ]
-  },
-  {
    "ticker": "AVGO",
    "name": "Broadcom",
    "theme": "Other",
@@ -1656,22 +1539,22 @@
    "ret_5d_pct": -3.2,
    "sector_ret_5d_pct": -4.57,
    "median_dollar_vol_m": 10041.5,
-   "retail_bad_data_score": 9.7,
+   "retail_bad_data_score": 9.8,
    "pro_conviction_score": 61.9,
-   "participant_dominance": -52.2,
+   "participant_dominance": -52.1,
    "pro_direction": "sidelines",
    "forensic_regime": "BALANCED_PARTICIPATION",
    "bot_action": "HOLD_CORE_RULES",
    "social": {
     "reddit_mentions": 4,
-    "reddit_buzz_x": 1.47,
+    "reddit_buzz_x": 1.48,
     "stocktwits_msgs": 0,
     "mood": "quiet",
     "bull_pct": 50.0,
     "tip_pct": 0.0,
     "fear_pct": 0.0,
     "vibe_pct": 0.0,
-    "z_attn": -0.14,
+    "z_attn": -0.12,
     "stale_news_chase": false
    },
    "finra_trf": {
@@ -1761,6 +1644,64 @@
    ]
   },
   {
+   "ticker": "SPY",
+   "name": "SPDR S&P 500 ETF Trust",
+   "theme": "Whole market",
+   "sector_etf": "SPY",
+   "price": 723.41,
+   "ret_1d_pct": -0.85,
+   "ret_5d_pct": -1.5,
+   "sector_ret_5d_pct": -1.5,
+   "median_dollar_vol_m": 36551.2,
+   "retail_bad_data_score": 9.6,
+   "pro_conviction_score": 84.8,
+   "participant_dominance": -75.2,
+   "pro_direction": "sidelines",
+   "forensic_regime": "BALANCED_PARTICIPATION",
+   "bot_action": "HOLD_CORE_RULES",
+   "social": {
+    "reddit_mentions": 102,
+    "reddit_buzz_x": 0.83,
+    "stocktwits_msgs": 30,
+    "mood": "split",
+    "bull_pct": 30.0,
+    "tip_pct": 3.3,
+    "fear_pct": 6.7,
+    "vibe_pct": 3.3,
+    "z_attn": 0.48,
+    "stale_news_chase": false
+   },
+   "finra_trf": {
+    "as_of": "2026-12-31",
+    "trf_off_exchange_pct": 25.0,
+    "lit_exchange_pct": 75.0,
+    "dealer_short_ratio_pct": 50.4,
+    "short_exempt_pct": 0.26,
+    "z_finra_short": 0.04
+   },
+   "session_clock": {
+    "ext_hours_vol_pct": 0.0,
+    "open_30m_vol_pct": 11.3,
+    "close_30m_vol_pct": 19.2,
+    "open_to_close_ratio": 0.59,
+    "vwap_diff_pct": 0.06,
+    "below_5d_vwap": true,
+    "gap_and_fade": false,
+    "closing_bell_bid": false
+   },
+   "mandate_flags": {
+    "sub_5_penny": false,
+    "thin_liquidity": false,
+    "leveraged_retail_etf": false,
+    "name_confusion_trap": false
+   },
+   "evidence": [
+    "Reddit buzz 0.8x usual (102 posts); StockTwits mood 'split' (tips 3%, vibe 3%, fear 7%)",
+    "High lit-exchange institutional execution (75.0% lit vs. 25.0% off-exchange TRF)",
+    "Strong institutional closing auction: 19.2% of volume in final 30m (Open/Close ratio 0.59x)"
+   ]
+  },
+  {
    "ticker": "LMT",
    "name": "Lockheed Martin",
    "theme": "Tech hardware",
@@ -1842,7 +1783,7 @@
     "tip_pct": 13.3,
     "fear_pct": 16.7,
     "vibe_pct": 6.7,
-    "z_attn": -0.35,
+    "z_attn": -0.33,
     "stale_news_chase": false
    },
    "finra_trf": {
@@ -1941,9 +1882,9 @@
    "ret_5d_pct": -4.54,
    "sector_ret_5d_pct": -1.32,
    "median_dollar_vol_m": 469.7,
-   "retail_bad_data_score": 6.0,
+   "retail_bad_data_score": 6.3,
    "pro_conviction_score": 71.8,
-   "participant_dominance": -65.8,
+   "participant_dominance": -65.5,
    "pro_direction": "sidelines",
    "forensic_regime": "BALANCED_PARTICIPATION",
    "bot_action": "HOLD_CORE_RULES",
@@ -1956,7 +1897,7 @@
     "tip_pct": 0.0,
     "fear_pct": 0.0,
     "vibe_pct": 0.0,
-    "z_attn": -0.47,
+    "z_attn": 0.14,
     "stale_news_chase": false
    },
    "finra_trf": {
@@ -1998,9 +1939,9 @@
    "ret_5d_pct": 0.21,
    "sector_ret_5d_pct": -1.5,
    "median_dollar_vol_m": 39.5,
-   "retail_bad_data_score": 4.3,
+   "retail_bad_data_score": 4.2,
    "pro_conviction_score": 70.2,
-   "participant_dominance": -65.9,
+   "participant_dominance": -66.0,
    "pro_direction": "sidelines",
    "forensic_regime": "BALANCED_PARTICIPATION",
    "bot_action": "HOLD_CORE_RULES",
@@ -2013,7 +1954,7 @@
     "tip_pct": 0.0,
     "fear_pct": 0.0,
     "vibe_pct": 0.0,
-    "z_attn": 1.41,
+    "z_attn": 1.38,
     "stale_news_chase": false
    },
    "finra_trf": {

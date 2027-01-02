@@ -1,9 +1,9 @@
 {
-  "format": 9,
+  "format": 10,
   "base": 100000.0,
   "as_of": "2026-12-31",
-  "updated_at": "2026-12-31T18:11:45-05:00",
-  "looked_at": 5822,
+  "updated_at": "2027-01-01T22:06:18-05:00",
+  "looked_at": 5823,
   "weights": {
     "boost": 1.0
   },
@@ -319,6 +319,34 @@
     ],
     "watch": [
       {
+        "ticker": "VKTX",
+        "name": "Viking Therapeutics, Inc.",
+        "price": 27.37,
+        "buy_at": 33.36,
+        "vs_average_pct": -17.9,
+        "away_pct": 0,
+        "order": false,
+        "take_profit": 30.11,
+        "sell_below": 21.9,
+        "group": "peptide",
+        "risk": "high risk",
+        "about": "Weight-loss peptide in final trials; fell 28% on December 21 when a buyer chose a rival"
+      },
+      {
+        "ticker": "MBX",
+        "name": "MBX Biosciences, Inc.",
+        "price": 63.38,
+        "buy_at": 71.04,
+        "vs_average_pct": -10.8,
+        "away_pct": 0,
+        "order": false,
+        "take_profit": 69.72,
+        "sell_below": 50.71,
+        "group": "peptide",
+        "risk": "high risk",
+        "about": "Hormone and weight-loss peptides in trials, no sales yet, but money into 2029"
+      },
+      {
         "ticker": "MU",
         "name": "Micron Technology",
         "price": 680.03,
@@ -327,7 +355,10 @@
         "away_pct": 0,
         "order": false,
         "take_profit": 748.03,
-        "sell_below": 544.02
+        "sell_below": 544.02,
+        "group": "tech",
+        "risk": "high risk",
+        "about": "Record sales, but it fell hard in December on worries about memory prices"
       },
       {
         "ticker": "NCLH",
@@ -341,28 +372,6 @@
         "sell_below": 13.65
       },
       {
-        "ticker": "SNPS",
-        "name": "Synopsys",
-        "price": 405.27,
-        "buy_at": 434.67,
-        "vs_average_pct": -6.8,
-        "away_pct": 0,
-        "order": false,
-        "take_profit": 445.8,
-        "sell_below": 324.22
-      },
-      {
-        "ticker": "SNDK",
-        "name": "Sandisk",
-        "price": 83.77,
-        "buy_at": 89.71,
-        "vs_average_pct": -6.6,
-        "away_pct": 0,
-        "order": false,
-        "take_profit": 92.15,
-        "sell_below": 67.02
-      },
-      {
         "ticker": "COHR",
         "name": "Coherent Corp.",
         "price": 239.46,
@@ -371,7 +380,10 @@
         "away_pct": 0,
         "order": false,
         "take_profit": 263.41,
-        "sell_below": 191.57
+        "sell_below": 191.57,
+        "group": "tech",
+        "risk": "high risk",
+        "about": "Lasers for AI data centers; a Bank of America pick that swings 7% a day"
       },
       {
         "ticker": "RKT",
@@ -385,59 +397,57 @@
         "sell_below": 11.5
       },
       {
-        "ticker": "TER",
-        "name": "Teradyne",
-        "price": 215.25,
-        "buy_at": 228.59,
-        "vs_average_pct": -5.8,
+        "ticker": "BBIO",
+        "name": "BridgeBio Pharma, Inc.",
+        "price": 85.1,
+        "buy_at": 89.28,
+        "vs_average_pct": -4.7,
         "away_pct": 0,
         "order": false,
-        "take_profit": 236.78,
-        "sell_below": 172.2
+        "take_profit": 93.61,
+        "sell_below": 68.08,
+        "group": "bio",
+        "risk": "high risk",
+        "about": "A UBS top pick for 2027, with a heart drug on the market"
       },
       {
-        "ticker": "KLAC",
-        "name": "KLA Corporation",
-        "price": 134.24,
-        "buy_at": 141.61,
-        "vs_average_pct": -5.2,
-        "away_pct": 0,
-        "order": false,
-        "take_profit": 147.66,
-        "sell_below": 107.39
-      },
-      {
-        "ticker": "CIEN",
-        "name": "Ciena",
-        "price": 254.4,
-        "buy_at": 268.34,
-        "vs_average_pct": -5.2,
-        "away_pct": 0,
-        "order": false,
-        "take_profit": 279.84,
-        "sell_below": 203.52
-      },
-      {
-        "ticker": "GLW",
-        "name": "Corning Inc.",
-        "price": 102.44,
-        "buy_at": 107.02,
+        "ticker": "ASND",
+        "name": "Ascendis Pharma A/S",
+        "price": 256.65,
+        "buy_at": 268.12,
         "vs_average_pct": -4.3,
         "away_pct": 0,
         "order": false,
-        "take_profit": 112.68,
-        "sell_below": 81.95
+        "take_profit": 282.31,
+        "sell_below": 205.32,
+        "group": "peptide",
+        "risk": "trusted",
+        "about": "Hormone peptides; sales of its main drug doubled in a year. Largest holding of the peptide fund PEPT"
       },
       {
-        "ticker": "Q",
-        "name": "Qnity Electronics",
-        "price": 105.47,
-        "buy_at": 109.86,
-        "vs_average_pct": -4.0,
+        "ticker": "FISV",
+        "name": "Fiserv",
+        "price": 47.99,
+        "buy_at": 50.11,
+        "vs_average_pct": -4.2,
         "away_pct": 0,
         "order": false,
-        "take_profit": 116.02,
-        "sell_below": 84.38
+        "take_profit": 52.79,
+        "sell_below": 38.39
+      },
+      {
+        "ticker": "RVMD",
+        "name": "Revolution Medicines, Inc.",
+        "price": 172.34,
+        "buy_at": 179.11,
+        "vs_average_pct": -3.8,
+        "away_pct": 0,
+        "order": false,
+        "take_profit": 189.57,
+        "sell_below": 137.87,
+        "group": "bio",
+        "risk": "high risk",
+        "about": "Cancer drug with a strong start; analysts see more than 50% upside"
       },
       {
         "ticker": "VRT",
@@ -451,17 +461,6 @@
         "sell_below": 140.9
       },
       {
-        "ticker": "KEYS",
-        "name": "Keysight Technologies",
-        "price": 295.01,
-        "buy_at": 305.9,
-        "vs_average_pct": -3.6,
-        "away_pct": 0,
-        "order": false,
-        "take_profit": 324.51,
-        "sell_below": 236.01
-      },
-      {
         "ticker": "CSGP",
         "name": "CoStar Group",
         "price": 30.91,
@@ -473,26 +472,82 @@
         "sell_below": 24.73
       },
       {
-        "ticker": "CCL",
-        "name": "Carnival Corporation",
-        "price": 29.02,
-        "buy_at": 29.59,
-        "vs_average_pct": -1.9,
+        "ticker": "MDGL",
+        "name": "Madrigal Pharmaceuticals, Inc.",
+        "price": 440.26,
+        "buy_at": 454.01,
+        "vs_average_pct": -3.0,
         "away_pct": 0,
         "order": false,
-        "take_profit": 31.92,
-        "sell_below": 23.22
+        "take_profit": 484.29,
+        "sell_below": 352.21,
+        "group": "bio",
+        "risk": "high risk",
+        "about": "First liver disease drug of its kind, but it depends on that one drug"
       },
       {
-        "ticker": "INTC",
-        "name": "Intel",
-        "price": 55.52,
-        "buy_at": 56.57,
-        "vs_average_pct": -1.9,
+        "ticker": "VRTX",
+        "name": "Vertex Pharmaceuticals",
+        "price": 512.51,
+        "buy_at": 526.66,
+        "vs_average_pct": -2.7,
         "away_pct": 0,
         "order": false,
-        "take_profit": 61.07,
-        "sell_below": 44.42
+        "take_profit": 563.76,
+        "sell_below": 410.01,
+        "group": "bio",
+        "risk": "trusted",
+        "about": "A favorite at UBS and Bank of America; FDA decision on a kidney drug due February 28"
+      },
+      {
+        "ticker": "BMRN",
+        "name": "BioMarin Pharmaceutical Inc.",
+        "price": 63.79,
+        "buy_at": 65.34,
+        "vs_average_pct": -2.4,
+        "away_pct": 0,
+        "order": false,
+        "take_profit": 70.17,
+        "sell_below": 51.03,
+        "group": "peptide",
+        "risk": "trusted",
+        "about": "Sells a peptide for children's growth; a UBS top pick for 2027"
+      },
+      {
+        "ticker": "LLY",
+        "name": "Lilly (Eli)",
+        "price": 1326.73,
+        "buy_at": 1359.0,
+        "vs_average_pct": -2.4,
+        "away_pct": 0,
+        "order": false,
+        "take_profit": 1459.4,
+        "sell_below": 1061.38,
+        "group": "peptide",
+        "risk": "trusted",
+        "about": "Leader in weight-loss peptides, with its next one going to the FDA early in 2027"
+      },
+      {
+        "ticker": "CMG",
+        "name": "Chipotle Mexican Grill",
+        "price": 36.7,
+        "buy_at": 37.49,
+        "vs_average_pct": -2.1,
+        "away_pct": 0,
+        "order": false,
+        "take_profit": 40.37,
+        "sell_below": 29.36
+      },
+      {
+        "ticker": "IBKR",
+        "name": "Interactive Brokers",
+        "price": 77.57,
+        "buy_at": 79.11,
+        "vs_average_pct": -2.0,
+        "away_pct": 0,
+        "order": false,
+        "take_profit": 85.33,
+        "sell_below": 62.06
       },
       {
         "ticker": "ETN",
@@ -525,29 +580,52 @@
         "away_pct": 0,
         "order": false,
         "take_profit": 171.09,
-        "sell_below": 124.43
+        "sell_below": 124.43,
+        "group": "tech",
+        "risk": "high risk",
+        "about": "A Bank of America top chip pick for 2027, after falling by half"
       },
       {
-        "ticker": "ON",
-        "name": "ON Semiconductor",
-        "price": 65.46,
-        "buy_at": 66.45,
-        "vs_average_pct": -1.5,
+        "ticker": "TGTX",
+        "name": "TG Therapeutics, Inc.",
+        "price": 65.01,
+        "buy_at": 65.88,
+        "vs_average_pct": -1.3,
         "away_pct": 0,
         "order": false,
-        "take_profit": 72.01,
-        "sell_below": 52.37
+        "take_profit": 71.51,
+        "sell_below": 52.01,
+        "group": "bio",
+        "risk": "high risk",
+        "about": "Sales of its MS drug rose 61%"
       },
       {
-        "ticker": "LITE",
-        "name": "Lumentum",
-        "price": 605.44,
-        "buy_at": 613.78,
-        "vs_average_pct": -1.4,
+        "ticker": "TSM",
+        "name": "Taiwan Semiconductor Manufacturing Company Ltd.",
+        "price": 339.09,
+        "buy_at": 343.49,
+        "vs_average_pct": -1.3,
         "away_pct": 0,
         "order": false,
-        "take_profit": 665.98,
-        "sell_below": 484.35
+        "take_profit": 373.0,
+        "sell_below": 271.27,
+        "group": "tech",
+        "risk": "trusted",
+        "about": "Makes the chips for most AI companies; sales up 41% in its last reported quarter"
+      },
+      {
+        "ticker": "PTGX",
+        "name": "Protagonist Therapeutics, Inc.",
+        "price": 144.79,
+        "buy_at": 146.57,
+        "vs_average_pct": -1.2,
+        "away_pct": 0,
+        "order": false,
+        "take_profit": 159.27,
+        "sell_below": 115.83,
+        "group": "peptide",
+        "risk": "high risk",
+        "about": "Invented Johnson & Johnson's psoriasis peptide pill and earns a share of sales"
       },
       {
         "ticker": "URI",
@@ -561,26 +639,32 @@
         "sell_below": 872.18
       },
       {
-        "ticker": "QCOM",
-        "name": "Qualcomm",
-        "price": 158.28,
-        "buy_at": 160.14,
-        "vs_average_pct": -1.2,
-        "away_pct": 0,
-        "order": false,
-        "take_profit": 174.11,
-        "sell_below": 126.62
-      },
-      {
-        "ticker": "APH",
-        "name": "Amphenol",
-        "price": 76.04,
-        "buy_at": 76.85,
+        "ticker": "EXEL",
+        "name": "Exelixis, Inc.",
+        "price": 67.17,
+        "buy_at": 67.94,
         "vs_average_pct": -1.1,
         "away_pct": 0,
         "order": false,
-        "take_profit": 83.64,
-        "sell_below": 60.83
+        "take_profit": 73.89,
+        "sell_below": 53.74,
+        "group": "bio",
+        "risk": "trusted",
+        "about": "Profitable cancer drug maker with small daily swings"
+      },
+      {
+        "ticker": "AMRX",
+        "name": "Amneal Pharmaceuticals, Inc.",
+        "price": 21.84,
+        "buy_at": 22.08,
+        "vs_average_pct": -1.1,
+        "away_pct": 0,
+        "order": false,
+        "take_profit": 24.02,
+        "sell_below": 17.47,
+        "group": "peptide",
+        "risk": "high risk",
+        "about": "Makes low-cost injectables and peptide drugs"
       },
       {
         "ticker": "FIX",
@@ -602,7 +686,49 @@
         "away_pct": 0,
         "order": false,
         "take_profit": 1521.82,
-        "sell_below": 1106.78
+        "sell_below": 1106.78,
+        "group": "tech",
+        "risk": "high risk",
+        "about": "Power chips for AI; a Wells Fargo pick for 2027"
+      },
+      {
+        "ticker": "ROK",
+        "name": "Rockwell Automation",
+        "price": 390.72,
+        "buy_at": 394.32,
+        "vs_average_pct": -0.9,
+        "away_pct": 0,
+        "order": false,
+        "take_profit": 429.79,
+        "sell_below": 312.58
+      },
+      {
+        "ticker": "NVO",
+        "name": "Novo Nordisk A/S",
+        "price": 39.7,
+        "buy_at": 40.06,
+        "vs_average_pct": -0.9,
+        "away_pct": 0,
+        "order": false,
+        "take_profit": 43.67,
+        "sell_below": 31.76,
+        "group": "peptide",
+        "risk": "trusted",
+        "about": "Its new weight-loss shot starts selling in January, but it cut its US prices"
+      },
+      {
+        "ticker": "AMGN",
+        "name": "Amgen",
+        "price": 470.33,
+        "buy_at": 474.33,
+        "vs_average_pct": -0.8,
+        "away_pct": 0,
+        "order": false,
+        "take_profit": 517.36,
+        "sell_below": 376.26,
+        "group": "peptide",
+        "risk": "trusted",
+        "about": "Testing a monthly weight-loss shot; steady and profitable"
       },
       {
         "ticker": "ARM",
@@ -613,18 +739,74 @@
         "away_pct": 0,
         "order": false,
         "take_profit": 188.72,
-        "sell_below": 137.25
+        "sell_below": 137.25,
+        "group": "tech",
+        "risk": "high risk",
+        "about": "The stock the 10% idea started with; far under its long-term average"
       },
       {
-        "ticker": "NXPI",
-        "name": "NXP Semiconductors",
-        "price": 261.78,
-        "buy_at": 262.96,
+        "ticker": "REGN",
+        "name": "Regeneron Pharmaceuticals",
+        "price": 1026.73,
+        "buy_at": 1033.68,
+        "vs_average_pct": -0.7,
+        "away_pct": 0,
+        "order": false,
+        "take_profit": 1129.4,
+        "sell_below": 821.38,
+        "group": "bio",
+        "risk": "trusted",
+        "about": "A Bank of America favorite for 2027, near its high"
+      },
+      {
+        "ticker": "UTHR",
+        "name": "",
+        "price": 552.56,
+        "buy_at": 556.29,
+        "vs_average_pct": -0.7,
+        "away_pct": 0,
+        "order": false,
+        "take_profit": 607.82,
+        "sell_below": 442.05,
+        "group": "bio",
+        "risk": "trusted",
+        "about": "A Wells Fargo top pick for 2027, with a lung drug launch ahead"
+      },
+      {
+        "ticker": "DLTR",
+        "name": "Dollar Tree",
+        "price": 147.44,
+        "buy_at": 148.13,
+        "vs_average_pct": -0.5,
+        "away_pct": 0,
+        "order": false,
+        "take_profit": 162.18,
+        "sell_below": 117.95
+      },
+      {
+        "ticker": "ARGX",
+        "name": "argenx SE",
+        "price": 1149.43,
+        "buy_at": 1154.75,
+        "vs_average_pct": -0.5,
+        "away_pct": 0,
+        "order": false,
+        "take_profit": 1264.37,
+        "sell_below": 919.54,
+        "group": "bio",
+        "risk": "trusted",
+        "about": "Its immune drugs sell well, and it reached 10% five times in the past year"
+      },
+      {
+        "ticker": "JCI",
+        "name": "Johnson Controls",
+        "price": 139.02,
+        "buy_at": 139.55,
         "vs_average_pct": -0.4,
         "away_pct": 0,
         "order": false,
-        "take_profit": 287.96,
-        "sell_below": 209.42
+        "take_profit": 152.92,
+        "sell_below": 111.22
       },
       {
         "ticker": "CVNA",
@@ -638,15 +820,43 @@
         "sell_below": 61.91
       },
       {
-        "ticker": "TXN",
-        "name": "Texas Instruments",
-        "price": 283.62,
-        "buy_at": 283.93,
+        "ticker": "GOOGL",
+        "name": "Alphabet Inc. (Class A)",
+        "price": 281.25,
+        "buy_at": 281.59,
         "vs_average_pct": -0.1,
         "away_pct": 0,
         "order": false,
-        "take_profit": 311.98,
-        "sell_below": 226.9
+        "take_profit": 309.38,
+        "sell_below": 225.0
+      },
+      {
+        "ticker": "TEVA",
+        "name": "Teva Pharmaceutical Industries Limited",
+        "price": 39.37,
+        "buy_at": 39.39,
+        "vs_average_pct": -0.0,
+        "away_pct": 0,
+        "order": false,
+        "take_profit": 43.31,
+        "sell_below": 31.5,
+        "group": "peptide",
+        "risk": "trusted",
+        "about": "Sells low-cost copies of peptide drugs"
+      },
+      {
+        "ticker": "NTRA",
+        "name": "Natera, Inc.",
+        "price": 307.75,
+        "buy_at": 307.36,
+        "vs_average_pct": 0.1,
+        "away_pct": 0.1,
+        "order": false,
+        "take_profit": 338.09,
+        "sell_below": 245.89,
+        "group": "bio",
+        "risk": "high risk",
+        "about": "Cancer blood tests; growing fast with big swings"
       },
       {
         "ticker": "ADI",
@@ -657,7 +867,10 @@
         "away_pct": 0.2,
         "order": false,
         "take_profit": 384.87,
-        "sell_below": 279.9
+        "sell_below": 279.9,
+        "group": "tech",
+        "risk": "trusted",
+        "about": "A Wells Fargo top chip pick for 2027"
       },
       {
         "ticker": "CAT",
@@ -693,15 +906,57 @@
         "sell_below": 535.42
       },
       {
-        "ticker": "IDXX",
-        "name": "Idexx Laboratories",
-        "price": 721.82,
-        "buy_at": 715.97,
+        "ticker": "HWM",
+        "name": "Howmet Aerospace",
+        "price": 239.44,
+        "buy_at": 238.27,
+        "vs_average_pct": 0.5,
+        "away_pct": 0.5,
+        "order": false,
+        "take_profit": 262.1,
+        "sell_below": 190.62
+      },
+      {
+        "ticker": "BIIB",
+        "name": "Biogen",
+        "price": 302.69,
+        "buy_at": 300.81,
+        "vs_average_pct": 0.6,
+        "away_pct": 0.6,
+        "order": false,
+        "take_profit": 330.89,
+        "sell_below": 240.65,
+        "group": "bio",
+        "risk": "trusted",
+        "about": "A UBS top pick for 2027, in a steady climb"
+      },
+      {
+        "ticker": "ASML",
+        "name": "ASML Holding N.V.",
+        "price": 1354.29,
+        "buy_at": 1344.76,
+        "vs_average_pct": 0.7,
+        "away_pct": 0.7,
+        "order": false,
+        "take_profit": 1479.23,
+        "sell_below": 1075.81,
+        "group": "tech",
+        "risk": "trusted",
+        "about": "The only maker of the most advanced chip machines; a Cantor and Wells Fargo pick"
+      },
+      {
+        "ticker": "WST",
+        "name": "West Pharmaceutical Services",
+        "price": 375.83,
+        "buy_at": 372.79,
         "vs_average_pct": 0.8,
         "away_pct": 0.8,
         "order": false,
-        "take_profit": 787.57,
-        "sell_below": 572.78
+        "take_profit": 410.07,
+        "sell_below": 298.23,
+        "group": "peptide",
+        "risk": "trusted",
+        "about": "Makes parts for injection pens and vials"
       },
       {
         "ticker": "VST",
@@ -715,6 +970,28 @@
         "sell_below": 109.98
       },
       {
+        "ticker": "CCI",
+        "name": "Crown Castle",
+        "price": 88.85,
+        "buy_at": 87.99,
+        "vs_average_pct": 1.0,
+        "away_pct": 1.0,
+        "order": false,
+        "take_profit": 96.79,
+        "sell_below": 70.39
+      },
+      {
+        "ticker": "TPL",
+        "name": "Texas Pacific Land Corporation",
+        "price": 275.18,
+        "buy_at": 272.43,
+        "vs_average_pct": 1.0,
+        "away_pct": 1.0,
+        "order": false,
+        "take_profit": 299.67,
+        "sell_below": 217.94
+      },
+      {
         "ticker": "NRG",
         "name": "NRG Energy",
         "price": 104.87,
@@ -726,6 +1003,20 @@
         "sell_below": 82.98
       },
       {
+        "ticker": "MSFT",
+        "name": "Microsoft",
+        "price": 457.31,
+        "buy_at": 452.28,
+        "vs_average_pct": 1.1,
+        "away_pct": 1.1,
+        "order": false,
+        "take_profit": 497.51,
+        "sell_below": 361.83,
+        "group": "tech",
+        "risk": "trusted",
+        "about": "Morgan Stanley's top big software pick for 2027"
+      },
+      {
         "ticker": "AMD",
         "name": "Advanced Micro Devices",
         "price": 466.37,
@@ -734,7 +1025,10 @@
         "away_pct": 1.3,
         "order": false,
         "take_profit": 506.18,
-        "sell_below": 368.13
+        "sell_below": 368.13,
+        "group": "tech",
+        "risk": "trusted",
+        "about": "A top 2027 chip pick at both Cantor and Wells Fargo"
       },
       {
         "ticker": "ECHO",
@@ -748,15 +1042,18 @@
         "sell_below": 78.01
       },
       {
-        "ticker": "ORCL",
-        "name": "Oracle Corporation",
-        "price": 111.04,
-        "buy_at": 109.23,
-        "vs_average_pct": 1.7,
-        "away_pct": 1.7,
+        "ticker": "HALO",
+        "name": "Halozyme Therapeutics, Inc.",
+        "price": 103.01,
+        "buy_at": 101.37,
+        "vs_average_pct": 1.6,
+        "away_pct": 1.6,
         "order": false,
-        "take_profit": 120.15,
-        "sell_below": 87.38
+        "take_profit": 111.51,
+        "sell_below": 81.1,
+        "group": "bio",
+        "risk": "trusted",
+        "about": "Earns fees when others use its injection technology"
       },
       {
         "ticker": "RDDT",
@@ -792,15 +1089,57 @@
         "sell_below": 161.39
       },
       {
-        "ticker": "HUM",
-        "name": "Humana",
-        "price": 439.6,
-        "buy_at": 429.32,
-        "vs_average_pct": 2.4,
-        "away_pct": 2.4,
+        "ticker": "TEM",
+        "name": "Tempus AI, Inc.",
+        "price": 64.15,
+        "buy_at": 62.85,
+        "vs_average_pct": 2.1,
+        "away_pct": 2.1,
         "order": false,
-        "take_profit": 472.26,
-        "sell_below": 343.46
+        "take_profit": 69.14,
+        "sell_below": 50.28,
+        "group": "tech",
+        "risk": "high risk",
+        "about": "AI for medical data; still a young company"
+      },
+      {
+        "ticker": "TMO",
+        "name": "Thermo Fisher Scientific",
+        "price": 720.36,
+        "buy_at": 705.66,
+        "vs_average_pct": 2.1,
+        "away_pct": 2.1,
+        "order": false,
+        "take_profit": 776.23,
+        "sell_below": 564.53,
+        "group": "bio",
+        "risk": "trusted",
+        "about": "Sells the tools every drug maker needs"
+      },
+      {
+        "ticker": "TMUS",
+        "name": "T-Mobile US",
+        "price": 168.82,
+        "buy_at": 165.14,
+        "vs_average_pct": 2.2,
+        "away_pct": 2.2,
+        "order": false,
+        "take_profit": 181.65,
+        "sell_below": 132.11
+      },
+      {
+        "ticker": "META",
+        "name": "Meta Platforms",
+        "price": 703.13,
+        "buy_at": 687.22,
+        "vs_average_pct": 2.3,
+        "away_pct": 2.3,
+        "order": false,
+        "take_profit": 755.94,
+        "sell_below": 549.78,
+        "group": "tech",
+        "risk": "trusted",
+        "about": "Near its high while most big tech fell"
       },
       {
         "ticker": "TSLA",
@@ -836,37 +1175,18 @@
         "sell_below": 512.81
       },
       {
-        "ticker": "WDC",
-        "name": "Western Digital",
-        "price": 346.05,
-        "buy_at": 336.43,
+        "ticker": "AMZN",
+        "name": "Amazon",
+        "price": 270.02,
+        "buy_at": 262.29,
         "vs_average_pct": 2.9,
         "away_pct": 2.9,
         "order": false,
-        "take_profit": 370.07,
-        "sell_below": 269.14
-      },
-      {
-        "ticker": "TRMB",
-        "name": "Trimble Inc.",
-        "price": 57.18,
-        "buy_at": 55.48,
-        "vs_average_pct": 3.1,
-        "away_pct": 3.1,
-        "order": false,
-        "take_profit": 61.03,
-        "sell_below": 44.39
-      },
-      {
-        "ticker": "CDW",
-        "name": "CDW Corporation",
-        "price": 186.96,
-        "buy_at": 181.37,
-        "vs_average_pct": 3.1,
-        "away_pct": 3.1,
-        "order": false,
-        "take_profit": 199.51,
-        "sell_below": 145.1
+        "take_profit": 288.52,
+        "sell_below": 209.83,
+        "group": "tech",
+        "risk": "trusted",
+        "about": "A common Wall Street pick for 2027, but it rarely moves 10% quickly"
       },
       {
         "ticker": "CEG",
@@ -880,15 +1200,15 @@
         "sell_below": 207.32
       },
       {
-        "ticker": "MCHP",
-        "name": "Microchip Technology",
-        "price": 65.04,
-        "buy_at": 62.93,
-        "vs_average_pct": 3.4,
-        "away_pct": 3.4,
+        "ticker": "LULU",
+        "name": "Lululemon Athletica",
+        "price": 98.66,
+        "buy_at": 95.62,
+        "vs_average_pct": 3.2,
+        "away_pct": 3.2,
         "order": false,
-        "take_profit": 69.22,
-        "sell_below": 50.34
+        "take_profit": 105.19,
+        "sell_below": 76.5
       },
       {
         "ticker": "AXON",
@@ -902,61 +1222,6 @@
         "sell_below": 327.42
       },
       {
-        "ticker": "CRL",
-        "name": "Charles River Laboratories",
-        "price": 358.59,
-        "buy_at": 346.31,
-        "vs_average_pct": 3.5,
-        "away_pct": 3.5,
-        "order": false,
-        "take_profit": 380.94,
-        "sell_below": 277.05
-      },
-      {
-        "ticker": "HPQ",
-        "name": "HP Inc.",
-        "price": 31.83,
-        "buy_at": 30.67,
-        "vs_average_pct": 3.8,
-        "away_pct": 3.8,
-        "order": false,
-        "take_profit": 33.74,
-        "sell_below": 24.54
-      },
-      {
-        "ticker": "HPE",
-        "name": "Hewlett Packard Enterprise",
-        "price": 48.69,
-        "buy_at": 46.87,
-        "vs_average_pct": 3.9,
-        "away_pct": 3.9,
-        "order": false,
-        "take_profit": 51.55,
-        "sell_below": 37.49
-      },
-      {
-        "ticker": "DELL",
-        "name": "Dell Technologies",
-        "price": 357.6,
-        "buy_at": 344.13,
-        "vs_average_pct": 3.9,
-        "away_pct": 3.9,
-        "order": false,
-        "take_profit": 378.54,
-        "sell_below": 275.3
-      },
-      {
-        "ticker": "SMCI",
-        "name": "Supermicro",
-        "price": 25.65,
-        "buy_at": 24.64,
-        "vs_average_pct": 4.1,
-        "away_pct": 4.1,
-        "order": false,
-        "take_profit": 27.11,
-        "sell_below": 19.71
-      },
-      {
         "ticker": "SKYD",
         "name": "Skydance",
         "price": 8.03,
@@ -968,17 +1233,6 @@
         "sell_below": 6.17
       },
       {
-        "ticker": "DXCM",
-        "name": "Dexcom",
-        "price": 81.9,
-        "buy_at": 78.57,
-        "vs_average_pct": 4.2,
-        "away_pct": 4.2,
-        "order": false,
-        "take_profit": 86.42,
-        "sell_below": 62.85
-      },
-      {
         "ticker": "MRNA",
         "name": "Moderna",
         "price": 255.01,
@@ -987,18 +1241,24 @@
         "away_pct": 4.4,
         "order": false,
         "take_profit": 268.77,
-        "sell_below": 195.47
+        "sell_below": 195.47,
+        "group": "bio",
+        "risk": "high risk",
+        "about": "Up 765% in 2026 on its cancer vaccine, so it can fall fast"
       },
       {
-        "ticker": "ILMN",
-        "name": "Illumina, Inc.",
-        "price": 232.51,
-        "buy_at": 221.94,
+        "ticker": "SHOP",
+        "name": "Shopify Inc.",
+        "price": 172.11,
+        "buy_at": 164.2,
         "vs_average_pct": 4.8,
         "away_pct": 4.8,
         "order": false,
-        "take_profit": 244.14,
-        "sell_below": 177.55
+        "take_profit": 180.62,
+        "sell_below": 131.36,
+        "group": "tech",
+        "risk": "high risk",
+        "about": "Online stores, in a climb"
       },
       {
         "ticker": "GNRC",
@@ -1012,26 +1272,18 @@
         "sell_below": 179.15
       },
       {
-        "ticker": "JBL",
-        "name": "Jabil",
-        "price": 286.92,
-        "buy_at": 272.39,
-        "vs_average_pct": 5.3,
-        "away_pct": 5.3,
+        "ticker": "XERS",
+        "name": "Xeris Biopharma Holdings, Inc.",
+        "price": 20.95,
+        "buy_at": 19.88,
+        "vs_average_pct": 5.4,
+        "away_pct": 5.4,
         "order": false,
-        "take_profit": 299.63,
-        "sell_below": 217.91
-      },
-      {
-        "ticker": "STX",
-        "name": "Seagate Technology",
-        "price": 599.93,
-        "buy_at": 568.61,
-        "vs_average_pct": 5.5,
-        "away_pct": 5.5,
-        "order": false,
-        "take_profit": 625.47,
-        "sell_below": 454.88
+        "take_profit": 21.87,
+        "sell_below": 15.9,
+        "group": "peptide",
+        "risk": "high risk",
+        "about": "Sells an emergency glucagon shot; the price already more than doubled"
       },
       {
         "ticker": "DDOG",
@@ -1042,7 +1294,10 @@
         "away_pct": 5.5,
         "order": false,
         "take_profit": 209.23,
-        "sell_below": 152.17
+        "sell_below": 152.17,
+        "group": "tech",
+        "risk": "high risk",
+        "about": "Cloud monitoring; analysts like it, but software was weak in 2026"
       },
       {
         "ticker": "AVGO",
@@ -1053,7 +1308,21 @@
         "away_pct": 6.3,
         "order": false,
         "take_profit": 400.49,
-        "sell_below": 291.26
+        "sell_below": 291.26,
+        "group": "tech",
+        "risk": "trusted",
+        "about": "Raised its 2027 AI chip sales goal to $125 billion, and the best-rated big chip stock"
+      },
+      {
+        "ticker": "VLO",
+        "name": "Valero Energy",
+        "price": 378.55,
+        "buy_at": 354.45,
+        "vs_average_pct": 6.8,
+        "away_pct": 6.8,
+        "order": false,
+        "take_profit": 389.89,
+        "sell_below": 283.56
       },
       {
         "ticker": "CRWD",
@@ -1064,18 +1333,24 @@
         "away_pct": 7.1,
         "order": false,
         "take_profit": 276.91,
-        "sell_below": 201.39
+        "sell_below": 201.39,
+        "group": "tech",
+        "risk": "trusted",
+        "about": "Security leader; buying Zscaler for about $44 billion is the risk to watch"
       },
       {
-        "ticker": "AKAM",
-        "name": "Akamai Technologies",
-        "price": 122.62,
-        "buy_at": 114.15,
+        "ticker": "SNOW",
+        "name": "Snowflake Inc.",
+        "price": 312.8,
+        "buy_at": 291.18,
         "vs_average_pct": 7.4,
         "away_pct": 7.4,
         "order": false,
-        "take_profit": 125.56,
-        "sell_below": 91.32
+        "take_profit": 320.3,
+        "sell_below": 232.94,
+        "group": "tech",
+        "risk": "high risk",
+        "about": "Cloud data company in a climb, with big swings"
       },
       {
         "ticker": "APP",
@@ -1097,18 +1372,24 @@
         "away_pct": 7.6,
         "order": false,
         "take_profit": 233.0,
-        "sell_below": 169.45
+        "sell_below": 169.45,
+        "group": "tech",
+        "risk": "trusted",
+        "about": "Networks for AI data centers, in a steady climb"
       },
       {
-        "ticker": "FLEX",
-        "name": "Flex Ltd.",
-        "price": 85.96,
-        "buy_at": 79.7,
-        "vs_average_pct": 7.9,
-        "away_pct": 7.9,
+        "ticker": "ALKS",
+        "name": "Alkermes plc",
+        "price": 65.03,
+        "buy_at": 60.38,
+        "vs_average_pct": 7.7,
+        "away_pct": 7.7,
         "order": false,
-        "take_profit": 87.66,
-        "sell_below": 63.76
+        "take_profit": 66.42,
+        "sell_below": 48.31,
+        "group": "bio",
+        "risk": "high risk",
+        "about": "A Wells Fargo pick; sleep drug results due in 2027 could go either way"
       },
       {
         "ticker": "PANW",
@@ -1119,18 +1400,10 @@
         "away_pct": 8.3,
         "order": false,
         "take_profit": 522.32,
-        "sell_below": 379.87
-      },
-      {
-        "ticker": "NTAP",
-        "name": "NetApp",
-        "price": 202.35,
-        "buy_at": 186.68,
-        "vs_average_pct": 8.4,
-        "away_pct": 8.4,
-        "order": false,
-        "take_profit": 205.34,
-        "sell_below": 149.34
+        "sell_below": 379.87,
+        "group": "tech",
+        "risk": "trusted",
+        "about": "Security software led tech in 2026, and it raised its yearly forecast"
       },
       {
         "ticker": "PLTR",
@@ -1141,18 +1414,10 @@
         "away_pct": 8.7,
         "order": false,
         "take_profit": 213.08,
-        "sell_below": 154.97
-      },
-      {
-        "ticker": "FFIV",
-        "name": "F5, Inc.",
-        "price": 466.28,
-        "buy_at": 427.79,
-        "vs_average_pct": 9.0,
-        "away_pct": 9.0,
-        "order": false,
-        "take_profit": 470.56,
-        "sell_below": 342.23
+        "sell_below": 154.97,
+        "group": "tech",
+        "risk": "high risk",
+        "about": "Record high and very expensive"
       },
       {
         "ticker": "FCX",
@@ -1166,26 +1431,18 @@
         "sell_below": 41.17
       },
       {
-        "ticker": "P",
-        "name": "Everpure",
-        "price": 136.02,
-        "buy_at": 123.98,
-        "vs_average_pct": 9.7,
-        "away_pct": 9.7,
+        "ticker": "NET",
+        "name": "Cloudflare, Inc.",
+        "price": 410.41,
+        "buy_at": 371.4,
+        "vs_average_pct": 10.5,
+        "away_pct": 10.5,
         "order": false,
-        "take_profit": 136.37,
-        "sell_below": 99.18
-      },
-      {
-        "ticker": "OKTA",
-        "name": "Okta, Inc.",
-        "price": 248.97,
-        "buy_at": 221.52,
-        "vs_average_pct": 12.4,
-        "away_pct": 12.4,
-        "order": false,
-        "take_profit": 243.67,
-        "sell_below": 177.22
+        "take_profit": 408.54,
+        "sell_below": 297.12,
+        "group": "tech",
+        "risk": "high risk",
+        "about": "Doubled in 2026, so much good news is already in the price"
       },
       {
         "ticker": "FTNT",
@@ -1196,10 +1453,13 @@
         "away_pct": 14.5,
         "order": false,
         "take_profit": 205.27,
-        "sell_below": 149.29
+        "sell_below": 149.29,
+        "group": "tech",
+        "risk": "trusted",
+        "about": "Security software, near its high"
       }
     ],
-    "next_list_in": 14,
+    "next_list_in": 21,
     "sales": 0,
     "wins": 0,
     "history": [
@@ -1383,7 +1643,14 @@
         "why": "at or under its 20-day average price of $140.19",
         "name": "Nvidia"
       }
-    ]
+    ],
+    "picked": "2027-01-02",
+    "spots": {
+      "tech": 4,
+      "bio": 3,
+      "peptide": 3
+    },
+    "risky": 1
   },
   "swing2": {
     "as_of": "2026-12-31",
@@ -1617,6 +1884,34 @@
     ],
     "watch": [
       {
+        "ticker": "VKTX",
+        "name": "Viking Therapeutics, Inc.",
+        "price": 27.37,
+        "buy_at": 33.36,
+        "vs_average_pct": -17.9,
+        "away_pct": 0,
+        "order": false,
+        "take_profit": 30.11,
+        "sell_below": 21.9,
+        "group": "peptide",
+        "risk": "high risk",
+        "about": "Weight-loss peptide in final trials; fell 28% on December 21 when a buyer chose a rival"
+      },
+      {
+        "ticker": "MBX",
+        "name": "MBX Biosciences, Inc.",
+        "price": 63.38,
+        "buy_at": 71.04,
+        "vs_average_pct": -10.8,
+        "away_pct": 0,
+        "order": false,
+        "take_profit": 69.72,
+        "sell_below": 50.71,
+        "group": "peptide",
+        "risk": "high risk",
+        "about": "Hormone and weight-loss peptides in trials, no sales yet, but money into 2029"
+      },
+      {
         "ticker": "MU",
         "name": "Micron Technology",
         "price": 680.03,
@@ -1625,29 +1920,10 @@
         "away_pct": 0,
         "order": false,
         "take_profit": 748.03,
-        "sell_below": 544.02
-      },
-      {
-        "ticker": "SNPS",
-        "name": "Synopsys",
-        "price": 405.27,
-        "buy_at": 434.67,
-        "vs_average_pct": -6.8,
-        "away_pct": 0,
-        "order": false,
-        "take_profit": 445.8,
-        "sell_below": 324.22
-      },
-      {
-        "ticker": "SNDK",
-        "name": "Sandisk",
-        "price": 83.77,
-        "buy_at": 89.71,
-        "vs_average_pct": -6.6,
-        "away_pct": 0,
-        "order": false,
-        "take_profit": 92.15,
-        "sell_below": 67.02
+        "sell_below": 544.02,
+        "group": "tech",
+        "risk": "high risk",
+        "about": "Record sales, but it fell hard in December on worries about memory prices"
       },
       {
         "ticker": "COHR",
@@ -1658,73 +1934,63 @@
         "away_pct": 0,
         "order": false,
         "take_profit": 263.41,
-        "sell_below": 191.57
+        "sell_below": 191.57,
+        "group": "tech",
+        "risk": "high risk",
+        "about": "Lasers for AI data centers; a Bank of America pick that swings 7% a day"
       },
       {
-        "ticker": "TER",
-        "name": "Teradyne",
-        "price": 215.25,
-        "buy_at": 228.59,
-        "vs_average_pct": -5.8,
+        "ticker": "BBIO",
+        "name": "BridgeBio Pharma, Inc.",
+        "price": 85.1,
+        "buy_at": 89.28,
+        "vs_average_pct": -4.7,
         "away_pct": 0,
         "order": false,
-        "take_profit": 236.78,
-        "sell_below": 172.2
+        "take_profit": 93.61,
+        "sell_below": 68.08,
+        "group": "bio",
+        "risk": "high risk",
+        "about": "A UBS top pick for 2027, with a heart drug on the market"
       },
       {
-        "ticker": "KLAC",
-        "name": "KLA Corporation",
-        "price": 134.24,
-        "buy_at": 141.61,
-        "vs_average_pct": -5.2,
-        "away_pct": 0,
-        "order": false,
-        "take_profit": 147.66,
-        "sell_below": 107.39
-      },
-      {
-        "ticker": "CIEN",
-        "name": "Ciena",
-        "price": 254.4,
-        "buy_at": 268.34,
-        "vs_average_pct": -5.2,
-        "away_pct": 0,
-        "order": false,
-        "take_profit": 279.84,
-        "sell_below": 203.52
-      },
-      {
-        "ticker": "FICO",
-        "name": "Fair Isaac",
-        "price": 599.32,
-        "buy_at": 631.29,
-        "vs_average_pct": -5.1,
-        "away_pct": 0,
-        "order": false,
-        "take_profit": 659.25,
-        "sell_below": 479.46
-      },
-      {
-        "ticker": "GLW",
-        "name": "Corning Inc.",
-        "price": 102.44,
-        "buy_at": 107.02,
+        "ticker": "ASND",
+        "name": "Ascendis Pharma A/S",
+        "price": 256.65,
+        "buy_at": 268.12,
         "vs_average_pct": -4.3,
         "away_pct": 0,
-        "order": false,
-        "take_profit": 112.68,
-        "sell_below": 81.95
+        "order": true,
+        "take_profit": 282.31,
+        "sell_below": 205.32,
+        "group": "peptide",
+        "risk": "trusted",
+        "about": "Hormone peptides; sales of its main drug doubled in a year. Largest holding of the peptide fund PEPT"
       },
       {
-        "ticker": "Q",
-        "name": "Qnity Electronics",
-        "price": 105.47,
-        "buy_at": 109.86,
-        "vs_average_pct": -4.0,
+        "ticker": "FISV",
+        "name": "Fiserv",
+        "price": 47.99,
+        "buy_at": 50.11,
+        "vs_average_pct": -4.2,
         "away_pct": 0,
         "order": false,
-        "take_profit": 116.02,
-        "sell_below": 84.38
+        "take_profit": 52.79,
+        "sell_below": 38.39
+      },
+      {
+        "ticker": "RVMD",
+        "name": "Revolution Medicines, Inc.",
+        "price": 172.34,
+        "buy_at": 179.11,
+        "vs_average_pct": -3.8,
+        "away_pct": 0,
+        "order": true,
+        "take_profit": 189.57,
+        "sell_below": 137.87,
+        "group": "bio",
+        "risk": "high risk",
+        "about": "Cancer drug with a strong start; analysts see more than 50% upside"
       },
       {
         "ticker": "VRT",
@@ -1738,26 +2004,82 @@
         "sell_below": 140.9
       },
       {
-        "ticker": "KEYS",
-        "name": "Keysight Technologies",
-        "price": 295.01,
-        "buy_at": 305.9,
-        "vs_average_pct": -3.6,
+        "ticker": "MDGL",
+        "name": "Madrigal Pharmaceuticals, Inc.",
+        "price": 440.26,
+        "buy_at": 454.01,
+        "vs_average_pct": -3.0,
         "away_pct": 0,
         "order": false,
-        "take_profit": 324.51,
-        "sell_below": 236.01
+        "take_profit": 484.29,
+        "sell_below": 352.21,
+        "group": "bio",
+        "risk": "high risk",
+        "about": "First liver disease drug of its kind, but it depends on that one drug"
       },
       {
-        "ticker": "CCL",
-        "name": "Carnival Corporation",
-        "price": 29.02,
-        "buy_at": 29.59,
-        "vs_average_pct": -1.9,
+        "ticker": "VRTX",
+        "name": "Vertex Pharmaceuticals",
+        "price": 512.51,
+        "buy_at": 526.66,
+        "vs_average_pct": -2.7,
+        "away_pct": 0,
+        "order": true,
+        "take_profit": 563.76,
+        "sell_below": 410.01,
+        "group": "bio",
+        "risk": "trusted",
+        "about": "A favorite at UBS and Bank of America; FDA decision on a kidney drug due February 28"
+      },
+      {
+        "ticker": "BMRN",
+        "name": "BioMarin Pharmaceutical Inc.",
+        "price": 63.79,
+        "buy_at": 65.34,
+        "vs_average_pct": -2.4,
         "away_pct": 0,
         "order": false,
-        "take_profit": 31.92,
-        "sell_below": 23.22
+        "take_profit": 70.17,
+        "sell_below": 51.03,
+        "group": "peptide",
+        "risk": "trusted",
+        "about": "Sells a peptide for children's growth; a UBS top pick for 2027"
+      },
+      {
+        "ticker": "LLY",
+        "name": "Lilly (Eli)",
+        "price": 1326.73,
+        "buy_at": 1359.0,
+        "vs_average_pct": -2.4,
+        "away_pct": 0,
+        "order": true,
+        "take_profit": 1459.4,
+        "sell_below": 1061.38,
+        "group": "peptide",
+        "risk": "trusted",
+        "about": "Leader in weight-loss peptides, with its next one going to the FDA early in 2027"
+      },
+      {
+        "ticker": "CMG",
+        "name": "Chipotle Mexican Grill",
+        "price": 36.7,
+        "buy_at": 37.49,
+        "vs_average_pct": -2.1,
+        "away_pct": 0,
+        "order": false,
+        "take_profit": 40.37,
+        "sell_below": 29.36
+      },
+      {
+        "ticker": "IBKR",
+        "name": "Interactive Brokers",
+        "price": 77.57,
+        "buy_at": 79.11,
+        "vs_average_pct": -2.0,
+        "away_pct": 0,
+        "order": false,
+        "take_profit": 85.33,
+        "sell_below": 62.06
       },
       {
         "ticker": "COIN",
@@ -1769,17 +2091,6 @@
         "order": false,
         "take_profit": 103.91,
         "sell_below": 75.57
-      },
-      {
-        "ticker": "INTC",
-        "name": "Intel",
-        "price": 55.52,
-        "buy_at": 56.57,
-        "vs_average_pct": -1.9,
-        "away_pct": 0,
-        "order": false,
-        "take_profit": 61.07,
-        "sell_below": 44.42
       },
       {
         "ticker": "ETN",
@@ -1823,40 +2134,38 @@
         "away_pct": 0,
         "order": false,
         "take_profit": 171.09,
-        "sell_below": 124.43
+        "sell_below": 124.43,
+        "group": "tech",
+        "risk": "high risk",
+        "about": "A Bank of America top chip pick for 2027, after falling by half"
       },
       {
-        "ticker": "ON",
-        "name": "ON Semiconductor",
-        "price": 65.46,
-        "buy_at": 66.45,
-        "vs_average_pct": -1.5,
+        "ticker": "TGTX",
+        "name": "TG Therapeutics, Inc.",
+        "price": 65.01,
+        "buy_at": 65.88,
+        "vs_average_pct": -1.3,
         "away_pct": 0,
         "order": false,
-        "take_profit": 72.01,
-        "sell_below": 52.37
+        "take_profit": 71.51,
+        "sell_below": 52.01,
+        "group": "bio",
+        "risk": "high risk",
+        "about": "Sales of its MS drug rose 61%"
       },
       {
-        "ticker": "TWLO",
-        "name": "Twilio",
-        "price": 174.38,
-        "buy_at": 176.97,
-        "vs_average_pct": -1.5,
+        "ticker": "TSM",
+        "name": "Taiwan Semiconductor Manufacturing Company Ltd.",
+        "price": 339.09,
+        "buy_at": 343.49,
+        "vs_average_pct": -1.3,
         "away_pct": 0,
         "order": false,
-        "take_profit": 191.82,
-        "sell_below": 139.5
-      },
-      {
-        "ticker": "LITE",
-        "name": "Lumentum",
-        "price": 605.44,
-        "buy_at": 613.78,
-        "vs_average_pct": -1.4,
-        "away_pct": 0,
-        "order": false,
-        "take_profit": 665.98,
-        "sell_below": 484.35
+        "take_profit": 373.0,
+        "sell_below": 271.27,
+        "group": "tech",
+        "risk": "trusted",
+        "about": "Makes the chips for most AI companies; sales up 41% in its last reported quarter"
       },
       {
         "ticker": "UAL",
@@ -1870,6 +2179,20 @@
         "sell_below": 84.25
       },
       {
+        "ticker": "PTGX",
+        "name": "Protagonist Therapeutics, Inc.",
+        "price": 144.79,
+        "buy_at": 146.57,
+        "vs_average_pct": -1.2,
+        "away_pct": 0,
+        "order": true,
+        "take_profit": 159.27,
+        "sell_below": 115.83,
+        "group": "peptide",
+        "risk": "high risk",
+        "about": "Invented Johnson & Johnson's psoriasis peptide pill and earns a share of sales"
+      },
+      {
         "ticker": "URI",
         "name": "United Rentals",
         "price": 1090.22,
@@ -1881,37 +2204,32 @@
         "sell_below": 872.18
       },
       {
-        "ticker": "QCOM",
-        "name": "Qualcomm",
-        "price": 158.28,
-        "buy_at": 160.14,
-        "vs_average_pct": -1.2,
-        "away_pct": 0,
-        "order": false,
-        "take_profit": 174.11,
-        "sell_below": 126.62
-      },
-      {
-        "ticker": "IT",
-        "name": "Gartner",
-        "price": 175.83,
-        "buy_at": 177.75,
+        "ticker": "EXEL",
+        "name": "Exelixis, Inc.",
+        "price": 67.17,
+        "buy_at": 67.94,
         "vs_average_pct": -1.1,
         "away_pct": 0,
         "order": false,
-        "take_profit": 193.41,
-        "sell_below": 140.66
+        "take_profit": 73.89,
+        "sell_below": 53.74,
+        "group": "bio",
+        "risk": "trusted",
+        "about": "Profitable cancer drug maker with small daily swings"
       },
       {
-        "ticker": "APH",
-        "name": "Amphenol",
-        "price": 76.04,
-        "buy_at": 76.85,
+        "ticker": "AMRX",
+        "name": "Amneal Pharmaceuticals, Inc.",
+        "price": 21.84,
+        "buy_at": 22.08,
         "vs_average_pct": -1.1,
         "away_pct": 0,
         "order": false,
-        "take_profit": 83.64,
-        "sell_below": 60.83
+        "take_profit": 24.02,
+        "sell_below": 17.47,
+        "group": "peptide",
+        "risk": "high risk",
+        "about": "Makes low-cost injectables and peptide drugs"
       },
       {
         "ticker": "FIX",
@@ -1933,7 +2251,49 @@
         "away_pct": 0,
         "order": false,
         "take_profit": 1521.82,
-        "sell_below": 1106.78
+        "sell_below": 1106.78,
+        "group": "tech",
+        "risk": "high risk",
+        "about": "Power chips for AI; a Wells Fargo pick for 2027"
+      },
+      {
+        "ticker": "ROK",
+        "name": "Rockwell Automation",
+        "price": 390.72,
+        "buy_at": 394.32,
+        "vs_average_pct": -0.9,
+        "away_pct": 0,
+        "order": false,
+        "take_profit": 429.79,
+        "sell_below": 312.58
+      },
+      {
+        "ticker": "NVO",
+        "name": "Novo Nordisk A/S",
+        "price": 39.7,
+        "buy_at": 40.06,
+        "vs_average_pct": -0.9,
+        "away_pct": 0,
+        "order": false,
+        "take_profit": 43.67,
+        "sell_below": 31.76,
+        "group": "peptide",
+        "risk": "trusted",
+        "about": "Its new weight-loss shot starts selling in January, but it cut its US prices"
+      },
+      {
+        "ticker": "AMGN",
+        "name": "Amgen",
+        "price": 470.33,
+        "buy_at": 474.33,
+        "vs_average_pct": -0.8,
+        "away_pct": 0,
+        "order": false,
+        "take_profit": 517.36,
+        "sell_below": 376.26,
+        "group": "peptide",
+        "risk": "trusted",
+        "about": "Testing a monthly weight-loss shot; steady and profitable"
       },
       {
         "ticker": "ARM",
@@ -1944,18 +2304,74 @@
         "away_pct": 0,
         "order": false,
         "take_profit": 188.72,
-        "sell_below": 137.25
+        "sell_below": 137.25,
+        "group": "tech",
+        "risk": "high risk",
+        "about": "The stock the 10% idea started with; far under its long-term average"
       },
       {
-        "ticker": "NXPI",
-        "name": "NXP Semiconductors",
-        "price": 261.78,
-        "buy_at": 262.96,
+        "ticker": "REGN",
+        "name": "Regeneron Pharmaceuticals",
+        "price": 1026.73,
+        "buy_at": 1033.68,
+        "vs_average_pct": -0.7,
+        "away_pct": 0,
+        "order": true,
+        "take_profit": 1129.4,
+        "sell_below": 821.38,
+        "group": "bio",
+        "risk": "trusted",
+        "about": "A Bank of America favorite for 2027, near its high"
+      },
+      {
+        "ticker": "UTHR",
+        "name": "",
+        "price": 552.56,
+        "buy_at": 556.29,
+        "vs_average_pct": -0.7,
+        "away_pct": 0,
+        "order": false,
+        "take_profit": 607.82,
+        "sell_below": 442.05,
+        "group": "bio",
+        "risk": "trusted",
+        "about": "A Wells Fargo top pick for 2027, with a lung drug launch ahead"
+      },
+      {
+        "ticker": "DLTR",
+        "name": "Dollar Tree",
+        "price": 147.44,
+        "buy_at": 148.13,
+        "vs_average_pct": -0.5,
+        "away_pct": 0,
+        "order": false,
+        "take_profit": 162.18,
+        "sell_below": 117.95
+      },
+      {
+        "ticker": "ARGX",
+        "name": "argenx SE",
+        "price": 1149.43,
+        "buy_at": 1154.75,
+        "vs_average_pct": -0.5,
+        "away_pct": 0,
+        "order": false,
+        "take_profit": 1264.37,
+        "sell_below": 919.54,
+        "group": "bio",
+        "risk": "trusted",
+        "about": "Its immune drugs sell well, and it reached 10% five times in the past year"
+      },
+      {
+        "ticker": "JCI",
+        "name": "Johnson Controls",
+        "price": 139.02,
+        "buy_at": 139.55,
         "vs_average_pct": -0.4,
         "away_pct": 0,
         "order": false,
-        "take_profit": 287.96,
-        "sell_below": 209.42
+        "take_profit": 152.92,
+        "sell_below": 111.22
       },
       {
         "ticker": "CVNA",
@@ -1969,26 +2385,43 @@
         "sell_below": 61.91
       },
       {
-        "ticker": "TXN",
-        "name": "Texas Instruments",
-        "price": 283.62,
-        "buy_at": 283.93,
+        "ticker": "GOOGL",
+        "name": "Alphabet Inc. (Class A)",
+        "price": 281.25,
+        "buy_at": 281.59,
         "vs_average_pct": -0.1,
         "away_pct": 0,
         "order": false,
-        "take_profit": 311.98,
-        "sell_below": 226.9
+        "take_profit": 309.38,
+        "sell_below": 225.0
       },
       {
-        "ticker": "NVDA",
-        "name": "Nvidia",
-        "price": 134.85,
-        "buy_at": 134.68,
+        "ticker": "TEVA",
+        "name": "Teva Pharmaceutical Industries Limited",
+        "price": 39.37,
+        "buy_at": 39.39,
+        "vs_average_pct": -0.0,
+        "away_pct": 0,
+        "order": false,
+        "take_profit": 43.31,
+        "sell_below": 31.5,
+        "group": "peptide",
+        "risk": "trusted",
+        "about": "Sells low-cost copies of peptide drugs"
+      },
+      {
+        "ticker": "NTRA",
+        "name": "Natera, Inc.",
+        "price": 307.75,
+        "buy_at": 307.36,
         "vs_average_pct": 0.1,
         "away_pct": 0.1,
         "order": false,
-        "take_profit": 148.15,
-        "sell_below": 107.75
+        "take_profit": 338.09,
+        "sell_below": 245.89,
+        "group": "bio",
+        "risk": "high risk",
+        "about": "Cancer blood tests; growing fast with big swings"
       },
       {
         "ticker": "ADI",
@@ -1999,7 +2432,10 @@
         "away_pct": 0.2,
         "order": false,
         "take_profit": 384.87,
-        "sell_below": 279.9
+        "sell_below": 279.9,
+        "group": "tech",
+        "risk": "trusted",
+        "about": "A Wells Fargo top chip pick for 2027"
       },
       {
         "ticker": "CAT",
@@ -2024,17 +2460,6 @@
         "sell_below": 138.29
       },
       {
-        "ticker": "PTC",
-        "name": "PTC Inc.",
-        "price": 197.14,
-        "buy_at": 196.59,
-        "vs_average_pct": 0.3,
-        "away_pct": 0.3,
-        "order": false,
-        "take_profit": 216.25,
-        "sell_below": 157.27
-      },
-      {
         "ticker": "EME",
         "name": "Emcor",
         "price": 672.33,
@@ -2046,15 +2471,57 @@
         "sell_below": 535.42
       },
       {
-        "ticker": "IDXX",
-        "name": "Idexx Laboratories",
-        "price": 721.82,
-        "buy_at": 715.97,
+        "ticker": "HWM",
+        "name": "Howmet Aerospace",
+        "price": 239.44,
+        "buy_at": 238.27,
+        "vs_average_pct": 0.5,
+        "away_pct": 0.5,
+        "order": false,
+        "take_profit": 262.1,
+        "sell_below": 190.62
+      },
+      {
+        "ticker": "BIIB",
+        "name": "Biogen",
+        "price": 302.69,
+        "buy_at": 300.81,
+        "vs_average_pct": 0.6,
+        "away_pct": 0.6,
+        "order": false,
+        "take_profit": 330.89,
+        "sell_below": 240.65,
+        "group": "bio",
+        "risk": "trusted",
+        "about": "A UBS top pick for 2027, in a steady climb"
+      },
+      {
+        "ticker": "ASML",
+        "name": "ASML Holding N.V.",
+        "price": 1354.29,
+        "buy_at": 1344.76,
+        "vs_average_pct": 0.7,
+        "away_pct": 0.7,
+        "order": false,
+        "take_profit": 1479.23,
+        "sell_below": 1075.81,
+        "group": "tech",
+        "risk": "trusted",
+        "about": "The only maker of the most advanced chip machines; a Cantor and Wells Fargo pick"
+      },
+      {
+        "ticker": "WST",
+        "name": "West Pharmaceutical Services",
+        "price": 375.83,
+        "buy_at": 372.79,
         "vs_average_pct": 0.8,
         "away_pct": 0.8,
         "order": false,
-        "take_profit": 787.57,
-        "sell_below": 572.78
+        "take_profit": 410.07,
+        "sell_below": 298.23,
+        "group": "peptide",
+        "risk": "trusted",
+        "about": "Makes parts for injection pens and vials"
       },
       {
         "ticker": "VST",
@@ -2068,6 +2535,28 @@
         "sell_below": 109.98
       },
       {
+        "ticker": "CCI",
+        "name": "Crown Castle",
+        "price": 88.85,
+        "buy_at": 87.99,
+        "vs_average_pct": 1.0,
+        "away_pct": 1.0,
+        "order": false,
+        "take_profit": 96.79,
+        "sell_below": 70.39
+      },
+      {
+        "ticker": "TPL",
+        "name": "Texas Pacific Land Corporation",
+        "price": 275.18,
+        "buy_at": 272.43,
+        "vs_average_pct": 1.0,
+        "away_pct": 1.0,
+        "order": false,
+        "take_profit": 299.67,
+        "sell_below": 217.94
+      },
+      {
         "ticker": "NRG",
         "name": "NRG Energy",
         "price": 104.87,
@@ -2079,6 +2568,20 @@
         "sell_below": 82.98
       },
       {
+        "ticker": "MSFT",
+        "name": "Microsoft",
+        "price": 457.31,
+        "buy_at": 452.28,
+        "vs_average_pct": 1.1,
+        "away_pct": 1.1,
+        "order": false,
+        "take_profit": 497.51,
+        "sell_below": 361.83,
+        "group": "tech",
+        "risk": "trusted",
+        "about": "Morgan Stanley's top big software pick for 2027"
+      },
+      {
         "ticker": "AMD",
         "name": "Advanced Micro Devices",
         "price": 466.37,
@@ -2087,7 +2590,10 @@
         "away_pct": 1.3,
         "order": false,
         "take_profit": 506.18,
-        "sell_below": 368.13
+        "sell_below": 368.13,
+        "group": "tech",
+        "risk": "trusted",
+        "about": "A top 2027 chip pick at both Cantor and Wells Fargo"
       },
       {
         "ticker": "ECHO",
@@ -2101,15 +2607,18 @@
         "sell_below": 78.01
       },
       {
-        "ticker": "ORCL",
-        "name": "Oracle Corporation",
-        "price": 111.04,
-        "buy_at": 109.23,
-        "vs_average_pct": 1.7,
-        "away_pct": 1.7,
+        "ticker": "HALO",
+        "name": "Halozyme Therapeutics, Inc.",
+        "price": 103.01,
+        "buy_at": 101.37,
+        "vs_average_pct": 1.6,
+        "away_pct": 1.6,
         "order": false,
-        "take_profit": 120.15,
-        "sell_below": 87.38
+        "take_profit": 111.51,
+        "sell_below": 81.1,
+        "group": "bio",
+        "risk": "trusted",
+        "about": "Earns fees when others use its injection technology"
       },
       {
         "ticker": "RDDT",
@@ -2145,15 +2654,57 @@
         "sell_below": 161.39
       },
       {
-        "ticker": "HUM",
-        "name": "Humana",
-        "price": 439.6,
-        "buy_at": 429.32,
-        "vs_average_pct": 2.4,
-        "away_pct": 2.4,
+        "ticker": "TEM",
+        "name": "Tempus AI, Inc.",
+        "price": 64.15,
+        "buy_at": 62.85,
+        "vs_average_pct": 2.1,
+        "away_pct": 2.1,
         "order": false,
-        "take_profit": 472.26,
-        "sell_below": 343.46
+        "take_profit": 69.14,
+        "sell_below": 50.28,
+        "group": "tech",
+        "risk": "high risk",
+        "about": "AI for medical data; still a young company"
+      },
+      {
+        "ticker": "TMO",
+        "name": "Thermo Fisher Scientific",
+        "price": 720.36,
+        "buy_at": 705.66,
+        "vs_average_pct": 2.1,
+        "away_pct": 2.1,
+        "order": false,
+        "take_profit": 776.23,
+        "sell_below": 564.53,
+        "group": "bio",
+        "risk": "trusted",
+        "about": "Sells the tools every drug maker needs"
+      },
+      {
+        "ticker": "TMUS",
+        "name": "T-Mobile US",
+        "price": 168.82,
+        "buy_at": 165.14,
+        "vs_average_pct": 2.2,
+        "away_pct": 2.2,
+        "order": false,
+        "take_profit": 181.65,
+        "sell_below": 132.11
+      },
+      {
+        "ticker": "META",
+        "name": "Meta Platforms",
+        "price": 703.13,
+        "buy_at": 687.22,
+        "vs_average_pct": 2.3,
+        "away_pct": 2.3,
+        "order": false,
+        "take_profit": 755.94,
+        "sell_below": 549.78,
+        "group": "tech",
+        "risk": "trusted",
+        "about": "Near its high while most big tech fell"
       },
       {
         "ticker": "TSLA",
@@ -2189,37 +2740,18 @@
         "sell_below": 512.81
       },
       {
-        "ticker": "WDC",
-        "name": "Western Digital",
-        "price": 346.05,
-        "buy_at": 336.43,
+        "ticker": "AMZN",
+        "name": "Amazon",
+        "price": 270.02,
+        "buy_at": 262.29,
         "vs_average_pct": 2.9,
         "away_pct": 2.9,
         "order": false,
-        "take_profit": 370.07,
-        "sell_below": 269.14
-      },
-      {
-        "ticker": "TRMB",
-        "name": "Trimble Inc.",
-        "price": 57.18,
-        "buy_at": 55.48,
-        "vs_average_pct": 3.1,
-        "away_pct": 3.1,
-        "order": false,
-        "take_profit": 61.03,
-        "sell_below": 44.39
-      },
-      {
-        "ticker": "CDW",
-        "name": "CDW Corporation",
-        "price": 186.96,
-        "buy_at": 181.37,
-        "vs_average_pct": 3.1,
-        "away_pct": 3.1,
-        "order": false,
-        "take_profit": 199.51,
-        "sell_below": 145.1
+        "take_profit": 288.52,
+        "sell_below": 209.83,
+        "group": "tech",
+        "risk": "trusted",
+        "about": "A common Wall Street pick for 2027, but it rarely moves 10% quickly"
       },
       {
         "ticker": "CEG",
@@ -2233,15 +2765,15 @@
         "sell_below": 207.32
       },
       {
-        "ticker": "MCHP",
-        "name": "Microchip Technology",
-        "price": 65.04,
-        "buy_at": 62.93,
-        "vs_average_pct": 3.4,
-        "away_pct": 3.4,
+        "ticker": "LULU",
+        "name": "Lululemon Athletica",
+        "price": 98.66,
+        "buy_at": 95.62,
+        "vs_average_pct": 3.2,
+        "away_pct": 3.2,
         "order": false,
-        "take_profit": 69.22,
-        "sell_below": 50.34
+        "take_profit": 105.19,
+        "sell_below": 76.5
       },
       {
         "ticker": "AXON",
@@ -2255,72 +2787,6 @@
         "sell_below": 327.42
       },
       {
-        "ticker": "CRL",
-        "name": "Charles River Laboratories",
-        "price": 358.59,
-        "buy_at": 346.31,
-        "vs_average_pct": 3.5,
-        "away_pct": 3.5,
-        "order": false,
-        "take_profit": 380.94,
-        "sell_below": 277.05
-      },
-      {
-        "ticker": "CHRW",
-        "name": "C.H. Robinson",
-        "price": 150.23,
-        "buy_at": 144.82,
-        "vs_average_pct": 3.7,
-        "away_pct": 3.7,
-        "order": false,
-        "take_profit": 159.3,
-        "sell_below": 115.86
-      },
-      {
-        "ticker": "HPQ",
-        "name": "HP Inc.",
-        "price": 31.83,
-        "buy_at": 30.67,
-        "vs_average_pct": 3.8,
-        "away_pct": 3.8,
-        "order": false,
-        "take_profit": 33.74,
-        "sell_below": 24.54
-      },
-      {
-        "ticker": "HPE",
-        "name": "Hewlett Packard Enterprise",
-        "price": 48.69,
-        "buy_at": 46.87,
-        "vs_average_pct": 3.9,
-        "away_pct": 3.9,
-        "order": false,
-        "take_profit": 51.55,
-        "sell_below": 37.49
-      },
-      {
-        "ticker": "DELL",
-        "name": "Dell Technologies",
-        "price": 357.6,
-        "buy_at": 344.13,
-        "vs_average_pct": 3.9,
-        "away_pct": 3.9,
-        "order": false,
-        "take_profit": 378.54,
-        "sell_below": 275.3
-      },
-      {
-        "ticker": "SMCI",
-        "name": "Supermicro",
-        "price": 25.65,
-        "buy_at": 24.64,
-        "vs_average_pct": 4.1,
-        "away_pct": 4.1,
-        "order": false,
-        "take_profit": 27.11,
-        "sell_below": 19.71
-      },
-      {
         "ticker": "SKYD",
         "name": "Skydance",
         "price": 8.03,
@@ -2332,17 +2798,6 @@
         "sell_below": 6.17
       },
       {
-        "ticker": "DXCM",
-        "name": "Dexcom",
-        "price": 81.9,
-        "buy_at": 78.57,
-        "vs_average_pct": 4.2,
-        "away_pct": 4.2,
-        "order": false,
-        "take_profit": 86.42,
-        "sell_below": 62.85
-      },
-      {
         "ticker": "MRNA",
         "name": "Moderna",
         "price": 255.01,
@@ -2351,18 +2806,24 @@
         "away_pct": 4.4,
         "order": false,
         "take_profit": 268.77,
-        "sell_below": 195.47
+        "sell_below": 195.47,
+        "group": "bio",
+        "risk": "high risk",
+        "about": "Up 765% in 2026 on its cancer vaccine, so it can fall fast"
       },
       {
-        "ticker": "ILMN",
-        "name": "Illumina, Inc.",
-        "price": 232.51,
-        "buy_at": 221.94,
+        "ticker": "SHOP",
+        "name": "Shopify Inc.",
+        "price": 172.11,
+        "buy_at": 164.2,
         "vs_average_pct": 4.8,
         "away_pct": 4.8,
         "order": false,
-        "take_profit": 244.14,
-        "sell_below": 177.55
+        "take_profit": 180.62,
+        "sell_below": 131.36,
+        "group": "tech",
+        "risk": "high risk",
+        "about": "Online stores, in a climb"
       },
       {
         "ticker": "GNRC",
@@ -2376,26 +2837,18 @@
         "sell_below": 179.15
       },
       {
-        "ticker": "JBL",
-        "name": "Jabil",
-        "price": 286.92,
-        "buy_at": 272.39,
-        "vs_average_pct": 5.3,
-        "away_pct": 5.3,
+        "ticker": "XERS",
+        "name": "Xeris Biopharma Holdings, Inc.",
+        "price": 20.95,
+        "buy_at": 19.88,
+        "vs_average_pct": 5.4,
+        "away_pct": 5.4,
         "order": false,
-        "take_profit": 299.63,
-        "sell_below": 217.91
-      },
-      {
-        "ticker": "STX",
-        "name": "Seagate Technology",
-        "price": 599.93,
-        "buy_at": 568.61,
-        "vs_average_pct": 5.5,
-        "away_pct": 5.5,
-        "order": false,
-        "take_profit": 625.47,
-        "sell_below": 454.88
+        "take_profit": 21.87,
+        "sell_below": 15.9,
+        "group": "peptide",
+        "risk": "high risk",
+        "about": "Sells an emergency glucagon shot; the price already more than doubled"
       },
       {
         "ticker": "DDOG",
@@ -2406,7 +2859,10 @@
         "away_pct": 5.5,
         "order": false,
         "take_profit": 209.23,
-        "sell_below": 152.17
+        "sell_below": 152.17,
+        "group": "tech",
+        "risk": "high risk",
+        "about": "Cloud monitoring; analysts like it, but software was weak in 2026"
       },
       {
         "ticker": "AVGO",
@@ -2417,7 +2873,21 @@
         "away_pct": 6.3,
         "order": false,
         "take_profit": 400.49,
-        "sell_below": 291.26
+        "sell_below": 291.26,
+        "group": "tech",
+        "risk": "trusted",
+        "about": "Raised its 2027 AI chip sales goal to $125 billion, and the best-rated big chip stock"
+      },
+      {
+        "ticker": "VLO",
+        "name": "Valero Energy",
+        "price": 378.55,
+        "buy_at": 354.45,
+        "vs_average_pct": 6.8,
+        "away_pct": 6.8,
+        "order": false,
+        "take_profit": 389.89,
+        "sell_below": 283.56
       },
       {
         "ticker": "CRWD",
@@ -2428,18 +2898,24 @@
         "away_pct": 7.1,
         "order": false,
         "take_profit": 276.91,
-        "sell_below": 201.39
+        "sell_below": 201.39,
+        "group": "tech",
+        "risk": "trusted",
+        "about": "Security leader; buying Zscaler for about $44 billion is the risk to watch"
       },
       {
-        "ticker": "AKAM",
-        "name": "Akamai Technologies",
-        "price": 122.62,
-        "buy_at": 114.15,
+        "ticker": "SNOW",
+        "name": "Snowflake Inc.",
+        "price": 312.8,
+        "buy_at": 291.18,
         "vs_average_pct": 7.4,
         "away_pct": 7.4,
         "order": false,
-        "take_profit": 125.56,
-        "sell_below": 91.32
+        "take_profit": 320.3,
+        "sell_below": 232.94,
+        "group": "tech",
+        "risk": "high risk",
+        "about": "Cloud data company in a climb, with big swings"
       },
       {
         "ticker": "APP",
@@ -2461,18 +2937,24 @@
         "away_pct": 7.6,
         "order": false,
         "take_profit": 233.0,
-        "sell_below": 169.45
+        "sell_below": 169.45,
+        "group": "tech",
+        "risk": "trusted",
+        "about": "Networks for AI data centers, in a steady climb"
       },
       {
-        "ticker": "FLEX",
-        "name": "Flex Ltd.",
-        "price": 85.96,
-        "buy_at": 79.7,
-        "vs_average_pct": 7.9,
-        "away_pct": 7.9,
+        "ticker": "ALKS",
+        "name": "Alkermes plc",
+        "price": 65.03,
+        "buy_at": 60.38,
+        "vs_average_pct": 7.7,
+        "away_pct": 7.7,
         "order": false,
-        "take_profit": 87.66,
-        "sell_below": 63.76
+        "take_profit": 66.42,
+        "sell_below": 48.31,
+        "group": "bio",
+        "risk": "high risk",
+        "about": "A Wells Fargo pick; sleep drug results due in 2027 could go either way"
       },
       {
         "ticker": "PANW",
@@ -2483,18 +2965,10 @@
         "away_pct": 8.3,
         "order": false,
         "take_profit": 522.32,
-        "sell_below": 379.87
-      },
-      {
-        "ticker": "NTAP",
-        "name": "NetApp",
-        "price": 202.35,
-        "buy_at": 186.68,
-        "vs_average_pct": 8.4,
-        "away_pct": 8.4,
-        "order": false,
-        "take_profit": 205.34,
-        "sell_below": 149.34
+        "sell_below": 379.87,
+        "group": "tech",
+        "risk": "trusted",
+        "about": "Security software led tech in 2026, and it raised its yearly forecast"
       },
       {
         "ticker": "PLTR",
@@ -2505,18 +2979,10 @@
         "away_pct": 8.7,
         "order": false,
         "take_profit": 213.08,
-        "sell_below": 154.97
-      },
-      {
-        "ticker": "FFIV",
-        "name": "F5, Inc.",
-        "price": 466.28,
-        "buy_at": 427.79,
-        "vs_average_pct": 9.0,
-        "away_pct": 9.0,
-        "order": false,
-        "take_profit": 470.56,
-        "sell_below": 342.23
+        "sell_below": 154.97,
+        "group": "tech",
+        "risk": "high risk",
+        "about": "Record high and very expensive"
       },
       {
         "ticker": "FCX",
@@ -2530,26 +2996,18 @@
         "sell_below": 41.17
       },
       {
-        "ticker": "P",
-        "name": "Everpure",
-        "price": 136.02,
-        "buy_at": 123.98,
-        "vs_average_pct": 9.7,
-        "away_pct": 9.7,
+        "ticker": "NET",
+        "name": "Cloudflare, Inc.",
+        "price": 410.41,
+        "buy_at": 371.4,
+        "vs_average_pct": 10.5,
+        "away_pct": 10.5,
         "order": false,
-        "take_profit": 136.37,
-        "sell_below": 99.18
-      },
-      {
-        "ticker": "OKTA",
-        "name": "Okta, Inc.",
-        "price": 248.97,
-        "buy_at": 221.52,
-        "vs_average_pct": 12.4,
-        "away_pct": 12.4,
-        "order": false,
-        "take_profit": 243.67,
-        "sell_below": 177.22
+        "take_profit": 408.54,
+        "sell_below": 297.12,
+        "group": "tech",
+        "risk": "high risk",
+        "about": "Doubled in 2026, so much good news is already in the price"
       },
       {
         "ticker": "FTNT",
@@ -2560,10 +3018,13 @@
         "away_pct": 14.5,
         "order": false,
         "take_profit": 205.27,
-        "sell_below": 149.29
+        "sell_below": 149.29,
+        "group": "tech",
+        "risk": "trusted",
+        "about": "Security software, near its high"
       }
     ],
-    "next_list_in": 14,
+    "next_list_in": 21,
     "sales": 1,
     "wins": 1,
     "history": [
@@ -2713,6 +3174,13 @@
         "name": "Rocket Companies"
       }
     ],
+    "picked": "2027-01-02",
+    "spots": {
+      "tech": 4,
+      "bio": 3,
+      "peptide": 3
+    },
+    "risky": 1,
     "v2": {
       "jumpy_pct": 20.2,
       "limit_pct": 25,
@@ -3029,7 +3497,7 @@
           "name": "World Kinect Corporation",
           "price": 35.23,
           "year_pct": 58.0,
-          "rank": 3,
+          "rank": 2,
           "sell_below": 28.59,
           "take_profit": 40.31,
           "new": false,
@@ -3043,7 +3511,7 @@
           "name": "Motorola Solutions, Inc.",
           "price": 565.59,
           "year_pct": 43.4,
-          "rank": 9,
+          "rank": 10,
           "sell_below": 458.98,
           "take_profit": 643.46,
           "new": false,
@@ -3113,7 +3581,7 @@
           "name": "RLJ Lodging Trust",
           "price": 11.59,
           "year_pct": 78.3,
-          "rank": 10,
+          "rank": 8,
           "sell_below": 9.61,
           "take_profit": 14.17,
           "new": false,
@@ -3141,7 +3609,7 @@
           "name": "Plains GP Holdings, L.P.",
           "price": 26.08,
           "year_pct": 46.2,
-          "rank": 8,
+          "rank": 9,
           "sell_below": 21.06,
           "take_profit": 29.88,
           "new": false,
@@ -3183,7 +3651,7 @@
           "name": "Hamilton Insurance Group, Ltd.",
           "price": 35.82,
           "year_pct": 42.8,
-          "rank": 22,
+          "rank": 23,
           "sell_below": 29.23,
           "take_profit": 42.14,
           "new": false,
@@ -3267,7 +3735,7 @@
           "name": "The Travelers Companies, Inc.",
           "price": 383.08,
           "year_pct": 38.4,
-          "rank": 24,
+          "rank": 25,
           "sell_below": 310.58,
           "take_profit": 444.22,
           "new": false,
@@ -3649,8 +4117,8 @@
     },
     {
       "day": "2026-12-31",
-      "engine_value": 95926.48,
-      "spy_value": 97946.05
+      "engine_value": "95926.48",
+      "spy_value": "97946.05"
     }
   ]
 }
